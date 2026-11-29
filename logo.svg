@@ -1,22 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-    <defs>
-        <linearGradient id="topPlate" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#f472b6"/>
-            <stop offset="100%" stop-color="#a855f7"/>
-        </linearGradient>
-        <linearGradient id="leftPlate" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#a855f7"/>
-            <stop offset="100%" stop-color="#6b21a8"/>
-        </linearGradient>
-        <linearGradient id="rightPlate" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#818cf8"/>
-            <stop offset="100%" stop-color="#4c1d95"/>
-        </linearGradient>
-    </defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <title>RWX</title>
+  <!-- surface 底座 -->
+  <rect width="128" height="128" rx="28" fill="#1B1212"/>
 
-    <polygon points="128,48 184,80 128,112 72,80" fill="url(#topPlate)"/>
+  <g transform="translate(64, 64) rotate(45)">
+    <!-- 副斜杠 (onSurface) -->
+    <rect x="-40" y="-7" width="80" height="14" rx="3" fill="#FFFFFF"/>
+    <!-- 交叉镂空缝隙 (surface) -->
+    <rect x="-9" y="-44" width="18" height="82" rx="4" fill="#1B1212"/>
+    <!-- 主斜杠 (primary) -->
+    <rect x="-7" y="-44" width="14" height="82" rx="3" fill="#97BC62"/>
 
-    <polygon points="64,94 120,126 120,196 64,164" fill="url(#leftPlate)"/>
-
-    <polygon points="136,126 192,94 192,164 136,196" fill="url(#rightPlate)"/>
+    <!-- 中央核心 -->
+    <circle cx="0" cy="0" r="17" fill="#1B1212"/>
+    <circle cx="0" cy="0" r="9" fill="#FFFFFF"/>
+  </g>
 </svg>
