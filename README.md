@@ -1,5 +1,3 @@
-![Banner](logo.svg)
-
 ----
 
 > [!IMPORTANT]
@@ -8,6 +6,8 @@
 ## 🔨 Building
 
 Please refer to [CI/CD configuration](.github/workflows/deploy.yml)
+
+Use Corretto JDK to package.
 
 ## Disclaimer
 
