@@ -4,14 +4,7 @@ import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.ComposeView
 
-/**
- * Android menu-layer replacement host.
- *
- * Replacement (not overlay): the Activity never adds the Kool SurfaceView to the
- * view hierarchy for menus. This host owns a [ComposeView] added on top of the
- * native game view (Canvas/OpenGL presenter) and drives visibility from
- * [io.github.rwx.ui.AppUiState.showComposeOverlay].
- */
+
 class AndroidComposeHost(
     private val composeView: ComposeView,
     private val onDispose: () -> Unit = {},

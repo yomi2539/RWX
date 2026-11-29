@@ -1,19 +1,11 @@
 package io.github.rwx.ui.component
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.scaleIn
+import androidx.compose.animation.*
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.background
-import androidx.compose.foundation.focusable
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,8 +14,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -31,19 +23,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.github.rwx.ui.model.*
-import io.github.rwx.ui.theme.Corners
-import io.github.rwx.ui.theme.Layout
-import io.github.rwx.ui.theme.LocalColorScheme
-import io.github.rwx.ui.theme.Spacing
-import io.github.rwx.ui.theme.toComposeColor
-import io.github.rwx.ui.theme.toUiColor
+import io.github.rwx.ui.theme.*
 
 /** A real modal focus/input boundary, not a clickable scrim over the underlying page. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppDialog(state: DialogUiState, enableAnimations: Boolean = true, onAction: (DialogUiAction) -> Unit) {
     // Local mirrors keep typing responsive while frontend acknowledgements are in flight. On a
-    // renderer handoff they are recreated from the shared draft, including any edits made by Kool.
+    // renderer handoff they are recreated from the shared draft, including any pending edits.
     var inputText by remember(state.revision, state.textInput?.valueRevision) { mutableStateOf(state.textInput?.value.orEmpty()) }
     var values by remember(state.revision) { mutableStateOf(state.formValues) }
     var submitted by remember(state.revision) { mutableStateOf(false) }

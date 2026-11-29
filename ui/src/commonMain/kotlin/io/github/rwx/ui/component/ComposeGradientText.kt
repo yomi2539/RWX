@@ -1,6 +1,5 @@
 package io.github.rwx.ui.component
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,10 +14,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 
-/**
- * Compose implementation of GradientText component.
- * Replicates Kool UI's GradientText with linear gradient shader.
- */
+
 @Composable
 fun BoxScope.GradientText(
     text: String,

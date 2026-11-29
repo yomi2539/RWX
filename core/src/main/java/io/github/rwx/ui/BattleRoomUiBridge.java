@@ -144,7 +144,7 @@ public class BattleRoomUiBridge {
     public static void showPasswordDialog(PasswordHandler passwordHandler2) {
         String title = passwordHandler2.dialogTitle != null ? passwordHandler2.dialogTitle : "Password Required";
         String prompt = passwordHandler2.promptMessage != null ? passwordHandler2.promptMessage : "This server requires a password to join";
-        GameEngine.log("Password prompt requested in Kool UI: " + title + " - " + prompt);
+        GameEngine.log("Password prompt requested: " + title + " - " + prompt);
         CoreUiEventQueue.requestPasswordDialog(
                 passwordHandler2,
                 title,

@@ -1,11 +1,6 @@
 package io.github.rwx.ui.component
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.updateTransition
-import androidx.compose.runtime.Composable
+import androidx.compose.animation.core.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -15,7 +10,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 fun Modifier.itemAppear(enabled: Boolean): Modifier = composed {
     if (!enabled) return@composed this
     val state = remember { MutableTransitionState(false).apply { targetState = true } }
-    val transition = updateTransition(state, label = "itemAppear")
+    val transition = rememberTransition(state, label = "itemAppear")
     val alpha by transition.animateFloat(transitionSpec = { tween(300) }) { visible -> if (visible) 1f else 0f }
     val scale by transition.animateFloat(transitionSpec = { tween(300, easing = FastOutSlowInEasing) }) { visible ->
         if (visible) 1f else 0.96f

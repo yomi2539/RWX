@@ -2,6 +2,7 @@ package io.github.rwx
 
 import android.content.Context
 import android.graphics.*
+import androidx.core.graphics.createBitmap
 import com.corrodinggames.rts.game.ColorMode
 import com.corrodinggames.rts.game.teamColorsHueType
 import com.corrodinggames.rts.gameFramework.android.graphics.AndroidGraphicsContext
@@ -16,13 +17,14 @@ import com.corrodinggames.rts.gameFramework.m.UnitTexture
 import com.corrodinggames.rts.gameFramework.utility.AssetInputStream
 import io.github.rwx.geometry.Rect
 import io.github.rwx.geometry.RectF
-import io.github.rwx.render.canvas.*
+import io.github.rwx.render.canvas.BlendColorFilter
 import io.github.rwx.render.canvas.CanvasBlendMode
+import io.github.rwx.render.canvas.MultiplyAddColorFilter
+import io.github.rwx.render.canvas.applyColorFilter
 import java.io.File
 import java.io.InputStream
 import java.util.*
 import java.util.concurrent.locks.Lock
-import androidx.core.graphics.createBitmap
 
 /**
  * Android-only bridge from the core RW graphics interface to the copied Android graphics renderer.
@@ -627,9 +629,9 @@ internal class AndroidGraphicsEngine(
                 io.github.rwx.render.canvas.Paint.Style.FILL_AND_STROKE -> android.graphics.Paint.Style.FILL_AND_STROKE
                 else -> android.graphics.Paint.Style.FILL
             }
-            val koolColorFilter = colorFilter()
+            val canvasColorFilter = colorFilter()
             paint.color = if (target == AndroidTargetSurface.GPU) {
-                n.applyColorFilter(koolColorFilter)
+                n.applyColorFilter(canvasColorFilter)
             } else {
                 n
             }
@@ -641,7 +643,7 @@ internal class AndroidGraphicsEngine(
                 else -> android.graphics.Paint.Align.LEFT
             }
             paint.typeface = AndroidGameFontMetrics.typeface(typeface()?.key)
-            paint.colorFilter = koolColorFilter.toCachedAndroidColorFilter()
+            paint.colorFilter = canvasColorFilter.toCachedAndroidColorFilter()
             if (target == AndroidTargetSurface.GPU) {
                 paint.xfermode = null
                 (paint as? BlendPaint)?.blendMode = toAndroidOpenGlBlendMode()

@@ -8,19 +8,19 @@ import com.corrodinggames.rts.gameFramework.GameEngine
 import com.corrodinggames.rts.gameFramework.GameMode
 import com.corrodinggames.rts.gameFramework.InputController
 import com.corrodinggames.rts.gameFramework.PlatformCallbacks
+import com.corrodinggames.rts.gameFramework.graphics.GraphicsEngine
 import com.corrodinggames.rts.gameFramework.network.GameModeType
 import com.corrodinggames.rts.gameFramework.network.PasswordHandler
 import com.corrodinggames.rts.gameFramework.utility.SlickToAndroidKeycodes
 import io.github.rwx.DesktopInputHandler
-import io.github.rwx.ensureDesktopOpenAlMusicFactory
 import io.github.rwx.bench.BenchFrameProbe
+import io.github.rwx.ensureDesktopOpenAlMusicFactory
 import io.github.rwx.geometry.Point
+import io.github.rwx.geometry.Viewport
 import io.github.rwx.input.MultiTouchPointerState
 import io.github.rwx.logger
 import io.github.rwx.net.CoreUiNetworkCallbacks
 import io.github.rwx.platform.CoreGameView
-import io.github.rwx.geometry.Viewport
-import com.corrodinggames.rts.gameFramework.graphics.GraphicsEngine
 import io.github.rwx.session.*
 import io.github.rwx.ui.InGameMenuController
 import kotlinx.coroutines.CompletableDeferred
@@ -969,11 +969,11 @@ class SlickGame(
             return
         }
         if (runningMapPath == null || (!runningMenuBackground && !gameVisible)) {
-            request?.let { completeFrameSnapshotRequest(it, latestFrameSnapshot) }
+            completeFrameSnapshotRequest(request, latestFrameSnapshot)
             return
         }
         val snapshot = captureFrameSnapshot(container) ?: latestFrameSnapshot
-        request?.let { completeFrameSnapshotRequest(it, snapshot) }
+        completeFrameSnapshotRequest(request, snapshot)
     }
 
     private fun resetFrameSnapshot() {

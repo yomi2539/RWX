@@ -134,13 +134,13 @@ public class DebugSocketServer implements Runnable {
             if (strSubstring == null) {
                 return "argString==null";
             }
-            return "script command unavailable: legacy UI scripting has been removed for Kool UI";
+            return "script command unavailable: legacy UI scripting has been removed";
         }
         if (lowerCase.equalsIgnoreCase("function") || lowerCase.equalsIgnoreCase("functionNoTimeout")) {
             if (strSubstring == null) {
                 return "argString==null";
             }
-            return "crash\nlegacy UI scripting has been removed for Kool UI\u0000";
+            return "crash\nlegacy UI scripting has been removed\u0000";
         }
         return "unknown command";
     }

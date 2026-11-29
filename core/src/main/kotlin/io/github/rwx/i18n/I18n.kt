@@ -1,6 +1,6 @@
 package io.github.rwx.i18n
 
-import java.util.*
+import java.util.Locale
 
 // Auto-generated file - Do not modify
 object I18n {

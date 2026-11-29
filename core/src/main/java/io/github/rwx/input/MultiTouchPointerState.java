@@ -2,7 +2,8 @@ package io.github.rwx.input;
 
 import com.corrodinggames.rts.gameFramework.GameEngine;
 
-/* Legacy pointer-state shape retained while input is supplied by Kool. */
+/* JADX INFO: renamed from: com.corrodinggames.rts.appFramework.m */
+/* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/appFramework/m.class */
 public class MultiTouchPointerState {
     private static final boolean DEBUG_SLICK_MENU = "1".equals(System.getenv("RWX_DEBUG_SLICK_MENU"));
 

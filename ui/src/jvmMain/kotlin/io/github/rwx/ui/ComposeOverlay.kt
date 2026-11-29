@@ -25,7 +25,7 @@ import io.github.rwx.ui.screen.*
 import io.github.rwx.ui.theme.Spacing
 import io.github.rwx.ui.theme.UiTheme
 
-/** Only migrated screens are rendered here. The host gives all other screens back to Kool. */
+
 @Composable
 fun ComposeOverlayContent(
     state: AppUiState,

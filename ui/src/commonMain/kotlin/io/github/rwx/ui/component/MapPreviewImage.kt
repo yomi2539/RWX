@@ -5,7 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -22,7 +25,7 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
 
 typealias MapPreviewLoader = suspend (String) -> ImageBitmap?
 
-/** Reuse platform asset resolution, but decode directly to Compose rather than allocating a Kool texture. */
+
 internal val defaultMapPreviewLoader: MapPreviewLoader = { path ->
     withContext(Dispatchers.IO) {
         readMapPreviewBytes(path)?.decodeToImageBitmap()

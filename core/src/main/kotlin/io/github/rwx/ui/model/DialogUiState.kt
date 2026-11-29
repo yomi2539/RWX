@@ -45,7 +45,6 @@ sealed interface DialogUiAction {
     data object Dismiss : DialogUiAction
 }
 
-/** Also used by Kool, so renderer handoffs do not reset or fork an in-progress form. */
 data class DialogDraft(val inputText: String, val formValues: Map<String, String>)
 
 data class DialogPresentation(

@@ -2,7 +2,6 @@ package com.corrodinggames.rts.gameFramework;
 
 import java.util.ArrayList;
 
-/* Core music factory retained for legacy callers. Playback is provided by the Kool layer later. */
 public class AndroidMusicFactory extends MusicFactory {
     ArrayList playingPlayers = new ArrayList();
     boolean loaded = false;

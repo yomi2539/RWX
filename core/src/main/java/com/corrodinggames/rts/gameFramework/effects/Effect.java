@@ -665,9 +665,9 @@ public final class Effect {
                 }
             }
             if (this.effectManager.texture != null) {
-                DisplacementEffect koolDisplacementEffect = EffectManager.displacementEffect;
-                koolDisplacementEffect.configure(this.effectManager.texture, 0.12f * gameEngine.zoom);
-                this.colorPaint.a(koolDisplacementEffect);
+                DisplacementEffect displacementEffect = EffectManager.displacementEffect;
+                displacementEffect.configure(this.effectManager.texture, 0.12f * gameEngine.zoom);
+                this.colorPaint.a(displacementEffect);
                 ShaderProgram shaderProgram = EffectManager.shader;
                 shaderProgram.a("screenBase", this.effectManager.texture);
                 shaderProgram.b("screenBaseSize", this.effectManager.texture);

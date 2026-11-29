@@ -1,6 +1,5 @@
 package io.github.rwx.ui.model
 
-/** A frontend-owned map-load result copied for UI threads; never exposes Kool's mutable list. */
 data class LevelSelectUiState(
     val revision: Long = 0,
     val currentMode: LevelSelectMode = LevelSelectMode.Skirmish,

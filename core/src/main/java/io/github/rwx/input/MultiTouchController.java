@@ -1,6 +1,7 @@
 package io.github.rwx.input;
 
-/* Core pointer compatibility holder; real input is supplied by the Kool input bridge. */
+/* JADX INFO: renamed from: com.corrodinggames.rts.appFramework.l */
+/* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/appFramework/l.class */
 public class MultiTouchController {
     public static final boolean isSupported = true;
     public static final boolean isMouseSupported = true;

@@ -145,10 +145,6 @@ object LevelSelectMapBrowser {
     }
 }
 
-/**
- * Scans the bundled map assets for the given [mode] and returns entries sorted by file name.
- * Platform-specific asset enumeration and Kool loader paths stay behind [PlatformStorage].
- */
 class LevelSelectViewModel(
     val mode: LevelSelectMode,
     private val storage: PlatformStorage,

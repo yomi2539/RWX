@@ -14,15 +14,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import io.github.rwx.ui.Palette
 import io.github.rwx.ui.Scheme
-import io.github.rwx.ui.theme.*
+import io.github.rwx.ui.theme.Fonts
+import io.github.rwx.ui.theme.Layout
+import io.github.rwx.ui.theme.Spacing
 
 /**
  * Renders an icon with the given size and color tint.
@@ -37,9 +39,7 @@ fun Icon(
     AssetIcon(Icon.valueOf(icon.name), size, tint, modifier)
 }
 
-/**
- * Icon button matching Kool UI's IconButton component.
- */
+
 @Composable
 fun IconButton(
     icon: Icon,
@@ -70,7 +70,7 @@ fun IconButton(
 }
 
 /**
- * Text button with icon matching Kool UI's TextIconButton component.
+ * Text button with an icon.
  */
 @Composable
 fun TextIconButton(

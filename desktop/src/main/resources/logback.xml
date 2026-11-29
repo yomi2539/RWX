@@ -43,7 +43,6 @@
 
     <logger name="io.github.rwx" level="${ROOT_LEVEL}"/>
     <logger name="com.corrodinggames" level="${ROOT_LEVEL}"/>
-    <logger name="de.fabmax.kool" level="${THIRD_PARTY_LEVEL}"/>
     <logger name="io.netty" level="${THIRD_PARTY_LEVEL}"/>
     <logger name="org.apache" level="${THIRD_PARTY_LEVEL}"/>
     <logger name="org.bouncycastle" level="${THIRD_PARTY_LEVEL}"/>

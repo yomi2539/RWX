@@ -297,7 +297,7 @@ public final class GameViewUtils {
         }
         if (!h) {
             h = true;
-            GameEngine.logColored("----- getCachingPaint --- KoolPaint fallback was needed!!");
+            GameEngine.logColored("----- getCachingPaint --- Paint fallback was needed!!");
         }
         f.b(i);
         f.a(style);
