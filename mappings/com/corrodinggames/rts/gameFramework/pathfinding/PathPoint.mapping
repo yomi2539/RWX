@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/k/p com/corrodinggames/rts/gameFramework/pathfinding/PathPoint
+	FIELD a tileX S
+	FIELD b tileY S

@@ -1,0 +1,6 @@
+CLASS com/corrodinggames/rts/game/a/f com/corrodinggames/rts/game/ai/AIUnitActionUtils
+	METHOD a findAvailableAction (Lcom/corrodinggames/rts/game/a/a;Lcom/corrodinggames/rts/game/units/y;Lcom/corrodinggames/rts/game/units/custom/a/e;)Lcom/corrodinggames/rts/game/units/a/s;
+	METHOD a getRandomElement (Ljava/util/AbstractList;)Ljava/lang/Object;
+	METHOD a hasAiTag (Lcom/corrodinggames/rts/game/units/y;Lcom/corrodinggames/rts/game/units/custom/g;)Z
+	METHOD a isIdleOrReclaiming (Lcom/corrodinggames/rts/game/units/y;)Z
+	METHOD b isIdle (Lcom/corrodinggames/rts/game/units/y;)Z

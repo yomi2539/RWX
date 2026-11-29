@@ -1,0 +1,11 @@
+CLASS com/corrodinggames/rts/gameFramework/d/b com/corrodinggames/rts/gameFramework/effects/CloudRenderer
+	FIELD a isInitialized Z
+	FIELD b noiseTexture Lcom/corrodinggames/rts/gameFramework/m/e;
+	FIELD c paint Landroid/graphics/Paint;
+	FIELD d drawRect Landroid/graphics/RectF;
+	FIELD e scrollX F
+	FIELD f scrollY F
+	METHOD a shouldRender ()Z
+	METHOD a update (F)V
+	METHOD b draw (F)V
+	METHOD b initialize ()V

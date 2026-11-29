@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/gameFramework/f/aq com/corrodinggames/rts/gameFramework/ui/StringLogEntry
+	METHOD a canMergeWith (Lcom/corrodinggames/rts/gameFramework/f/au;)Z
+	METHOD a getDisplayText ()Ljava/lang/String;
+	METHOD b mergeWith (Lcom/corrodinggames/rts/gameFramework/f/au;)V

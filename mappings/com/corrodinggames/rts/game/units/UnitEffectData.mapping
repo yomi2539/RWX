@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/game/units/an com/corrodinggames/rts/game/units/UnitEffectData
+	FIELD a isActive Z
+	FIELD b unitLevel I
+	FIELD c buildPreview Lcom/corrodinggames/rts/gameFramework/d/a;

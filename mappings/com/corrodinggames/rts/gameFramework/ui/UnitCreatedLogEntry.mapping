@@ -1,0 +1,6 @@
+CLASS com/corrodinggames/rts/gameFramework/f/ar com/corrodinggames/rts/gameFramework/ui/UnitCreatedLogEntry
+	FIELD a unitType Lcom/corrodinggames/rts/game/units/as;
+	FIELD b count I
+	METHOD a canMergeWith (Lcom/corrodinggames/rts/gameFramework/f/au;)Z
+	METHOD a getDisplayText ()Ljava/lang/String;
+	METHOD b mergeWith (Lcom/corrodinggames/rts/gameFramework/f/au;)V

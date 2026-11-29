@@ -1,0 +1,6 @@
+CLASS com/corrodinggames/rts/gameFramework/f/ad com/corrodinggames/rts/gameFramework/ui/StatHistory
+	FIELD a historySize I
+	FIELD b values [I
+	FIELD c totalCache I
+	METHOD a getRatio (I)F
+	METHOD a setValue (II)V

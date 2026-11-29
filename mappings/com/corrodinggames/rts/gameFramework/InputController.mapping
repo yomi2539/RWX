@@ -1,0 +1,10 @@
+CLASS com/corrodinggames/rts/gameFramework/ac com/corrodinggames/rts/gameFramework/InputController
+	FIELD c shootKey Lcom/corrodinggames/rts/gameFramework/ad;
+	FIELD d moveUpKey Lcom/corrodinggames/rts/gameFramework/ad;
+	FIELD e moveDownKey Lcom/corrodinggames/rts/gameFramework/ad;
+	FIELD f moveLeftKey Lcom/corrodinggames/rts/gameFramework/ad;
+	FIELD g moveRightKey Lcom/corrodinggames/rts/gameFramework/ad;
+	FIELD h aimUpKey Lcom/corrodinggames/rts/gameFramework/ad;
+	FIELD i aimDownKey Lcom/corrodinggames/rts/gameFramework/ad;
+	FIELD j aimLeftKey Lcom/corrodinggames/rts/gameFramework/ad;
+	FIELD k aimRightKey Lcom/corrodinggames/rts/gameFramework/ad;

@@ -1,0 +1,9 @@
+CLASS com/corrodinggames/rts/gameFramework/f/a/c com/corrodinggames/rts/gameFramework/ui/widgets/UIEvent
+	FIELD a x I
+	FIELD b y I
+	FIELD c type Lcom/corrodinggames/rts/gameFramework/f/a/d;
+	FIELD d button I
+	METHOD a isMouseClick ()Z
+	METHOD a createMouseClick (II)Lcom/corrodinggames/rts/gameFramework/f/a/c;
+	METHOD b isMouseMove ()Z
+	METHOD b createMouseMove (II)Lcom/corrodinggames/rts/gameFramework/f/a/c;

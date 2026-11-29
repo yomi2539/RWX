@@ -1,0 +1,6 @@
+CLASS com/corrodinggames/rts/gameFramework/j/r com/corrodinggames/rts/gameFramework/network/HttpClientManager
+	FIELD a clientLock Ljava/util/concurrent/locks/ReentrantLock;
+	METHOD a closeIfAndroidClient (Lorg/apache/http/client/HttpClient;)V
+	METHOD a getAndroidHttpClient ()Lorg/apache/http/client/HttpClient;
+	METHOD a getNewHttpClient (IZ)Lorg/apache/http/client/HttpClient;
+	METHOD b getDefaultHttpClient ()Lorg/apache/http/client/HttpClient;

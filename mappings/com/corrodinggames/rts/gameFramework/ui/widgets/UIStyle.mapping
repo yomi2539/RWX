@@ -1,0 +1,24 @@
+CLASS com/corrodinggames/rts/gameFramework/f/a/h com/corrodinggames/rts/gameFramework/ui/widgets/UIStyle
+	FIELD j defaultStyle Lcom/corrodinggames/rts/gameFramework/f/a/h;
+	FIELD k hoveredStyle Lcom/corrodinggames/rts/gameFramework/f/a/h;
+	FIELD l noBackgroundStyle Lcom/corrodinggames/rts/gameFramework/f/a/h;
+	FIELD m debugStyle Lcom/corrodinggames/rts/gameFramework/f/a/h;
+	FIELD n solidPanelStyle Lcom/corrodinggames/rts/gameFramework/f/a/h;
+	FIELD o backgroundPaint Landroid/graphics/Paint;
+	FIELD p backgroundTexture Lcom/corrodinggames/rts/gameFramework/m/e;
+	FIELD q borderPaint Landroid/graphics/Paint;
+	FIELD r normalStyle Lcom/corrodinggames/rts/gameFramework/f/a/h;
+	FIELD s shadowOffsetX I
+	FIELD t shadowOffsetY I
+	FIELD u paddingSize I
+	FIELD v hoverStyle Lcom/corrodinggames/rts/gameFramework/f/a/h;
+	FIELD w workRect Landroid/graphics/Rect;
+	FIELD x intRectFromRectF Landroid/graphics/Rect;
+	FIELD y growRect Landroid/graphics/Rect;
+	METHOD a copyFrom (Lcom/corrodinggames/rts/gameFramework/f/a/h;)V
+	METHOD a setBackgroundTexture (Lcom/corrodinggames/rts/gameFramework/m/e;)V
+	METHOD a drawBackground (Lcom/corrodinggames/rts/gameFramework/m/y;Landroid/graphics/Rect;)V
+	METHOD a draw (Lcom/corrodinggames/rts/gameFramework/m/y;Landroid/graphics/Rect;Lcom/corrodinggames/rts/gameFramework/f/a/i;)V
+	METHOD a draw (Lcom/corrodinggames/rts/gameFramework/m/y;Landroid/graphics/RectF;)V
+	METHOD b createStyles ()V
+	METHOD c drawNormal (Lcom/corrodinggames/rts/gameFramework/m/y;Landroid/graphics/Rect;)V

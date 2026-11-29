@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/gameFramework/utility/ai com/corrodinggames/rts/gameFramework/utility/Vector3D
+	FIELD a x F
+	FIELD b y F
+	FIELD c z F

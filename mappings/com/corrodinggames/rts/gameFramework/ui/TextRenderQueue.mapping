@@ -1,0 +1,23 @@
+CLASS com/corrodinggames/rts/gameFramework/f/ae com/corrodinggames/rts/gameFramework/ui/TextRenderQueue
+	FIELD a sharedPaint Lcom/corrodinggames/rts/gameFramework/m/ag;
+	FIELD b sharedHighlightPaint Lcom/corrodinggames/rts/gameFramework/m/ag;
+	FIELD c sharedStrikeThruPaint Lcom/corrodinggames/rts/gameFramework/m/ag;
+	FIELD d defaultPaint Landroid/graphics/Paint;
+	FIELD e highlightPaint Landroid/graphics/Paint;
+	FIELD f coloredTextPaint Landroid/graphics/Paint;
+	FIELD g currentPaint Landroid/graphics/Paint;
+	FIELD h debugStrikeThruPaint Landroid/graphics/Paint;
+	FIELD i elements Lcom/corrodinggames/rts/gameFramework/utility/m;
+	METHOD a addColoredTextWithColor (Ljava/lang/String;I)V
+	METHOD a addColoredTextWithHighlightPaint (Ljava/lang/String;IZ)V
+	METHOD a addRenderElement (Lcom/corrodinggames/rts/gameFramework/f/af;)V
+	METHOD a addText (Ljava/lang/String;Landroid/graphics/Paint;)V
+	METHOD a addTexture (Lcom/corrodinggames/rts/gameFramework/m/e;II)V
+	METHOD a createTextLayout (IZ)Lcom/corrodinggames/rts/gameFramework/f/aj;
+	METHOD a getText ()Ljava/lang/String;
+	METHOD a setCurrentPaint (Landroid/graphics/Paint;)V
+	METHOD a setUseHighlightPaint (Z)V
+	METHOD a trimLastTextSuffix (Ljava/lang/String;)V
+	METHOD b addText (Ljava/lang/String;)V
+	METHOD b clearElements ()V
+	METHOD c getCharWidth ()I

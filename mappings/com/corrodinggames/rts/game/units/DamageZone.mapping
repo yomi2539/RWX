@@ -1,0 +1,10 @@
+CLASS com/corrodinggames/rts/game/units/f com/corrodinggames/rts/game/units/DamageZone
+	FIELD a currentRadius F
+	FIELD b contractionSpeed F
+	FIELD d targetRadius F
+	FIELD e targetX F
+	FIELD f targetY F
+	FIELD g isFirstUpdate Z
+	FIELD h damageMultiplier F
+	FIELD i isContracting Z
+	FIELD q isZoneMarker Z

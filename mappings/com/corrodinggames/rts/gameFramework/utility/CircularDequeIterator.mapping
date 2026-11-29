@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/gameFramework/utility/h com/corrodinggames/rts/gameFramework/utility/CircularDequeIterator
+	FIELD b cursor I
+	FIELD c end I
+	FIELD d lastRetrieved I

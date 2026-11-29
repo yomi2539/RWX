@@ -1,0 +1,2 @@
+CLASS com/corrodinggames/rts/game/units/a/y com/corrodinggames/rts/game/units/actions/UnitInfoAction
+	FIELD a showInfo Z

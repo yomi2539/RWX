@@ -1,0 +1,14 @@
+CLASS com/corrodinggames/rts/game/a/h com/corrodinggames/rts/game/ai/AIUnitGroupBase
+	FIELD F units Ljava/util/ArrayList;
+	FIELD G unitsNeedingTransport Ljava/util/ArrayList;
+	METHOD a addUnit (Lcom/corrodinggames/rts/game/units/y;)V
+	METHOD a isActive ()Z
+	METHOD b isDefensive ()Z
+	METHOD b removeUnit (Lcom/corrodinggames/rts/game/units/y;)V
+	METHOD b updateCore (F)V
+	METHOD c updateAI (F)V
+	METHOD l getUnitCount ()I
+	METHOD m isAssignedToTransporter ()Z
+	METHOD n removeDeadUnits ()V
+	METHOD o pruneUnitsNeedingTransport ()V
+	METHOD q clearUnits ()V

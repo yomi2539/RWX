@@ -1,0 +1,2 @@
+CLASS com/corrodinggames/rts/game/units/a/j com/corrodinggames/rts/game/units/actions/PingMapAction
+	FIELD a pingType Lcom/corrodinggames/rts/game/units/a/k;

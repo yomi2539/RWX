@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/bf com/corrodinggames/rts/gameFramework/GameStateData
+	FIELD b mapPath Ljava/lang/String;
+	FIELD e isGameStarted Z

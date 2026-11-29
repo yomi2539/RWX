@@ -1,0 +1,2 @@
+CLASS com/corrodinggames/rts/game/units/q com/corrodinggames/rts/game/units/SetTerrainTypeAction
+	FIELD a terrainType Lcom/corrodinggames/rts/game/units/r;

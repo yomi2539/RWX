@@ -1,0 +1,16 @@
+CLASS com/corrodinggames/rts/gameFramework/f/al com/corrodinggames/rts/gameFramework/ui/UnitSelectionFilter
+	FIELD a attackUnits Lcom/corrodinggames/rts/gameFramework/f/al;
+	FIELD b attackUnitsIgnoreWaypoints Lcom/corrodinggames/rts/gameFramework/f/al;
+	FIELD c buildingUnits Lcom/corrodinggames/rts/gameFramework/f/al;
+	FIELD d fabricatorUnits Lcom/corrodinggames/rts/gameFramework/f/al;
+	FIELD e landFactoryUnits Lcom/corrodinggames/rts/gameFramework/f/al;
+	FIELD f airFactoryUnits Lcom/corrodinggames/rts/gameFramework/f/al;
+	METHOD a findClosestMatchingUnit (Ljava/util/ArrayList;Lcom/corrodinggames/rts/gameFramework/f/al;)Lcom/corrodinggames/rts/game/units/y;
+	METHOD a matches (Lcom/corrodinggames/rts/game/units/y;)Z
+	METHOD a selectMatchingUnits (Ljava/util/ArrayList;Lcom/corrodinggames/rts/gameFramework/f/al;Lcom/corrodinggames/rts/gameFramework/f/al;)V
+	CLASS 1 AnonymousClass1
+	CLASS 2 AnonymousClass2
+	CLASS 3 AnonymousClass3
+	CLASS 4 AnonymousClass4
+	CLASS 5 AnonymousClass5
+	CLASS 6 AnonymousClass6

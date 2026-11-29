@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/k/f com/corrodinggames/rts/gameFramework/pathfinding/DynamicUnitPath
+	FIELD a positionProvider Lcom/corrodinggames/rts/gameFramework/k/c;
+	FIELD b flowField Lcom/corrodinggames/rts/gameFramework/k/g;

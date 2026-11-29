@@ -1,0 +1,7 @@
+CLASS com/corrodinggames/rts/gameFramework/ah com/corrodinggames/rts/gameFramework/ControllerBinding
+	FIELD e controllerId I
+	FIELD f axisId I
+	FIELD g invertAxis Z
+	FIELD h buttonId I
+	FIELD i lastAxisValue F
+	FIELD j hasBeenActivated Z

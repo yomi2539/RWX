@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/m/i com/corrodinggames/rts/gameFramework/graphics/TeamColorShader
+	FIELD a lastAppliedColor I
+	FIELD b isEnabled Z

@@ -1,0 +1,18 @@
+CLASS com/corrodinggames/rts/game/a/o com/corrodinggames/rts/game/ai/AIStrategyNode
+	FIELD Q strategyId I
+	FIELD R aiController Lcom/corrodinggames/rts/game/a/a;
+	FIELD S posX F
+	FIELD T posY F
+	FIELD U radius F
+	FIELD V isDestroyed Z
+	FIELD W tempPointList Ljava/util/ArrayList;
+	METHOD a getDistanceSqToZone (Lcom/corrodinggames/rts/game/a/i;)F
+	METHOD a isUnitInRange (Lcom/corrodinggames/rts/game/units/am;F)Z
+	METHOD a readFromInputStream (Lcom/corrodinggames/rts/gameFramework/j/k;)V
+	METHOD b isUnitInside (Lcom/corrodinggames/rts/game/units/am;)Z
+	METHOD c getDistanceSqToUnit (Lcom/corrodinggames/rts/game/units/am;)F
+	METHOD c isPointInside (FF)Z
+	METHOD d getDistanceSqToPoint (FF)F
+	METHOD e findBuildLocation (Lcom/corrodinggames/rts/game/units/as;)Landroid/graphics/PointF;
+	METHOD p destroy ()V
+	METHOD w getRandomPointInside ()Landroid/graphics/PointF;

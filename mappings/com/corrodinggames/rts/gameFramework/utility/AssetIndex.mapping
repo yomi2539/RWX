@@ -1,0 +1,9 @@
+CLASS com/corrodinggames/rts/gameFramework/utility/i com/corrodinggames/rts/gameFramework/utility/AssetIndex
+	FIELD b firstLoad Z
+	FIELD c assetList Ljava/util/ArrayList;
+	METHOD a exists (Ljava/lang/String;)Z
+	METHOD a findIndexFiles (Landroid/content/res/AssetManager;Ljava/lang/String;I)Ljava/util/ArrayList;
+	METHOD a loadIndex ()V
+	METHOD b buildIndex ()V
+	METHOD b listDir (Ljava/lang/String;)[Ljava/lang/String;
+	METHOD c getAssetList ()Ljava/util/ArrayList;

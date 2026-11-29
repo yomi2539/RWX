@@ -1,0 +1,5 @@
+CLASS com/corrodinggames/rts/gameFramework/utility/o com/corrodinggames/rts/gameFramework/utility/TransactionalArrayList
+	FIELD a pendingOperations Lcom/corrodinggames/rts/gameFramework/utility/m;
+	FIELD b completedOperations Lcom/corrodinggames/rts/gameFramework/utility/m;
+	FIELD c size I
+	FIELD d elements [Ljava/lang/Object;

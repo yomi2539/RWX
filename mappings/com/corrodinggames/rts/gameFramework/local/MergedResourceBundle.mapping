@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/h/b com/corrodinggames/rts/gameFramework/local/MergedResourceBundle
+	FIELD a primary Ljava/util/ResourceBundle;
+	FIELD b secondary Ljava/util/ResourceBundle;

@@ -1,0 +1,16 @@
+CLASS com/corrodinggames/rts/gameFramework/utility/SlickToAndroidKeycodes
+	FIELD a slickToAndroid Ljava/util/HashMap;
+	FIELD b gdxToAndroidMap Ljava/util/HashMap;
+	FIELD c gdxToSlickMap Ljava/util/HashMap;
+	FIELD d slickNameMap Ljava/util/HashMap;
+	FIELD e androidNameMap Ljava/util/HashMap;
+	FIELD f gdxNameMap Ljava/util/HashMap;
+	FIELD g androidKeyCodeToNameMap Ljava/util/HashMap;
+	METHOD a buildKeyCodeConversionMap (Ljava/lang/String;Ljava/util/HashMap;Ljava/util/HashMap;)Ljava/util/HashMap;
+	METHOD a createKeyNameMap (Ljava/lang/Class;)Ljava/util/HashMap;
+	METHOD a getAndroidKeyCode (Ljava/lang/String;)I
+	METHOD a initializeKeyCodeMaps ()V
+	METHOD b convertSlickToAndroidKeyCode (I)I
+	METHOD b initializeGdxToAndroidMap ()V
+	METHOD c convertSlickToGdxKeyCode (I)Ljava/lang/Integer;
+	METHOD c initializeGdxToSlickMap ()V

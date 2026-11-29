@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/game/units/l com/corrodinggames/rts/game/units/ChangeTypeFilterAction
+	FIELD a isPrevious Z
+	FIELD b isInfoOnly Z

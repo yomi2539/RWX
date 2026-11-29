@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/k/i com/corrodinggames/rts/gameFramework/pathfinding/PathCostMap
+	FIELD b width I
+	FIELD c height I

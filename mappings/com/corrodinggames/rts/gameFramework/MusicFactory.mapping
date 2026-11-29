@@ -1,0 +1,8 @@
+CLASS com/corrodinggames/rts/gameFramework/aq com/corrodinggames/rts/gameFramework/MusicFactory
+	FIELD e musicManager Lcom/corrodinggames/rts/gameFramework/am;
+	METHOD a poll (I)V
+	METHOD a update (F)V
+	METHOD b release ()V
+	METHOD c requiresSequentialFade ()Z
+	METHOD d isThreaded ()Z
+	METHOD e getUpdateThreadWaitTimeoutMillis ()I

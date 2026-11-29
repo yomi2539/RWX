@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/gameFramework/ad com/corrodinggames/rts/gameFramework/KeyBinding
+	FIELD a name Ljava/lang/String;
+	FIELD b isDefault Z
+	FIELD c bindings Ljava/util/ArrayList;

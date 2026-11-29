@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/game/units/b/d com/corrodinggames/rts/game/units/air/Dropship
+	FIELD o transportedUnits Lcom/corrodinggames/rts/gameFramework/utility/m;
+	CLASS 1 AnonymousClass1
+	CLASS 2 AnonymousClass2

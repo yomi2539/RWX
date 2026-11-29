@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/gameFramework/utility/t com/corrodinggames/rts/gameFramework/utility/GameObjectArrayListIterator
+	FIELD b remaining I
+	FIELD c lastRetrieved I
+	FIELD d expectedModCount I

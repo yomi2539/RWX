@@ -1,0 +1,19 @@
+CLASS com/corrodinggames/rts/game/units/h com/corrodinggames/rts/game/units/EditorOrBuilder
+	FIELD a controlPoints [Landroid/graphics/PointF;
+	FIELD b targetPoints [Landroid/graphics/PointF;
+	FIELD c freezeAllAIs Z
+	FIELD d targetPointPaints Landroid/graphics/Paint;
+	FIELD e editorSelectionPaint Landroid/graphics/Paint;
+	FIELD f editorSearchPaint Landroid/graphics/Paint;
+	FIELD g editorSelectionTexture2 Lcom/corrodinggames/rts/gameFramework/m/e;
+	FIELD h reloadUnitsAction Lcom/corrodinggames/rts/game/units/a/s;
+	FIELD i reloadOnlyActiveUnitsAction Lcom/corrodinggames/rts/game/units/a/s;
+	FIELD j unitCloneAction Lcom/corrodinggames/rts/game/units/a/s;
+	FIELD k removeUnitsAction Lcom/corrodinggames/rts/game/units/a/s;
+	FIELD l killUnitsAction Lcom/corrodinggames/rts/game/units/a/s;
+	FIELD m finishQueueAction Lcom/corrodinggames/rts/game/units/a/s;
+	FIELD n nukeAtAction Lcom/corrodinggames/rts/game/units/a/s;
+	FIELD o freezeAIAction Lcom/corrodinggames/rts/game/units/a/s;
+	FIELD p changeAllianceAction Lcom/corrodinggames/rts/game/units/a/s;
+	FIELD q startRecordingAction Lcom/corrodinggames/rts/game/units/a/s;
+	FIELD r lastSavedReplayPath Ljava/lang/String;

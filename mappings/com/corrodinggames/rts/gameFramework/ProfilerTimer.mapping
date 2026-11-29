@@ -1,0 +1,7 @@
+CLASS com/corrodinggames/rts/gameFramework/bt com/corrodinggames/rts/gameFramework/ProfilerTimer
+	FIELD a enabled Z
+	FIELD b count I
+	FIELD c totalTimeMs D
+	FIELD d peakTimeMs D
+	FIELD e startTimeNs J
+	FIELD f name Ljava/lang/String;

@@ -1,0 +1,2 @@
+CLASS com/corrodinggames/rts/game/units/custom/y com/corrodinggames/rts/game/units/custom/CustomLimitedRange
+	FIELD a rangeValue F

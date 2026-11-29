@@ -1,0 +1,7 @@
+CLASS com/corrodinggames/rts/gameFramework/f/aa com/corrodinggames/rts/gameFramework/ui/TeamHistoryChart
+	FIELD a teamHistory Lcom/corrodinggames/rts/gameFramework/bn;
+	FIELD b teamName Ljava/lang/String;
+	FIELD c teamColor I
+	FIELD d linePaints [Lcom/corrodinggames/rts/gameFramework/m/ag;
+	FIELD e markerPaints [Lcom/corrodinggames/rts/gameFramework/m/ag;
+	METHOD a getPaintForAlpha (IZ)Lcom/corrodinggames/rts/gameFramework/m/ag;

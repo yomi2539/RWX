@@ -1,0 +1,2 @@
+CLASS com/corrodinggames/rts/gameFramework/g com/corrodinggames/rts/gameFramework/PlatformResolver
+	FIELD a currentPlatform Lcom/corrodinggames/rts/gameFramework/h;

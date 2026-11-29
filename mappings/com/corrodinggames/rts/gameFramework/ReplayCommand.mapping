@@ -1,0 +1,11 @@
+CLASS com/corrodinggames/rts/gameFramework/bd com/corrodinggames/rts/gameFramework/ReplayCommand
+	FIELD a tick I
+	FIELD b isChecksumCommand Z
+	FIELD c checksum Ljava/lang/Long;
+	FIELD d checksumData [B
+	FIELD e command Lcom/corrodinggames/rts/gameFramework/e;
+	FIELD f resyncData [B
+	FIELD g chatMessage Lcom/corrodinggames/rts/gameFramework/bc;
+	FIELD h resyncTick I
+	FIELD i resyncGameTimeMillis I
+	FIELD j resyncStepRate F

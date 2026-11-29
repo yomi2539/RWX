@@ -1,0 +1,26 @@
+CLASS com/corrodinggames/rts/game/a/n com/corrodinggames/rts/game/ai/TransporterGroup
+	FIELD a unusedFlag1 Z
+	FIELD b unusedInt1 I
+	FIELD c unusedInt2 I
+	FIELD d zone Lcom/corrodinggames/rts/game/a/i;
+	FIELD e unusedFloat1 F
+	FIELD f repositionTimer F
+	FIELD g pickupSearchTimer F
+	FIELD h updateTimer F
+	FIELD i requestTimer F
+	FIELD j commandTimer F
+	FIELD k retryTimer F
+	FIELD l capacity I
+	FIELD m unitGroup Lcom/corrodinggames/rts/game/a/h;
+	FIELD n transportUnit Lcom/corrodinggames/rts/game/units/y;
+	FIELD o deliveryTimer F
+	FIELD p isUnloading Z
+	FIELD q isWaitingForUnits Z
+	FIELD r waitPosX F
+	FIELD s waitPosY F
+	METHOD a findBaseZone (Z)Lcom/corrodinggames/rts/game/a/i;
+	METHOD a findGroupNeedingTransport (FZ)V
+	METHOD c recruitTransportUnits ()V
+	METHOD d hasAssignedGroup ()Z
+	METHOD e completeDelivery ()V
+	METHOD f selectNewPosition ()V

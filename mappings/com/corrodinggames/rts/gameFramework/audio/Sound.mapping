@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/a/i com/corrodinggames/rts/gameFramework/audio/Sound
+	FIELD d volume F
+	FIELD f isLooping Z

@@ -1,0 +1,7 @@
+CLASS com/corrodinggames/rts/gameFramework/f/q com/corrodinggames/rts/gameFramework/ui/MinimapPing
+	FIELD a isEnemy Z
+	FIELD b x I
+	FIELD c y I
+	FIELD d radius F
+	FIELD e fadeOutTimer F
+	FIELD f minimap Lcom/corrodinggames/rts/gameFramework/f/o;

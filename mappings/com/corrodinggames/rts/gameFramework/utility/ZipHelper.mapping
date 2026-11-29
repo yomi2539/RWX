@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/gameFramework/utility/ah com/corrodinggames/rts/gameFramework/utility/ZipHelper
+	FIELD b zipPath Ljava/lang/String;
+	FIELD c zipFile Ljava/util/zip/ZipFile;
+	FIELD d entries [Ljava/lang/String;

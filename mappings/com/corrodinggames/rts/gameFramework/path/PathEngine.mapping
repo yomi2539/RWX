@@ -1,0 +1,10 @@
+CLASS com/corrodinggames/rts/gameFramework/k/l com/corrodinggames/rts/gameFramework/path/PathEngine
+	FIELD A airCostMap Lcom/corrodinggames/rts/gameFramework/k/i;
+	FIELD q tileMap Lcom/corrodinggames/rts/game/b/b;
+	FIELD r mapSignature I
+	FIELD s widthTiles S
+	FIELD t heightTiles S
+	FIELD x noneCostMap Lcom/corrodinggames/rts/gameFramework/k/i;
+	FIELD y landCostMap Lcom/corrodinggames/rts/gameFramework/k/i;
+	FIELD z buildingCostMap Lcom/corrodinggames/rts/gameFramework/k/i;
+	METHOD a isTileBlockedForMovement (Lcom/corrodinggames/rts/game/units/ao;II)Z

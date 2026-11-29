@@ -1,0 +1,12 @@
+CLASS com/corrodinggames/rts/gameFramework/f/a/j com/corrodinggames/rts/gameFramework/ui/widgets/TextLabel
+	FIELD a text Ljava/lang/String;
+	FIELD b paint Landroid/graphics/Paint;
+	FIELD c style Lcom/corrodinggames/rts/gameFramework/f/a/h;
+	FIELD d lines Ljava/util/ArrayList; Ljava/lang/String;
+	METHOD a getTypeName ()Ljava/lang/String;
+	METHOD a setTextSize (F)V
+	METHOD a draw (FF)V
+	METHOD a setTextColor (I)V
+	METHOD a setText (Ljava/lang/String;)V
+	METHOD b layout ()V
+	METHOD c getTextBounds ()Landroid/graphics/Rect;

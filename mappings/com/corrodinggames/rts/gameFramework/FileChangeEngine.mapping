@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/j com/corrodinggames/rts/gameFramework/FileChangeEngine
+	FIELD a fileTimestamps Ljava/util/concurrent/ConcurrentHashMap;
+	FIELD b watchThread Lcom/corrodinggames/rts/gameFramework/k;

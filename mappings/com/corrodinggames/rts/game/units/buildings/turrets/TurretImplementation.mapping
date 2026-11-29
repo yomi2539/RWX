@@ -1,0 +1,15 @@
+CLASS com/corrodinggames/rts/game/units/d/a/c com/corrodinggames/rts/game/units/buildings/turrets/TurretImplementation
+	METHOD a copyFrom (Lcom/corrodinggames/rts/game/units/d/a/c;)V
+	METHOD a fireProjectile (Lcom/corrodinggames/rts/game/units/am;I)V
+	METHOD a getAttackDelay (I)F
+	METHOD a getAttackRange ()F
+	METHOD a isSameType (Ljava/lang/String;)Z
+	METHOD a update (F)V
+	METHOD b getAttackDamage (I)F
+	METHOD b getTechLevel ()I
+	METHOD c getTurretType (I)Landroid/graphics/PointF;
+	METHOD d getTurretTopTexture (I)Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD e getTurretRestingRotationSpeed (I)F
+	METHOD f getTurretTurnSpeed (I)F
+	METHOD g getTurretHeight (I)F
+	METHOD h getTurretOffset (I)F

@@ -1,0 +1,2 @@
+CLASS com/corrodinggames/rts/gameFramework/bj com/corrodinggames/rts/gameFramework/StatisticType
+	FIELD e statType Lcom/corrodinggames/rts/gameFramework/g/f;

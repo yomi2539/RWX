@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/r com/corrodinggames/rts/gameFramework/QueuedKeyStateEvent
+	FIELD c keyCode I
+	FIELD d isPressed Z

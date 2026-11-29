@@ -1,0 +1,2 @@
+CLASS com/corrodinggames/rts/gameFramework/aw com/corrodinggames/rts/gameFramework/NullMusic
+	FIELD a factory Lcom/corrodinggames/rts/gameFramework/av;

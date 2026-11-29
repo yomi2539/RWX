@@ -1,0 +1,15 @@
+CLASS com/corrodinggames/rts/gameFramework/f/ap com/corrodinggames/rts/gameFramework/ui/WarLogDisplay
+	FIELD a gameEngine Lcom/corrodinggames/rts/gameFramework/l;
+	FIELD b paint Landroid/graphics/Paint;
+	FIELD c entries Ljava/util/ArrayList;
+	METHOD a addEntry (Lcom/corrodinggames/rts/gameFramework/f/au;)V
+	METHOD a drawWarLog (F)V
+	METHOD a logMessage (Ljava/lang/String;)V
+	METHOD a logMessage (Ljava/lang/String;I)V
+	METHOD a logUnitCreated (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD a setupPaint ()V
+	METHOD b clearEntries ()V
+	METHOD b logUnitUpgraded (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD c logUnitDamaged (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD c removeExpiredEntries ()V
+	METHOD d jumpToNextUnshownEntry ()V

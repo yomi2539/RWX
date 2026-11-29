@@ -1,0 +1,8 @@
+CLASS com/corrodinggames/rts/game/units/g com/corrodinggames/rts/game/units/UnitSpawner
+	FIELD a stressTestMode Z
+	FIELD b spawnPoints [Landroid/graphics/PointF;
+	FIELD c spawnDirections [Landroid/graphics/PointF;
+	FIELD g updateCount I
+	FIELD h totalElapsedTime F
+	FIELD i spawnTimer F
+	FIELD j spawnedCount I

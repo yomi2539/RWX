@@ -1,0 +1,9 @@
+CLASS com/corrodinggames/rts/gameFramework/f/a/f com/corrodinggames/rts/gameFramework/ui/widgets/MenuDialog
+	FIELD a layoutContainer Lcom/corrodinggames/rts/gameFramework/f/a/g;
+	METHOD a createButton (Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/f/a/b;
+	METHOD a addButton (Ljava/lang/String;Lcom/corrodinggames/rts/gameFramework/f/a/k;)Lcom/corrodinggames/rts/gameFramework/f/a/b;
+	METHOD a create (Ljava/lang/String;Z)Lcom/corrodinggames/rts/gameFramework/f/a/f;
+	METHOD b layout ()V
+	METHOD b addButton (Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/f/a/b;
+	METHOD u_ layoutIfNeeded ()V
+	CLASS 1 AnonymousClass1

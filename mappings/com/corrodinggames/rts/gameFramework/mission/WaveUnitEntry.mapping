@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/n/j com/corrodinggames/rts/gameFramework/mission/WaveUnitEntry
+	FIELD a unitType Lcom/corrodinggames/rts/game/units/as;
+	FIELD b count I

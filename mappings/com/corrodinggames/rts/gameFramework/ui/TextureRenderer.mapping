@@ -1,0 +1,6 @@
+CLASS com/corrodinggames/rts/gameFramework/f/ah com/corrodinggames/rts/gameFramework/ui/TextureRenderer
+	FIELD a texture Lcom/corrodinggames/rts/gameFramework/m/e;
+	FIELD b scale F
+	FIELD c width I
+	FIELD d height I
+	METHOD a measureWidth (Landroid/graphics/Paint;)I

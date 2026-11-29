@@ -1,0 +1,8 @@
+CLASS com/corrodinggames/rts/gameFramework/n/g com/corrodinggames/rts/gameFramework/mission/MissionWave
+	FIELD a waveGroups Ljava/util/ArrayList;
+	FIELD b lockSpawn Z
+	FIELD c unlockSpawn Z
+	FIELD d timeSeconds F
+	FIELD f messageText Ljava/lang/String;
+	FIELD g noTimer Z
+	FIELD h hasMessage Z

@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/utility/w com/corrodinggames/rts/gameFramework/utility/ByteArrayBuilder
+	FIELD a buffer [B
+	FIELD b size I

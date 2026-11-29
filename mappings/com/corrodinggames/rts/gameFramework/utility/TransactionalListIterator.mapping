@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/gameFramework/utility/p com/corrodinggames/rts/gameFramework/utility/TransactionalListIterator
+	FIELD b remaining I
+	FIELD c lastRetrieved I
+	FIELD d expectedModCount I

@@ -1,0 +1,9 @@
+CLASS com/corrodinggames/rts/gameFramework/utility/ae com/corrodinggames/rts/gameFramework/utility/FileLoaderFactory
+	FIELD a zipFileLoaderLock Ljava/lang/Object;
+	FIELD b modFileLoader Lcom/corrodinggames/rts/gameFramework/utility/ag;
+	FIELD c zipFileLoader Lcom/corrodinggames/rts/gameFramework/utility/af;
+	METHOD a getFileLoaderForPath (Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/utility/af;
+	METHOD a isZipFSEnabled ()Z
+	METHOD b closeAll ()V
+	METHOD b getZipFileLoaderForPath (Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/utility/af;
+	METHOD c closeModFile (Ljava/lang/String;)V

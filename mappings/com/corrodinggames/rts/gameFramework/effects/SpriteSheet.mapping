@@ -1,0 +1,16 @@
+CLASS com/corrodinggames/rts/gameFramework/d/g com/corrodinggames/rts/gameFramework/effects/SpriteSheet
+	FIELD a name Ljava/lang/String;
+	FIELD b frameWidth I
+	FIELD c frameHeight I
+	FIELD d offsetX I
+	FIELD e offsetY I
+	FIELD f stepX I
+	FIELD g stepY I
+	FIELD h framesPerRow I
+	FIELD i texture Lcom/corrodinggames/rts/gameFramework/m/e;
+	FIELD j shadowTexture Lcom/corrodinggames/rts/gameFramework/m/e;
+	FIELD k singleFrame Z
+	FIELD l tempRect Landroid/graphics/Rect;
+	FIELD m tempRectF Landroid/graphics/RectF;
+	METHOD a createOutline ()V
+	METHOD a drawSprite (IFFLandroid/graphics/Paint;)V

@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/game/units/e com/corrodinggames/rts/game/units/CrystalResource
+	FIELD a texture Lcom/corrodinggames/rts/gameFramework/m/e;
+	FIELD b animationTimer F

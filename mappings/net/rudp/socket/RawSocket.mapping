@@ -1,0 +1,2 @@
+CLASS a/a/a net/rudp/socket/RawSocket
+	METHOD a onBytesReceived ([BI)V

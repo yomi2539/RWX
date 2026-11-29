@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/utility/r com/corrodinggames/rts/gameFramework/utility/ListOperationEntry
+	FIELD a operation Lcom/corrodinggames/rts/gameFramework/utility/q;
+	FIELD b value Ljava/lang/Object;

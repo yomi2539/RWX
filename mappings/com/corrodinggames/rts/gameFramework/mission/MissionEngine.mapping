@@ -1,0 +1,15 @@
+CLASS com/corrodinggames/rts/gameFramework/n/f com/corrodinggames/rts/gameFramework/mission/MissionEngine
+	FIELD b lastSaveTime I
+	FIELD c lastAutosaveTime I
+	FIELD d team3 Lcom/corrodinggames/rts/game/n;
+	FIELD e waveSpawnMode Lcom/corrodinggames/rts/gameFramework/n/l;
+	FIELD h introText Lcom/corrodinggames/rts/game/units/custom/bb;
+	FIELD i hasMapText Z
+	FIELD j showIntro Z
+	FIELD k isSurvival Z
+	FIELD l survivalWavesClassic Z
+	FIELD m isDefeatWave Z
+	FIELD n isSkirmish Z
+	FIELD o shareFogWithAllies Z
+	FIELD p isTutorial Z
+	FIELD q hasCameraStartMarker Z

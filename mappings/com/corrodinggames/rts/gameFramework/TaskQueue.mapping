@@ -1,0 +1,2 @@
+CLASS com/corrodinggames/rts/gameFramework/q com/corrodinggames/rts/gameFramework/TaskQueue
+	FIELD a tasks Lcom/corrodinggames/rts/gameFramework/utility/m;

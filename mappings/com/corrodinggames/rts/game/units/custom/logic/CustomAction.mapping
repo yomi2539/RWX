@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/game/units/custom/a/g com/corrodinggames/rts/game/units/custom/logic/CustomAction
+	FIELD a actionDef Lcom/corrodinggames/rts/game/units/custom/a/d;
+	FIELD b unitTypeReference Lcom/corrodinggames/rts/game/units/custom/v;
+	FIELD c actionTypeForUnit Lcom/corrodinggames/rts/game/units/custom/a/e;

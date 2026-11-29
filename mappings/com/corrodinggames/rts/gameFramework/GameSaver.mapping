@@ -1,0 +1,18 @@
+CLASS com/corrodinggames/rts/gameFramework/y com/corrodinggames/rts/gameFramework/GameSaver
+	FIELD a debugPlainTextSave Z
+	FIELD b isProfilingEnabled Z
+	FIELD c firstTick I
+	FIELD d lastAutosaveTick I
+	METHOD a canAutosave ()Z
+	METHOD a getSaveFile (Ljava/lang/String;Ljava/lang/String;Z)Ljava/io/File;
+	METHOD a getSaveFilePath (Ljava/lang/String;Z)Ljava/io/File;
+	METHOD a normalizeDemoMapPath (Ljava/lang/String;)Ljava/lang/String;
+	METHOD a readSaveFromStream (Lcom/corrodinggames/rts/gameFramework/j/k;ZZZ)Z
+	METHOD a resetAutosaveTimers (Z)V
+	METHOD a writeSaveFileToStream (Ljava/lang/String;Lcom/corrodinggames/rts/gameFramework/j/as;)V
+	METHOD a writeSaveToStream (Lcom/corrodinggames/rts/gameFramework/j/as;)V
+	METHOD b deleteSaveGame (Ljava/lang/String;)Z
+	METHOD b saveGame (Ljava/lang/String;Z)V
+	METHOD b updateAutosaveTimer ()V
+	METHOD c loadSaveFile (Ljava/lang/String;Z)Z
+	METHOD c performAutosave ()V

@@ -1,0 +1,9 @@
+CLASS com/corrodinggames/rts/game/units/al com/corrodinggames/rts/game/units/Tree
+	FIELD c texture Lcom/corrodinggames/rts/gameFramework/m/e;
+	FIELD d treeType I
+	FIELD e subType I
+	FIELD f frameIndex I
+	FIELD j textureOffsetX I
+	FIELD k textureOffsetY I
+	FIELD l scale F
+	FIELD m hasSubType Z

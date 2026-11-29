@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/game/units/a/d com/corrodinggames/rts/game/units/actions/AttackModeAction
+	FIELD a selectionChangeCounter I
+	FIELD b attackMode Lcom/corrodinggames/rts/game/units/a;

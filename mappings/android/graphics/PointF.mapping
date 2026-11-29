@@ -1,0 +1,3 @@
+CLASS android/graphics/PointF
+	FIELD a x F
+	FIELD b y F

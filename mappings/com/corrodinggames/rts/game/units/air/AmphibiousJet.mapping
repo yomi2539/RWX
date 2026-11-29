@@ -1,0 +1,8 @@
+CLASS com/corrodinggames/rts/game/units/b/c com/corrodinggames/rts/game/units/air/AmphibiousJet
+	FIELD q bobPhase F
+	FIELD r hasWaterEffect Z
+	FIELD s isSubmerged Z
+	FIELD v waterPaint Landroid/graphics/Paint;
+	FIELD w tempPoint Landroid/graphics/PointF;
+	CLASS 1 AnonymousClass1
+	CLASS 2 AnonymousClass2

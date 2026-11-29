@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/game/r com/corrodinggames/rts/game/UnitTypeCount
+	FIELD a unitType Lcom/corrodinggames/rts/game/units/as;
+	FIELD b count I

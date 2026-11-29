@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/gameFramework/utility/v com/corrodinggames/rts/gameFramework/utility/UnitListIterator
+	FIELD b remaining I
+	FIELD c lastRetrieved I
+	FIELD d expectedModCount I

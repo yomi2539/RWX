@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/game/h com/corrodinggames/rts/game/UnitFilter
+	FIELD a requiredTags Lcom/corrodinggames/rts/game/units/custom/h;
+	FIELD b excludedTags Lcom/corrodinggames/rts/game/units/custom/h;
+	FIELD g spawnList Lcom/corrodinggames/rts/game/units/custom/z;

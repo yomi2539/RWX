@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/game/units/s com/corrodinggames/rts/game/units/TileCoordinate
+	FIELD a x I
+	FIELD b y I

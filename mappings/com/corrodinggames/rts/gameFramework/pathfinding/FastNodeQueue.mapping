@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/gameFramework/k/d com/corrodinggames/rts/gameFramework/pathfinding/FastNodeQueue
+	FIELD o buckets [Lcom/corrodinggames/rts/gameFramework/k/n;
+	FIELD s minScore I
+	FIELD t activeBuckets I

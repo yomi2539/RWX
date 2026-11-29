@@ -1,0 +1,15 @@
+CLASS com/corrodinggames/rts/gameFramework/n/a com/corrodinggames/rts/gameFramework/mission/MapTrigger
+	FIELD a name Ljava/lang/String;
+	FIELD b rawId Ljava/lang/String;
+	FIELD c uniqueId Ljava/lang/String;
+	FIELD g triggerType Lcom/corrodinggames/rts/gameFramework/n/e;
+	FIELD h allToActivate Z
+	FIELD j isActive Z
+	FIELD k activationTime I
+	FIELD m hasCompleted Z
+	FIELD p repeatDelay I
+	FIELD t mapObject Lcom/corrodinggames/rts/game/b/a;
+	FIELD w textOffsetX F
+	FIELD x textOffsetY F
+	FIELD y team Lcom/corrodinggames/rts/game/n;
+	FIELD z text Lcom/corrodinggames/rts/game/units/custom/bb;

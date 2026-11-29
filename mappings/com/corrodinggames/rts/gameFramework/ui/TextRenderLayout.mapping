@@ -1,0 +1,6 @@
+CLASS com/corrodinggames/rts/gameFramework/f/aj com/corrodinggames/rts/gameFramework/ui/TextRenderLayout
+	FIELD a lines Lcom/corrodinggames/rts/gameFramework/utility/m;
+	FIELD b rect Landroid/graphics/Rect;
+	FIELD c defaultPaint Landroid/graphics/Paint;
+	FIELD d highlightPaint Landroid/graphics/Paint;
+	METHOD a draw (FF)V

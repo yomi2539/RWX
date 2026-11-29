@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/game/units/a/g com/corrodinggames/rts/game/units/actions/WrapperUnitAction
+	FIELD a wrappedAction Lcom/corrodinggames/rts/game/units/a/s;
+	FIELD b unit Lcom/corrodinggames/rts/game/units/y;
+	FIELD c actionFilter Lcom/corrodinggames/rts/game/units/a/b;

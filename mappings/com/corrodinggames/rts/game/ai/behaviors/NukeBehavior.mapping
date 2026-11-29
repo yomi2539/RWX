@@ -1,0 +1,9 @@
+CLASS com/corrodinggames/rts/game/a/a/d com/corrodinggames/rts/game/ai/behaviors/NukeBehavior
+	FIELD b isNukeBehavior Z
+	FIELD c nukeLauncherTag Lcom/corrodinggames/rts/game/units/custom/g;
+	METHOD a getBehaviorType ()Lcom/corrodinggames/rts/game/a/a/b;
+	METHOD a isNukeLauncher (Lcom/corrodinggames/rts/game/units/y;)Z
+	METHOD b updateCore (FLcom/corrodinggames/rts/game/a/a;)V
+	METHOD d getNukeTargetPosition (Lcom/corrodinggames/rts/game/a/a;Lcom/corrodinggames/rts/game/units/y;)Landroid/graphics/PointF;
+	METHOD e tryLaunchNuke (Lcom/corrodinggames/rts/game/a/a;Lcom/corrodinggames/rts/game/units/y;)V
+	METHOD f tryLaunchAmmo (Lcom/corrodinggames/rts/game/a/a;Lcom/corrodinggames/rts/game/units/y;)V

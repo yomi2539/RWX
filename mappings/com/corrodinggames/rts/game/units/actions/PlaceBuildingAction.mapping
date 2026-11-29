@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/game/units/a/v com/corrodinggames/rts/game/units/actions/PlaceBuildingAction
+	FIELD a unitType Lcom/corrodinggames/rts/game/units/as;
+	FIELD b variant I

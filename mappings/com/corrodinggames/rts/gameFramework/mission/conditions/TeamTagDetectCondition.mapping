@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/n/a/b com/corrodinggames/rts/gameFramework/mission/conditions/TeamTagDetectCondition
+	FIELD a team Lcom/corrodinggames/rts/game/n;
+	FIELD b teamTag Lcom/corrodinggames/rts/game/units/custom/g;

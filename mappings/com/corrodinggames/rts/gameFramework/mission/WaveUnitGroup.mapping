@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/n/i com/corrodinggames/rts/gameFramework/mission/WaveUnitGroup
+	FIELD a isBossWave Z
+	FIELD b entries Lcom/corrodinggames/rts/gameFramework/utility/m;

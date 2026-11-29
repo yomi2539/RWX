@@ -1,0 +1,6 @@
+CLASS com/corrodinggames/rts/gameFramework/j/aj com/corrodinggames/rts/gameFramework/network/BanEntry
+	FIELD a ipAddress Ljava/lang/String;
+	FIELD b expiryTimeMs J
+	FIELD c reason Ljava/lang/String;
+	METHOD a getReasonText ()Ljava/lang/String;
+	METHOD b getRemainingSeconds ()F

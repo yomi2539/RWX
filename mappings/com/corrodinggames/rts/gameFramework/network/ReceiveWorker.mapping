@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/gameFramework/j/d com/corrodinggames/rts/gameFramework/network/ReceiveWorker
+	FIELD a isRunning Ljava/lang/Boolean;
+	FIELD b networkConnection Lcom/corrodinggames/rts/gameFramework/j/c;
+	METHOD a readPacketsLoop ()V

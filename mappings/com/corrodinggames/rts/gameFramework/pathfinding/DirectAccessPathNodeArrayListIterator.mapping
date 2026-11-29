@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/gameFramework/k/b com/corrodinggames/rts/gameFramework/pathfinding/DirectAccessPathNodeArrayListIterator
+	FIELD b remaining I
+	FIELD c lastRetrieved I
+	FIELD d expectedModCount I

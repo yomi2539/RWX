@@ -1,0 +1,9 @@
+CLASS com/corrodinggames/rts/gameFramework/bb com/corrodinggames/rts/gameFramework/ReplayWriter
+	FIELD a running Z
+	FIELD b stopFrame I
+	FIELD c stopGameTime I
+	FIELD f lastCommandFrame I
+	FIELD g lastWrittenFrame I
+	FIELD h stopped Z
+	FIELD i commandQueue Ljava/util/concurrent/ConcurrentLinkedQueue;
+	FIELD j lastFlushTime J

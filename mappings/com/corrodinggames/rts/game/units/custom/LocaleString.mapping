@@ -1,0 +1,12 @@
+CLASS com/corrodinggames/rts/game/units/custom/bb com/corrodinggames/rts/game/units/custom/LocaleString
+	FIELD a EMPTY Lcom/corrodinggames/rts/game/units/custom/bb;
+	FIELD b localizedItems [Lcom/corrodinggames/rts/game/units/custom/bc;
+	FIELD c cachedText Ljava/lang/String;
+	FIELD d cachedReloadCount I
+	FIELD e text Ljava/lang/String;
+	METHOD <clinit> __clinit__ ()V
+	METHOD a fromRawText (Ljava/lang/String;)Lcom/corrodinggames/rts/game/units/custom/bb;
+	METHOD a isEmpty ()Z
+	METHOD a replaceAll (Ljava/lang/String;Ljava/lang/String;)V
+	METHOD b resolveText ()Ljava/lang/String;
+	METHOD b wrapLocaleKey (Ljava/lang/String;)Lcom/corrodinggames/rts/game/units/custom/bb;

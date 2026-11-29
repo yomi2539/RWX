@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/game/a/l com/corrodinggames/rts/game/ai/RallyGroup
+	FIELD a lifetime F
+	METHOD c addUnitNeedingTransport (Lcom/corrodinggames/rts/game/units/y;)V

@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/ax com/corrodinggames/rts/gameFramework/NullMusicTrack
+	FIELD a music Lcom/corrodinggames/rts/gameFramework/aw;
+	FIELD b factory Lcom/corrodinggames/rts/gameFramework/av;

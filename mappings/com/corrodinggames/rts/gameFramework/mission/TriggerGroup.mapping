@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/n/b com/corrodinggames/rts/gameFramework/mission/TriggerGroup
+	FIELD a triggers Lcom/corrodinggames/rts/gameFramework/utility/m;
+	FIELD b requireAll Z

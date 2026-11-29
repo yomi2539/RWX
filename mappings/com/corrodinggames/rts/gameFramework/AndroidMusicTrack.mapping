@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/ap com/corrodinggames/rts/gameFramework/AndroidMusicTrack
+	FIELD a music Landroid/media/MediaPlayer;
+	FIELD b factory Lcom/corrodinggames/rts/gameFramework/ao;

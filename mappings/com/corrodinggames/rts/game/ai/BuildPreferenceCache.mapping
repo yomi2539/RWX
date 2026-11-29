@@ -1,0 +1,10 @@
+CLASS com/corrodinggames/rts/game/a/c com/corrodinggames/rts/game/ai/BuildPreferenceCache
+	FIELD a unitCountWithQueueCache Ljava/util/HashMap;
+	FIELD b unitCountCache Ljava/util/HashMap;
+	FIELD c buildingUnitCountCache Ljava/util/HashMap;
+	METHOD a clearUnitCountCaches ()V
+	METHOD a getCachedCount (ZLcom/corrodinggames/rts/game/units/as;Z)Ljava/lang/Integer;
+	METHOD a invalidateBuiltUnit (Lcom/corrodinggames/rts/game/units/y;)V
+	METHOD a invalidateUnitType (Lcom/corrodinggames/rts/game/units/as;)V
+	METHOD a putCachedCount (ZLcom/corrodinggames/rts/game/units/as;ZLjava/lang/Integer;)V
+	METHOD b clearBuildingCaches ()V

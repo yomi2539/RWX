@@ -1,0 +1,8 @@
+CLASS com/corrodinggames/rts/gameFramework/f/k com/corrodinggames/rts/gameFramework/ui/Leaderboard
+	FIELD a gameUi Lcom/corrodinggames/rts/gameFramework/f/g;
+	FIELD b gameEngine Lcom/corrodinggames/rts/gameFramework/l;
+	FIELD c textPaint Landroid/graphics/Paint;
+	FIELD d titlePaint Landroid/graphics/Paint;
+	FIELD e backgroundRect Landroid/graphics/RectF;
+	METHOD a draw (FI)I
+	METHOD a initialize ()V

@@ -1,0 +1,5 @@
+CLASS com/corrodinggames/rts/gameFramework/utility/d com/corrodinggames/rts/gameFramework/utility/ANRWatchdog
+	FIELD c anrCallback Lcom/corrodinggames/rts/gameFramework/utility/e;
+	FIELD d interruptCallback Lcom/corrodinggames/rts/gameFramework/utility/f;
+	FIELD f intervalMs I
+	FIELD j tickCount I

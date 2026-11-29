@@ -1,0 +1,2 @@
+CLASS com/corrodinggames/rts/game/a/j com/corrodinggames/rts/game/ai/BaseZoneStage
+	METHOD a getOrdinal ()I

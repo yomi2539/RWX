@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/game/units/b/f com/corrodinggames/rts/game/units/air/Helicopter
+	FIELD o rotorSpeed F
+	FIELD p bobPhase F
+	FIELD q rotorPhase F

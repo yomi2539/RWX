@@ -1,0 +1,15 @@
+CLASS com/corrodinggames/rts/game/units/ai com/corrodinggames/rts/game/units/FireUnit
+	FIELD b texture Lcom/corrodinggames/rts/gameFramework/m/e;
+	FIELD c fireType I
+	FIELD d frameIndex I
+	FIELD e frameTimer F
+	FIELD g textureOffsetX I
+	FIELD h textureOffsetY I
+	FIELD k isInitialized Z
+	FIELD l growthRate F
+	FIELD m maxGrowth F
+	FIELD n spreadThreshold F
+	FIELD o growth F
+	FIELD q spreadTimer F
+	FIELD r isSpreading Z
+	FIELD u renderRect Landroid/graphics/Rect;

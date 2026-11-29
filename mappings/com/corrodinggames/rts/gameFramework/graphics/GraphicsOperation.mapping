@@ -1,0 +1,2 @@
+CLASS com/corrodinggames/rts/gameFramework/m/m com/corrodinggames/rts/gameFramework/graphics/GraphicsOperation
+	METHOD a draw (Lcom/corrodinggames/rts/gameFramework/graphics/GraphicsEngine;)V

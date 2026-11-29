@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/game/units/k com/corrodinggames/rts/game/units/TeamChangeAction
+	FIELD a isPrevious Z
+	FIELD b isInfoOnly Z

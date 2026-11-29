@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/gameFramework/f/ak com/corrodinggames/rts/gameFramework/ui/TextRenderLine
+	FIELD a elements Lcom/corrodinggames/rts/gameFramework/utility/m;
+	FIELD b widthPx I
+	METHOD a addRenderElement (Lcom/corrodinggames/rts/gameFramework/f/af;)V

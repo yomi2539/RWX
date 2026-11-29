@@ -1,0 +1,15 @@
+CLASS com/corrodinggames/rts/gameFramework/k/k com/corrodinggames/rts/gameFramework/pathfinding/Path
+	FIELD e pathId I
+	FIELD f nextPathId I
+	FIELD g creationTick I
+	FIELD h startTileX S
+	FIELD i startTileY S
+	FIELD l endTileX S
+	FIELD m endTileY S
+	FIELD o movementType Lcom/corrodinggames/rts/game/units/ao;
+	FIELD r isLowPriority Z
+	FIELD s allowedDelayMs F
+	FIELD t remainingTimeMs F
+	FIELD u isTimedOut Z
+	FIELD v isSolved Z
+	FIELD x pathPoints Ljava/util/LinkedList;

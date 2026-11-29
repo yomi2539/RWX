@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/game/units/e/c com/corrodinggames/rts/game/units/land/ExperimentalHoverTank
+	FIELD h bobPhase F
+	FIELD i chargedProjectile Lcom/corrodinggames/rts/game/f;
+	FIELD k paint Landroid/graphics/Paint;

@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/br com/corrodinggames/rts/gameFramework/PerformanceProfiler
+	FIELD a gameEngine Lcom/corrodinggames/rts/gameFramework/l;
+	FIELD c dataCapacity I

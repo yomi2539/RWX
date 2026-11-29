@@ -1,0 +1,2 @@
+CLASS com/corrodinggames/rts/game/units/f/a com/corrodinggames/rts/game/units/management/UnitStatisticsManager
+	FIELD e maxUnitRadius F

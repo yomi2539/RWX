@@ -1,0 +1,8 @@
+CLASS com/corrodinggames/rts/gameFramework/j/b com/corrodinggames/rts/gameFramework/network/ChatMessage
+	FIELD a teamColorIndex I
+	FIELD b senderName Ljava/lang/String;
+	FIELD c message Ljava/lang/String;
+	FIELD d connectionId I
+	FIELD e timestampNano J
+	METHOD a getPlainText ()Ljava/lang/String;
+	METHOD b getHtmlText ()Ljava/lang/String;

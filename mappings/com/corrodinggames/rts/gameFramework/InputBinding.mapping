@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/gameFramework/af com/corrodinggames/rts/gameFramework/InputBinding
+	FIELD b modifierFlags I
+	FIELD c isPressed Z
+	FIELD d isUserDefined Z

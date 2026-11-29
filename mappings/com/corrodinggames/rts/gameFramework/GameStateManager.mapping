@@ -1,0 +1,5 @@
+CLASS com/corrodinggames/rts/gameFramework/be com/corrodinggames/rts/gameFramework/GameStateManager
+	FIELD b saveFileName Ljava/lang/String;
+	FIELD c backupFileName Ljava/lang/String;
+	FIELD e instance Lcom/corrodinggames/rts/gameFramework/be;
+	FIELD f states Ljava/util/HashMap;

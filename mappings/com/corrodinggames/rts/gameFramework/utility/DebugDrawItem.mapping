@@ -1,0 +1,6 @@
+CLASS com/corrodinggames/rts/gameFramework/utility/aa com/corrodinggames/rts/gameFramework/utility/DebugDrawItem
+	FIELD a paint Landroid/graphics/Paint;
+	FIELD b rect Landroid/graphics/RectF;
+	FIELD c isExpired Z
+	FIELD e remainingTime F
+	FIELD f text Ljava/lang/String;

@@ -1,0 +1,15 @@
+CLASS com/corrodinggames/rts/gameFramework/e/g com/corrodinggames/rts/gameFramework/file/CacheManager
+	FIELD a DEBUG Z
+	METHOD a encodeChar (Ljava/lang/String;C)Ljava/lang/String;
+	METHOD a encodeFileName (Ljava/lang/String;)Ljava/lang/String;
+	METHOD a getCachePath (Ljava/lang/String;Ljava/lang/String;Z)Ljava/lang/String;
+	METHOD a getCharAsString (C)Ljava/lang/String;
+	METHOD a readFromCache (Ljava/lang/String;Ljava/lang/String;)Ljava/io/FileInputStream;
+	METHOD a saveToCache (Ljava/lang/String;Ljava/lang/String;Ljava/io/InputStream;)Z
+	METHOD a saveToCache (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z
+	METHOD b openAssetCachedInternal (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/e/h;
+	METHOD b readStringFromCache (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	METHOD c deleteFromCache (Ljava/lang/String;Ljava/lang/String;)V
+	METHOD d listDirCached (Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;
+	METHOD e openAssetCached (Ljava/lang/String;Ljava/lang/String;)Ljava/io/InputStream;
+	METHOD f existsInCache (Ljava/lang/String;Ljava/lang/String;)Z

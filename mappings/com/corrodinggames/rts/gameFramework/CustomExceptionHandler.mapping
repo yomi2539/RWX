@@ -1,0 +1,2 @@
+CLASS com/corrodinggames/rts/gameFramework/i com/corrodinggames/rts/gameFramework/CustomExceptionHandler
+	FIELD a defaultHandler Ljava/lang/Thread$UncaughtExceptionHandler;

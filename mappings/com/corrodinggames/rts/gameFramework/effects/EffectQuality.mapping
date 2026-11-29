@@ -1,0 +1,2 @@
+CLASS com/corrodinggames/rts/gameFramework/d/h com/corrodinggames/rts/gameFramework/effects/EffectQuality
+	METHOD a isLowerThan (Lcom/corrodinggames/rts/gameFramework/d/h;)Z

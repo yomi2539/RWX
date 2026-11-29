@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/game/units/m com/corrodinggames/rts/game/units/ChangeEditorTabAction
+	FIELD a isPrevious Z
+	FIELD b isInfoOnly Z

@@ -1,0 +1,2 @@
+CLASS com/corrodinggames/rts/gameFramework/o/a com/corrodinggames/rts/gameFramework/steam/DisabledSteamEngine
+	FIELD a instance Lcom/corrodinggames/rts/gameFramework/o/a;

@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/utility/ac com/corrodinggames/rts/gameFramework/utility/ConfigKeyValue
+	FIELD a key Ljava/lang/String;
+	FIELD b value Ljava/lang/String;

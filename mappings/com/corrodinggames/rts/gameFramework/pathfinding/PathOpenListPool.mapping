@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/k/m com/corrodinggames/rts/gameFramework/pathfinding/PathOpenListPool
+	FIELD d pool Lcom/corrodinggames/rts/gameFramework/k/a;
+	FIELD e queue Lcom/corrodinggames/rts/gameFramework/k/e;

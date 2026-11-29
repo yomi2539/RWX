@@ -1,0 +1,2 @@
+CLASS com/corrodinggames/rts/gameFramework/ao com/corrodinggames/rts/gameFramework/AndroidMusic
+	FIELD a factory Lcom/corrodinggames/rts/gameFramework/an;

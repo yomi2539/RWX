@@ -1,0 +1,13 @@
+CLASS com/corrodinggames/rts/gameFramework/g/a com/corrodinggames/rts/gameFramework/stats/TeamStats
+	FIELD a statType Lcom/corrodinggames/rts/gameFramework/g/f;
+	FIELD b statGroup Lcom/corrodinggames/rts/gameFramework/g/c;
+	FIELD c comparators Ljava/util/ArrayList;
+	METHOD a formatValue (Lcom/corrodinggames/rts/gameFramework/g/f;I)Ljava/lang/String;
+	METHOD a getFormattedValue (Lcom/corrodinggames/rts/gameFramework/g/d;)Ljava/lang/String;
+	METHOD a rebuild ()V
+	METHOD b update ()V
+	METHOD c nextSort ()V
+	METHOD d getComparators ()Ljava/util/ArrayList;
+	METHOD e getStatType ()Lcom/corrodinggames/rts/gameFramework/g/f;
+	METHOD f getStatGroup ()Lcom/corrodinggames/rts/gameFramework/g/c;
+	CLASS 1 AnonymousClass1

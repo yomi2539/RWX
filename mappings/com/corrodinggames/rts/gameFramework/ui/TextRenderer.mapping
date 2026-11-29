@@ -1,0 +1,5 @@
+CLASS com/corrodinggames/rts/gameFramework/f/ai com/corrodinggames/rts/gameFramework/ui/TextRenderer
+	FIELD d text Ljava/lang/String;
+	METHOD a measureWidth (Landroid/graphics/Paint;)I
+	METHOD b resolvePaint (Landroid/graphics/Paint;)Landroid/graphics/Paint;
+	METHOD b withText (Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/f/ai;

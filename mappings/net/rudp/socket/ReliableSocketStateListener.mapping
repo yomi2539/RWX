@@ -1,0 +1,2 @@
+CLASS a/a/f net/rudp/socket/ReliableSocketStateListener
+	FIELD a serverSocket La/a/b;

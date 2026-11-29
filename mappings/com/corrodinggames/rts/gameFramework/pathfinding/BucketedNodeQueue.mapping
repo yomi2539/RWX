@@ -1,0 +1,5 @@
+CLASS com/corrodinggames/rts/gameFramework/k/e com/corrodinggames/rts/gameFramework/pathfinding/BucketedNodeQueue
+	FIELD a isCleared Z
+	FIELD b currentBucketScore I
+	FIELD c currentBucket Lcom/corrodinggames/rts/gameFramework/k/a;
+	FIELD d overflowBucket Lcom/corrodinggames/rts/gameFramework/k/a;

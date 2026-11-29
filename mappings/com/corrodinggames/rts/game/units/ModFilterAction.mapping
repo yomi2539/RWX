@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/game/units/j com/corrodinggames/rts/game/units/ModFilterAction
+	FIELD a isPrevious Z
+	FIELD b isInfoOnly Z

@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/gameFramework/utility/g com/corrodinggames/rts/gameFramework/utility/CircularDeque
+	FIELD b elements [Ljava/lang/Object;
+	FIELD c head I
+	FIELD d tail I

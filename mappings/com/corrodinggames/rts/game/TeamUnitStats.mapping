@@ -1,0 +1,10 @@
+CLASS com/corrodinggames/rts/game/s com/corrodinggames/rts/game/TeamUnitStats
+	FIELD b unitCount I
+	FIELD c completedUnitCount I
+	FIELD d totalUnitCount I
+	FIELD e factoryQueueCount I
+	FIELD f incompleteUnitCount I
+	FIELD g creditIncomeRate I
+	FIELD m hasAdvancedUnit Z
+	FIELD n nonBuildingUnitValue I
+	FIELD o buildingUnitValue I

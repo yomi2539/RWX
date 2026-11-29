@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/m com/corrodinggames/rts/gameFramework/PaintSizeTracker
+	FIELD a textSize F
+	FIELD b paint Landroid/graphics/Paint;

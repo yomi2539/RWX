@@ -1,0 +1,17 @@
+CLASS com/corrodinggames/rts/gameFramework/n/a/c com/corrodinggames/rts/gameFramework/mission/conditions/UnitCountCondition
+	FIELD a maxCount Ljava/lang/Integer;
+	FIELD b minCount Ljava/lang/Integer;
+	FIELD c teamFilter Lcom/corrodinggames/rts/game/n;
+	FIELD d unitTypeFilter Lcom/corrodinggames/rts/game/units/as;
+	FIELD e requireBuilding Z
+	FIELD f requireIdle Z
+	FIELD g requireUpgradedBuilding Z
+	FIELD h requireAirUnit Z
+	FIELD i requireNoAttacking Z
+	FIELD j requireMobile Z
+	FIELD k requiredUpgradeLevel I
+	FIELD l requireCanAttack Z
+	FIELD m requireAntiAir Z
+	FIELD n requireNotTransporting Z
+	FIELD o requiredTag Lcom/corrodinggames/rts/game/units/custom/g;
+	FIELD p requireAlive Z

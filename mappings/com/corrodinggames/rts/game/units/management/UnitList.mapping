@@ -1,0 +1,2 @@
+CLASS com/corrodinggames/rts/game/units/f/b com/corrodinggames/rts/game/units/management/UnitList
+	FIELD b size I

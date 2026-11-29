@@ -1,0 +1,19 @@
+CLASS com/corrodinggames/rts/gameFramework/f/a/e com/corrodinggames/rts/gameFramework/ui/widgets/NinePatchStyle
+	FIELD a patchWidth I
+	FIELD b patchHeight I
+	FIELD c normalizedWidth F
+	FIELD d normalizedHeight F
+	FIELD e scalePatchToFit Z
+	FIELD f useScaledBlit Z
+	FIELD g patchScale F
+	FIELD h stretchCheckRect Landroid/graphics/Rect;
+	FIELD i halfSizeRect Landroid/graphics/Rect;
+	METHOD a copyFrom (Lcom/corrodinggames/rts/gameFramework/f/a/h;)V
+	METHOD a drawBackground (Lcom/corrodinggames/rts/gameFramework/m/y;Landroid/graphics/Rect;)V
+	METHOD a drawPatch (Lcom/corrodinggames/rts/gameFramework/m/y;Lcom/corrodinggames/rts/gameFramework/m/e;Landroid/graphics/Paint;Landroid/graphics/Rect;)V
+	METHOD a drawPatchRegion (Lcom/corrodinggames/rts/gameFramework/m/y;Lcom/corrodinggames/rts/gameFramework/m/e;Landroid/graphics/Paint;IIIIFFFF)V
+	METHOD a drawPatchRegion (Lcom/corrodinggames/rts/gameFramework/m/y;Lcom/corrodinggames/rts/gameFramework/m/e;Landroid/graphics/Paint;IIIIFFFFZ)V
+	METHOD a setBackgroundTexture (Lcom/corrodinggames/rts/gameFramework/m/e;)V
+	METHOD a setPatchSize (Lcom/corrodinggames/rts/gameFramework/m/e;II)V
+	METHOD b drawNinePatch (Lcom/corrodinggames/rts/gameFramework/m/y;Landroid/graphics/Rect;)V
+	METHOD c supportsPartialPatches ()Z

@@ -1,0 +1,13 @@
+CLASS com/corrodinggames/rts/gameFramework/utility/af com/corrodinggames/rts/gameFramework/utility/IFileLoader
+	METHOD a closeAll ()V
+	METHOD a exists (Ljava/lang/String;)Z
+	METHOD a getSize (Ljava/lang/String;Z)J
+	METHOD a rename (Ljava/lang/String;Ljava/lang/String;)Z
+	METHOD b listDir (Ljava/lang/String;)[Ljava/lang/String;
+	METHOD b openAssetInputStream (Ljava/lang/String;Z)Lcom/corrodinggames/rts/gameFramework/utility/j;
+	METHOD c delete (Ljava/lang/String;)Z
+	METHOD c openOutputStream (Ljava/lang/String;Z)Ljava/io/OutputStream;
+	METHOD d isDirectory (Ljava/lang/String;)Z
+	METHOD e createDirectory (Ljava/lang/String;)Z
+	METHOD f convertAbstractPathForDebug (Ljava/lang/String;)Ljava/lang/String;
+	METHOD g getLastModified (Ljava/lang/String;)J

@@ -1,0 +1,9 @@
+CLASS com/corrodinggames/rts/gameFramework/f/n com/corrodinggames/rts/gameFramework/ui/Message
+	FIELD a author Ljava/lang/String;
+	FIELD b text Ljava/lang/String;
+	FIELD c timestamp J
+	FIELD d formattedTimestamp Ljava/lang/String;
+	FIELD e delayPerCharMs I
+	FIELD f textColor I
+	METHOD a getTimeDifference ()I
+	METHOD b shouldDisplay ()Z

@@ -1,0 +1,2 @@
+CLASS com/corrodinggames/rts/gameFramework/t com/corrodinggames/rts/gameFramework/QueuedMouseWheelEvent
+	FIELD c delta I

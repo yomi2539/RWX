@@ -1,0 +1,19 @@
+CLASS a/a/a/i net/rudp/impl/CustomTimerTask
+	FIELD a started Z
+	FIELD b name Ljava/lang/String;
+	FIELD c task Ljava/lang/Runnable;
+	FIELD d delay J
+	FIELD e period J
+	FIELD f cancelled Z
+	FIELD g scheduled Z
+	FIELD h paused Z
+	FIELD i stopped Z
+	FIELD j lock Ljava/lang/Object;
+	METHOD a schedule (JJ)V
+	METHOD a scheduleAtFixedRate (J)V
+	METHOD a start ()V
+	METHOD b isScheduled ()Z
+	METHOD c isNotScheduled ()Z
+	METHOD d pause ()V
+	METHOD e cancel ()V
+	METHOD f stop ()V

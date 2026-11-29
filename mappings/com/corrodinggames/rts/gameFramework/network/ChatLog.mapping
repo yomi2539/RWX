@@ -1,0 +1,7 @@
+CLASS com/corrodinggames/rts/gameFramework/j/a com/corrodinggames/rts/gameFramework/network/ChatLog
+	FIELD a messages Ljava/util/concurrent/ConcurrentLinkedQueue;
+	METHOD a addMessage (ILjava/lang/String;Ljava/lang/String;Lcom/corrodinggames/rts/gameFramework/j/c;)V
+	METHOD a countMessagesFrom (Lcom/corrodinggames/rts/gameFramework/j/c;I)I
+	METHOD a escapeHtml (Ljava/lang/String;)Ljava/lang/String;
+	METHOD a formatMessagesAsHtml (Z)Ljava/lang/String;
+	METHOD a getAllMessagesText ()Ljava/lang/String;

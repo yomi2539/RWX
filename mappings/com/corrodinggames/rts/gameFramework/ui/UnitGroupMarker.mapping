@@ -1,0 +1,10 @@
+CLASS com/corrodinggames/rts/gameFramework/f/am com/corrodinggames/rts/gameFramework/ui/UnitGroupMarker
+	FIELD a units Ljava/util/ArrayList;
+	FIELD b radius F
+	FIELD c lastClickTime J
+	FIELD d posX F
+	FIELD e posY F
+	FIELD f drawScale F
+	FIELD g isHotkey Z
+	FIELD h isValid Z
+	FIELD i interfaceRenderer Lcom/corrodinggames/rts/gameFramework/f/a;

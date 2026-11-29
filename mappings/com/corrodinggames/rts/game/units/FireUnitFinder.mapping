@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/game/units/aj com/corrodinggames/rts/game/units/FireUnitFinder
+	FIELD a queryX F
+	FIELD b queryY F
+	FIELD c foundFireUnit Lcom/corrodinggames/rts/game/units/ai;

@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/gameFramework/k/n com/corrodinggames/rts/gameFramework/pathfinding/PathOpenListNode
+	FIELD a x S
+	FIELD b y S
+	FIELD c score I

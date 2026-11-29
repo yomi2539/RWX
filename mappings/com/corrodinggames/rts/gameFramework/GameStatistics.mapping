@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/bg com/corrodinggames/rts/gameFramework/GameStatistics
+	FIELD e isCollecting Z
+	METHOD d getActiveTeamStatistics ()Ljava/util/ArrayList;

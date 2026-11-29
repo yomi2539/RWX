@@ -1,0 +1,7 @@
+CLASS com/corrodinggames/rts/gameFramework/utility/l com/corrodinggames/rts/gameFramework/utility/BufferedReaderImpl
+	FIELD a in Ljava/io/Reader;
+	FIELD b buffer [C
+	FIELD c nextChar I
+	FIELD d nChars I
+	FIELD e markPos I
+	FIELD f readAheadLimit I

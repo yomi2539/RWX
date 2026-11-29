@@ -1,0 +1,2 @@
+CLASS com/corrodinggames/rts/gameFramework/f/at com/corrodinggames/rts/gameFramework/ui/UnitUpgradedLogEntry
+	METHOD a getDisplayText ()Ljava/lang/String;

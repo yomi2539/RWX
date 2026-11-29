@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/gameFramework/k/a com/corrodinggames/rts/gameFramework/pathfinding/DirectAccessPathNodeArrayList
+	FIELD b size I
+	FIELD c elements [Lcom/corrodinggames/rts/gameFramework/k/n;
+	CLASS 1 AnonymousClass1

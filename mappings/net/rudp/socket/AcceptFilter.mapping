@@ -1,0 +1,2 @@
+CLASS a/a/c net/rudp/socket/AcceptFilter
+	METHOD a shouldAcceptPeer (Ljava/net/SocketAddress;)Z

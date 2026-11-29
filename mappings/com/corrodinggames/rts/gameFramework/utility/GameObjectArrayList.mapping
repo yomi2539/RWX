@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/utility/s com/corrodinggames/rts/gameFramework/utility/GameObjectArrayList
+	FIELD b size I
+	FIELD d name Ljava/lang/String;

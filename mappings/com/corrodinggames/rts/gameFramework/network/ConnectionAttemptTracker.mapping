@@ -1,0 +1,5 @@
+CLASS com/corrodinggames/rts/gameFramework/j/ap com/corrodinggames/rts/gameFramework/network/ConnectionAttemptTracker
+	FIELD a address Ljava/net/InetAddress;
+	FIELD b attemptCount I
+	FIELD c dosWarningLogged Z
+	FIELD d dosExcessiveLogged Z

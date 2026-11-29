@@ -1,0 +1,9 @@
+CLASS com/corrodinggames/rts/gameFramework/bo com/corrodinggames/rts/gameFramework/StatisticsData
+	FIELD c killedUnits I
+	FIELD d killedBuildings I
+	FIELD e killedExperimental I
+	FIELD f lostUnits I
+	FIELD g lostBuildings I
+	FIELD h lostExperimental I
+	FIELD l teamHistory Lcom/corrodinggames/rts/gameFramework/bn;
+	FIELD m saveVersion B

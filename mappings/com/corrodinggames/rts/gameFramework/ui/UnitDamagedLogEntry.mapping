@@ -1,0 +1,5 @@
+CLASS com/corrodinggames/rts/gameFramework/f/as com/corrodinggames/rts/gameFramework/ui/UnitDamagedLogEntry
+	FIELD a isBaseDamaged Z
+	METHOD a canMergeWith (Lcom/corrodinggames/rts/gameFramework/f/au;)Z
+	METHOD a getDisplayText ()Ljava/lang/String;
+	METHOD b mergeWith (Lcom/corrodinggames/rts/gameFramework/f/au;)V

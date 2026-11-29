@@ -1,0 +1,5 @@
+CLASS com/corrodinggames/rts/gameFramework/m/af com/corrodinggames/rts/gameFramework/graphics/ShaderUniform
+	FIELD a name Ljava/lang/String;
+	FIELD c isDirty Z
+	FIELD e floatValues [F
+	FIELD f texture Lcom/corrodinggames/rts/gameFramework/m/e;

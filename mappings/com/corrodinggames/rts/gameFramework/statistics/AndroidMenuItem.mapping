@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/f/w com/corrodinggames/rts/gameFramework/statistics/AndroidMenuItem
+	FIELD a title Ljava/lang/CharSequence;
+	FIELD c id I

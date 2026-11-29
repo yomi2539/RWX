@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/f/a/n com/corrodinggames/rts/gameFramework/ui/widgets/PopupWindow
+	FIELD b style Lcom/corrodinggames/rts/gameFramework/f/a/h;
+	METHOD a draw (FF)V

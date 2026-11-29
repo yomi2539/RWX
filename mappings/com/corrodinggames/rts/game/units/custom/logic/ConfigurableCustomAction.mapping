@@ -1,0 +1,13 @@
+CLASS com/corrodinggames/rts/game/units/custom/a/c com/corrodinggames/rts/game/units/custom/logic/ConfigurableCustomAction
+	FIELD b enabledCondition Lcom/corrodinggames/rts/game/units/custom/logicBooleans/LogicBoolean;
+	FIELD c highlightCondition Lcom/corrodinggames/rts/game/units/custom/logicBooleans/LogicBoolean;
+	FIELD d highlightText Lcom/corrodinggames/rts/game/units/custom/aj;
+	FIELD e highlightColorCondition Lcom/corrodinggames/rts/game/units/custom/logicBooleans/LogicBoolean;
+	FIELD f highlightColor Lcom/corrodinggames/rts/game/units/custom/aj;
+	FIELD g iconCondition Lcom/corrodinggames/rts/game/units/custom/logicBooleans/LogicBoolean;
+	FIELD h icon Lcom/corrodinggames/rts/game/units/custom/aj;
+	FIELD i hideInBuildMenu Z
+	FIELD j guiBlinkingCondition Lcom/corrodinggames/rts/game/units/custom/logicBooleans/LogicBoolean;
+	FIELD k buildCost Lcom/corrodinggames/rts/game/units/custom/d/b;
+	FIELD l energyCost Lcom/corrodinggames/rts/game/units/custom/d/b;
+	FIELD m resourceCost Lcom/corrodinggames/rts/game/units/custom/d/b;

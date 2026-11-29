@@ -1,0 +1,9 @@
+CLASS com/corrodinggames/rts/gameFramework/utility/ag com/corrodinggames/rts/gameFramework/utility/RwmodFileLoader
+	FIELD a zipFileCache Ljava/util/HashMap;
+	METHOD d getOrOpenZipHelper (Ljava/lang/String;Z)Lcom/corrodinggames/rts/gameFramework/utility/ah;
+	METHOD e closeZipFile (Ljava/lang/String;Z)V
+	METHOD h logZipMessage (Ljava/lang/String;)V
+	METHOD i isRwmodPath (Ljava/lang/String;)Z
+	METHOD j getRwmodArchivePath (Ljava/lang/String;)Ljava/lang/String;
+	METHOD k closeModFile (Ljava/lang/String;)V
+	METHOD l getPathInZip (Ljava/lang/String;)Ljava/lang/String;

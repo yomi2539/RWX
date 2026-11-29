@@ -1,0 +1,7 @@
+CLASS com/corrodinggames/rts/game/units/ah com/corrodinggames/rts/game/units/MultiTurretPassiveTargetCallback
+	FIELD a callbackCount I
+	FIELD b bestDistanceSqByTurret [F
+	FIELD c isTurretSelectable [Z
+	FIELD d turretCount I
+	FIELD e requireEnemyCanAttackOwner Z
+	FIELD f isPrepared Z

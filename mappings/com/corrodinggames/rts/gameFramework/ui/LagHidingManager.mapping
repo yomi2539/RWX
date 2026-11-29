@@ -1,0 +1,11 @@
+CLASS com/corrodinggames/rts/gameFramework/f/an com/corrodinggames/rts/gameFramework/ui/LagHidingManager
+	FIELD a snapshots Lcom/corrodinggames/rts/gameFramework/utility/m;
+	FIELD b placeholderUnit Lcom/corrodinggames/rts/gameFramework/f/x;
+	METHOD a addResourcesToSnapshot (Lcom/corrodinggames/rts/game/units/am;Lcom/corrodinggames/rts/game/units/custom/d/b;)V
+	METHOD a clearSnapshots ()V
+	METHOD a getOrCreateSnapshot (Lcom/corrodinggames/rts/game/units/am;)Lcom/corrodinggames/rts/gameFramework/f/ao;
+	METHOD a getSnapshotByUnitId (J)Lcom/corrodinggames/rts/gameFramework/f/ao;
+	METHOD a onUnitActionStarted (Lcom/corrodinggames/rts/game/units/y;Lcom/corrodinggames/rts/game/units/a/s;)V
+	METHOD a readLogicBooleanWithSnapshot (Lcom/corrodinggames/rts/game/units/custom/logicBooleans/LogicBoolean;Lcom/corrodinggames/rts/game/units/y;)Z
+	METHOD b removeResourcesFromSnapshot (Lcom/corrodinggames/rts/game/units/am;Lcom/corrodinggames/rts/game/units/custom/d/b;)V
+	METHOD c canAffordWithSnapshots (Lcom/corrodinggames/rts/game/units/am;Lcom/corrodinggames/rts/game/units/custom/d/b;)Z

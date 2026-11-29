@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/n/k com/corrodinggames/rts/gameFramework/mission/WaveUnitSpawner
+	FIELD a unitType Lcom/corrodinggames/rts/game/units/as;
+	FIELD b difficultyMultiplier F

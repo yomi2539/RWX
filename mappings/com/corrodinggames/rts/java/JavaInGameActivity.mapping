@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/java/h com/corrodinggames/rts/java/JavaInGameActivity
+	METHOD e showSaveGameDialog (Ljava/lang/String;)V
+	METHOD f showExportMapDialog (Ljava/lang/String;)V

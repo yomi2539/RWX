@@ -1,0 +1,5 @@
+CLASS com/corrodinggames/rts/gameFramework/f/ag com/corrodinggames/rts/gameFramework/ui/ColoredTextRenderer
+	FIELD a paint Landroid/graphics/Paint;
+	FIELD b color I
+	METHOD a withText (Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/f/ag;
+	METHOD b resolvePaint (Landroid/graphics/Paint;)Landroid/graphics/Paint;

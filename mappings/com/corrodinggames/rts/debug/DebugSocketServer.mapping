@@ -1,0 +1,12 @@
+CLASS com/corrodinggames/rts/a/a com/corrodinggames/rts/debug/DebugSocketServer
+	FIELD a serverSocket Ljava/net/ServerSocket;
+	FIELD b running Z
+	FIELD c enabled Z
+	FIELD e scriptsToRun Ljava/util/ArrayList;
+	METHOD a addScriptToRun (Ljava/lang/String;)V
+	METHOD a isEnabled ()Z
+	METHOD a start (ILjava/lang/String;)V
+	METHOD b executeCommand (Ljava/lang/String;)Ljava/lang/String;
+	METHOD b runPendingScripts ()V
+	CLASS 1 AnonymousClass1
+	CLASS 2 AnonymousClass2

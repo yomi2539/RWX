@@ -1,0 +1,5 @@
+CLASS com/corrodinggames/rts/game/units/as com/corrodinggames/rts/game/units/UnitType
+	METHOD C isAvailableInDemo ()Z
+	METHOD e getUnitName ()Ljava/lang/String;
+	METHOD i getUnitTypeDescriptionShort ()Ljava/lang/String;
+	METHOD j isBuildingUnit ()Z

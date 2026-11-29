@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/c/a com/corrodinggames/rts/gameFramework/debug/DebugServer
+	FIELD e updateTimer F
+	FIELD h serverSocket Ljava/net/ServerSocket;

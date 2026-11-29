@@ -1,0 +1,6 @@
+CLASS com/corrodinggames/rts/gameFramework/f/ao com/corrodinggames/rts/gameFramework/ui/UnitSnapshot
+	FIELD a unitId J
+	FIELD b ammo I
+	FIELD c unitFlags I
+	FIELD d blockingFrame I
+	FIELD e resources Lcom/corrodinggames/rts/game/units/custom/e/f;

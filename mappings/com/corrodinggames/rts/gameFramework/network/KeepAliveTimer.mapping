@@ -1,0 +1,4 @@
+CLASS com/corrodinggames/rts/gameFramework/j/av com/corrodinggames/rts/gameFramework/network/KeepAliveTimer
+	FIELD a sendPingNext Z
+	FIELD b lastKeepAliveTime J
+	FIELD c networkEngine Lcom/corrodinggames/rts/gameFramework/j/ad;

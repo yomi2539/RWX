@@ -1,0 +1,11 @@
+CLASS com/corrodinggames/rts/gameFramework/f/au com/corrodinggames/rts/gameFramework/ui/WarLogEntry
+	FIELD c timestamp J
+	FIELD d durationMs J
+	FIELD e x F
+	FIELD f y F
+	FIELD g text Ljava/lang/String;
+	FIELD h hasBeenShown Z
+	FIELD i alwaysShow Z
+	METHOD a canMergeWith (Lcom/corrodinggames/rts/gameFramework/f/au;)Z
+	METHOD a getDisplayText ()Ljava/lang/String;
+	METHOD b mergeWith (Lcom/corrodinggames/rts/gameFramework/f/au;)V

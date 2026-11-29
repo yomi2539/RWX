@@ -1,0 +1,3 @@
+CLASS com/corrodinggames/rts/gameFramework/f/ac com/corrodinggames/rts/gameFramework/ui/StatsTab
+	FIELD f displayName Ljava/lang/String;
+	FIELD g statType Lcom/corrodinggames/rts/gameFramework/bj;

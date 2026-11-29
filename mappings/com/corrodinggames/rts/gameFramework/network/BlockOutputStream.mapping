@@ -1,0 +1,6 @@
+CLASS com/corrodinggames/rts/gameFramework/j/ax com/corrodinggames/rts/gameFramework/network/BlockOutputStream
+	FIELD a bufferedStream Ljava/io/BufferedOutputStream;
+	FIELD b blockName Ljava/lang/String;
+	FIELD c buffer Ljava/io/ByteArrayOutputStream;
+	FIELD d printStream Ljava/io/PrintStream;
+	FIELD e deferClose Z

@@ -1,0 +1,14 @@
+CLASS com/corrodinggames/rts/gameFramework/m/ae com/corrodinggames/rts/gameFramework/graphics/ShaderProgram
+	FIELD c name Ljava/lang/String;
+	FIELD e vertexSource Ljava/lang/String;
+	FIELD f fragmentSource Ljava/lang/String;
+	FIELD g vertexShaderId I
+	FIELD h fragmentShaderId I
+	FIELD i vertexPath Ljava/lang/String;
+	FIELD j fragmentPath Ljava/lang/String;
+	FIELD k vertexFileTimestamp J
+	FIELD l fragmentFileTimestamp J
+	FIELD o programStatus I
+	FIELD p uniforms [Lcom/corrodinggames/rts/gameFramework/m/af;
+	FIELD r errorCount I
+	FIELD s compileCount I
