@@ -11,6 +11,6 @@ final class AndroidMediaPlayerOnPreparedListener implements MediaPlayer.OnPrepar
 
     @Override
     public void onPrepared(MediaPlayer mediaPlayer) {
-        mediaPlayer.start();
+        musicTrack.factory.markSuspendedIfPaused(mediaPlayer);
     }
 }

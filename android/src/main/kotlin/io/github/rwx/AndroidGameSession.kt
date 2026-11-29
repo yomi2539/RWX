@@ -15,7 +15,9 @@ import androidx.lifecycle.LifecycleOwner
 import com.corrodinggames.rts.game.GameLogic
 import com.corrodinggames.rts.game.map.TileMap
 import com.corrodinggames.rts.gameFramework.GameEngine
+import com.corrodinggames.rts.gameFramework.MusicManager
 import io.github.rwx.app.launchOnIO
+import io.github.rwx.audio.AndroidMediaMusicFactory
 import io.github.rwx.geometry.Point
 import io.github.rwx.geometry.Viewport
 import io.github.rwx.input.MultiTouchPointerState
@@ -194,6 +196,7 @@ internal class AndroidGameSession(
         framePresenter?.pause()
         view.pause()
         view.clearTouchSnapshot()
+        suspendMusicPlayback()
     }
 
     fun onResume() {
@@ -201,6 +204,15 @@ internal class AndroidGameSession(
         resumeBackgroundFrameReady = false
         view.onResume()
         framePresenter?.takeIf { it.view.isVisible }?.resume()
+        resumeMusicPlayback()
+    }
+
+    private fun suspendMusicPlayback() {
+        (MusicManager.musicFactory as? AndroidMediaMusicFactory)?.suspendPlayback()
+    }
+
+    private fun resumeMusicPlayback() {
+        (MusicManager.musicFactory as? AndroidMediaMusicFactory)?.resumePlayback()
     }
 
     override fun submitPointer(screenX: Float, screenY: Float, isDown: Boolean, pointerId: Int) {
