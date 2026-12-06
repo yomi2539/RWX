@@ -310,6 +310,9 @@ public class ModManager {
         while (it.hasNext()) {
             ((ModInfo) it.next()).disabled = true;
         }
+        for (Mod mod : this.jvmMods) {
+            if (mod instanceof JvmMod) this.jvmModLoader.deactivateMod((JvmMod) mod);
+        }
     }
 
     /* JADX INFO: renamed from: h */
@@ -460,12 +463,6 @@ public class ModManager {
                 GameEngine.log("Modded Custom '" + builtinModsFolderName + "' directory not found");
             } else {
                 loadModsFromDir(builtinModsFolderName, false, true);
-            }
-            String builtinModsEnabledFolderName = CustomUnitConfigParser.getBuiltinModsEnabledFolderName();
-            if (!FileHelper.isDirectoryNonZip(builtinModsEnabledFolderName)) {
-                GameEngine.log("Modded Custom '" + builtinModsEnabledFolderName + "' directory not found");
-            } else {
-                loadModsFromDir(builtinModsEnabledFolderName, true, true);
             }
             loadJvmMods();
             for (ModInfo modInfo2 : this.mods) {
@@ -684,7 +681,6 @@ public class ModManager {
     public void loadJvmMods() {
         ArrayList<String> modDirs = new ArrayList<>();
         modDirs.add(CustomUnitConfigParser.getBuiltinModsFolderName());
-        modDirs.add(CustomUnitConfigParser.getBuiltinModsEnabledFolderName());
         modDirs.add(CustomUnitConfigParser.getDefaultUserModsFolder());
         ArrayList<String> jarSources = new ArrayList<>();
         for (String dirPath : modDirs) {
@@ -702,7 +698,7 @@ public class ModManager {
         Collections.sort(jarSources);
         StringBuilder signatureBuilder = new StringBuilder();
         for (String source : jarSources) {
-            File sourceFile = new File(source);
+            File sourceFile = new File(FileHelper.convertAbstractPath(source));
             signatureBuilder.append(source).append('|').append(sourceFile.lastModified()).append('|').append(sourceFile.length()).append(';');
         }
         String currentSignature = signatureBuilder.toString();
@@ -717,6 +713,7 @@ public class ModManager {
             return;
         }
         this.jvmModSourceSignature = currentSignature;
+        boolean restoreActiveMods = !this.jvmModLoader.getLoadedMods().isEmpty();
         try {
             this.jvmModLoader.close();
         } catch (Exception e) {
@@ -731,6 +728,7 @@ public class ModManager {
         File stagingDirectory = new File(LegacyAssetBridge.cacheDir(), "jvm-mod-staging");
         clearDirectory(stagingDirectory);
         ArrayList<File> candidateFiles = new ArrayList<>();
+        Set<File> builtinModFiles = new HashSet<>();
         for (String dirPath : modDirs) {
             String[] entries = FileHelper.listFiles(dirPath);
             if (entries == null) {
@@ -747,17 +745,22 @@ public class ModManager {
                 }
                 if (candidateFile != null) {
                     candidateFiles.add(candidateFile);
+                    if (!dirPath.equals(CustomUnitConfigParser.getDefaultUserModsFolder())) {
+                        builtinModFiles.add(candidateFile);
+                    }
                 }
             }
         }
         try {
-            this.jvmMods.addAll(this.jvmModLoader.discoverModFiles(candidateFiles));
+            this.jvmMods.addAll(this.jvmModLoader.discoverModFiles(candidateFiles, builtinModFiles));
         } catch (Exception e) {
             GameEngine.log("Failed to discover JVM mods: " + e.getMessage());
         }
         for (Mod mod : this.jvmMods) {
-            registerJvmModInfo(mod);
+            File source = ((ApiImpl) ((JvmMod) mod).getApi()).getSourceFile();
+            registerJvmModInfo(mod, builtinModFiles.contains(source));
         }
+        if (restoreActiveMods) activateEnabledJvmMods();
         GameEngine.log("Discovered " + this.jvmMods.size() + " JVM mods");
     }
 
@@ -803,7 +806,7 @@ public class ModManager {
         }
     }
 
-    private void registerJvmModInfo(Mod mod) {
+    private void registerJvmModInfo(Mod mod, boolean builtIn) {
         if (!(mod instanceof JvmMod)) {
             return;
         }
@@ -814,7 +817,7 @@ public class ModManager {
         ModInfo modInfo = getModByUuid(mod.getManifest().getId());
         if (modInfo == null) {
             modInfo = new ModInfo();
-            modInfo.disabled = true;
+            modInfo.disabled = builtIn;
             synchronized (this.listLock) {
                 ArrayList<ModInfo> updated = new ArrayList<>(this.mods);
                 updated.add(modInfo);
@@ -822,6 +825,7 @@ public class ModManager {
             }
         }
         ((ApiImpl) api).bindEngineModInfo(modInfo);
+        modInfo.isBuiltIn = builtIn;
         this.jvmModInfos.put(mod, modInfo);
         synchronized (this.listLock) {
             ArrayList<ModInfo> sorted = new ArrayList<>(this.mods);
@@ -836,6 +840,7 @@ public class ModManager {
         for (Mod mod : this.jvmMods) {
             ModInfo modInfo = this.jvmModInfos.get(mod);
             if (!(mod instanceof JvmMod) || modInfo == null || !modInfo.isEnabled()) {
+                if (mod instanceof JvmMod) this.jvmModLoader.deactivateMod((JvmMod) mod);
                 if (modInfo != null) {
                     modInfo.disabledOrNotLoaded = true;
                 }

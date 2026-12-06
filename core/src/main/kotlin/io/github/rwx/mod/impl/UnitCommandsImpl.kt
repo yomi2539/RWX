@@ -34,7 +34,7 @@ private class EngineUnitCommandBackend(
         command.unitIds.distinct().forEach { instanceId ->
             val unit = findUnit(instanceId) as? OrderableUnit
                 ?: return command.rejected("Orderable unit not found: ${instanceId}")
-            if (unit.isTransferUnavailable) return command.rejected("Unit is unavailable: ${instanceId}")
+            if (unit.isDestroyed) return command.rejected("Unit is unavailable: ${instanceId}")
             if (unit.team?.teamId != command.teamId) {
                 return command.rejected("Unit ${instanceId} is not on team ${command.teamId}")
             }
@@ -74,7 +74,7 @@ private class EngineUnitCommandBackend(
         }
 
         CommandQueue.enqueue(owner) {
-            if (units.any { it.isTransferUnavailable } || targetUnit?.isTransferUnavailable == true) return@enqueue
+            if (units.any { it.isDestroyed } || targetUnit?.isDestroyed == true) return@enqueue
             val native = GameEngine.getInstance().commandController.createCommandForTeam(team)
             native.isQueued = command.queued
             native.isHighPriority = command.highPriority

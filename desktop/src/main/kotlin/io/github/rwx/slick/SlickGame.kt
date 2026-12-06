@@ -302,10 +302,20 @@ class SlickGame(
         TileMap.layerBufferManager = LayerBufferManager()
         TileMap.layerBufferManager.bindGraphicsBackend(graphicsEngine)
         TileMap.bindGraphicsBackend(graphicsEngine)
+        // A paused frame can draw the loaded map before the game loop updates its buffers.
+        if (activeEngine.hasLoadedLevel && activeEngine.tileMap != null) {
+            TileMap.updateLayerBuffers()
+        }
     }
 
     private fun installNetworkCallbacks(activeEngine: GameEngine) {
         activeEngine.networkEngine?.callbacks = object : CoreUiNetworkCallbacks() {
+            override fun onStartGameEvent() {
+                // A new game must load even if the previous game used the same map.
+                startedBattleRoomGameSetupComplete = false
+                super.onStartGameEvent()
+            }
+
             override fun onPasswordPrompt(passwordHandler: PasswordHandler): Boolean {
                 queueTextInputRequest(passwordHandler)
                 return true
@@ -490,11 +500,6 @@ class SlickGame(
                     loadBattleRoomMap(activeEngine, request.config)
                 }
 
-            is SlickSessionRequest.MapSnapshotRequest ->
-                loadRequestedLevel(activeEngine, request, request.snapshot.mapPath) {
-                    loadMapSnapshot(activeEngine, request.snapshot)
-                }
-
             SlickSessionRequest.MenuBackground -> loadMenuBackground(activeEngine, request)
         }
     }
@@ -550,20 +555,17 @@ class SlickGame(
             check(networkEngine.hasActiveStartedGameConnection()) {
                 "Battle room network connection is no longer active"
             }
-            if (activeEngine.hasLoadedLevel && !activeEngine.isMenuBackgroundMap &&
-                runningMapPath == request.mapPath
+            if (startedBattleRoomGameSetupComplete && activeEngine.hasLoadedLevel &&
+                !activeEngine.isMenuBackgroundMap && runningMapPath == request.mapPath
             ) {
-                startedBattleRoomGameSetupComplete = true
                 runningMenuBackground = false
                 beginRunningMap(
-                    gameSession.linkedViewedMapPath ?: networkEngine.selectedMapPath
+                    networkEngine.selectedMapPath
                         ?: activeEngine.currentMapPath
                         ?: request.mapPath
                 )
-            } else if (activeEngine.hasLoadedLevel && !activeEngine.isMenuBackgroundMap) {
-                startedBattleRoomGameSetupComplete = false
-                completeStartedBattleRoomGame(activeEngine)
             } else {
+                startedBattleRoomGameSetupComplete = false
                 completeStartedBattleRoomGame(activeEngine)
             }
             check(networkEngine.hasActiveStartedGameConnection()) {
@@ -577,7 +579,6 @@ class SlickGame(
     }
 
     private fun abortStartedGameAfterDisconnect(activeEngine: GameEngine) {
-        if (gameSession.isMapViewInputBlocked) return
         val networkEngine = activeEngine.networkEngine ?: return
         if (!shouldAbortStartedGameAfterDisconnect(
                 setupComplete = startedBattleRoomGameSetupComplete,
@@ -639,13 +640,6 @@ class SlickGame(
         activeEngine.applyLoadedSinglePlayerFogRules()
     }
 
-    private fun loadMapSnapshot(activeEngine: GameEngine, snapshot: MapSnapshot) {
-        runningMenuBackground = false
-        activeEngine.isStopped = false
-        activeEngine.isPaused = false
-        activeEngine.restoreMapSnapshot(snapshot)
-    }
-
     private fun loadBattleRoomMap(activeEngine: GameEngine, config: BattleRoomLaunchConfig) {
         prepareActiveGameLoad(activeEngine)
         activeEngine.currentMapPath = config.room.mapPath
@@ -678,10 +672,6 @@ class SlickGame(
 
     private fun setupBattleRoomGame(activeEngine: GameEngine) {
         val networkEngine = activeEngine.networkEngine
-        if (networkEngine.isMapViewer) {
-            io.github.rwx.ui.BattleRoomUiBridge.setupGame()
-            return
-        }
         prepareActiveGameLoad(activeEngine)
         activeEngine.remoteMapStream = null
         when (networkEngine.roomSettings.gameModeType) {
@@ -725,7 +715,7 @@ class SlickGame(
             applyNoFogOverride(activeEngine)
             runningMenuBackground = false
             runningMapPath =
-                gameSession.linkedViewedMapPath ?: networkEngine.selectedMapPath ?: activeEngine.currentMapPath
+                networkEngine.selectedMapPath ?: activeEngine.currentMapPath
             readyNotifiedMapPath = null
             renderedFramesForRunningMap = 0
         }.onFailure { error ->
@@ -783,7 +773,9 @@ class SlickGame(
 
     fun submit(request: SlickSessionRequest) {
         resetFrameSnapshot()
-        startedBattleRoomGameSetupComplete = false
+        if (request !is SlickSessionRequest.StartedGame) {
+            startedBattleRoomGameSetupComplete = false
+        }
         if (request != SlickSessionRequest.MenuBackground) {
             // The menu background keeps its flag until its own load replaces it.
             runningMenuBackground = false
@@ -1026,12 +1018,11 @@ class SlickGame(
     }
 
     private fun applyPendingInputEvents(activeEngine: GameEngine) {
-        if (resetViewInput.getAndSet(false) || gameSession.isMapViewInputBlocked) {
+        if (resetViewInput.getAndSet(false)) {
             keyStates.fill(false)
             view.pointerState.processEvent(0f, 0f, false, -1)
             activeEngine.clearInputState()
         }
-        if (gameSession.isMapViewInputBlocked) return
         var pendingMotion: SlickInputEvent.Motion? = null
         while (true) {
             val event = pendingInputEvents.poll() ?: break
@@ -1128,7 +1119,7 @@ class SlickGame(
 
     @Synchronized
     private fun enqueueInputEvent(event: SlickInputEvent) {
-        if (gameSession.isMapViewInputBlocked || resetViewInput.get()) return
+        if (resetViewInput.get()) return
         pendingInputEventCount.incrementAndGet()
         pendingInputEvents.add(event)
     }

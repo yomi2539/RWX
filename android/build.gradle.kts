@@ -33,6 +33,7 @@ kotlin {
 
 dependencies {
     implementation(project(":core"))
+    runtimeOnly(project(":builtin-mods:area-control"))
     implementation(project(":ui"))
     implementation(libs.android.webrtc)
     implementation(libs.koin.android)
@@ -110,7 +111,8 @@ android {
         }
         resources {
             excludes += listOf(
-                "META-INF/**"
+                "META-INF/**",
+                "mod.toml",
             )
         }
     }

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import com.corrodinggames.rts.gameFramework.GameEngine
 import io.github.rwx.i18n.I18n
 import io.github.rwx.mod.api.LocalizedText
+import io.github.rwx.mod.api.ModSettingsContext
 import io.github.rwx.mod.api.ModWindowContext
 import io.github.rwx.mod.api.WorldPosition
 import io.github.rwx.mod.api.WorldPositionSelection
@@ -11,6 +12,7 @@ import io.github.rwx.mod.impl.ApiImpl
 import io.github.rwx.ui.CoreUiEventQueue
 import io.github.rwx.ui.model.ModHudLayerUiState
 import io.github.rwx.ui.model.ModHudUiState
+import io.github.rwx.ui.model.ModSettingsPanelUiState
 import io.github.rwx.ui.model.ModWindowUiState
 
 object UiRegistry : OwnedRegistry {
@@ -26,6 +28,7 @@ object UiRegistry : OwnedRegistry {
     private val items = RegistrationTable<Int, RegisteredMenuItem>("Mod menu item", lock)
     private val hudLayers = RegistrationTable<String, ModHudLayerUiState>("Mod HUD", lock)
     private val windows = RegistrationTable<String, RegisteredWindow>("Mod window", lock)
+    private val settingsPanels = RegistrationTable<String, RegisteredSettingsPanel>("Mod settings panel", lock)
     private val nativeHudHiddenOwners = linkedSetOf<ApiImpl>()
     private var activeWindowId: String? = null
     private var worldPositionSelection: RegisteredWorldPositionSelection? = null
@@ -94,6 +97,7 @@ object UiRegistry : OwnedRegistry {
         publishHud()
         nativeHudHiddenOwners.clear()
         windows.clear()
+        settingsPanels.clear()
         activeWindowId = null
         windowRevision++
         worldPositionSelection = null
@@ -164,6 +168,33 @@ object UiRegistry : OwnedRegistry {
     }
 
     @Synchronized
+    fun registerSettingsPanel(
+        owner: ApiImpl,
+        title: LocalizedText,
+        content: @Composable (context: ModSettingsContext) -> Unit
+    ) {
+        settingsPanels.put(owner, owner.manifest.id, RegisteredSettingsPanel(title, content, SettingsContext(owner)))
+    }
+
+    @Synchronized
+    fun unregisterSettingsPanel(owner: ApiImpl) {
+        settingsPanels.removeOwned(owner)
+    }
+
+    @Synchronized
+    fun hasSettingsPanel(modId: String): Boolean = settingsPanels[modId] != null
+
+    @Synchronized
+    fun settingsPanelSnapshot(modId: String): ModSettingsPanelUiState? {
+        val registration = settingsPanels[modId] ?: return null
+        return ModSettingsPanelUiState(
+            modId = modId,
+            title = registration.title.resolve(I18n.currentLocale.toLanguageTag()),
+            content = { registration.content(registration.context) },
+        )
+    }
+
+    @Synchronized
     fun requestWorldPosition(
         owner: ApiImpl,
         onSelected: (WorldPosition) -> Unit,
@@ -206,6 +237,7 @@ object UiRegistry : OwnedRegistry {
             windowRevision++
         }
         if (hudLayers.removeOwned(owner).isNotEmpty()) publishHud()
+        settingsPanels.removeOwned(owner)
         nativeHudHiddenOwners.remove(owner)
         if (worldPositionSelection?.owner === owner) worldPositionSelection = null
     }
@@ -226,6 +258,13 @@ object UiRegistry : OwnedRegistry {
         val content: @Composable (context: ModWindowContext) -> Unit,
         /** Created once so per-frame snapshots of the same window compare equal. */
         val context: ModWindowContext,
+    )
+
+    private class RegisteredSettingsPanel(
+        val title: LocalizedText,
+        val content: @Composable (context: ModSettingsContext) -> Unit,
+        /** Created once so the dialog content sees a stable context with a live locale. */
+        val context: ModSettingsContext,
     )
 
     private data class RegisteredWorldPositionSelection(
@@ -257,6 +296,11 @@ object UiRegistry : OwnedRegistry {
         override val locale: String get() = I18n.currentLocale.toLanguageTag()
         override fun refresh() = refreshWindow()
         override fun close() = closeWindow()
+    }
+
+    private class SettingsContext(private val owner: ApiImpl) : ModSettingsContext {
+        override val api = owner
+        override val locale: String get() = I18n.currentLocale.toLanguageTag()
     }
 
     data class InGameMenuItem(

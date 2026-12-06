@@ -1,3 +1,4 @@
+builtin_mods/area-control.jar
 builtin_mods/mega_builders/mega_builder/builder.png
 builtin_mods/mega_builders/mega_builder/builder_dead.png
 builtin_mods/mega_builders/mega_builder/mega_builder.ini
@@ -267,8 +268,9 @@ drawable/water_layer2.png
 drawable/zoom_button.png
 font/DroidSansFallback.ttf
 font/Roboto-Regular.ttf
-i18n/ui.en.properties
-i18n/ui.zh-CN.properties
+i18n/ui.properties
+i18n/ui_ru.properties
+i18n/ui_zh_CN.properties
 maps/challenge/1v3 Island.tmx
 maps/challenge/1v3 Island_map.png
 maps/challenge/Artillery.tmx
@@ -330,6 +332,8 @@ maps/skirmish/[p3]Hercules_(2vs1p) [by_uber]_map.png
 maps/skirmish/[p3]King of the Middle (3p).tmx
 maps/skirmish/[p3]King of the Middle (3p)_demo
 maps/skirmish/[p3]King of the Middle (3p)_map.png
+maps/skirmish/[p4]Circle Control (4p).tmx
+maps/skirmish/[p4]Circle Control (4p)_map.png
 maps/skirmish/[p4]Depth charges (4p) [by hxyy].tmx
 maps/skirmish/[p4]Depth charges (4p) [by hxyy]_map.png
 maps/skirmish/[p4]Desert (4p).tmx
@@ -352,8 +356,6 @@ maps/skirmish/[p4]Manipulation_(4p)_[By Tstis].tmx
 maps/skirmish/[p4]Manipulation_(4p)_[By Tstis]_map.png
 maps/skirmish/[p4]Nuclear war (4p) [by hxyy].tmx
 maps/skirmish/[p4]Nuclear war (4p) [by hxyy]_map.png
-maps/skirmish/[p4]RWX Circle Control Test (4p).tmx
-maps/skirmish/[p4]RWX Circle Control Test (4p)_map.png
 maps/skirmish/[p6]Crossing (6p).tmx
 maps/skirmish/[p6]Crossing (6p)_map.png
 maps/skirmish/[p6]Shore to Shore (6p).tmx

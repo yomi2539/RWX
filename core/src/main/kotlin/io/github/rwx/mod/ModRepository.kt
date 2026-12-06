@@ -1,10 +1,12 @@
 package io.github.rwx.mod
 
 import com.corrodinggames.rts.gameFramework.GameEngine
+import com.corrodinggames.rts.gameFramework.mod.ModInfo
 import com.corrodinggames.rts.gameFramework.mod.ModManager
 import io.github.rwx.PlatformStorage
 import io.github.rwx.PreferenceStorage
 import io.github.rwx.mod.asset.JvmModAssetKeyStore
+import io.github.rwx.mod.registry.UiRegistry
 import io.github.rwx.ui.model.ModEntry
 import java.io.File
 import java.util.*
@@ -32,15 +34,17 @@ class ModRepository(
             it.manifest
         }
         val legacyModEntries = manager.mods.mapNotNull { modInfo ->
+            val manifest = (jvmModManifests.firstOrNull { it.id == modInfo.id }
+                ?: modInfo).apply {
+                if (this is JvmModManifest)
+                    this.description = modInfo.fullDescription
+            }
             ModEntry(
-                (jvmModManifests.firstOrNull { it.id == modInfo.id }
-                    ?: modInfo).apply {
-                    if (this is JvmModManifest)
-                        this.description = modInfo.fullDescription
-                },
+                manifest,
                 !modInfo.disabled,
-                modInfo.errorsAndWarnings,
-                modInfo.path
+                modInfo.statusMessage(),
+                modInfo.path,
+                hasSettingsPanel = UiRegistry.hasSettingsPanel(manifest.id),
             )
         }
         return legacyModEntries
@@ -130,6 +134,20 @@ class ModRepository(
 
     private fun liveModManager(): ModManager? =
         GameEngine.getInstance()?.modManager
+
+    private fun ModInfo.statusMessage(): String? {
+        val messages = buildList {
+            firstError?.let(::add)
+            errors.forEach { if (it != firstError) add(it) }
+        }
+        if (messages.isEmpty()) return errorsAndWarnings
+        val shown = messages.take(3)
+        val hidden = messages.size - shown.size
+        return buildString {
+            append(shown.joinToString("\n"))
+            if (hidden > 0) append("\n$hidden more errors...")
+        }
+    }
 
     private fun File.isModSourceCandidate(): Boolean {
         if (isDirectory) return containsModInfo()

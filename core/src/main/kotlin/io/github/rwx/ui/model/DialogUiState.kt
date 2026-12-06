@@ -1,5 +1,6 @@
 package io.github.rwx.ui.model
 
+import androidx.compose.runtime.Composable
 import io.github.rwx.ui.component.Icon
 
 /** Callback-free modal state. Business callbacks and the editable draft stay on the frontend. */
@@ -17,6 +18,7 @@ data class DialogUiState(
     val interactionRevision: Long = 0,
     val isChoosingInput: Boolean = false,
     val dismissButtonIndex: Int? = null,
+    val content: (@Composable () -> Unit)? = null,
 )
 
 data class DialogInputState(
@@ -137,6 +139,7 @@ class DialogStateStore(private val onChanged: () -> Unit = {}) {
             interactionRevision = current.interactionRevision,
             isChoosingInput = current.pickerRequest != null,
             dismissButtonIndex = dialog.dismissButtonIndex,
+            content = dialog.content,
         )
     }
 

@@ -2,7 +2,6 @@ package io.github.rwx.app
 
 import com.corrodinggames.rts.gameFramework.GameEngine
 import io.github.rwx.geometry.Viewport
-import io.github.rwx.p2p.P2PLobbyService
 import io.github.rwx.session.GameSession
 import io.github.rwx.ui.AppScreen
 
@@ -14,7 +13,6 @@ internal class FrameDriver(
     private val updateController: UpdateController,
     private val battleRoomController: BattleRoomController,
     private val battleRoomLaunchController: BattleRoomLaunchController,
-    private val mapController: MapController,
     private val battleRoomJoinController: BattleRoomJoinController,
     private val p2pPreparation: P2PJoinPreparationController,
     private val pendingStartController: PendingStartController,
@@ -30,25 +28,17 @@ internal class FrameDriver(
         if (modsController.driveReload()) {
             return
         }
-        battleRoomLaunchController.driveLinkedMapSession()
         coreEventDispatcher.drain(isRenderLoopFrame)
         battleRoomLaunchController.driveDeferredNetworkGameStart()
         updateController.maybeRequestAutomatic(currentScreen() == AppScreen.MainMenu)
         updateController.drive()
         driveBattleRoomNetworkPolling(isRenderLoopFrame)
-        driveInGameMapTransfers()
         battleRoomJoinController.drive()
-        pendingStartController.drive {
-            mapController.applyPendingPortalTransfers()
-        }
-        if (currentScreen() == AppScreen.InGame) {
-            mapController.applyPendingPortalTransfers()
-        }
+        pendingStartController.drive()
         gameLifecycleController.drive(
             screen = currentScreen(),
             isStartingMap = pendingStartController.isPending ||
-                    battleRoomJoinController.isPending ||
-                    P2PLobbyService.getInstance().isLinkedMapTransition(),
+                    battleRoomJoinController.isPending,
         )
         val isExternalBattleRoomJoinPending = battleRoomJoinController.isPending
         val canResumeForFrame = !isExternalBattleRoomJoinPending && gameSession.canResume()
@@ -82,13 +72,6 @@ internal class FrameDriver(
 
         nextBattleRoomNetworkPollMillis = nowMillis + BATTLE_ROOM_NETWORK_POLL_INTERVAL_MILLIS
         battleRoomController.updateFromNetwork(refreshNetworkStatus = false)
-    }
-
-    private fun driveInGameMapTransfers() {
-        if (currentScreen() != AppScreen.InGame) return
-
-        mapController.ensureP2PAssignedMapLoaded()
-        mapController.drainP2PPortalTransfers()
     }
 
     private fun driveMusicOutsideRwFrame(screen: AppScreen, deltaSeconds: Float) {

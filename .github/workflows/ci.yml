@@ -28,8 +28,6 @@ jobs:
         include:
           - runner: ubuntu-latest
             platform_id: linux-x64
-          - runner: ubuntu-24.04-arm
-            platform_id: linux-arm64
           - runner: windows-latest
             platform_id: windows-x64
           - runner: macos-15-intel
@@ -236,22 +234,16 @@ jobs:
           find release-artifacts -mindepth 1 -type d -empty -delete
           find release-artifacts -mindepth 1 -type d | (grep . && exit 1 || exit 0)
 
-      - name: Prepare release notes
+      - name: Generate release notes
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG_MESSAGE=$(git cat-file tag "$GITHUB_REF_NAME" 2>/dev/null | sed '1,/^$/d' || echo "")
-          AUTO_NOTES=$(gh api \
-              --method POST \
-              -H "Accept: application/vnd.github+json" \
-              "/repos/$GITHUB_REPOSITORY/releases/generate-notes" \
-              -f tag_name="$GITHUB_REF_NAME" \
-              --jq '.body')
-          if [ -z "$TAG_MESSAGE" ]; then
-            echo "$AUTO_NOTES" > release_notes.md
-          else
-            printf "%s\n\n---\n\n%s" "$TAG_MESSAGE"  "$AUTO_NOTES" > release_notes.md
-          fi
+          gh api \
+            --method POST \
+            -H "Accept: application/vnd.github+json" \
+            "/repos/$GITHUB_REPOSITORY/releases/generate-notes" \
+            -f tag_name="$GITHUB_REF_NAME" \
+            --jq '.body' > release_notes.md
 
       - name: Create or update release
         uses: ncipollo/release-action@v1

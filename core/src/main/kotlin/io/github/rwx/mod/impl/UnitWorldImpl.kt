@@ -41,6 +41,8 @@ internal class UnitWorldImpl(
             .toList()
     }
 
+    override fun presence(query: UnitQuery): List<UnitPresence> = backend.presence(query).sortedBy { it.instanceId }
+
     override fun teleport(ref: UnitRuntimeRef, destination: WorldPosition): Boolean {
         if (!isJvmModSimulationAllowed()) return false
         return backend.teleport(ref.instanceId, destination)
@@ -62,6 +64,12 @@ internal class UnitWorldImpl(
 internal interface UnitWorldBackend {
     fun states(includeDestroyed: Boolean): List<UnitRuntimeState>
     fun states(query: UnitQuery): List<UnitRuntimeState> = states(query.includeDestroyed)
+    fun presence(query: UnitQuery): List<UnitPresence> = states(query).map {
+        UnitPresence(
+            it.ref.instanceId, it.ref.teamId, it.position, it.alive, it.orderable,
+            it.excludedFromDefeat, it.transported, it.attached, it.airborne
+        )
+    }
     fun selectedStates(): List<UnitRuntimeState> = emptyList()
     fun teleport(instanceId: Long, destination: WorldPosition): Boolean
     fun spawn(request: UnitSpawnRequest): UnitRuntimeRef?
@@ -83,7 +91,7 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
         val liveUnits = BaseUnit.bE
         val units = liveUnits.a()
         return buildList(liveUnits.size) {
-            for (index in 0 until liveUnits.size) {
+            for (index in liveUnits.indices) {
                 val unit = units[index] ?: continue
                 if (includeDestroyed || !unit.isDestroyed) add(unit.toRuntimeState())
             }
@@ -95,7 +103,7 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
         val liveUnits = BaseUnit.bE
         val units = liveUnits.a()
         return buildList {
-            for (index in 0 until liveUnits.size) {
+            for (index in liveUnits.indices) {
                 val unit = units[index] ?: continue
                 if (!query.includeDestroyed && unit.isDestroyed) continue
                 if (query.teamId != null && unit.team?.teamId != query.teamId) continue
@@ -115,9 +123,42 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
         val selectedUnits = GameEngine.getInstance().gameUI?.selectedUnitsList ?: return emptyList()
         val units = selectedUnits.a()
         return buildList(selectedUnits.size) {
-            for (index in 0 until selectedUnits.size) {
+            for (index in selectedUnits.indices) {
                 val unit = units[index] ?: continue
                 if (unit.isSelected && !unit.isDestroyed) add(unit.toRuntimeState())
+            }
+        }
+    }
+
+    override fun presence(query: UnitQuery): List<UnitPresence> {
+        val units = BaseUnit.bE.a()
+        val count = BaseUnit.bE.size
+        val radiusSquared = query.radius?.let { it * it }
+        return buildList {
+            for (index in 0 until count) {
+                val unit = units[index] ?: continue
+                if (!query.includeDestroyed && unit.isDestroyed) continue
+                if (query.teamId != null && unit.team?.teamId != query.teamId) continue
+                if (query.definitionIds.isNotEmpty() && unit.modDefinitionId() !in query.definitionIds) continue
+                if (radiusSquared != null) {
+                    val center = checkNotNull(query.center)
+                    val dx = unit.posX - center.x;
+                    val dy = unit.posY - center.y
+                    if (dx * dx + dy * dy > radiusSquared) continue
+                }
+                add(
+                    UnitPresence(
+                        unit.objectId,
+                        unit.team?.teamId ?: -1,
+                        WorldPosition(unit.posX, unit.posY, unit.posZ),
+                        !unit.isDead && unit.isAlive,
+                        unit is OrderableUnit,
+                        unit.isExcludedFromDefeatCheck,
+                        unit.transportContainer != null,
+                        unit.parentEntity != null,
+                        unit.getMovementType() == UnitMovementType.AIR
+                    )
+                )
             }
         }
     }
@@ -205,13 +246,18 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
             radius = radius,
             destroyed = isDestroyed,
             orderable = orderableUnit != null,
+            alive = isAlive,
+            excludedFromDefeat = isExcludedFromDefeatCheck,
+            transported = transportContainer != null,
+            attached = parentEntity != null,
+            airborne = getMovementType() == UnitMovementType.AIR,
             canMove = getMovementType() != UnitMovementType.NONE,
             canAttack = canAttack(),
             isBuilding = unitType.isBuildingUnit(),
             isBuilder = availableActions.any(UnitAvailableAction::unitTypeIsBuilding),
             isFactory = availableActions.any { it.unitTypeId != null && !it.unitTypeIsBuilding },
             currentTargetId = attackTargetUnit?.objectId,
-            tags = getTags()?.a
+            tags = tags?.a
                 ?.map { nativeTag -> nativeTag.toString() }
                 ?.toSet()
                 .orEmpty(),

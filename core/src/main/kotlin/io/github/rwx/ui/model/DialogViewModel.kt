@@ -1,5 +1,6 @@
 package io.github.rwx.ui.model
 
+import androidx.compose.runtime.Composable
 import io.github.rwx.i18n.I18n
 import io.github.rwx.ui.component.Icon
 
@@ -26,6 +27,8 @@ data class Dialog(
     val compactOnAndroid: Boolean = true,
     /** Optional cancellation callback to run on Escape (for example a pending password request). */
     val dismissButtonIndex: Int? = null,
+    /** Mod-supplied Compose content; replaces the standard message/input/form body when set. */
+    val content: (@Composable () -> Unit)? = null,
 )
 
 data class DialogListItem(

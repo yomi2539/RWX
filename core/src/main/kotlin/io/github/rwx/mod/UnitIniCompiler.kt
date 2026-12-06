@@ -10,62 +10,17 @@ internal data class UnitIniCompilation(
 )
 
 internal data class UnitExtensionBindings(
-    val unit: UnitExtensionBinding,
-    val projectiles: Map<String, ProjectileExtensionBinding>,
-    val turrets: Map<String, TurretExtensionBinding>,
-    val effects: Map<String, EffectExtensionBinding>,
+    val unit: UnitExtension,
+    val projectiles: Map<String, ProjectileExtension>,
+    val turrets: Map<String, TurretExtension>,
+    val effects: Map<String, EffectExtension>,
 )
-
-internal data class UnitExtensionBinding(
-    val damageAvoidChance: Float?,
-    val exposureOffsetX: Float?,
-    val exposureOffsetY: Float?,
-    val exposureWidth: Float?,
-    val exposureHeight: Float?,
-)
-
-internal data class ProjectileExtensionBinding(
-    val renderer: ProjectileRenderBinding?,
-    val observer: ProjectileObserverBinding?,
-    val directDamageAmount: Float?,
-    val areaDamageAmount: Float?,
-    val directDamageHitRateBonus: Float?,
-    val areaDamageHitRateBonus: Float?,
-    val areaDamageExcludeDirectHit: Boolean?,
-    val rayDamage: Boolean?,
-    val rayDamageRange: Float?,
-    val rayDamageWidth: Float?,
-    val rayDamageTargetWidthFactor: Float?,
-    val rayDamageHitEffectOffsetFactor: Float?,
-    val rayDamageSecondaryTargetTags: List<String>?,
-    val directDamageArmourIgnoreAmount: Float?,
-    val areaDamageArmourIgnoreAmount: Float?,
-)
-
-internal data class TurretExtensionBinding(
-    val preFireDuration: Int,
-    val postFireDuration: Int,
-    val preFireRenderer: PreFireRenderBinding?,
-    val postFireRenderer: PostFireRenderBinding?,
-    val observer: TurretFireCycleObserverBinding?,
-)
-
-internal data class EffectExtensionBinding(val renderer: EffectRenderBinding)
-
-private class MutableUnitExtensionBindings {
-    var unit = UnitExtensionBinding(null, null, null, null, null)
-    val projectiles = linkedMapOf<String, ProjectileExtensionBinding>()
-    val turrets = linkedMapOf<String, TurretExtensionBinding>()
-    val effects = linkedMapOf<String, EffectExtensionBinding>()
-
-    fun freeze() = UnitExtensionBindings(unit, projectiles.toMap(), turrets.toMap(), effects.toMap())
-}
 
 internal object UnitIniCompiler {
     fun compile(definition: UnitDefinition, fileIndex: Int = 0): UnitIniCompilation {
         val document = IniDocumentWriter()
         val warnings = mutableListOf<String>()
-        val extensionBindings = MutableUnitExtensionBindings()
+        val extensionBindings = freezeExtensionBindings(definition)
 
         val isDerived = definition.iniSections
             .firstOrNull { it.name == "core" }
@@ -75,7 +30,6 @@ internal object UnitIniCompiler {
             writeGraphics(document)
             writeMovement(document)
         }
-        writeNativeExtensionBindings(definition, extensionBindings)
         definition.iniSections.forEach { section ->
             applyIniSpec(document.section(section.name), section.values)
         }
@@ -86,7 +40,7 @@ internal object UnitIniCompiler {
             fileName = "${fileIndex}_${safeFileName(definition.id)}.ini",
             content = document.render(),
             warnings = warnings,
-            extensionBindings = extensionBindings.freeze(),
+            extensionBindings = extensionBindings,
         )
     }
 
@@ -136,62 +90,33 @@ internal object UnitIniCompiler {
         attack["attackMovement"] = "normal"
     }
 
-    private fun writeNativeExtensionBindings(
-        definition: UnitDefinition,
-        bindings: MutableUnitExtensionBindings,
-    ) {
-        bindings.unit = UnitExtensionBinding(
-            damageAvoidChance = definition.extension.damageAvoidChance,
-            exposureOffsetX = definition.extension.exposureOffsetX,
-            exposureOffsetY = definition.extension.exposureOffsetY,
-            exposureWidth = definition.extension.exposureWidth,
-            exposureHeight = definition.extension.exposureHeight,
-        )
+    private fun freezeExtensionBindings(definition: UnitDefinition): UnitExtensionBindings {
+        val extension = definition.extension
         val sectionNames = definition.iniSections.mapTo(hashSetOf()) { it.name }
-        definition.extension.projectiles.forEach { (name, extension) ->
+        extension.projectiles.forEach { (name, _) ->
             require("projectile_$name" in sectionNames) {
                 "Unit ${definition.id} extends missing native projectile section '$name'"
             }
-            bindings.projectiles[name] = ProjectileExtensionBinding(
-                renderer = extension.renderBinding,
-                observer = extension.observerBinding,
-                directDamageAmount = extension.directDamageAmount,
-                areaDamageAmount = extension.areaDamageAmount,
-                directDamageHitRateBonus = extension.directDamageHitRateBonus,
-                areaDamageHitRateBonus = extension.areaDamageHitRateBonus,
-                areaDamageExcludeDirectHit = extension.areaDamageExcludeDirectHit,
-                rayDamage = extension.rayDamage,
-                rayDamageRange = extension.rayDamageRange,
-                rayDamageWidth = extension.rayDamageWidth,
-                rayDamageTargetWidthFactor = extension.rayDamageTargetWidthFactor,
-                rayDamageHitEffectOffsetFactor = extension.rayDamageHitEffectOffsetFactor,
-                rayDamageSecondaryTargetTags = extension.rayDamageSecondaryTargetTags,
-                directDamageArmourIgnoreAmount = extension.directDamageArmourIgnoreAmount,
-                areaDamageArmourIgnoreAmount = extension.areaDamageArmourIgnoreAmount,
-            )
         }
-        definition.extension.turrets.forEach { (name, extension) ->
+        extension.turrets.forEach { (name, _) ->
             require("turret_$name" in sectionNames) {
                 "Unit ${definition.id} extends missing native turret section '$name'"
             }
-            bindings.turrets[name] = TurretExtensionBinding(
-                preFireDuration = extension.preFireDuration,
-                postFireDuration = extension.postFireDuration,
-                preFireRenderer = extension.preFireRenderBinding,
-                postFireRenderer = extension.postFireRenderBinding,
-                observer = extension.observerBinding,
-            )
         }
-        definition.extension.effects.forEach { (name, extension) ->
+        extension.effects.forEach { (name, effect) ->
             require("effect_$name" in sectionNames) {
                 "Unit ${definition.id} extends missing native effect section '$name'"
             }
-            bindings.effects[name] = EffectExtensionBinding(
-                requireNotNull(extension.renderBinding) {
-                    "Unit ${definition.id} effect extension '$name' must define renderBinding"
-                },
-            )
+            requireNotNull(effect.renderBinding) {
+                "Unit ${definition.id} effect extension '$name' must define renderBinding"
+            }
         }
+        return UnitExtensionBindings(
+            unit = extension.copy(),
+            projectiles = extension.projectiles.mapValues { it.value.copy() },
+            turrets = extension.turrets.mapValues { it.value.copy() },
+            effects = extension.effects.mapValues { it.value.copy() },
+        )
     }
 
     private fun applyIniSpec(section: MutableMap<String, String>, spec: IniSpecValues) {

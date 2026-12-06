@@ -46,10 +46,7 @@ class DesktopWebRtcTunnelProxy(
     private var currentMapPath: String? = null
     private var currentRequiredFeatures: List<String> = emptyList()
     private val peerFeatures = ConcurrentHashMap<String, Set<String>>()
-    private var featureReceiver: ((FeatureMessage) -> Unit)? = null
 
-    @Volatile
-    private var retainControl = false
     private val modTransfers = DesktopTransferTransport({ ensureFactory(); factory!! }, ::createRtcConfig,
         { work -> executor.execute { work() } })
 
@@ -111,7 +108,6 @@ class DesktopWebRtcTunnelProxy(
     override fun stopTransfers() = modTransfers.stop()
 
     override fun stop() {
-        retainControl = false
         stopTransfers()
         clientRunning.set(false)
         runCatching { clientServerSocket?.close() }
@@ -137,48 +133,6 @@ class DesktopWebRtcTunnelProxy(
                 requiredFeatures = currentRequiredFeatures,
             )
         }
-    }
-
-    override fun setFeatureReceiver(receiver: (FeatureMessage) -> Unit) { featureReceiver = receiver }
-
-    override fun retainControlConnection() {
-        retainControl = true
-    }
-
-    override fun detachGameTransport() {
-        retainControlConnection()
-        clientRunning.set(false)
-        runCatching { clientServerSocket?.close() }
-        clientServerSocket = null
-        sessions.values.forEach(::closeGameTransport)
-    }
-
-    override fun gamePeerBindings(): Map<Int, String> = sessions.values.mapNotNull { session ->
-        if (session.localPeerId != hostPeerId) null
-        else session.socket?.localPort?.takeIf { it > 0 }?.let { it to session.remotePeerId }
-    }.toMap()
-
-    override fun trySendFeatureMessage(message: FeatureMessage): Boolean {
-        val peer = message.toPeerId ?: return false
-        val session = sessions.values.firstOrNull {
-            it.remotePeerId == peer && !it.closed.get() &&
-                    runCatching { it.featureDataChannel?.state == RTCDataChannelState.OPEN }.getOrDefault(false)
-        } ?: return false
-        val channel = session.featureDataChannel ?: return false
-        return runCatching {
-            synchronized(channel) {
-                if (channel.state != RTCDataChannelState.OPEN) return false
-                val bytes = (P2PJson.encodeToString(
-                    message.copy(
-                        roomId = session.roomId,
-                        fromPeerId = session.localPeerId, toPeerId = peer
-                    )
-                ) + "\n").toByteArray(Charsets.UTF_8)
-                if (!FeatureSendBudget.accepts(message, channel.bufferedAmount, bytes.size)) return false
-                channel.send(RTCDataChannelBuffer(ByteBuffer.wrap(bytes), true))
-                true
-            }
-        }.getOrDefault(false)
     }
 
     override fun broadcastFeatureMessage(message: FeatureMessage, excludeClientId: String?) {
@@ -522,7 +476,6 @@ class DesktopWebRtcTunnelProxy(
             return
         }
         if (message.fromPeerId != session.remotePeerId) return
-        featureReceiver?.invoke(message)
         when (message.type) {
             "hello" -> {
                 message.fromPeerId?.let { peerFeatures[it] = message.features.toSet() }
@@ -544,7 +497,7 @@ class DesktopWebRtcTunnelProxy(
                 }
             }
 
-            "welcome" -> {
+            "welcome", "capabilities" -> {
                 message.fromPeerId?.let { peerFeatures[it] = message.features.toSet() }
                 logger.info {
                     "WebRTC RWX feature welcome from=${message.fromPeerId} features=${
@@ -605,18 +558,7 @@ class DesktopWebRtcTunnelProxy(
     }
 
     private fun onGameTransportClosed(session: ClientSession) {
-        if (retainControl && !session.closed.get()) closeGameTransport(session) else closeSession(session)
-    }
-
-    private fun closeGameTransport(session: ClientSession) {
-        val old = synchronized(session) {
-            val old = session.socket to session.dataChannel
-            session.socket = null
-            session.dataChannel = null
-            old
-        }
-        runCatching { old.first?.close() }
-        runCatching { old.second?.close() }
+        closeSession(session)
     }
 
     private fun sendSessionDescription(session: ClientSession, type: String, description: RTCSessionDescription) {

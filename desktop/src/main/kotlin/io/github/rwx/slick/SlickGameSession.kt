@@ -262,20 +262,6 @@ class SlickGameSession(
         startSlickGameIfNeeded()
     }
 
-    override fun prepareMapSnapshotAsync(snapshot: MapSnapshot, viewport: Viewport) {
-        if (isMapLoaded(snapshot.mapPath)) return
-        beginRendererMapPreparation(
-            mapPath = snapshot.mapPath,
-            mapSnapshot = snapshot,
-            battleRoomConfig = snapshot.battleRoomConfig,
-        )
-        prepareRendererRequest(
-            viewport,
-            SlickSessionRequest.MapSnapshotRequest(snapshot),
-        )
-        startSlickGameIfNeeded()
-    }
-
     override fun prepareBattleRoomAsync(config: BattleRoomLaunchConfig, viewport: Viewport) {
         val requestedMapPath = config.room.mapPath.takeIf { it.isNotBlank() } ?: return
         if (isMapLoaded(requestedMapPath) && activeRendererBattleRoomConfig() == config) return
@@ -503,17 +489,15 @@ class SlickGameSession(
         isDown: Boolean,
         pointerId: Int,
     ) {
-        if (linkedInputBlocked) return
         activeGame()?.submitOverlayPointer(screenX, screenY, isDown, pointerId)
     }
 
     override fun movePointer(screenX: Float, screenY: Float) {
-        if (linkedInputBlocked) return
         activeGame()?.moveOverlayPointer(screenX, screenY)
     }
 
     override fun submitMouseWheel(amount: Int) {
-        if (!linkedInputBlocked && amount != 0) activeGame()?.submitOverlayMouseWheel(amount)
+        if (amount != 0) activeGame()?.submitOverlayMouseWheel(amount)
     }
 
     override fun clearInputState() {
@@ -525,7 +509,7 @@ class SlickGameSession(
             val engine = activeEngineLocked() ?: return@synchronized null
             val networkEngine = engine.networkEngine ?: return@synchronized null
             if (!networkEngine.hasActiveStartedGameConnection()) return@synchronized null
-            linkedViewedMapPath ?: networkEngine.selectedMapPath?.takeIf { it.isNotBlank() }
+            networkEngine.selectedMapPath?.takeIf { it.isNotBlank() }
                 ?: engine.currentMapPath?.takeIf { it.isNotBlank() }
         } ?: return false
         val normalizedViewport = normalizedViewport(viewport)
@@ -601,10 +585,9 @@ class SlickGameSession(
 
     private fun syncRequestedMapFromSession() {
         val preparation = rendererPreparationSnapshot()
-        val pendingMapSnapshot = preparation.mapSnapshot
         val pendingBattleRoomConfig = preparation.battleRoomConfig
         val pendingMapPath = preparation.mapPath
-        if (pendingMapSnapshot == null && pendingMapPath == null) {
+        if (pendingMapPath == null) {
             val desired = requestState.desired
             val preservesStandaloneRequest = desired is SlickSessionRequest.MenuBackground ||
                     desired is SlickSessionRequest.Replay ||
@@ -619,12 +602,9 @@ class SlickGameSession(
             requestState.synchronize(SlickSessionRequest.Map(activeMapPath))
             return
         }
-        val sessionMapPath = pendingMapSnapshot?.mapPath
-            ?: pendingMapPath
-            ?: return
+        val sessionMapPath = pendingMapPath ?: return
         val desiredRequest = requestState.desired
         val request = when {
-            pendingMapSnapshot != null -> SlickSessionRequest.MapSnapshotRequest(pendingMapSnapshot)
             pendingBattleRoomConfig != null -> SlickSessionRequest.BattleRoom(pendingBattleRoomConfig)
             desiredRequest is SlickSessionRequest.SavedGame &&
                     desiredRequest.saveName == sessionMapPath -> desiredRequest

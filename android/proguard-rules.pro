@@ -61,3 +61,5 @@
 -dontwarn org.apache.log4j.**
 -dontwarn org.apache.logging.log4j.**
 -dontwarn reactor.blockhound.integration.BlockHoundIntegration
+# Built-in JVM entrypoints and providers are loaded from their packaged manifest.
+-keep class game.mods.areacontrol.** { *; }

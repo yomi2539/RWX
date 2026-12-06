@@ -1,16 +1,12 @@
 package io.github.rwx.app
 
 import com.corrodinggames.rts.gameFramework.GameEngine
-import io.github.rwx.PlatformStorage
 import io.github.rwx.geometry.Viewport
 import io.github.rwx.i18n.I18n
 import io.github.rwx.logger
-import io.github.rwx.map.MapLinkResolver
-import io.github.rwx.p2p.FeatureIds
 import io.github.rwx.p2p.MapFeatureDetector
 import io.github.rwx.p2p.P2PLobbyService
 import io.github.rwx.session.BattleRoomLaunchConfig
-import io.github.rwx.session.BattleRoomSnapshot
 import io.github.rwx.session.GameSession
 import io.github.rwx.session.hasActiveStartedGameConnection
 import io.github.rwx.ui.AppScreen
@@ -18,7 +14,6 @@ import io.github.rwx.ui.BattleRoomUiBridge
 
 internal class BattleRoomLaunchController(
     private val gameSession: GameSession,
-    private val storage: () -> PlatformStorage?,
     private val viewport: () -> Viewport,
     private val currentScreen: () -> AppScreen,
     private val enterRwGame: (Boolean, BattleRoomLaunchConfig?) -> Unit,
@@ -38,10 +33,6 @@ internal class BattleRoomLaunchController(
             showUnavailableDialog(message)
             return
         }
-        currentLinkedMapUnavailableMessage()?.let { message ->
-            showUnavailableDialog(message)
-            return
-        }
         P2PLobbyService.getInstance().currentMissingRequiredFeatureSummary()?.let { message ->
             showUnavailableDialog(message)
             return
@@ -58,9 +49,6 @@ internal class BattleRoomLaunchController(
                 isBattleRoomLive = gameSession.isBattleRoomLive(),
             ) && snapshot != null
         ) {
-            if (!prepareP2PMultiMapAssignmentsForStart(snapshot)) {
-                return
-            }
             runCatching {
                 check(gameSession.startBattleRoom()) { "Game session rejected start request" }
                 enterStartedBattleRoomGame()
@@ -76,10 +64,6 @@ internal class BattleRoomLaunchController(
     }
 
     fun handleBattleRoomGameStarted() {
-        if (P2PLobbyService.getInstance().isLinkedMapTransition()) {
-            BattleRoomUiBridge.startGamePending = false
-            return
-        }
         val networkGameStarted =
             GameEngine.getInstance()?.networkEngine?.hasActiveStartedGameConnection() == true
         when (battleRoomGameStartedAction(
@@ -122,16 +106,8 @@ internal class BattleRoomLaunchController(
         handleBattleRoomGameStarted()
     }
 
-    fun driveLinkedMapSession() {
-        val lobby = P2PLobbyService.getInstance()
-        lobby.driveLinkedMaps(gameSession, viewport())
-        lobby.consumeLinkedMapFailure()?.let(showUnavailableDialog)
-        if (lobby.consumeLinkedMapStarted()) enterStartedBattleRoomGame()
-    }
-
     private fun enterStartedBattleRoomGame() {
-        val mapPath = gameSession.linkedViewedMapPath
-            ?: gameSession.currentBattleRoom()?.room?.mapPath?.takeIf { it.isNotBlank() }
+        val mapPath = gameSession.currentBattleRoom()?.room?.mapPath?.takeIf { it.isNotBlank() }
         if (mapPath == null) {
             logger.warn { "Unable to enter started battle room without an active map" }
             showUnavailableDialog(
@@ -139,7 +115,7 @@ internal class BattleRoomLaunchController(
             )
             return
         }
-        if (gameSession.linkedViewedMapPath == null && !gameSession.adoptStartedGameFromEngine(viewport())) {
+        if (!gameSession.adoptStartedGameFromEngine(viewport())) {
             logger.warn { "Game session rejected the started battle room game" }
             showUnavailableDialog(
                 I18n.battleroom.unableToStartGame("Renderer could not adopt the started game")
@@ -166,41 +142,5 @@ internal class BattleRoomLaunchController(
             return null
         }
         return "RWX map modes require RWX P2P multiplayer. Switch to P2P or choose a vanilla-compatible map."
-    }
-
-    private fun currentLinkedMapUnavailableMessage(): String? {
-        if (gameSession.currentBattleRoom()?.room?.isSavedGame == true) {
-            return null
-        }
-        val mapPath = gameSession.currentBattleRoom()?.room?.mapPath?.takeIf { it.isNotBlank() }
-            ?: return null
-        if (FeatureIds.MAP_LINKS in MapFeatureDetector.requiredFeaturesForMap(mapPath)
-        ) {
-            return "There is no linked map feature in this map"
-        }
-        val mapStorage = storage() ?: return null
-        val missing = MapLinkResolver.missingLinkedMapIds(mapStorage, mapPath)
-        if (missing.isEmpty()) {
-            return null
-        }
-        return I18n.ingame.map.missing(missing.joinToString(", "))
-    }
-
-    private fun prepareP2PMultiMapAssignmentsForStart(snapshot: BattleRoomSnapshot): Boolean {
-        if (snapshot.room.isSavedGame) return true
-        if (!snapshot.isHost || !snapshot.isNetworkMultiplayer || !snapshot.rwxP2PSession) {
-            return true
-        }
-        val mapPath = snapshot.room.mapPath.takeIf { it.isNotBlank() } ?: return true
-        val requiredFeatures = MapFeatureDetector.requiredFeaturesForMap(mapPath)
-        if (FeatureIds.MAP_LINKS !in requiredFeatures) {
-            return true
-        }
-        val lobby = P2PLobbyService.getInstance()
-        if (!lobby.prepareLinkedMapSession(gameSession, snapshot)) {
-            lobby.consumeLinkedMapFailure()?.let(showUnavailableDialog)
-        }
-        // The session's all-peer/all-world barrier starts workers and opens the initial view.
-        return false
     }
 }

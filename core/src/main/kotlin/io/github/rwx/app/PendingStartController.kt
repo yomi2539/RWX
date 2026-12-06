@@ -32,7 +32,7 @@ internal class PendingStartController(
         failureReturnScreen = null
     }
 
-    fun drive(onLoaded: () -> Unit) {
+    fun drive() {
         val pendingMapPath = mapPath ?: return
         val loadError = gameSession.mapLoadError(pendingMapPath)
         if (loadError != null) {
@@ -54,7 +54,6 @@ internal class PendingStartController(
         }
         if (gameSession.isMapLoaded(pendingMapPath)) {
             clear()
-            onLoaded()
         }
     }
 }

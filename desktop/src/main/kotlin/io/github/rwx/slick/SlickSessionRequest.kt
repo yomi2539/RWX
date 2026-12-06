@@ -1,7 +1,6 @@
 package io.github.rwx.slick
 
 import io.github.rwx.session.BattleRoomLaunchConfig
-import io.github.rwx.session.MapSnapshot
 import java.util.concurrent.atomic.AtomicReference
 
 
@@ -37,12 +36,6 @@ sealed interface SlickSessionRequest {
         val config: BattleRoomLaunchConfig,
     ) : SlickSessionRequest {
         override val loadingPath: String = config.room.mapPath
-    }
-
-    data class MapSnapshotRequest(
-        val snapshot: MapSnapshot,
-    ) : SlickSessionRequest {
-        override val loadingPath: String = snapshot.mapPath
     }
 
     /** Adopt a battle room the engine has already started (host pressed "Start game"). */

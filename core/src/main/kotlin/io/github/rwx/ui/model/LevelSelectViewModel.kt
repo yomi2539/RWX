@@ -6,7 +6,7 @@ import com.corrodinggames.rts.gameFramework.file.FileHelper
 import io.github.rwx.PlatformStorage
 import io.github.rwx.i18n.I18n
 import io.github.rwx.i18n.I18nText
-import io.github.rwx.p2p.FeatureIds
+import io.github.rwx.mod.registry.GameModeRegistry
 import io.github.rwx.p2p.MapFeatureDetector
 import io.github.rwx.ui.AppScreen
 import java.io.File
@@ -385,14 +385,13 @@ fun MapEntry.CompatibilityLabel(): String? =
     ModeLabel()?.let { "${I18n.levelselect.compatibility.singlePlayer()} / ${I18n.levelselect.compatibility.p2p()}" }
 
 fun List<String>.ModeLabel(): String? =
-    when {
-        contains(FeatureIds.AREA_CONTROL) -> I18n.levelselect.mode.areaControl()
-        contains(FeatureIds.MAP_LINKS) -> I18n.levelselect.mode.mapLinks()
-        else -> firstOrNull { it.startsWith("mode:") }
+    firstOrNull { it.startsWith("mode:") }
             ?.substringAfter("mode:")
             ?.takeIf { it.isNotBlank() }
-            ?.toDisplayModeLabel()
-    }
+        ?.let { id ->
+            GameModeRegistry.displayName(id)?.resolve(I18n.currentLocale.toLanguageTag())
+                ?: id.toDisplayModeLabel()
+        }
 
 private fun String.toDisplayModeLabel(): String =
     trim()

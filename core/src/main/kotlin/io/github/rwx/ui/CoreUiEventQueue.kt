@@ -2,8 +2,6 @@ package io.github.rwx.ui
 
 import io.github.rwx.logger
 import com.corrodinggames.rts.gameFramework.network.PasswordHandler
-import io.github.rwx.map.PortalTransferMessage
-import io.github.rwx.map.TransferredUnit
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -13,10 +11,6 @@ fun interface FormDialogSubmitHandler {
 
 fun interface FormDialogInfoRowPressHandler {
     fun onPress()
-}
-
-fun interface MapPathSelectedHandler {
-    fun onSelected(mapPath: String)
 }
 
 data class FormDialogTextFieldRequest(
@@ -49,17 +43,9 @@ sealed interface CoreUiEvent {
     data object InGameSurrenderRequested : CoreUiEvent
     data class InGameChatRequested(val teamOnly: Boolean) : CoreUiEvent
     data object InGamePlayerListRequested : CoreUiEvent
-    data class InGameMapJumpRequested(
-        val targetMapId: String,
-        val targetPortalId: String?,
-    ) : CoreUiEvent
 
-    data object InGameMapListRequested : CoreUiEvent
     data object InGameModWindowRequested : CoreUiEvent
     data object InGameModWindowBackRequested : CoreUiEvent
-    data class InGameMapPortalTransferRequested(
-        val transfer: PortalTransferMessage,
-    ) : CoreUiEvent
 
     data class BattleRoomChatMessage(
         val text: String,
@@ -95,11 +81,6 @@ sealed interface CoreUiEvent {
         val cancelButtonLabel: String,
         val infoRows: List<FormDialogInfoRowRequest> = emptyList(),
     ) : CoreUiEvent
-
-    data class MapPathSelectionRequested(
-        val handler: MapPathSelectedHandler,
-        val currentMapPath: String,
-    ) : CoreUiEvent
 }
 
 object CoreUiEventQueue {
@@ -134,7 +115,6 @@ object CoreUiEventQueue {
             CoreUiEvent.InGameSaveRequested,
             CoreUiEvent.InGameExportMapRequested,
             CoreUiEvent.InGameSurrenderRequested,
-            CoreUiEvent.InGameMapListRequested,
             CoreUiEvent.InGameModWindowRequested,
             CoreUiEvent.InGameModWindowBackRequested,
         ).forEach { it.javaClass.name }
@@ -253,17 +233,6 @@ object CoreUiEventQueue {
     }
 
     @JvmStatic
-    fun requestInGameMapJump(targetMapId: String?, targetPortalId: String?) {
-        val mapId = targetMapId?.takeIf { it.isNotBlank() } ?: return
-        enqueue(CoreUiEvent.InGameMapJumpRequested(mapId, targetPortalId?.takeIf { it.isNotBlank() }))
-    }
-
-    @JvmStatic
-    fun requestInGameMapList() {
-        enqueue(CoreUiEvent.InGameMapListRequested)
-    }
-
-    @JvmStatic
     fun requestInGameModWindow() {
         enqueue(CoreUiEvent.InGameModWindowRequested)
     }
@@ -271,37 +240,6 @@ object CoreUiEventQueue {
     @JvmStatic
     fun requestInGameModWindowBack() {
         enqueue(CoreUiEvent.InGameModWindowBackRequested)
-    }
-
-    @JvmStatic
-    fun requestInGameMapPortalTransfer(
-        sourceMapPath: String?,
-        targetMapId: String?,
-        targetPortalId: String?,
-        unitTypeId: String?,
-        teamId: Int,
-        healthFraction: Float,
-        direction: Float,
-    ) {
-        val mapId = targetMapId?.takeIf { it.isNotBlank() } ?: return
-        val typeId = unitTypeId?.takeIf { it.isNotBlank() } ?: return
-        enqueue(
-            CoreUiEvent.InGameMapPortalTransferRequested(
-                PortalTransferMessage(
-                    sourceMapPath = sourceMapPath?.takeIf { it.isNotBlank() },
-                    targetMapId = mapId,
-                    targetPortalId = targetPortalId?.takeIf { it.isNotBlank() },
-                    units = listOf(
-                        TransferredUnit(
-                            unitTypeId = typeId,
-                            teamId = teamId,
-                            healthFraction = healthFraction.coerceIn(0.01f, 1.0f),
-                            direction = direction,
-                        )
-                    ),
-                )
-            )
-        )
     }
 
     @JvmStatic
@@ -398,16 +336,6 @@ object CoreUiEventQueue {
             confirmButtonLabel = confirmButtonLabel,
             cancelButtonLabel = cancelButtonLabel,
             handler = handler,
-        )
-    }
-
-    @JvmStatic
-    fun requestMapPathSelection(currentMapPath: String?, handler: MapPathSelectedHandler) {
-        enqueue(
-            CoreUiEvent.MapPathSelectionRequested(
-                handler = handler,
-                currentMapPath = currentMapPath?.trim().orEmpty(),
-            )
         )
     }
 

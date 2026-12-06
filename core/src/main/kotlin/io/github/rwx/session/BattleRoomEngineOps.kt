@@ -6,24 +6,6 @@ import com.corrodinggames.rts.game.PlayerTeam.resetTeamRegistry
 import com.corrodinggames.rts.gameFramework.GameEngine
 import com.corrodinggames.rts.gameFramework.network.NetworkEngine
 import com.corrodinggames.rts.gameFramework.network.TeamLayoutType
-import com.corrodinggames.rts.gameFramework.network.GameInputStream
-
-/** Restores the world and the detached room rules captured with it on either renderer. */
-fun GameEngine.restoreMapSnapshot(snapshot: MapSnapshot) {
-    check(!isNetworkGameActive()) { "Cannot restore a local map snapshot during multiplayer" }
-    check(gameSaver.readLocalMapSnapshot(GameInputStream(snapshot.saveBytes))) {
-        "Unable to restore in-memory save: ${snapshot.mapPath}"
-    }
-    networkEngine?.let { network ->
-        snapshot.battleRoomConfig?.let { config ->
-            network.roomSettings = config.room.options.clone()
-            network.isSandboxMode = config.sandbox
-        }
-        network.selectedMapPath = snapshot.mapPath
-    }
-    applyLoadedSinglePlayerFogRules()
-}
-
 
 /**
  * Applies the room fog rules restored by a standalone skirmish/sandbox save to the loaded map.

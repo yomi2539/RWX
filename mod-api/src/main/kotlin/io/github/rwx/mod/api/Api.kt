@@ -12,7 +12,9 @@ interface Api {
     val audio: Audio
     val graphics: Graphics
     val ui: Ui
+    val preferences: ModPreferences
     val ai: AiBehavior
+    val network: Network
 }
 
 interface Game {
@@ -29,6 +31,10 @@ interface Game {
     fun repeat(intervalTicks: Long, task: ModTask): ScheduledTask
     fun localTeam(): TeamState?
     fun team(teamId: Int): TeamState?
+    fun teams(): List<TeamState> = emptyList()
+    fun endMatch(winningAllyGroup: Int) {
+        error("Match results are not available")
+    }
     fun registerTeamAction(id: String, handler: TeamActionHandler)
     fun requestTeamAction(id: String, targetPosition: WorldPosition? = null): Boolean
     fun registerProjectileObserver(id: String, observer: ProjectileObserver)
@@ -37,6 +43,10 @@ interface Game {
 
 interface TeamState {
     val teamId: Int
+    val allyGroup: Int get() = teamId
+    val displayName: String get() = "Player ${teamId + 1}"
+    val color: RgbaColor get() = RgbaColor(128, 128, 128)
+    val spectator: Boolean get() = teamId < 0
     fun resource(id: String): Double
     fun hasFlag(id: String): Boolean
 }

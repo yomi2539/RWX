@@ -44,10 +44,6 @@ public class InGameMenuController {
             if (gameEngine.isGameStarted && !GameEngine.isIOSVersion) {
                 menu.add(0, 18, 0, Locale.get("menus.ingame.exportMap"));
             }
-            if ((gameEngine.missionEngine != null && gameEngine.missionEngine.hasMapPortalMode())
-                    || this.callbacks.shouldShowMapList()) {
-                menu.add(0, 24, 0, "RWX Maps");
-            }
             menu.add(0, 2, 0, Locale.get("menus.ingame.settings"));
             if (gameEngine.replayEngine != null && gameEngine.replayEngine.j()) {
                 menu.add(0, 22, 0, Locale.get("menus.ingame.hideInterface"));
@@ -188,10 +184,6 @@ public class InGameMenuController {
                 if (gameEngine.teamStats != null) {
                     gameEngine.teamStats.nextSort();
                 }
-                return;
-            case 24:
-                closeInGameMenu(gameEngine);
-                this.callbacks.requestMapList();
                 return;
             default:
                 GameEngine.log("InGameMenuController ignored menu option: " + i);

@@ -18,7 +18,6 @@ import io.github.rwx.render.RenderBackend
 import io.github.rwx.render.SkiaGraphicsEngine
 import io.github.rwx.session.BattleRoomLaunchConfig
 import io.github.rwx.session.GameSession
-import io.github.rwx.session.MapSnapshot
 import io.github.rwx.session.hasActiveStartedGameConnection
 import io.github.rwx.ui.BattleRoomUiBridge
 import io.github.rwx.ui.CoreUiEvent
@@ -142,7 +141,6 @@ class HeadlessGameSession(
 
     override fun prepareEngineAsync(viewport: Viewport) = whileOpen { super.prepareEngineAsync(viewport) }
     override fun requestMap(mapPath: String?) = whileOpen { super.requestMap(mapPath) }
-    override fun requestMapSnapshot(snapshot: MapSnapshot) = whileOpen { super.requestMapSnapshot(snapshot) }
     override fun prepareMapAsync(mapPath: String?, viewport: Viewport) =
         whileOpen { super.prepareMapAsync(mapPath, viewport) }
 
@@ -151,9 +149,6 @@ class HeadlessGameSession(
 
     override fun prepareReplayAsync(replayName: String, viewport: Viewport) =
         whileOpen { super.prepareReplayAsync(replayName, viewport) }
-
-    override fun prepareMapSnapshotAsync(snapshot: MapSnapshot, viewport: Viewport) =
-        whileOpen { super.prepareMapSnapshotAsync(snapshot, viewport) }
 
     override fun prepareBattleRoomAsync(config: BattleRoomLaunchConfig, viewport: Viewport) =
         whileOpen { super.prepareBattleRoomAsync(config, viewport) }

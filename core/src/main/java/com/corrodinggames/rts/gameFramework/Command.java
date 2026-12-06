@@ -71,8 +71,6 @@ public class Command {
     /* JADX INFO: renamed from: u */
     public int systemActionType;
 
-    public io.github.rwx.map.multiplayer.LinkedWorldOperation linkedWorldOperation;
-
     /* JADX INFO: renamed from: y */
     final /* synthetic */ CommandController commandController;
 
@@ -249,12 +247,10 @@ public class Command {
         gameOutputStream.writeShort(this.allowedTeamMask);
         gameOutputStream.writeBoolean(this.isSystemAction);
         if (this.isSystemAction) {
-            gameOutputStream.writeByte(this.linkedWorldOperation == null ? 0 : 1);
+            gameOutputStream.writeByte(0);
             gameOutputStream.writeFloat(this.gameSpeedChange);
             gameOutputStream.writeFloat(this.systemFloat);
             gameOutputStream.writeInt(this.systemActionType);
-            if (this.linkedWorldOperation != null)
-                gameOutputStream.writeBytesWithLength(this.linkedWorldOperation.encode());
         }
         gameOutputStream.writeInt(this.commandTargets.size());
         for (int i = 0; i < this.commandTargets.size(); i++) {
@@ -315,18 +311,10 @@ public class Command {
         if (gameInputStream.getProtocolVersion() >= 53) {
             this.isSystemAction = gameInputStream.readBoolean();
             if (this.isSystemAction) {
-                int systemVersion = gameInputStream.readByte();
-                if (systemVersion < 0 || systemVersion > 1) throw new IOException("Unsupported system command version");
+                gameInputStream.readByte();
                 this.gameSpeedChange = gameInputStream.readFloat();
                 this.systemFloat = gameInputStream.readFloat();
                 this.systemActionType = gameInputStream.readInt();
-                if (systemVersion == 1) {
-                    int length = gameInputStream.readInt();
-                    if (length < 1 || length > 1024 * 1024) throw new IOException("Invalid linked command size");
-                    byte[] payload = new byte[length];
-                    new java.io.DataInputStream(gameInputStream.getActiveInputStream()).readFully(payload);
-                    this.linkedWorldOperation = io.github.rwx.map.multiplayer.LinkedWorldOperation.decode(payload);
-                }
             }
             int i3 = gameInputStream.readInt();
             this.commandTargets.clear();
@@ -483,7 +471,7 @@ public class Command {
         Iterator it2 = this.selectedUnits.iterator();
         while (it2.hasNext()) {
             OrderableUnit unit = (OrderableUnit) it2.next();
-            if (unit.isDead || unit.isTransferUnavailable()) {
+            if (unit.isDead || unit.isDestroyed) {
                 it2.remove();
             }
         }
@@ -501,11 +489,11 @@ public class Command {
     }
 
     private boolean hasUnavailableTarget() {
-        if (this.targetUnit != null && this.targetUnit.isTransferUnavailable()) return true;
+        if (this.targetUnit != null && this.targetUnit.isDestroyed) return true;
         if (this.unitCommand != null) {
             this.unitCommand.resolveTargetUnitFromId();
             BaseUnit target = this.unitCommand.getTargetUnit();
-            return target != null && target.isTransferUnavailable();
+            return target != null && target.isDestroyed;
         }
         return false;
     }
@@ -518,23 +506,8 @@ public class Command {
         if (gameEngine.replayEngine.j() && !this.isReplayCommand) {
             return;
         }
-        if (gameEngine.missionEngine != null && gameEngine.missionEngine.linkedWorldState != null
-                && this.linkedWorldOperation == null) {
-            if (gameEngine.missionEngine.linkedWorldState.isOutcomeFenced()) {
-                gameEngine.missionEngine.linkedWorldState.deferCommand(this);
-                return;
-            }
-            if (this.team != null && gameEngine.missionEngine.linkedWorldState.getSurrendered().contains(this.team.teamId))
-                return;
-        }
         resolvePendingUnitIds();
         if (this.isSystemAction) {
-            if (this.linkedWorldOperation != null) {
-                if (gameEngine.missionEngine == null || gameEngine.missionEngine.linkedWorldState == null)
-                    throw new IllegalStateException("Linked command has no world state");
-                gameEngine.missionEngine.linkedWorldState.apply(this.linkedWorldOperation);
-                return;
-            }
             if (this.gameSpeedChange != 0.0f) {
                 GameEngine.log("issueCommand: changeStepRate:" + this.gameSpeedChange);
                 gameEngine.networkEngine.applyChangedSetup(this.gameSpeedChange, "command");
@@ -562,10 +535,6 @@ public class Command {
                     }
                     if (gameEngine.networkEngine.isServer) {
                         gameEngine.networkEngine.j("'" + this.team.teamName + "' has surrendered");
-                    }
-                    if (gameEngine.missionEngine != null && gameEngine.missionEngine.linkedWorldState != null) {
-                        gameEngine.missionEngine.linkedWorldState.surrender(this.team.teamId);
-                        return;
                     }
                     this.team.isTeamVictory = true;
                     for (Object o : BaseUnit.bE) {

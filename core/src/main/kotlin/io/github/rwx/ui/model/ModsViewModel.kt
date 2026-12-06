@@ -10,6 +10,7 @@ data class ModEntry(
     val isEnabled: Boolean,
     val errorMessage: String? = null,
     val path: String = "",
+    val hasSettingsPanel: Boolean = false,
 ) {
     val id: String get() = info.id
     val name: String get() = info.name
@@ -67,6 +68,7 @@ sealed interface ModsAction {
 
     data class ShowDescription(val modId: String) : ModsAction
     data class ShowError(val modId: String) : ModsAction
+    data class OpenSettings(val modId: String) : ModsAction
 
     data class ConsumeNotice(val noticeRevision: Long) : ModsAction
 }
@@ -81,6 +83,7 @@ sealed interface ModsOutcome {
     data class Delete(val modId: String) : ModsOutcome
     data class ShowDescription(val modId: String) : ModsOutcome
     data class ShowError(val modId: String) : ModsOutcome
+    data class OpenSettings(val modId: String) : ModsOutcome
     data class ConsumeNotice(val noticeRevision: Long) : ModsOutcome
 }
 
@@ -120,6 +123,7 @@ object ModsNavigation {
         is ModsAction.Delete -> ModsOutcome.Delete(action.modId)
         is ModsAction.ShowDescription -> ModsOutcome.ShowDescription(action.modId)
         is ModsAction.ShowError -> ModsOutcome.ShowError(action.modId)
+        is ModsAction.OpenSettings -> ModsOutcome.OpenSettings(action.modId)
         is ModsAction.ConsumeNotice -> ModsOutcome.ConsumeNotice(action.noticeRevision)
     }
 }

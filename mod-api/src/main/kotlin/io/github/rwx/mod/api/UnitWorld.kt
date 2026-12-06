@@ -28,6 +28,11 @@ data class UnitRuntimeState(
     val radius: Float = 0f,
     val destroyed: Boolean = false,
     val orderable: Boolean = false,
+    val alive: Boolean = !destroyed,
+    val excludedFromDefeat: Boolean = false,
+    val transported: Boolean = false,
+    val attached: Boolean = false,
+    val airborne: Boolean = false,
     val canMove: Boolean? = null,
     val canAttack: Boolean? = null,
     val isBuilding: Boolean = false,
@@ -69,6 +74,19 @@ data class UnitQuery(
         }
     }
 }
+
+/** Geometry and participation flags without action lists or detailed unit statistics. */
+data class UnitPresence(
+    val instanceId: Long,
+    val teamId: Int,
+    val position: WorldPosition,
+    val alive: Boolean,
+    val orderable: Boolean,
+    val excludedFromDefeat: Boolean,
+    val transported: Boolean,
+    val attached: Boolean,
+    val airborne: Boolean,
+)
 
 data class UnitSpawnRequest(
     val unitId: String,
@@ -112,6 +130,12 @@ interface UnitWorld {
 
     /** Returns matching units ordered by [UnitRuntimeRef.instanceId]. */
     fun query(query: UnitQuery = UnitQuery()): List<UnitRuntimeState>
+    fun presence(query: UnitQuery = UnitQuery()): List<UnitPresence> = query(query).map {
+        UnitPresence(
+            it.ref.instanceId, it.ref.teamId, it.position, it.alive, it.orderable,
+            it.excludedFromDefeat, it.transported, it.attached, it.airborne
+        )
+    }
 
     /** Returns false when the referenced unit is no longer live. */
     fun teleport(ref: UnitRuntimeRef, destination: WorldPosition): Boolean

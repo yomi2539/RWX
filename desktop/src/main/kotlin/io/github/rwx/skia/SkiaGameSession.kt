@@ -15,7 +15,6 @@ import io.github.rwx.render.SkiaGraphicsEngine
 import io.github.rwx.render.canvas.Paint
 import io.github.rwx.session.BattleRoomLaunchConfig
 import io.github.rwx.session.GameSession
-import io.github.rwx.session.MapSnapshot
 import io.github.rwx.session.hasActiveStartedGameConnection
 import io.github.rwx.ui.BattleRoomUiBridge
 import io.github.rwx.ui.InGameMenuController
@@ -71,7 +70,7 @@ class SkiaGameSession(
     }
 
     fun renderInto(canvas: Canvas, width: Int, height: Int, deltaSeconds: Float) {
-        if (closed.get() || isEngineBusyForUiReads() || linkedInputBlocked) return
+        if (closed.get() || isEngineBusyForUiReads()) return
         val probeOn = frameProbe.isEnabled
         val startNanos = if (probeOn) System.nanoTime() else 0L
         synchronized(gameLock) {
@@ -146,13 +145,12 @@ class SkiaGameSession(
             if (!engine.hasLoadedLevel || engine.networkEngine?.hasActiveStartedGameConnection() != true) {
                 return@synchronized false
             }
-            val activeMapPath = linkedViewedMapPath ?: startedSkiaMapPath(engine) ?: return@synchronized false
+            val activeMapPath = startedSkiaMapPath(engine) ?: return@synchronized false
 
             updateLoadState {
                 it.copy(
                     mapLoadGeneration = it.mapLoadGeneration + 1,
                     pendingMapPath = null,
-                    pendingMapSnapshot = null,
                     pendingRendererBattleRoomConfig = null,
                     asyncMapLoadPath = null,
                     asyncMapLoadInProgress = false,
@@ -187,20 +185,12 @@ class SkiaGameSession(
         if (!closed.get()) super.requestMap(mapPath)
     }
 
-    override fun requestMapSnapshot(snapshot: MapSnapshot) {
-        if (!closed.get()) super.requestMapSnapshot(snapshot)
-    }
-
     override fun prepareMapAsync(mapPath: String?, viewport: Viewport) {
         if (!closed.get()) super.prepareMapAsync(mapPath, viewport)
     }
 
     override fun prepareSavedGameAsync(saveName: String, viewport: Viewport) {
         if (!closed.get()) super.prepareSavedGameAsync(saveName, viewport)
-    }
-
-    override fun prepareMapSnapshotAsync(snapshot: MapSnapshot, viewport: Viewport) {
-        if (!closed.get()) super.prepareMapSnapshotAsync(snapshot, viewport)
     }
 
     override fun prepareReplayAsync(replayName: String, viewport: Viewport) {
@@ -284,25 +274,25 @@ class SkiaGameSession(
     override fun submitPointer(screenX: Float, screenY: Float, isDown: Boolean, pointerId: Int) {
         input.submit(
             SkiaGameInputQueue.Event.Pointer(screenX, screenY, isDown, pointerId),
-            isEngineBusyForUiReads() || linkedInputBlocked
+            isEngineBusyForUiReads()
         )
     }
 
     override fun movePointer(screenX: Float, screenY: Float) {
-        input.submit(SkiaGameInputQueue.Event.Move(screenX, screenY), isEngineBusyForUiReads() || linkedInputBlocked)
+        input.submit(SkiaGameInputQueue.Event.Move(screenX, screenY), isEngineBusyForUiReads())
     }
 
     override fun submitKey(androidKeyCode: Int, isDown: Boolean) {
         input.submit(
             SkiaGameInputQueue.Event.Key(androidKeyCode, isDown),
-            isEngineBusyForUiReads() || linkedInputBlocked
+            isEngineBusyForUiReads()
         )
     }
 
     override fun submitMouseWheel(amount: Int) {
         if (amount != 0) input.submit(
             SkiaGameInputQueue.Event.Wheel(amount),
-            isEngineBusyForUiReads() || linkedInputBlocked
+            isEngineBusyForUiReads()
         )
     }
 

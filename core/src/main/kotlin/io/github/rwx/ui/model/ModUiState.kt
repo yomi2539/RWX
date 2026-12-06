@@ -38,6 +38,17 @@ data class ModWindowUiState(
     val hasWindow: Boolean get() = content != null && context != null
 }
 
+/**
+ * A mod settings dialog opened from the Mods screen. [content] is the mod's Compose lambda;
+ * the host dialog supplies the frame, title, and close button.
+ */
+data class ModSettingsPanelUiState(
+    val revision: Long = 0,
+    val modId: String = "",
+    val title: String = "",
+    val content: (@Composable () -> Unit)? = null,
+)
+
 sealed interface ModWindowAction {
     /** Returns to the game; matches the window's own [ModWindowContext.close]. */
     data object Close : ModWindowAction

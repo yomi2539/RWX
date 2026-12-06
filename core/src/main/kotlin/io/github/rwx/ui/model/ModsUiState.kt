@@ -10,6 +10,7 @@ data class ModUiEntry(
     val errorMessage: String? = null,
     val path: String = "",
     val thumbnail: String? = null,
+    val hasSettingsPanel: Boolean = false,
 )
 
 data class ModsUiState(
@@ -27,6 +28,7 @@ data class ModsUiState(
             is ModsAction.Delete -> action.modId
             is ModsAction.ShowDescription -> action.modId
             is ModsAction.ShowError -> action.modId
+            is ModsAction.OpenSettings -> action.modId
             else -> return action
         }
         val mod = mods.singleOrNull { it.id == modId && modId.isNotBlank() } ?: return null
@@ -37,4 +39,15 @@ data class ModsUiState(
     }
 }
 
-internal fun ModEntry.snapshot() = ModUiEntry(id, name, isEnabled, description, author, version, errorMessage, path, thumbnail)
+internal fun ModEntry.snapshot() = ModUiEntry(
+    id = id,
+    name = name,
+    isEnabled = isEnabled,
+    description = description,
+    author = author,
+    version = version,
+    errorMessage = errorMessage,
+    path = path,
+    thumbnail = thumbnail,
+    hasSettingsPanel = hasSettingsPanel,
+)

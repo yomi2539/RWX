@@ -14,24 +14,6 @@ data class GameLoadingStatus(
     }
 }
 
-data class MapSnapshot(
-    val mapPath: String,
-    val saveBytes: ByteArray,
-    val battleRoomConfig: BattleRoomLaunchConfig? = null,
-) {
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is MapSnapshot) return false
-        return mapPath == other.mapPath &&
-                saveBytes.contentEquals(other.saveBytes) &&
-                battleRoomConfig == other.battleRoomConfig
-    }
-
-    override fun hashCode(): Int =
-        31 * (31 * mapPath.hashCode() + saveBytes.contentHashCode()) +
-                battleRoomConfig.hashCode()
-}
-
 data class BattleRoomCoreConfig(
     val mapPath: String,
     val options: GameRoomSettings,

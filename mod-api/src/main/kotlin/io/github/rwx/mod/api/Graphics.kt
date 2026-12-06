@@ -136,6 +136,13 @@ interface RenderCanvas {
     fun restore()
     fun rotate(degrees: Float, pivotX: Float, pivotY: Float)
     fun scale(scaleX: Float, scaleY: Float, pivotX: Float, pivotY: Float)
+    fun drawLine(startX: Float, startY: Float, endX: Float, endY: Float, color: RgbaColor, strokeWidth: Float = 1f) {
+        error("Line drawing is not available")
+    }
+
+    fun drawText(text: String, x: Float, y: Float, color: RgbaColor, textSize: Float = 14f) {
+        error("Text drawing is not available")
+    }
 
     fun drawTexture(
         textureId: String,
@@ -274,7 +281,7 @@ data class RenderPassDefinition(
 )
 
 interface Ui {
-    fun addInGameMenuItem(menuId: Int? = null, text: LocalizedText, onClick: (id: Int) -> Unit)
+    fun addInGameMenuItem(menuId: Int? = null, text: LocalizedText, onClick: (id: Int) -> Unit): Int
     fun removeInGameMenuItem(menuId: Int)
     fun selectedUnits(): List<UnitRuntimeState>
 
@@ -302,7 +309,20 @@ interface Ui {
     fun openWindow(id: String)
     fun closeWindow()
     fun refreshWindow()
+
+    /**
+     * Registers the settings dialog shown by the Mods screen for this mod.
+     */
+    fun registerSettingsPanel(title: LocalizedText, content: @Composable (context: ModSettingsContext) -> Unit)
+    fun unregisterSettingsPanel()
     fun showMessage(message: LocalizedText, durationTicks: Int = 180)
+    fun showGameMessage(message: LocalizedText, priority: Boolean = false, durationTicks: Int = 180) =
+        showMessage(message, durationTicks)
+
+    /** Submission runs on the game command loop and is cancelled when this mod is unloaded. */
+    fun showForm(definition: FormDefinition, onSubmit: (kotlin.collections.Map<String, String>) -> Unit) {
+        error("Form dialogs are not available")
+    }
     fun requestWorldPosition(
         onSelected: (WorldPosition) -> Unit,
         onCancelled: () -> Unit = {},
@@ -320,4 +340,9 @@ interface ModWindowContext {
     val locale: String
     fun refresh()
     fun close()
+}
+
+interface ModSettingsContext {
+    val api: Api
+    val locale: String
 }

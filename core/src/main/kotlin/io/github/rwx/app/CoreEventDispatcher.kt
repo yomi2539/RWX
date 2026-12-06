@@ -11,8 +11,6 @@ internal class CoreEventDispatcher(
     private val battleRoomLaunchController: BattleRoomLaunchController,
     private val resourceBrowserController: ResourceBrowserController,
     private val inGameDialogController: InGameDialogController,
-    private val mapController: MapController,
-    private val mapPathPickerController: MapPathPickerController,
     private val openInGameSettings: () -> Unit,
     private val requestInGameSurrender: () -> Unit,
     private val exitRwGameToMainMenu: () -> Unit,
@@ -49,15 +47,11 @@ internal class CoreEventDispatcher(
 
                 is CoreUiEvent.InGameChatRequested -> inGameDialogController.showInGameChatDialog(event.teamOnly)
                 CoreUiEvent.InGamePlayerListRequested -> inGameDialogController.showInGamePlayerListDialog()
-                is CoreUiEvent.InGameMapJumpRequested -> mapController.jumpToLinkedMap(event)
-                CoreUiEvent.InGameMapListRequested -> mapController.showMapSwitchDialog()
                 CoreUiEvent.InGameModWindowRequested -> openInGameModWindow()
                 CoreUiEvent.InGameModWindowBackRequested -> closeInGameModWindow()
-                is CoreUiEvent.InGameMapPortalTransferRequested -> mapController.handlePortalTransfer(event.transfer)
                 is CoreUiEvent.MessageDialogRequested -> inGameDialogController.showLegacyMessageDialog(event)
                 is CoreUiEvent.PasswordDialogRequested -> inGameDialogController.showLegacyPasswordDialog(event)
                 is CoreUiEvent.FormDialogRequested -> inGameDialogController.showLegacyFormDialog(event)
-                is CoreUiEvent.MapPathSelectionRequested -> mapPathPickerController.request(event)
                 is CoreUiEvent.BattleRoomChatMessage ->
                     battleRoomController.appendChat(event.text, event.teamColorIndex)
 

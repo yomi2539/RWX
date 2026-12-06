@@ -164,19 +164,6 @@ fun installApp(
         showUnavailableDialog = dialogController::showUnavailable
     )
 
-    val mapController = MapController(
-        gameSession = gameSession,
-        storage = { platformBridge?.storage },
-        viewport = ::rwGameViewport,
-        pendingStartMapPath = pendingStartController::currentMapPath,
-        setPendingStart = pendingStartController::set,
-        navigateToInGame = { navigator.navigateTo(AppScreen.InGame) },
-        currentBattleRoomSnapshotForJoin = battleRoomController::currentSnapshot,
-        showUnavailableDialog = dialogController::showUnavailable,
-        showDialogOverGame = inGameDialogController::showDialogOverGame,
-        hideDialog = dialogSceneHost::hide,
-    )
-
     val battleRoomJoinController = BattleRoomJoinController(
         gameSession = gameSession,
         loadingDialogSceneHost = loadingDialogSceneHost,
@@ -217,7 +204,6 @@ fun installApp(
     )
     val battleRoomLaunchController = BattleRoomLaunchController(
         gameSession = gameSession,
-        storage = { platformBridge?.storage },
         viewport = ::rwGameViewport,
         currentScreen = { navigator.current },
         enterRwGame = gameLaunchController::enterRwGame,
@@ -240,13 +226,6 @@ fun installApp(
         override fun requestExportMap() {
             inGameDialogController.requestInGameOverlay { CoreUiEventQueue.requestInGameExportMap() }
         }
-
-        override fun requestMapList() {
-            inGameDialogController.requestInGameOverlay { CoreUiEventQueue.requestInGameMapList() }
-        }
-
-        override fun shouldShowMapList(): Boolean =
-            mapController.canShowMapList()
 
         override fun requestChat(teamOnly: Boolean) {
             inGameDialogController.requestInGameOverlay { CoreUiEventQueue.requestInGameChat(teamOnly) }
@@ -345,11 +324,6 @@ fun installApp(
         initialScreen = AppScreen.Loading,
         onScreenChanged = screenLifecycleController::onScreenChanged,
     )
-    val mapPathPickerController = MapPathPickerController(
-        levelSelectSceneHost = levelSelectSceneHost,
-        navigateTo = { screen -> navigator.navigateTo(screen) },
-        hideDialog = dialogSceneHost::hide,
-    )
     val onBack: () -> Unit = {
         when (backActionForScreen(navigator.current)) {
             BackNavigationAction.ShowExitDialog -> {
@@ -399,7 +373,6 @@ fun installApp(
         settingsModel = settingsModel,
         refreshScreen = { screenPresenter.apply(navigator.current) },
         levelSelectSceneHost = levelSelectSceneHost,
-        mapPathPickerController = mapPathPickerController,
         battleRoomController = battleRoomController,
         multiplayerLobbyController = multiplayerLobbyController,
         multiplayerConnectionController = multiplayerConnectionController,
@@ -442,8 +415,6 @@ fun installApp(
         battleRoomLaunchController = battleRoomLaunchController,
         resourceBrowserController = resourceBrowserController,
         inGameDialogController = inGameDialogController,
-        mapController = mapController,
-        mapPathPickerController = mapPathPickerController,
         sessionActions = sessionActions,
         updateController = updateController,
         battleRoomJoinController = battleRoomJoinController,
@@ -451,8 +422,7 @@ fun installApp(
         pendingStartController = pendingStartController,
         modsController = modsController,
         gameReadyController = gameReadyController,
-        onBattleRoomClosed = closed@{ reason, message ->
-            if (P2PLobbyService.getInstance().isLinkedMapTransition()) return@closed
+        onBattleRoomClosed = { reason, message ->
             battleRoomJoinController.handleBattleRoomClosed()
             BattleRoomUiBridge.startGamePending = false
             val showingRoom = isBattleRoomOwnedScreen(navigator.current, battleRoomController.isSelectingMapForBattleRoom)

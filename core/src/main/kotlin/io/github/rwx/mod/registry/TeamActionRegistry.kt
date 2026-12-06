@@ -4,6 +4,7 @@ import com.corrodinggames.rts.game.PlayerTeam
 import com.corrodinggames.rts.game.units.actions.ActionId
 import com.corrodinggames.rts.game.units.custom.AnimationTag
 import com.corrodinggames.rts.gameFramework.GameEngine
+import io.github.rwx.battleRoomPlayerDisplayName
 import io.github.rwx.geometry.PointF
 import io.github.rwx.mod.CommandQueue
 import io.github.rwx.mod.api.*
@@ -61,6 +62,17 @@ internal fun PlayerTeam.toTeamState(): TeamState = TeamStateImpl(this)
 
 private open class TeamStateImpl(protected val team: PlayerTeam) : TeamState {
     override val teamId: Int get() = team.teamId
+    override val allyGroup: Int get() = team.teamColorId
+    override val displayName: String
+        get() = battleRoomPlayerDisplayName(
+            team.teamName, team.isTeamSpectator || team.isTeamControlledByAI, team.teamId,
+        )
+    override val spectator: Boolean get() = team.teamId < 0 || team.isSpectatorTeamColor
+    override val color: RgbaColor
+        get() {
+            val value = PlayerTeam.i(team.teamColorId)
+            return RgbaColor((value ushr 16) and 255, (value ushr 8) and 255, value and 255)
+        }
 
     override fun resource(id: String): Double = when (id) {
         Cost.CREDITS_ID -> team.credits

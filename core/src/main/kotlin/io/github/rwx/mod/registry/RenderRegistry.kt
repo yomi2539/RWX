@@ -358,6 +358,14 @@ object RenderRegistry : OwnedRegistry {
         return texture to entry.options
     }
 
+    /** Shared viewport snapshot for world-space mod rendering (game mode render, editor preview). */
+    internal fun gameModeRenderContext(engine: GameEngine): GameModeRenderContext =
+        GameModeRenderContext(
+            engine.viewpointXSnapped, engine.viewpointYSnapped, engine.zoom,
+            engine.currentScreenWidthPixels, engine.currentScreenHeightPixels,
+            engine.toScreenPixels(1f).toFloat(),
+        )
+
     internal class EngineRenderCanvas(private val graphics: GraphicsEngine, private val globalOpacity: Float = 1f) :
         RenderCanvas {
         private val source = Rect()
@@ -383,6 +391,28 @@ object RenderRegistry : OwnedRegistry {
         override fun scale(scaleX: Float, scaleY: Float, pivotX: Float, pivotY: Float) {
             require(scaleX.isFinite() && scaleY.isFinite()) { "Canvas scale must be finite" }
             graphics.a(scaleX, scaleY, pivotX, pivotY)
+        }
+
+        override fun drawLine(
+            startX: Float,
+            startY: Float,
+            endX: Float,
+            endY: Float,
+            color: RgbaColor,
+            strokeWidth: Float
+        ) {
+            require(listOf(startX, startY, endX, endY).all(Float::isFinite)) { "Line coordinates must be finite" }
+            applyShapePaint(color, 1f, RenderShapeStyle.STROKE, strokeWidth, RenderBlendMode.ALPHA)
+            graphics.a(startX, startY, endX, endY, paint)
+        }
+
+        override fun drawText(text: String, x: Float, y: Float, color: RgbaColor, textSize: Float) {
+            require(x.isFinite() && y.isFinite() && textSize.isFinite() && textSize > 0f) { "Text bounds must be finite" }
+            applyShapePaint(color, 1f, RenderShapeStyle.FILL, 1f, RenderBlendMode.ALPHA)
+            paint.a(true)
+            paint.a(Paint.Align.CENTER)
+            paint.b(textSize)
+            graphics.a(text, x, y, paint)
         }
 
         override fun drawTexture(

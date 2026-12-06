@@ -192,6 +192,13 @@ private fun ModCard(
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            if (mod.hasSettingsPanel) {
+                TextButton(
+                    enabled = hasUniqueId,
+                    onClick = { onAction(ModsAction.OpenSettings(mod.id)) },
+                    modifier = Modifier.testTag("mods-settings:$index"),
+                ) { Text(I18n.mods.settings()) }
+            }
             TextButton(
                 enabled = hasUniqueId,
                 onClick = { onAction(ModsAction.ToggleEnable(mod.id)) },

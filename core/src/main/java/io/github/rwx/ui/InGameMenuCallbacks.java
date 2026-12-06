@@ -18,11 +18,6 @@ public interface InGameMenuCallbacks {
         }
 
         @Override
-        public void requestMapList() {
-            CoreUiEventQueue.requestInGameMapList();
-        }
-
-        @Override
         public void requestChat(boolean teamOnly) {
             CoreUiEventQueue.requestInGameChat(teamOnly);
         }
@@ -58,12 +53,6 @@ public interface InGameMenuCallbacks {
     void requestSave();
 
     void requestExportMap();
-
-    void requestMapList();
-
-    default boolean shouldShowMapList() {
-        return false;
-    }
 
     void requestChat(boolean teamOnly);
 

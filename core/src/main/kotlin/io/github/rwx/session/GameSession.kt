@@ -15,12 +15,6 @@ import io.github.rwx.geometry.Point
 import io.github.rwx.geometry.Viewport
 import io.github.rwx.logger
 import io.github.rwx.map.MapMetadata
-import io.github.rwx.map.PortalUnitTypeIds
-import io.github.rwx.map.TransferredUnit
-import io.github.rwx.map.multiplayer.MapSessionPlayer
-import io.github.rwx.map.multiplayer.MapSessionSpec
-import io.github.rwx.map.multiplayer.MapSessionView
-import io.github.rwx.map.multiplayer.MapWorldId
 import io.github.rwx.net.CoreUiNetworkCallbacks
 import io.github.rwx.platform.CoreGameView
 import io.github.rwx.render.RenderBackend
@@ -28,9 +22,6 @@ import io.github.rwx.ui.BattleRoomUiBridge
 import io.github.rwx.ui.InGameMenuCallbacks
 import io.github.rwx.ui.InGameMenuController
 import io.github.rwx.ui.model.BattleRoomPlayer
-import java.net.InetSocketAddress
-import java.net.Socket
-import java.util.concurrent.CompletableFuture
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
@@ -48,305 +39,6 @@ fun NetworkEngine.hasActiveStartedGameConnection(): Boolean =
 internal fun battleRoomPlayerTeams(): List<PlayerTeam> = PlayerTeam.getSortedTeams(true)
 
 abstract class GameSession {
-    private data class MapViewCompletion(
-        val future: CompletableFuture<Socket>,
-        val socket: Socket?,
-        val failure: Throwable?,
-        val token: String
-    )
-
-    private data class MapViewBookmark(
-        val x: Float,
-        val y: Float,
-        val zoom: Float,
-        val targetZoom: Float,
-        val selected: Set<Long>
-    )
-
-    @Volatile
-    private var linkedRoom: BattleRoomSnapshot? = null
-
-    @Volatile
-    var linkedViewedMapPath: String? = null
-        private set
-
-    @Volatile
-    protected var linkedInputBlocked = false
-    val isMapViewInputBlocked: Boolean get() = linkedInputBlocked
-    private var stopLinkedRoom: (() -> Unit)? = null
-    private var returnLinkedRoom: (() -> Boolean)? = null
-    private var linkedClientIdentities: Map<Int, String?> = emptyMap()
-    private var linkedServerIdentity: String? = null
-    private var linkedPassword: String? = null
-    val hasLinkedRoom: Boolean get() = linkedRoom != null
-
-    fun retainLinkedRoom(snapshot: BattleRoomSnapshot, stop: () -> Unit, returnToRoom: () -> Boolean) {
-        linkedRoom = snapshot.copy(
-            room = snapshot.room.copy(options = snapshot.room.options.clone()),
-            players = snapshot.players.toList()
-        )
-        stopLinkedRoom = stop
-        returnLinkedRoom = returnToRoom
-        if (snapshot.isHost) runEngineCommand("retain room reconnect identities") { engine ->
-            linkedClientIdentities = battleRoomPlayerTeams().associate { it.teamId to it.teamSharedControlType }
-            linkedServerIdentity = engine.settingsEngine.networkServerId
-            linkedPassword = engine.networkEngine.roomPassword
-        }
-    }
-
-    fun restoreLinkedHostRoom(spec: MapSessionSpec): Boolean {
-        val snapshot = linkedRoom?.takeIf { it.isHost } ?: return false
-        return runEngineCommand("restore multiplayer battle room") { engine ->
-            val network = engine.networkEngine
-            network.disconnectNetworking("Returning to battle room")
-            network.playerName = spec.players.first { it.peerId == spec.hostPeerId }.name
-            network.roomPassword = linkedPassword
-            network.selectedMapPath = snapshot.room.mapPath
-            network.roomSettings = snapshot.room.options.clone()
-            check(network.startServerHosting(false)) { "Cannot restore multiplayer server" }
-            engine.settingsEngine.networkServerId = linkedServerIdentity
-            PlayerTeam.resetTeamRegistry()
-            spec.players.forEach { player ->
-                val team = if (player.ai) com.corrodinggames.rts.game.ai.AIController(player.teamId)
-                else com.corrodinggames.rts.game.GameTeam(player.teamId)
-                team.teamName = player.name
-                team.teamColorId = if (player.spectator) -3 else player.allyId
-                team.teamSharedControlType = linkedClientIdentities[player.teamId]
-                team.startingUnitsOverride = player.startingUnits
-                team.teamAIDifficultyOverride = player.aiDifficulty
-                if (player.peerId == spec.hostPeerId) {
-                    network.localPlayerTeam = team as com.corrodinggames.rts.game.GameTeam; engine.playerTeam = team
-                }
-            }
-            network.roomSettings = snapshot.room.options.clone()
-            network.selectedMapPath = snapshot.room.mapPath
-            network.p2pSession = true
-            engine.hasLoadedLevel = false
-            engine.currentMapPath = snapshot.room.mapPath
-            updateLoadState { SessionLoadState(mapLoadGeneration = it.mapLoadGeneration + 1) }
-            true
-        } == true
-    }
-
-    fun releaseLinkedRoom() {
-        linkedRoom = null
-        linkedViewedMapPath = null
-        linkedInputBlocked = false
-        stopLinkedRoom = null
-        returnLinkedRoom = null
-        linkedClientIdentities = emptyMap()
-        linkedServerIdentity = null
-        linkedPassword = null
-    }
-
-    fun restoreLinkedClientRoom(): Boolean {
-        val snapshot = linkedRoom?.takeUnless { it.isHost } ?: return false
-        return runEngineCommand("restore client battle room") { engine ->
-            val network = engine.networkEngine
-            network.selectedMapPath = snapshot.room.mapPath
-            network.roomSettings = snapshot.room.options.clone()
-            snapshot.players.firstOrNull { it.isLocal }?.let { network.playerName = it.name }
-            engine.currentMapPath = snapshot.room.mapPath
-            engine.hasLoadedLevel = false
-            updateLoadState { SessionLoadState(mapLoadGeneration = it.mapLoadGeneration + 1) }
-            true
-        } == true
-    }
-
-    fun captureLinkedPlayers(localPeer: String, bindings: Map<Int, String>): List<MapSessionPlayer>? =
-        runEngineCommand("capture linked room players") { engine ->
-            battleRoomPlayerTeams().map { team ->
-                // The other legacy flag records advanced-unit history, also for humans.
-                val ai = team.isTeamSpectator
-                val peer = if (ai) null else if (team === engine.networkEngine.localPlayerTeam) localPeer
-                else engine.networkEngine.sendQueue.filterIsInstance<NetworkConnection>()
-                    .firstOrNull { it.player === team }?.socket?.port?.let(bindings::get)
-                    ?: error("A player has no authenticated room connection")
-                MapSessionPlayer(
-                    team.teamId.toString(),
-                    peer,
-                    team.teamId,
-                    team.teamColorId,
-                    team.teamName ?: "Player",
-                    ai,
-                    team.isSpectatorTeamColor,
-                    team.startingUnitsOverride,
-                    team.teamAIDifficultyOverride
-                )
-            }
-        }
-
-    protected open fun connectMapViewSocket(address: String): CompletableFuture<Socket> =
-        CompletableFuture.supplyAsync {
-            Socket().apply {
-                connect(
-                    InetSocketAddress("127.0.0.1", address.substringAfterLast(':').toInt()),
-                    5000
-                ); tcpNoDelay = true
-            }
-        }
-
-    /** The renderer keeps one world. The source worker remains alive while its view is detached. */
-    fun linkedMapView(
-        viewport: () -> Viewport, pathFor: (MapWorldId) -> String,
-        detachRoomGame: () -> Unit
-    ): MapSessionView = object : MapSessionView {
-        val bookmarks = mutableMapOf<MapWorldId, MapViewBookmark>()
-        var world: MapWorldId? = null
-        var pending: MapWorldId? = null
-
-        @Volatile
-        var connection: CompletableFuture<Socket>? = null
-        val completions = java.util.concurrent.ConcurrentLinkedQueue<MapViewCompletion>()
-        var error: Throwable? = null
-        var detached = false
-        var adopting = false
-
-        @Volatile
-        var attached = false
-
-        override fun connect(world: MapWorldId, address: String, token: String) {
-            error = null
-            attached = false
-            linkedInputBlocked = true
-            clearPendingInput()
-            val socketFuture = connectMapViewSocket(address)
-            connection = socketFuture
-            pending = world
-            adopting = false
-            socketFuture.whenComplete { socket, failure ->
-                synchronized(completions) {
-                    if (connection !== socketFuture) socket?.close()
-                    else completions.add(MapViewCompletion(socketFuture, socket, failure, token))
-                }
-            }
-        }
-
-        override fun drive() {
-            while (true) {
-                val result = completions.poll() ?: break
-                if (connection !== result.future) {
-                    result.socket?.close(); continue
-                }
-                if (result.failure != null) {
-                    error = result.failure; continue
-                }
-                val socket = requireNotNull(result.socket)
-                val targetWorld = pending
-                if (targetWorld == null) {
-                    socket.close(); continue
-                }
-                val connected = runEngineCommand("connect map view") { engine ->
-                    if (connection !== result.future) {
-                        socket.close(); return@runEngineCommand false
-                    }
-                    if (!detached) {
-                        detachRoomGame(); detached = true
-                    }
-                    this.world?.let { previous ->
-                        bookmarks[previous] =
-                            MapViewBookmark(
-                                engine.viewpointX, engine.viewpointY, engine.zoom, engine.targetZoom,
-                                BaseUnit.bE.filterIsInstance<BaseUnit>().filter { it.isSelected }.map { it.objectId }
-                                    .toSet()
-                            )
-                    }
-                    this.world = null
-                    engine.clearInputState()
-                    engine.commandController.clearAllCommands()
-                    engine.gameUI?.clearSelection()
-                    engine.networkEngine.connectMapViewer(socket, result.token)
-                    engine.networkEngine.mapViewerMapPath = pathFor(targetWorld)
-                    engine.networkEngine.p2pSession = true
-                    engine.isStopped = false
-                    engine.isPaused = false
-                    attached = true
-                    true
-                }
-                if (connected != true) {
-                    socket.close()
-                    if (connection === result.future) error = java.io.IOException("Could not connect map view")
-                }
-            }
-            val target = pending ?: run {
-                if (world != null) runEngineCommand("check map view connection") { engine ->
-                    engine.networkEngine.a(0f)
-                    engine.networkEngine.b(0f)
-                    if (!engine.networkEngine.networkGameActive || engine.networkEngine.getActiveServerConnection()?.isConnected != true)
-                        error = java.io.IOException("Map view disconnected")
-                }
-                return
-            }
-            if (error != null || !attached) return
-            val loaded = runEngineCommand("advance map view admission") { engine ->
-                if (connection == null) return@runEngineCommand false
-                engine.networkEngine.a(0f)
-                engine.networkEngine.b(0f)
-                if (!engine.networkEngine.networkGameActive) {
-                    error = java.io.IOException("Map viewer disconnected"); return@runEngineCommand false
-                }
-                if (!engine.networkEngine.mapViewerSnapshotLoaded || !engine.networkEngine.mapViewerSnapshotSynchronized || !engine.hasLoadedLevel) return@runEngineCommand false
-                linkedViewedMapPath = pathFor(target)
-                engine.currentMapPath = linkedViewedMapPath
-                true
-            } == true
-            if (!loaded) return
-            if (!adopting) {
-                if (!adoptStartedGameFromEngine(viewport())) {
-                    error = java.io.IOException("Renderer rejected map snapshot"); return
-                }
-                adopting = true
-            }
-            if (!isMapLoaded(linkedViewedMapPath)) return
-            runEngineCommand("restore map view camera") { engine ->
-                bookmarks[target]?.let { saved ->
-                    engine.zoom = saved.zoom
-                    engine.targetZoom = saved.targetZoom
-                    (engine as com.corrodinggames.rts.game.GameLogic).updateCameraSystem()
-                    engine.setViewpoint(saved.x, saved.y)
-                    engine.gameUI?.clearSelection()
-                    BaseUnit.bE.filterIsInstance<BaseUnit>()
-                        .filter { !it.isDead && !it.isDestroyed && it.objectId in saved.selected }
-                        .forEach { engine.gameUI?.selectUnit(it) }
-                }
-                engine.clearInputState()
-            }
-            clearInputState()
-            world = target
-            pending = null
-            linkedInputBlocked = false
-        }
-
-        override fun currentWorld() = world
-        override fun failure(): Throwable? = error.also { error = null }
-        override fun clearPendingInput() {
-            clearInputState()
-        }
-
-        override fun cancelPendingConnection() {
-            synchronized(completions) {
-                connection = null
-                while (true) {
-                    (completions.poll() ?: break).socket?.close()
-                }
-            }
-            pending = null
-            attached = false
-            error = null
-            linkedInputBlocked = world == null
-        }
-
-        override fun close() {
-            cancelPendingConnection()
-            world = null
-            bookmarks.clear()
-            linkedInputBlocked = false
-            postEngineCommand("close map view") { engine ->
-                if (engine.networkEngine.isMapViewer) engine.networkEngine.disconnectNetworking("Map view closed")
-                engine.clearInputState()
-            }
-        }
-    }
     protected val gameLock = Any()
     private val engineStartLock = Any()
     val inGameMenuController = InGameMenuController()
@@ -369,7 +61,6 @@ abstract class GameSession {
      */
     data class SessionLoadState(
         val pendingMapPath: String? = null,
-        val pendingMapSnapshot: MapSnapshot? = null,
         val pendingRendererBattleRoomConfig: BattleRoomLaunchConfig? = null,
         val activeRendererBattleRoomConfig: BattleRoomLaunchConfig? = null,
         val runningMapPath: String? = null,
@@ -491,7 +182,7 @@ abstract class GameSession {
     open fun submitKey(androidKeyCode: Int, isDown: Boolean) {
         // Input during a long engine hold is meaningless (nothing interactive is running) and must
         // not park the UI thread on gameLock — drop it.
-        if (isEngineBusyForUiReads() || linkedInputBlocked) return
+        if (isEngineBusyForUiReads()) return
         postEngineCommand("key state") { engine ->
             engine.setKeyState(androidKeyCode, isDown)
         }
@@ -499,7 +190,7 @@ abstract class GameSession {
 
     open fun submitMouseWheel(amount: Int) {
         if (amount == 0) return
-        if (isEngineBusyForUiReads() || linkedInputBlocked) return
+        if (isEngineBusyForUiReads()) return
         postEngineCommand("mouse wheel") { engine ->
             engine.queueMouseWheelDelta(amount)
         }
@@ -570,19 +261,7 @@ abstract class GameSession {
                 menuBackgroundActive = false,
                 pendingRendererBattleRoomConfig = null,
                 activeRendererBattleRoomConfig = null,
-                pendingMapSnapshot = null,
                 pendingMapPath = mapPath?.takeIf { path -> path.isNotBlank() },
-            )
-        }
-    }
-
-    open fun requestMapSnapshot(snapshot: MapSnapshot) {
-        updateLoadState {
-            it.copy(
-                menuBackgroundActive = false,
-                pendingRendererBattleRoomConfig = snapshot.battleRoomConfig,
-                pendingMapSnapshot = snapshot,
-                pendingMapPath = snapshot.mapPath,
             )
         }
     }
@@ -621,28 +300,6 @@ abstract class GameSession {
         }
     }
 
-    open fun prepareMapSnapshotAsync(snapshot: MapSnapshot, viewport: Viewport) {
-        if (isMapLoaded(snapshot.mapPath)) {
-            return
-        }
-        val generation = tryBeginAsyncLoad(
-            requestKey = snapshot.mapPath,
-            viewport = viewport,
-            resetLastFrame = { true },
-            mutate = {
-                it.copy(
-                    pendingMapPath = snapshot.mapPath,
-                    pendingMapSnapshot = snapshot,
-                    pendingRendererBattleRoomConfig = snapshot.battleRoomConfig,
-                )
-            },
-        ) ?: return
-        logger.info { "Preparing map snapshot asynchronously: ${snapshot.mapPath}" }
-        launchOnIO("${renderBackend.id}-map-snapshot-loader") {
-            loadMapSnapshotInBackground(snapshot, viewport, generation)
-        }
-    }
-
     open fun prepareReplayAsync(replayName: String, viewport: Viewport) {
         val requestedReplayName = replayName.takeIf { it.isNotBlank() } ?: return
         val generation = tryBeginAsyncLoad(
@@ -668,7 +325,6 @@ abstract class GameSession {
             mutate = {
                 it.copy(
                     pendingMapPath = requestedMapPath,
-                    pendingMapSnapshot = null,
                     pendingRendererBattleRoomConfig = config,
                 )
             },
@@ -748,7 +404,7 @@ abstract class GameSession {
             )
             engine.configureLocalBattleRoom(config, "local")
 
-            // Keep the config around so an in-game map switch / map snapshot can rebuild the room,
+            // Keep the config around so a room rebuild can restore the rules,
             // but do NOT mark the level running: the level loads only at "Start game".
             updateLoadState { it.copy(activeRendererBattleRoomConfig = config) }
             BattleRoomUiBridge.updateUI()
@@ -877,7 +533,6 @@ abstract class GameSession {
     }
 
     open fun currentBattleRoom(refreshNetworkStatus: Boolean = true): BattleRoomSnapshot? {
-        linkedRoom?.let { return it.copy(room = it.room.copy(options = it.room.options.clone())) }
         if (isEngineBusyForUiReads()) {
             return publishedBattleRoom.get()
         }
@@ -1158,26 +813,8 @@ abstract class GameSession {
         ?: throw IllegalStateException("Unable to load renderer battle room config")
     }
 
-    /** Detached live rules for changing maps; the renderer's original load request stays stable. */
-    open fun captureCurrentBattleRoomConfig(): BattleRoomLaunchConfig? {
-        val state = loadState
-        val draft = state.activeRendererBattleRoomConfig ?: state.pendingRendererBattleRoomConfig
-        return runEngineCommand("capture current room rules") { engine ->
-            val network = engine.networkEngine ?: return@runEngineCommand null
-            if (!network.singleplayerServer && !network.networkGameActive) return@runEngineCommand null
-            val path = activeRunningMapPath(engine) ?: draft?.room?.mapPath ?: return@runEngineCommand null
-            (draft ?: BattleRoomLaunchConfig(room = BattleRoomCoreConfig(path, network.roomSettings))).copy(
-                // The in-game editor toggle can be active without a sandbox room flag.
-                sandbox = network.isSandboxMode || (engine.hasLoadedLevel && !engine.isNetworkGameActive() && engine.isGameStarted),
-                aiPlayerCount = battleRoomPlayerTeams().count { it.isTeamControlledByAI },
-                room = BattleRoomCoreConfig(path, network.roomSettings.clone()),
-            )
-        } ?: draft?.copy(room = draft.room.copy(options = draft.room.options.clone()))
-    }
-
     protected data class RendererPreparationSnapshot(
         val mapPath: String?,
-        val mapSnapshot: MapSnapshot?,
         val battleRoomConfig: BattleRoomLaunchConfig?,
     )
 
@@ -1186,19 +823,14 @@ abstract class GameSession {
         return RendererPreparationSnapshot(
             mapPath = state.pendingRendererBattleRoomConfig?.room?.mapPath?.takeIf { it.isNotBlank() }
                 ?: state.pendingMapPath?.takeIf { it.isNotBlank() },
-            mapSnapshot = state.pendingMapSnapshot,
             battleRoomConfig = state.pendingRendererBattleRoomConfig,
         )
     }
 
     protected fun beginRendererMapPreparation(
         mapPath: String,
-        mapSnapshot: MapSnapshot? = null,
         battleRoomConfig: BattleRoomLaunchConfig? = null,
     ) {
-        require(mapSnapshot == null || mapSnapshot.mapPath == mapPath) {
-            "Map snapshot path does not match renderer map path"
-        }
         require(battleRoomConfig == null || battleRoomConfig.room.mapPath == mapPath) {
             "Battle room path does not match renderer map path"
         }
@@ -1206,7 +838,6 @@ abstract class GameSession {
             it.copy(
                 mapLoadGeneration = it.mapLoadGeneration + 1,
                 pendingMapPath = mapPath,
-                pendingMapSnapshot = mapSnapshot,
                 pendingRendererBattleRoomConfig = battleRoomConfig,
                 activeRendererBattleRoomConfig = null,
                 asyncMapLoadPath = mapPath,
@@ -1223,7 +854,6 @@ abstract class GameSession {
             it.copy(
                 mapLoadGeneration = it.mapLoadGeneration + 1,
                 pendingMapPath = null,
-                pendingMapSnapshot = null,
                 pendingRendererBattleRoomConfig = null,
                 activeRendererBattleRoomConfig = null,
                 asyncMapLoadPath = requestPath,
@@ -1239,7 +869,6 @@ abstract class GameSession {
         updateLoadState {
             it.copy(
                 pendingMapPath = null,
-                pendingMapSnapshot = null,
                 pendingRendererBattleRoomConfig = null,
                 asyncMapLoadPath = mapPath,
                 asyncMapLoadInProgress = true,
@@ -1284,7 +913,6 @@ abstract class GameSession {
             val promotesBattleRoomConfig = current.pendingRendererBattleRoomConfig?.room?.mapPath == mapPath
             current.copy(
                 pendingMapPath = current.pendingMapPath.takeUnless { it == mapPath },
-                pendingMapSnapshot = current.pendingMapSnapshot?.takeUnless { it.mapPath == mapPath },
                 pendingRendererBattleRoomConfig = if (promotesBattleRoomConfig) {
                     null
                 } else {
@@ -1321,8 +949,6 @@ abstract class GameSession {
     open fun prepareForNewSession() = discardRunningGame()
 
     open fun discardRunningGame() {
-        stopLinkedRoom?.invoke()
-        releaseLinkedRoom()
         publishedBattleRoom.set(null)
         publishedPlayerList.set(emptyList())
         publishedChatHistory.set(emptyList())
@@ -1330,7 +956,6 @@ abstract class GameSession {
             it.copy(
                 mapLoadGeneration = it.mapLoadGeneration + 1,
                 pendingMapPath = null,
-                pendingMapSnapshot = null,
                 pendingRendererBattleRoomConfig = null,
                 activeRendererBattleRoomConfig = null,
                 asyncMapLoadPath = null,
@@ -1368,24 +993,6 @@ abstract class GameSession {
         }
     }
 
-    open fun captureMapSnapshot(): MapSnapshot? =
-        runEngineCommand("capture map snapshot") { engine ->
-            if (engine.isNetworkGameActive() || !engine.hasLoadedLevel) {
-                return@runEngineCommand null
-            }
-            val mapPath = activeRunningMapPath(engine)?.takeIf { it.isNotBlank() }
-                ?: return@runEngineCommand null
-            val battleRoomConfig = captureCurrentBattleRoomConfig()
-            runCatching {
-                val output = GameOutputStream()
-                engine.gameSaver.writeSaveToStream(output)
-                MapSnapshot(mapPath, output.toByteArray(), battleRoomConfig)
-            }.onFailure { error ->
-                logger.error(error) { "Failed to capture in-memory RW save for $mapPath" }
-                engine.gameUI?.showHighPriorityMessage("Map snapshot failed: ${error.message ?: error.javaClass.simpleName}")
-            }.getOrNull()
-        }
-
     open fun requestExportMap(name: String) {
         val exportName = name.toRwExportMapName()
         postEngineCommand("export map") { engine ->
@@ -1394,7 +1001,12 @@ abstract class GameSession {
                 ?: return@postEngineCommand
             val exportPath = "/SD/rustedWarfare/maps/$exportName.tmx"
             runCatching {
-                engine.tileMap.exportMapToPath(sourceMap, exportPath)
+                val mission = engine.missionEngine
+                if (mission != null && !engine.currentMapPath.isNullOrBlank()) {
+                    mission.exportEditorMap(exportPath)
+                } else {
+                    engine.tileMap.exportMapToPath(sourceMap, exportPath)
+                }
                 engine.gameUI?.showMediumPriorityMessage("Map exported: $exportName")
             }.onFailure { error ->
                 logger.error(error) { "Failed to export map: $exportPath" }
@@ -1468,7 +1080,6 @@ abstract class GameSession {
     }
 
     open fun isNetworkMultiplayerActive(): Boolean {
-        if (hasLinkedRoom) return true
         if (gameEngine == null || isEngineBusyForUiReads()) return false
         return synchronized(gameLock) {
             activeEngineLocked()?.isNetworkGameActive() == true
@@ -1476,7 +1087,6 @@ abstract class GameSession {
     }
 
     open fun multiplayerPlayerList(): List<BattleRoomPlayer> {
-        linkedRoom?.let { return it.players }
         if (isEngineBusyForUiReads()) return publishedPlayerList.get()
         return synchronized(gameLock) {
             val engine = activeEngineLocked() ?: return@synchronized emptyList()
@@ -1507,7 +1117,6 @@ abstract class GameSession {
     }
 
     open fun runningMultiplayerExitInfo(): RunningMultiplayerExitInfo? {
-        linkedRoom?.let { return RunningMultiplayerExitInfo(it.isHost) }
         if (gameEngine == null || isEngineBusyForUiReads()) return null
         return synchronized(gameLock) {
             val engine = activeEngineLocked() ?: return@synchronized null
@@ -1518,14 +1127,12 @@ abstract class GameSession {
     }
 
     open fun disconnectRunningMultiplayer() {
-        stopLinkedRoom?.invoke()
-        releaseLinkedRoom()
         postEngineCommand("disconnect multiplayer") { engine ->
             engine.networkEngine?.disconnectNetworking("exited")
         }
     }
 
-    open fun scheduleReturnToBattleRoom(): Boolean = returnLinkedRoom?.invoke() ?:
+    open fun scheduleReturnToBattleRoom(): Boolean =
         runEngineCommand("schedule return to battle room") { engine ->
             val networkEngine = engine.networkEngine ?: return@runEngineCommand false
             if (!networkEngine.networkGameActive || !networkEngine.gameHasBeenStarted || !networkEngine.isServer) {
@@ -1564,39 +1171,6 @@ abstract class GameSession {
         settings.lastNetworkPlayerName = normalizedName
         settings.save()
         return true
-    }
-
-    open fun injectTransferredUnits(units: List<TransferredUnit>, targetPortalId: String?): Int {
-        if (units.isEmpty()) return 0
-        return runEngineCommand("inject transferred units") { engine ->
-            if (!engine.hasLoadedLevel || engine.missionEngine?.linkedWorldState != null) return@runEngineCommand 0
-            val center = engine.missionEngine?.getMapPortalCenter(targetPortalId)
-            val spawnX = center?.getOrNull(0) ?: (engine.viewpointX + engine.halfVisibleWorldWidth)
-            val spawnY = center?.getOrNull(1) ?: (engine.viewpointY + engine.halfVisibleWorldHeight)
-            var createdCount = 0
-            units.forEachIndexed { index, transfer ->
-                val unitType = PortalUnitTypeIds.resolve(transfer.unitTypeId)
-                    ?: return@forEachIndexed
-                val team = PlayerTeam.k(transfer.teamId) ?: return@forEachIndexed
-                val unit = unitType.a()
-                unit.posX = spawnX + ((index % 4) - 1.5f) * 28.0f
-                unit.posY = spawnY + ((index / 4) - 0.5f) * 28.0f
-                unit.h(transfer.direction)
-                unit.setUnitTeam(team)
-                unit.currentHealth = (unit.maxHealth * transfer.healthFraction.coerceIn(0.01f, 1.0f))
-                    .coerceIn(1.0f, unit.maxHealth)
-                unit.isActive = true
-                unit.n()
-                PlayerTeam.c(unit)
-                GameObject.dL()
-                engine.unitSpatialIndex?.a(unit)
-                createdCount += 1
-            }
-            if (createdCount > 0) {
-                engine.gameUI?.showMediumPriorityMessage("Transferred $createdCount unit(s)")
-            }
-            createdCount
-        } ?: 0
     }
 
     open fun isEngineGameLoaded(): Boolean {
@@ -1849,7 +1423,7 @@ abstract class GameSession {
      * finds its generation stale is discarded instead of overwriting the current frame or reporting
      * an error for a request nobody is waiting on any more.
      *
-     * @param kind noun used in log lines, e.g. "map", "replay", "map snapshot".
+     * @param kind noun used in log lines, e.g. "map", "replay".
      * @param requestKey what was asked for, logged alongside [kind].
      */
     private fun loadLevelInBackground(
@@ -1919,26 +1493,15 @@ abstract class GameSession {
             loadReplay(engine, replayName)
         }
 
-    private fun loadMapSnapshotInBackground(
-        snapshot: MapSnapshot,
-        requestedViewport: Viewport,
-        generation: Long,
-    ) = loadLevelInBackground("map snapshot", snapshot.mapPath, requestedViewport, generation) { engine ->
-        loadMapSnapshot(engine, snapshot)
-    }
-
     protected fun loadPendingMap(engine: GameEngine) {
         val staged = loadState
         val mapPath = staged.pendingMapPath ?: return
-        val snapshot = staged.pendingMapSnapshot?.takeIf { it.mapPath == mapPath }
         val battleRoomConfig = staged.pendingRendererBattleRoomConfig?.takeIf { it.room.mapPath == mapPath }
         // Consume only the values read above: a request staged concurrently by another thread must
         // survive this clear instead of being wiped along with the one being handled.
         updateLoadState { current ->
             current.copy(
                 pendingMapPath = current.pendingMapPath.takeUnless { it == mapPath },
-                pendingMapSnapshot = current.pendingMapSnapshot
-                    ?.takeUnless { it === staged.pendingMapSnapshot },
                 pendingRendererBattleRoomConfig = if (staged.runningMapPath == mapPath && engine.hasLoadedLevel) {
                     current.pendingRendererBattleRoomConfig?.takeUnless { it === staged.pendingRendererBattleRoomConfig }
                 } else {
@@ -1950,9 +1513,7 @@ abstract class GameSession {
             return
         }
         runCatching {
-            if (snapshot != null) {
-                loadMapSnapshot(engine, snapshot)
-            } else if (battleRoomConfig != null) {
+            if (battleRoomConfig != null) {
                 loadBattleRoomMap(engine, battleRoomConfig)
             } else {
                 loadMap(engine, mapPath)
@@ -2032,26 +1593,6 @@ abstract class GameSession {
                 activeRendererBattleRoomConfig = config,
                 pendingRendererBattleRoomConfig = null,
                 runningMapPath = resolvedMapPath,
-            )
-        }
-    }
-
-    protected open fun loadMapSnapshot(engine: GameEngine, snapshot: MapSnapshot) {
-        updateLoadState {
-            it.copy(
-                menuBackgroundActive = false,
-                runningMapPath = snapshot.mapPath,
-                pendingRendererBattleRoomConfig = null,
-                activeRendererBattleRoomConfig = snapshot.battleRoomConfig,
-            )
-        }
-        engine.isStopped = false
-        engine.isPaused = false
-        engine.restoreMapSnapshot(snapshot)
-        val resolvedMapPath = activeRunningMapPath(engine) ?: snapshot.mapPath
-        updateLoadState {
-            it.copy(
-                runningMapPath = resolvedMapPath
             )
         }
     }

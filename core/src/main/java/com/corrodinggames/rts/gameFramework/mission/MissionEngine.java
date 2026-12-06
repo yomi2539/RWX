@@ -20,12 +20,10 @@ import com.corrodinggames.rts.gameFramework.network.GameInputStream;
 import com.corrodinggames.rts.gameFramework.network.GameOutputStream;
 import com.corrodinggames.rts.gameFramework.network.NetworkEngine;
 import io.github.rwx.geometry.PointF;
+import io.github.rwx.mod.impl.MissionHooks;
 import io.github.rwx.render.canvas.Paint;
 import io.github.rwx.render.canvas.Typeface;
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
 
-import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -93,11 +91,6 @@ public class MissionEngine extends Serializable {
     boolean R = false;
     ArrayList S = new ArrayList();
     ArrayList T = new ArrayList();
-    AreaControlMode areaControlMode;
-    MapPortalMode mapPortalMode;
-    public io.github.rwx.map.multiplayer.LinkedWorldState linkedWorldState;
-    boolean areaControlEditorModified;
-    boolean mapPortalEditorModified;
 
     public void a(String str) {
         GameEngine.log("MissionEngine", "Map warning: " + str);
@@ -116,10 +109,7 @@ public class MissionEngine extends Serializable {
         gameOutputStream.writeFloat(this.A);
         gameOutputStream.writeFloat(this.B);
         gameOutputStream.writeBoolean(this.isDefeatWave);
-        boolean hasAreaControlMode = this.areaControlMode != null && this.areaControlMode.getZoneCount() > 0;
-        boolean hasMapPortalMode = this.mapPortalMode != null && this.mapPortalMode.getPortalCount() > 0;
-        int missionStateVersion = this.linkedWorldState != null ? 9 : (hasAreaControlMode || hasMapPortalMode) ? 8 : 6;
-        gameOutputStream.writeInt(missionStateVersion);
+        gameOutputStream.writeInt(6);
         gameOutputStream.writeInt(this.J.size());
         for (MapTrigger mapTrigger : this.J) {
             gameOutputStream.writeStringUTF(mapTrigger.uniqueId);
@@ -131,23 +121,7 @@ public class MissionEngine extends Serializable {
         }
         gameOutputStream.writeInt(this.y);
         gameOutputStream.writeBoolean(this.survivalWavesClassic);
-        if (missionStateVersion >= 7) {
-            gameOutputStream.writeBoolean(hasAreaControlMode);
-            if (hasAreaControlMode) {
-                if (missionStateVersion >= 8) {
-                    this.areaControlMode.writeSnapshot(gameOutputStream);
-                } else {
-                    this.areaControlMode.writeState(gameOutputStream);
-                }
-            }
-        }
-        if (missionStateVersion >= 8) {
-            gameOutputStream.writeBoolean(hasMapPortalMode);
-            if (hasMapPortalMode) {
-                this.mapPortalMode.writeSnapshot(gameOutputStream);
-            }
-        }
-        if (missionStateVersion >= 9) gameOutputStream.writeBytesWithLength(this.linkedWorldState.snapshot());
+        MissionHooks.writeState(this, gameOutputStream);
     }
 
     public void a(GameInputStream gameInputStream) throws IOException {
@@ -201,34 +175,7 @@ public class MissionEngine extends Serializable {
         } else {
             this.survivalWavesClassic = true;
         }
-        if (i >= 7) {
-            boolean hasAreaControlMode = gameInputStream.readBoolean();
-            if (hasAreaControlMode) {
-                if (i >= 8) {
-                    this.areaControlMode = AreaControlMode.readSnapshot(gameInputStream, GameEngine.getInstance().tileMap.objectsLayer);
-                } else if (this.areaControlMode != null) {
-                    this.areaControlMode.readState(gameInputStream);
-                } else {
-                    AreaControlMode.skipState(gameInputStream);
-                }
-            }
-        }
-        if (i >= 8) {
-            boolean hasMapPortalMode = gameInputStream.readBoolean();
-            if (hasMapPortalMode) {
-                this.mapPortalMode = MapPortalMode.readSnapshot(gameInputStream, GameEngine.getInstance().tileMap.objectsLayer);
-            } else {
-                this.mapPortalMode = null;
-            }
-        }
-        this.linkedWorldState = null;
-        if (i >= 9) {
-            int length = gameInputStream.readInt();
-            if (length < 1 || length > 8 * 1024 * 1024) throw new IOException("Invalid linked world metadata");
-            byte[] bytes = new byte[length];
-            new java.io.DataInputStream(gameInputStream.getActiveInputStream()).readFully(bytes);
-            this.linkedWorldState = io.github.rwx.map.multiplayer.LinkedWorldState.restore(bytes);
-        }
+        MissionHooks.readState(this, gameInputStream);
     }
 
     public void b(String str) {
@@ -241,13 +188,6 @@ public class MissionEngine extends Serializable {
 
     public boolean b() {
         return this.shareFogWithAllies;
-    }
-
-    private static boolean isMapModeAllowed(GameEngine gameEngine) {
-        if (!gameEngine.isNetworkGameActive()) {
-            return true;
-        }
-        return gameEngine.networkEngine != null && gameEngine.networkEngine.p2pSession;
     }
 
     public void c() {
@@ -310,57 +250,13 @@ public class MissionEngine extends Serializable {
         return null;
     }
 
-    public AreaControlMode ensureAreaControlEditorMode() {
-        if (this.areaControlMode == null) {
-            this.areaControlMode = AreaControlMode.createForEditor();
-        }
-        return this.areaControlMode;
-    }
-
-    public MapPortalMode ensureMapPortalEditorMode() {
-        if (this.mapPortalMode == null) {
-            this.mapPortalMode = MapPortalMode.createForEditor();
-        }
-        return this.mapPortalMode;
-    }
-
-    public boolean requestMapPortalJumpAt(float x, float y) {
-        return this.mapPortalMode != null && this.mapPortalMode.requestJumpAt(x, y);
-    }
-
-    public boolean hasMapPortalMode() {
-        return this.mapPortalMode != null && this.mapPortalMode.getPortalCount() > 0;
-    }
-
-    public float[] getMapPortalCenter(String portalId) {
-        return this.mapPortalMode == null ? null : this.mapPortalMode.getPortalCenter(portalId);
-    }
-
-    public void validateLinkedEliminationMode() {
-        if (!this.isSkirmish || this.isSurvival || this.areaControlMode != null
-                || this.waveSpawnMode != WaveSpawnMode.noConstructionOrTech) {
-            throw new IllegalStateException("Linked multiplayer supports ordinary skirmish elimination; explicit map objectives are unsupported");
-        }
-    }
-
-    public MapPortalMode getLinkedPortalMode() {
-        return this.mapPortalMode;
-    }
-
-    public String[] getMapPortalTargetMapIds() {
-        return this.mapPortalMode == null ? new String[0] : this.mapPortalMode.getTargetMapIds();
-    }
-
-    public int addAreaControlEditorZone(float x, float y, boolean circle) throws MapLoadException {
-        return addAreaControlEditorZone(x, y, circle, circle ? 320.0f : 420.0f, circle ? 320.0f : 260.0f);
+    private boolean hasActiveModMissionMode() {
+        return MissionHooks.hasMode(this);
     }
 
     public void a(final boolean boolean1) throws MapLoadException {
         final GameEngine instance = GameEngine.getInstance();
-        this.areaControlMode = null;
-        this.mapPortalMode = null;
-        this.areaControlEditorModified = false;
-        this.mapPortalEditorModified = false;
+        MissionHooks.reset(this);
         this.hasCameraStartMarker = false;
         this.lastSaveTime = instance.gameTimeMillis - 1000;
         this.lastAutosaveTime = instance.gameTimeMillis - 1000;
@@ -402,14 +298,7 @@ public class MissionEngine extends Serializable {
             this.waveSpawnMode = WaveSpawnMode.noConstructionOrTech;
             return;
         }
-        final String mapMode = AreaControlMode.readMode(objectByName);
-        final boolean areaControlMap = AreaControlMode.isAreaControlMode(mapMode);
-        if (mapMode != null && !areaControlMap) {
-            throw new MapLoadException("Unsupported map mode: " + mapMode);
-        }
-        if (areaControlMap && !isMapModeAllowed(instance)) {
-            throw new MapLoadException("Area control maps can be used in single-player or P2P multiplayer only");
-        }
+        final boolean modModeMap = MissionHooks.validateMap(objectByName);
         this.isSurvival = "survival".equalsIgnoreCase(objectByName.getDescription("type"));
         if (this.isSurvival) {
             this.survivalWavesClassic = "true".equalsIgnoreCase(objectByName.getDescription("survivalWavesClassic"));
@@ -442,7 +331,7 @@ public class MissionEngine extends Serializable {
         }
         this.shareFogWithAllies = "true".equalsIgnoreCase(objectByName.getDescription("shareFogWithAllies"));
         final String description3 = objectByName.getDescription("winCondition");
-        if (description3 == null && !this.isSkirmish && !areaControlMap) {
+        if (description3 == null && !this.isSkirmish && !modModeMap) {
             throw new MapLoadException("win condition not set");
         }
         if (description3 != null) {
@@ -468,7 +357,7 @@ public class MissionEngine extends Serializable {
         if (this.isSkirmish) {
             this.f = this.waveSpawnMode;
         }
-        if (areaControlMap) {
+        if (modModeMap) {
             this.waveSpawnMode = WaveSpawnMode.none;
             this.f = WaveSpawnMode.none;
         }
@@ -596,17 +485,12 @@ public class MissionEngine extends Serializable {
                 baseUnit2.e(baseUnit, true);
             }
         }
-        if (areaControlMap) {
-            this.areaControlMode = AreaControlMode.fromMap(objectByName, instance.tileMap.objectsLayer);
-            GameEngine.log("MissionEngine", "Area control mode enabled");
-        }
-        if (MapPortalMode.hasMapLinks(objectByName, instance.tileMap.objectsLayer)) {
-            this.mapPortalMode = MapPortalMode.fromMap(objectByName, instance.tileMap.objectsLayer);
-            GameEngine.log("MissionEngine", "Map links enabled with " + this.mapPortalMode.getPortalCount() + " portals");
+        if (modModeMap) {
+            MissionHooks.start(this, objectByName);
         }
         this.J.clear();
         for (final MapObject a : instance.tileMap.objectsLayer.mapObjects) {
-            if (!"team_info".equalsIgnoreCase(a.type) && !"point".equalsIgnoreCase(a.type) && !"camera_pan".equalsIgnoreCase(a.type) && !"camera_start".equalsIgnoreCase(a.name) && !"map_info".equalsIgnoreCase(a.name) && !"attack_point".equalsIgnoreCase(a.name) && !"rotate".equalsIgnoreCase(a.type) && !"fall".equalsIgnoreCase(a.type) && !"set_team".equalsIgnoreCase(a.type) && !"ai_allow_full_use".equalsIgnoreCase(a.type) && !"disable_unit_ai".equalsIgnoreCase(a.type) && !AreaControlMode.isControlZoneObject(a) && !MapPortalMode.isPortalObject(a)) {
+            if (!"team_info".equalsIgnoreCase(a.type) && !"point".equalsIgnoreCase(a.type) && !"camera_pan".equalsIgnoreCase(a.type) && !"camera_start".equalsIgnoreCase(a.name) && !"map_info".equalsIgnoreCase(a.name) && !"attack_point".equalsIgnoreCase(a.name) && !"rotate".equalsIgnoreCase(a.type) && !"fall".equalsIgnoreCase(a.type) && !"set_team".equalsIgnoreCase(a.type) && !"ai_allow_full_use".equalsIgnoreCase(a.type) && !"disable_unit_ai".equalsIgnoreCase(a.type) && !MissionHooks.ownsObject(a)) {
                 if ("info".equalsIgnoreCase(a.type)) {
                     continue;
                 }
@@ -680,292 +564,14 @@ public class MissionEngine extends Serializable {
         this.c();
     }
 
-    public int addAreaControlEditorZoneBounds(float left, float top, float right, float bottom, boolean circle) throws MapLoadException {
-        float width = Math.abs(right - left);
-        float height = Math.abs(bottom - top);
-        if (circle) {
-            float diameter = Math.min(width, height);
-            if (diameter <= 0.0f) {
-                diameter = 320.0f;
-            }
-            float centerX = (left + right) * 0.5f;
-            float centerY = (top + bottom) * 0.5f;
-            return addAreaControlEditorZone(centerX, centerY, true, diameter, diameter);
-        }
-        if (width <= 0.0f) {
-            width = 420.0f;
-        }
-        if (height <= 0.0f) {
-            height = 260.0f;
-        }
-        float centerX = (left + right) * 0.5f;
-        float centerY = (top + bottom) * 0.5f;
-        return addAreaControlEditorZone(centerX, centerY, false, width, height);
-    }
-
-    public String removeAreaControlEditorZone(float x, float y) throws MapLoadException {
-        GameEngine gameEngine = GameEngine.getInstance();
-        if (gameEngine == null || gameEngine.tileMap == null) {
-            throw new MapLoadException("No map loaded");
-        }
-        if (this.areaControlMode == null || this.areaControlMode.getZoneCount() == 0) {
-            return null;
-        }
-        MapObject removed = this.areaControlMode.removeEditorZoneAt(x, y);
-        if (removed == null) {
-            return null;
-        }
-        if (gameEngine.tileMap.objectsLayer != null && gameEngine.tileMap.objectsLayer.mapObjects != null) {
-            gameEngine.tileMap.objectsLayer.mapObjects.remove(removed);
-        }
-        this.areaControlEditorModified = true;
-        if (this.areaControlMode.getZoneCount() == 0) {
-            this.areaControlMode = null;
-        }
-        String id = removed.getDescription("id");
-        if (id == null || id.trim().length() == 0) {
-            id = removed.name;
-        }
-        if (id == null || id.trim().length() == 0) {
-            id = "zone";
-        }
-        return id;
-    }
-
-    public AreaControlMode.EditorZoneProperties getAreaControlEditorZone(float x, float y) throws MapLoadException {
-        GameEngine gameEngine = GameEngine.getInstance();
-        if (gameEngine == null || gameEngine.tileMap == null) {
-            throw new MapLoadException("No map loaded");
-        }
-        if (this.areaControlMode == null || this.areaControlMode.getZoneCount() == 0) {
-            return null;
-        }
-        return this.areaControlMode.getEditorZonePropertiesAt(x, y);
-    }
-
-    public int addAreaControlEditorZone(float x, float y, boolean circle, float width, float height) throws MapLoadException {
-        GameEngine gameEngine = GameEngine.getInstance();
-        if (gameEngine == null || gameEngine.tileMap == null) {
-            throw new MapLoadException("No map loaded");
-        }
-        if (width <= 0.0f || height <= 0.0f) {
-            throw new MapLoadException("Area zone size must be greater than 0");
-        }
-        AreaControlMode mode = ensureAreaControlEditorMode();
-        MapObjectLayer layer = ensureAreaControlEditorObjectLayer(gameEngine);
-        int zoneIndex = mode.getZoneCount();
-        MapObject object = createAreaControlEditorObject(gameEngine, layer, zoneIndex, x, y, circle, width, height);
-        layer.mapObjects.add(object);
-        int count = mode.addEditorZone(object);
-        this.areaControlEditorModified = true;
-        return count;
-    }
-
-    public int getAreaControlEditorScoreLimit() throws MapLoadException {
-        if (this.areaControlMode == null || this.areaControlMode.getZoneCount() == 0) {
-            throw new MapLoadException("No area control zones are active");
-        }
-        return this.areaControlMode.getScoreLimit();
-    }
-
-    public String updateAreaControlEditorZone(float x, float y, AreaControlMode.EditorZoneProperties properties) throws MapLoadException {
-        GameEngine gameEngine = GameEngine.getInstance();
-        if (gameEngine == null || gameEngine.tileMap == null) {
-            throw new MapLoadException("No map loaded");
-        }
-        if (this.areaControlMode == null || this.areaControlMode.getZoneCount() == 0) {
-            return null;
-        }
-        String id = this.areaControlMode.updateEditorZoneAt(x, y, properties);
-        if (id != null) {
-            this.areaControlEditorModified = true;
-        }
-        return id;
-    }
-
-    public void updateAreaControlEditorScoreLimit(int scoreLimit) throws MapLoadException {
-        if (this.areaControlMode == null || this.areaControlMode.getZoneCount() == 0) {
-            throw new MapLoadException("No area control zones are active");
-        }
-        this.areaControlMode.setEditorScoreLimit(scoreLimit);
-        this.areaControlEditorModified = true;
-    }
-
-    public int addMapPortalEditorPortalBounds(float left, float top, float right, float bottom, boolean circle, String targetMapId, String targetPortalId) throws MapLoadException {
-        float width = Math.abs(right - left);
-        float height = Math.abs(bottom - top);
-        if (circle) {
-            float diameter = Math.min(width, height);
-            if (diameter <= 0.0f) {
-                diameter = 320.0f;
-            }
-            float centerX = (left + right) * 0.5f;
-            float centerY = (top + bottom) * 0.5f;
-            return addMapPortalEditorPortal(centerX, centerY, true, diameter, diameter, targetMapId, targetPortalId);
-        }
-        if (width <= 0.0f) {
-            width = 360.0f;
-        }
-        if (height <= 0.0f) {
-            height = 220.0f;
-        }
-        float centerX = (left + right) * 0.5f;
-        float centerY = (top + bottom) * 0.5f;
-        return addMapPortalEditorPortal(centerX, centerY, false, width, height, targetMapId, targetPortalId);
-    }
-
-    public String removeMapPortalEditorPortal(float x, float y) throws MapLoadException {
-        GameEngine gameEngine = GameEngine.getInstance();
-        if (gameEngine == null || gameEngine.tileMap == null) {
-            throw new MapLoadException("No map loaded");
-        }
-        if (this.mapPortalMode == null || this.mapPortalMode.getPortalCount() == 0) {
-            return null;
-        }
-        MapObject removed = this.mapPortalMode.removeEditorPortalAt(x, y);
-        if (removed == null) {
-            return null;
-        }
-        this.mapPortalEditorModified = true;
-        if (gameEngine.tileMap.objectsLayer != null && gameEngine.tileMap.objectsLayer.mapObjects != null) {
-            gameEngine.tileMap.objectsLayer.mapObjects.remove(removed);
-        }
-        String id = removed.getDescription("id");
-        return id == null || id.trim().length() == 0 ? removed.name : id;
-    }
-
-    public MapPortalMode.EditorPortalProperties getMapPortalEditorPortal(float x, float y) throws MapLoadException {
-        GameEngine gameEngine = GameEngine.getInstance();
-        if (gameEngine == null || gameEngine.tileMap == null) {
-            throw new MapLoadException("No map loaded");
-        }
-        if (this.mapPortalMode == null || this.mapPortalMode.getPortalCount() == 0) {
-            return null;
-        }
-        return this.mapPortalMode.getEditorPortalPropertiesAt(x, y);
-    }
-
-    public String updateMapPortalEditorPortal(float x, float y, MapPortalMode.EditorPortalProperties properties) throws MapLoadException {
-        GameEngine gameEngine = GameEngine.getInstance();
-        if (gameEngine == null || gameEngine.tileMap == null) {
-            throw new MapLoadException("No map loaded");
-        }
-        if (this.mapPortalMode == null || this.mapPortalMode.getPortalCount() == 0) {
-            return null;
-        }
-        String id = this.mapPortalMode.updateEditorPortalAt(x, y, properties);
-        if (id != null) {
-            this.mapPortalEditorModified = true;
-        }
-        return id;
-    }
-
-    public int addMapPortalEditorPortal(float x, float y, boolean circle, float width, float height, String targetMapId, String targetPortalId) throws MapLoadException {
-        GameEngine gameEngine = GameEngine.getInstance();
-        if (gameEngine == null || gameEngine.tileMap == null) {
-            throw new MapLoadException("No map loaded");
-        }
-        if (circle) {
-            float diameter = Math.min(width, height);
-            width = diameter;
-            height = diameter;
-        }
-        if (width <= 0.0f || height <= 0.0f) {
-            throw new MapLoadException("Map portal size must be greater than 0");
-        }
-        MapPortalMode mode = ensureMapPortalEditorMode();
-        MapObjectLayer layer = ensureAreaControlEditorObjectLayer(gameEngine);
-        int portalIndex = mode.getPortalCount();
-        MapObject object = createMapPortalEditorObject(gameEngine, layer, portalIndex, x, y, circle, width, height, targetMapId, targetPortalId);
-        layer.mapObjects.add(object);
-        int count = mode.addEditorPortal(object);
-        this.mapPortalEditorModified = true;
-        return count;
-    }
-
     public void exportEditorMap(String targetPath) throws MapLoadException, IOException {
         GameEngine gameEngine = GameEngine.getInstance();
         if (gameEngine == null || gameEngine.tileMap == null || gameEngine.currentMapPath == null || gameEngine.currentMapPath.length() == 0) {
             throw new IOException("No source map loaded");
         }
-        AreaControlMode areaMode = this.areaControlMode;
-        MapPortalMode portalMode = this.mapPortalMode;
-        boolean hasAreaZones = areaMode != null && areaMode.getZoneCount() > 0;
-        boolean hasMapPortals = portalMode != null && portalMode.getPortalCount() > 0;
-        boolean mapPortalsChanged = this.mapPortalEditorModified;
-        if (!hasAreaZones && !hasMapPortals && !this.areaControlEditorModified && !mapPortalsChanged) {
-            throw new MapLoadException("Add at least one area zone or map portal before saving");
-        }
+        boolean hasModeEdits = MissionHooks.hasEditorChanges(this);
         gameEngine.tileMap.exportMapToPath(gameEngine.currentMapPath, targetPath);
-        if (hasAreaZones) {
-            areaMode.writeEditorZonesToPath(targetPath);
-        } else if (this.areaControlEditorModified) {
-            AreaControlMode.clearEditorZonesFromPath(targetPath);
-        }
-        if (hasMapPortals || mapPortalsChanged) {
-            portalMode.writeEditorPortalsToPath(targetPath);
-        }
-    }
-
-    private MapObjectLayer ensureAreaControlEditorObjectLayer(GameEngine gameEngine) throws MapLoadException {
-        if (gameEngine.tileMap.objectsLayer != null) {
-            return gameEngine.tileMap.objectsLayer;
-        }
-        try {
-            Document document = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
-            Element group = document.createElement("objectgroup");
-            group.setAttribute("name", "Triggers");
-            gameEngine.tileMap.objectsLayer = new MapObjectLayer(group, gameEngine.tileMap);
-            return gameEngine.tileMap.objectsLayer;
-        } catch (Exception e) {
-            throw new MapLoadException("Failed to create editor object layer", e);
-        }
-    }
-
-    private MapObject createAreaControlEditorObject(GameEngine gameEngine, MapObjectLayer layer, int zoneIndex, float centerX, float centerY, boolean circle, float width, float height) throws MapLoadException {
-        try {
-            Document document = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
-            Element object = document.createElement("object");
-            String id = editorZoneId(zoneIndex);
-            object.setAttribute("id", String.valueOf(10000 + zoneIndex));
-            object.setAttribute("name", id);
-            object.setAttribute("type", AreaControlMode.CONTROL_ZONE_TYPE);
-            object.setAttribute("x", String.valueOf(centerX - (width * 0.5f)));
-            object.setAttribute("y", String.valueOf(centerY - (height * 0.5f)));
-            object.setAttribute("width", String.valueOf(width));
-            object.setAttribute("height", String.valueOf(height));
-
-            Element properties = document.createElement("properties");
-            addEditorProperty(document, properties, "id", id);
-            if (circle) {
-                addEditorProperty(document, properties, "shape", "circle");
-            }
-            addEditorProperty(document, properties, "captureTime", "8");
-            addEditorProperty(document, properties, "neutralizeTime", "4");
-            addEditorProperty(document, properties, "scoreRate", "1");
-            addEditorProperty(document, properties, "scoreInterval", "3");
-            addEditorProperty(document, properties, "groundOnly", "true");
-            object.appendChild(properties);
-            return new MapObject(object, gameEngine.tileMap, layer);
-        } catch (MapLoadException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new MapLoadException("Failed to create area control zone", e);
-        }
-    }
-
-    private static void addEditorProperty(Document document, Element properties, String name, String value) {
-        Element property = document.createElement("property");
-        property.setAttribute("name", name);
-        property.setAttribute("value", value);
-        properties.appendChild(property);
-    }
-
-    private static String editorZoneId(int index) {
-        if (index >= 0 && index < 26) {
-            return String.valueOf((char) ('A' + index));
-        }
-        return "Z" + (index + 1);
+        if (hasModeEdits) MissionHooks.exportEditorMap(this, targetPath);
     }
 
     public void a(float f) {
@@ -1002,12 +608,7 @@ public class MissionEngine extends Serializable {
                 }
             }
         }
-        if (this.areaControlMode != null) {
-            this.areaControlMode.draw(this.G, this.H);
-        }
-        if (this.mapPortalMode != null) {
-            this.mapPortalMode.draw(this.H);
-        }
+        MissionHooks.draw(this);
         if (this.isSurvival && !this.N) {
             final boolean b = true;
             boolean b2 = false;
@@ -1329,12 +930,7 @@ public class MissionEngine extends Serializable {
                 gameEngine.showMessageBox("Briefing", this.introText);
             }
         }
-        if (this.areaControlMode != null) {
-            this.areaControlMode.update(f);
-        }
-        if (this.mapPortalMode != null) {
-            this.mapPortalMode.update(f);
-        }
+        MissionHooks.update(this, f);
         if (i > this.lastSaveTime + 250) {
             this.lastSaveTime = i;
             a(i);
@@ -1353,7 +949,7 @@ public class MissionEngine extends Serializable {
                     z = true;
                 }
             }
-            if (this.linkedWorldState == null && !gameEngine.hasWonGame && !gameEngine.hasLostGame && !gameEngine.replayEngine.j() && !z && this.areaControlMode == null) {
+            if (!gameEngine.hasWonGame && !gameEngine.hasLostGame && !gameEngine.replayEngine.j() && !z && !hasActiveModMissionMode()) {
                 boolean z2 = true;
                 boolean z3 = true;
                 if (this.waveSpawnMode == WaveSpawnMode.none) {
@@ -1404,7 +1000,7 @@ public class MissionEngine extends Serializable {
                     }
                 }
             }
-            if (this.linkedWorldState == null && this.areaControlMode == null && this.isSurvival && !this.isDefeatWave) {
+            if (!hasActiveModMissionMode() && this.isSurvival && !this.isDefeatWave) {
                 boolean z4 = true;
                 for (BaseUnit baseUnit3 : BaseUnit.bE) {
                     if ((baseUnit3 instanceof CommandCenter) || baseUnit3.isTargetable) {
@@ -1461,34 +1057,6 @@ public class MissionEngine extends Serializable {
 
     public boolean g() {
         return a && GameEngine.getInstance().isDebugTempMode;
-    }
-
-    private MapObject createMapPortalEditorObject(GameEngine gameEngine, MapObjectLayer layer, int portalIndex, float centerX, float centerY, boolean circle, float width, float height, String targetMapId, String targetPortalId) throws MapLoadException {
-        try {
-            Document document = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
-            Element object = document.createElement("object");
-            String id = "portal" + (portalIndex + 1);
-            object.setAttribute("id", String.valueOf(11000 + portalIndex));
-            object.setAttribute("name", id);
-            object.setAttribute("type", MapPortalMode.PORTAL_OBJECT_TYPE);
-            object.setAttribute("x", String.valueOf(centerX - (width * 0.5f)));
-            object.setAttribute("y", String.valueOf(centerY - (height * 0.5f)));
-            object.setAttribute("width", String.valueOf(width));
-            object.setAttribute("height", String.valueOf(height));
-            Element properties = document.createElement("properties");
-            addEditorProperty(document, properties, "id", id);
-            addEditorProperty(document, properties, "targetMapId", targetMapId == null ? "" : targetMapId.trim());
-            addEditorProperty(document, properties, "targetPortalId", targetPortalId == null ? "" : targetPortalId.trim());
-            if (circle) {
-                addEditorProperty(document, properties, "shape", "circle");
-            }
-            object.appendChild(properties);
-            return new MapObject(object, gameEngine.tileMap, layer);
-        } catch (MapLoadException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new MapLoadException("Failed to create map portal", e);
-        }
     }
 
     public static void i(String str) {

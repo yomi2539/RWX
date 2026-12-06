@@ -9,23 +9,23 @@ enum class I18nInputFormat(
     val id: String,
     val extension: String,
 ) {
-    TOML("toml", "toml"),
     PROPERTIES("properties", "properties");
 
     companion object {
         fun parse(rawValue: String): I18nInputFormat {
             val normalized = rawValue.trim().lowercase()
             return entries.firstOrNull { it.id == normalized || it.extension == normalized }
-                ?: error("Unsupported i18n input format: $rawValue. Supported values: toml, properties")
+                ?: error("Unsupported i18n input format: $rawValue. Supported values: properties")
         }
     }
 }
 
 open class I18nGenerationExtension {
     var baseName: String = "ui"
-    var inputFormat: String = I18nInputFormat.TOML.id
+    var inputFormat: String = I18nInputFormat.PROPERTIES.id
     var inputDir: String = "assets/i18n"
     var outputFile: String = "core/src/main/kotlin/io/github/rwx/i18n/I18n.kt"
+    var defaultLocaleTag: String = "en"
 }
 
 data class LocaleBundle(
@@ -38,9 +38,16 @@ private data class I18nInputConfig(
     val inputFormat: I18nInputFormat,
     val inputDir: File,
     val outputFile: File,
+    val defaultLocaleTag: String,
 ) {
-    val filePattern: Regex = Regex("^${Regex.escape(baseName)}\\.(.+)\\.${Regex.escape(inputFormat.extension)}$")
-    val fileGlob: String = "$baseName.*.${inputFormat.extension}"
+    val defaultFileName: String get() = "$baseName.${inputFormat.extension}"
+    val localizedFilePattern: Regex
+        get() = Regex("^${Regex.escape(baseName)}_(.+)\\.${Regex.escape(inputFormat.extension)}$")
+    val fileGlobs: List<String>
+        get() = listOf(defaultFileName, "${baseName}_*.${inputFormat.extension}")
+
+    fun matches(fileName: String): Boolean =
+        fileName == defaultFileName || localizedFilePattern.matches(fileName)
 }
 
 private class I18nTreeNode(
@@ -65,11 +72,11 @@ object I18nGenerationSupport {
     fun register(project: Project): TaskProvider<Task> {
         val extension = project.extensions.create("i18nGeneration", I18nGenerationExtension::class.java)
         return project.tasks.register("generateI18nSources") {
-            description = "Generate the hierarchical Kotlin I18n object from locale TOML or properties files."
+            description = "Generate the hierarchical Kotlin I18n object from locale properties files."
             inputs.files(project.providers.provider {
                 val config = resolveConfig(project, extension)
                 project.fileTree(config.inputDir) {
-                    include(config.fileGlob)
+                    config.fileGlobs.forEach(::include)
                 }
             })
             outputs.file(project.providers.provider { resolveConfig(project, extension).outputFile })
@@ -86,19 +93,23 @@ object I18nGenerationSupport {
             "I18n input directory not found: ${config.inputDir.absolutePath}"
         }
 
-        val localeFiles = config.inputDir.listFiles { file -> file.isFile && config.filePattern.matches(file.name) }
+        require(config.inputDir.resolve(config.defaultFileName).isFile) {
+            "Default i18n file not found: ${config.inputDir.resolve(config.defaultFileName).absolutePath}"
+        }
+
+        val localeFiles = config.inputDir.listFiles { file -> file.isFile && config.matches(file.name) }
             ?.sortedBy { it.name }
             .orEmpty()
 
         require(localeFiles.isNotEmpty()) {
-            "No ${config.inputFormat.id} i18n files found in ${config.inputDir.absolutePath}. Expected files like ${config.baseName}.en.${config.inputFormat.extension}"
+            "No ${config.inputFormat.id} i18n files found in ${config.inputDir.absolutePath}. Expected files like ${config.defaultFileName} or ${config.baseName}_en.${config.inputFormat.extension}"
         }
 
         val bundles = localeFiles.map { file -> parseLocaleBundle(file, config) }
         validateLocaleBundles(bundles)
 
         config.outputFile.parentFile.mkdirs()
-        config.outputFile.writeText(generateI18nSourceContent(bundles))
+        config.outputFile.writeText(generateI18nSourceContent(bundles, config.defaultLocaleTag))
         project.logger.lifecycle("Generated I18n.kt from ${bundles.size} ${config.inputFormat.id} locale files.")
     }
 
@@ -114,7 +125,7 @@ object I18nGenerationSupport {
             ?.trim()
             ?.takeIf { it.isNotEmpty() }
             ?: extension.inputFormat.trim().takeIf { it.isNotEmpty() }
-            ?: I18nInputFormat.TOML.id
+            ?: I18nInputFormat.PROPERTIES.id
         val inputDir = project.findProperty("i18n.inputDir")
             ?.toString()
             ?.trim()
@@ -127,28 +138,43 @@ object I18nGenerationSupport {
             ?.takeIf { it.isNotEmpty() }
             ?: extension.outputFile.trim().takeIf { it.isNotEmpty() }
             ?: "core/src/main/kotlin/io/github/rwx/i18n/I18n.kt"
+        val defaultLocaleTag = project.findProperty("i18n.defaultLocaleTag")
+            ?.toString()
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+            ?: extension.defaultLocaleTag.trim().takeIf { it.isNotEmpty() }
+            ?: "en"
         return I18nInputConfig(
             baseName = baseName,
             inputFormat = I18nInputFormat.parse(inputFormat),
             inputDir = project.rootProject.file(inputDir),
             outputFile = project.rootProject.file(outputFile),
+            defaultLocaleTag = defaultLocaleTag,
         )
     }
 
     private fun parseLocaleBundle(file: File, config: I18nInputConfig): LocaleBundle {
-        val match = config.filePattern.matchEntire(file.name)
-            ?: error("Unsupported i18n filename for format ${config.inputFormat.id}: ${file.name}")
-        val entries = when (config.inputFormat) {
-            I18nInputFormat.TOML -> I18nFileParsers.parseToml(file)
-            I18nInputFormat.PROPERTIES -> I18nFileParsers.parseProperties(file)
+        val localeTag = when {
+            file.name == config.defaultFileName -> config.defaultLocaleTag
+            else -> config.localizedFilePattern.matchEntire(file.name)
+                ?.groupValues?.get(1)
+                ?.replace('_', '-')
+                ?: error("Unsupported i18n filename: ${file.name}")
         }
+        val entries = I18nFileParsers.parseProperties(file)
         return LocaleBundle(
-            localeTag = match.groupValues[1],
+            localeTag = localeTag,
             entries = entries,
         )
     }
 
     private fun validateLocaleBundles(bundles: List<LocaleBundle>) {
+        val duplicateTags = bundles.groupBy { it.localeTag.lowercase() }
+            .filterValues { it.size > 1 }
+            .keys
+        require(duplicateTags.isEmpty()) {
+            "Duplicate i18n locale tags: ${duplicateTags.sorted().joinToString()}"
+        }
         val baseline = bundles.first()
         bundles.drop(1).forEach { bundle ->
             val missingKeys = baseline.entries.keys - bundle.entries.keys
@@ -264,10 +290,11 @@ object I18nGenerationSupport {
         }
     }
 
-    private fun generateI18nSourceContent(bundles: List<LocaleBundle>): String {
+    private fun generateI18nSourceContent(bundles: List<LocaleBundle>, preferredDefaultLocaleTag: String): String {
         val keys = bundles.first().entries.keys
         val tree = buildI18nTree(keys)
-        val defaultLocaleTag = bundles.firstOrNull { it.localeTag.equals("en", ignoreCase = true) }?.localeTag
+        val defaultLocaleTag =
+            bundles.firstOrNull { it.localeTag.equals(preferredDefaultLocaleTag, ignoreCase = true) }?.localeTag
             ?: bundles.first().localeTag
 
         return buildString {

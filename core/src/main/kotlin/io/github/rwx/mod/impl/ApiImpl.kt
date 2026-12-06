@@ -39,6 +39,13 @@ class ApiImpl private constructor(
     internal val platformBridge: PlatformBridge?,
     private val assetStore: JvmModAssetStore,
 ) : Api, AutoCloseable {
+    val sourceFile: File get() = jarFile
+    private val callbackEpoch = java.util.concurrent.atomic.AtomicLong()
+    internal val callbackGeneration: Long get() = callbackEpoch.get()
+    internal fun invalidateCallbacks() {
+        callbackEpoch.incrementAndGet()
+        CommandQueue.cancel(this)
+    }
     private val unitApi = UnitApiImpl()
     private val unitWorldApi = UnitWorldImpl()
     private val commandApi = UnitCommandsImpl(this)
@@ -53,13 +60,15 @@ class ApiImpl private constructor(
     override val units: Units = unitApi
     override val unitWorld: UnitWorld = unitWorldApi
     override val commands: UnitCommands = commandApi
-    override val maps: ApiMap = MapApi(this)
-    override val rules: Rule = RecordingRule()
-    override val localization: io.github.rwx.mod.api.Localization = Localization()
-    override val audio: Audio = ModAudio(this)
-    override val graphics: Graphics = RecordingGraphics(this)
-    override val ui: Ui = RecordingUi(this)
-    override val ai: io.github.rwx.mod.api.AiBehavior = AiBehavior(commandApi, unitWorldApi)
+    override val maps: ApiMap = MapImpl(this)
+    override val rules: Rule = RuleImpl(this)
+    override val localization: Localization = LocalizationImpl()
+    override val audio: Audio = AudioImpl(this)
+    override val graphics: Graphics = GraphicsImpl(this)
+    override val ui: Ui = UiImpl(this)
+    override val preferences: ModPreferences = ModPreferencesImpl(platformBridge?.preferenceStorage, manifest.id)
+    override val ai: AiBehavior = AiBehaviorImpl(commandApi, unitWorldApi)
+    override val network: Network = NetworkImpl(this)
 
     private val shaderBindings = linkedMapOf<String, String?>()
 
@@ -215,10 +224,10 @@ class ApiImpl private constructor(
                 val projectile = checkNotNull(nativeUnit.findProjectileTemplateByName(name)) {
                     "Missing projectile $name for extension binding on $unitId"
                 }
-                projectile.renderExtensionId = binding.renderer?.rendererId
-                projectile.renderExtensionVariant = binding.renderer?.variantId
-                projectile.projectileObserverId = binding.observer?.observerId
-                projectile.projectileObserverVariant = binding.observer?.variantId
+                projectile.renderExtensionId = binding.renderBinding?.rendererId
+                projectile.renderExtensionVariant = binding.renderBinding?.variantId
+                projectile.projectileObserverId = binding.observerBinding?.observerId
+                projectile.projectileObserverVariant = binding.observerBinding?.variantId
                 bindProjectileDamage(projectile, binding, unitId)
                 applied++
             }
@@ -228,18 +237,19 @@ class ApiImpl private constructor(
                 }
                 turret.preFireDuration = binding.preFireDuration.toFloat()
                 turret.postFireDuration = binding.postFireDuration.toFloat()
-                turret.preFireRendererId = binding.preFireRenderer?.rendererId
-                turret.preFireRendererVariant = binding.preFireRenderer?.variantId
-                turret.postFireRendererId = binding.postFireRenderer?.rendererId
-                turret.postFireRendererVariant = binding.postFireRenderer?.variantId
-                turret.turretFireCycleObserverId = binding.observer?.observerId
-                turret.turretFireCycleObserverVariant = binding.observer?.variantId
+                turret.preFireRendererId = binding.preFireRenderBinding?.rendererId
+                turret.preFireRendererVariant = binding.preFireRenderBinding?.variantId
+                turret.postFireRendererId = binding.postFireRenderBinding?.rendererId
+                turret.postFireRendererVariant = binding.postFireRenderBinding?.variantId
+                turret.turretFireCycleObserverId = binding.observerBinding?.observerId
+                turret.turretFireCycleObserverVariant = binding.observerBinding?.variantId
                 applied++
             }
             bindings.effects.forEach { (name, binding) ->
                 val effect = nativeUnit.resolveEffect("CUSTOM:$name")
-                effect.renderExtensionId = binding.renderer.rendererId
-                effect.renderExtensionVariant = binding.renderer.variantId
+                val renderer = checkNotNull(binding.renderBinding)
+                effect.renderExtensionId = renderer.rendererId
+                effect.renderExtensionVariant = renderer.variantId
                 applied++
             }
         }
@@ -255,7 +265,7 @@ class ApiImpl private constructor(
      */
     private fun bindProjectileDamage(
         projectile: CustomProjectileTemplate,
-        binding: ProjectileExtensionBinding,
+        binding: ProjectileExtension,
         unitId: String,
     ) {
         val damage = DamageRegistry.ProjectileDamage(
@@ -483,6 +493,7 @@ class ApiImpl private constructor(
         }
 
     override fun close() {
+        invalidateCallbacks()
         engineModInfo?.let(JvmModAssetBridge::unmount)
         engineModInfo = null
         assetStore.close()
@@ -546,6 +557,15 @@ private class GameImpl(private val api: Api) : Game {
     override fun localTeam(): TeamState? = GameEngine.getInstance().playerTeam?.toTeamState()
 
     override fun team(teamId: Int): TeamState? = PlayerTeam.k(teamId)?.toTeamState()
+    override fun teams(): List<TeamState> = PlayerTeam.getTeams().filterNotNull().map { it.toTeamState() }
+    override fun endMatch(winningAllyGroup: Int) {
+        if (!isJvmModSimulationAllowed()) return
+        val engine = GameEngine.getInstance() ?: return
+        val ui = engine.gameUI ?: return
+        val team = engine.playerTeam
+        if (team != null && !team.isSpectatorTeamColor && team.teamColorId == winningAllyGroup) ui.startGameEndSequence()
+        else ui.endGameSequence()
+    }
 
     override fun registerTeamAction(id: String, handler: TeamActionHandler) {
         TeamActionRegistry.register(api as ApiImpl, id, handler)
@@ -635,7 +655,7 @@ private class ResourceStream(private val input: InputStream) : io.github.rwx.mod
     override fun close() = input.close()
 }
 
-private class Localization : io.github.rwx.mod.api.Localization {
+private class LocalizationImpl : io.github.rwx.mod.api.Localization {
     private val entries = linkedMapOf<String, MutableMap<String, String>>()
     override fun register(locale: String, entries: Map<String, String>) {
         this.entries.getOrPut(locale) { linkedMapOf() }.putAll(entries)
@@ -647,7 +667,7 @@ private class Localization : io.github.rwx.mod.api.Localization {
     }
 }
 
-private class RecordingGraphics(private val api: ApiImpl) : Graphics {
+private class GraphicsImpl(private val api: ApiImpl) : Graphics {
     override fun registerTexture(id: String, file: String, options: TextureOptions) =
         RenderRegistry.registerTexture(api, id, file, options)
 
@@ -679,7 +699,13 @@ private class RecordingGraphics(private val api: ApiImpl) : Graphics {
     override fun addRenderPass(definition: RenderPassDefinition) {}
 }
 
-private class MapApi(private val owner: ApiImpl) : ApiMap {
+private class MapImpl(private val owner: ApiImpl) : ApiMap {
+    override fun objects(): List<MapObjectData> = MapObjectBridge.objects()
+    override fun properties(): Map<String, String> = MapObjectBridge.properties()
+    override fun updateGameModeMap(data: GameModeMapData) {
+        check(isJvmModSimulationAllowed()) { "Map editing is unavailable in this session" }
+        GameModeRegistry.updateMap(owner, data)
+    }
     override fun info(): MapInfo? = GameEngine.getInstance()?.tileMap?.let {
         MapInfo(it.tileCountX, it.tileCountY, it.tileWorldSizeX.toFloat(), it.tileWorldSizeY.toFloat())
     }
@@ -724,15 +750,23 @@ private class MapApi(private val owner: ApiImpl) : ApiMap {
     override fun registerTileset(definition: TilesetDefinition) {
         logger.info { "JVM mod tileset registration recorded: ${definition.id}" }
     }
+
 }
 
-private class RecordingRule : Rule {
-    override fun registerAiProfile(definition: AiProfileDefinition) {}
-    override fun registerGameMode(definition: GameModeDefinition) {}
-    override fun setGlobalRule(key: String, value: Any?) {}
+private class RuleImpl(private val owner: ApiImpl) : Rule {
+    override fun registerGameMode(definition: GameModeDefinition) = GameModeRegistry.register(owner, definition)
+    override fun registerEditorAction(definition: EditorActionDefinition) =
+        EditorActionRegistry.register(owner, definition)
+
+    override fun activeGameMode(): GameMode? = GameModeRegistry.active(owner)
+    override fun ensureEditorGameMode(id: String): GameMode = GameModeRegistry.ensureEditorMode(owner, id)
 }
 
-private class ModAudio(private val api: ApiImpl) : Audio {
+private class NetworkImpl(private val owner: ApiImpl) : Network {
+    override fun declareFeature(id: String) = FeatureRegistry.declare(owner, id)
+}
+
+private class AudioImpl(private val api: ApiImpl) : Audio {
     override fun registerSound(id: String, file: String, properties: Map<String, Any?>) {
         AudioRegistry.registerSound(api, id, file, properties)
     }
@@ -743,10 +777,10 @@ private class ModAudio(private val api: ApiImpl) : Audio {
     }
 }
 
-private class AiBehavior(
+private class AiBehaviorImpl(
     private val commands: UnitCommands,
     private val unitWorld: UnitWorld,
-) : io.github.rwx.mod.api.AiBehavior {
+) : AiBehavior {
     private val agents = linkedMapOf<String, AiAgentDefinition>()
     private val bindings = mutableListOf<AiAgentBinding>()
     private val playerConfigs = linkedMapOf<Int, AiPlayerConfig>()
@@ -1091,10 +1125,9 @@ private class AiBehavior(
         UnitCommandResult(id, false, message)
 }
 
-private class RecordingUi(private val api: ApiImpl) : Ui {
-    override fun addInGameMenuItem(menuId: Int?, text: LocalizedText, onClick: (Int) -> Unit) {
+private class UiImpl(private val api: ApiImpl) : Ui {
+    override fun addInGameMenuItem(menuId: Int?, text: LocalizedText, onClick: (Int) -> Unit): Int =
         UiRegistry.addInGameMenuItem(api, menuId, text, onClick)
-    }
 
     override fun removeInGameMenuItem(menuId: Int) {
         UiRegistry.removeInGameMenuItem(menuId)
@@ -1134,8 +1167,42 @@ private class RecordingUi(private val api: ApiImpl) : Ui {
         UiRegistry.refreshWindow()
     }
 
+    override fun registerSettingsPanel(
+        title: LocalizedText,
+        content: @Composable (context: ModSettingsContext) -> Unit
+    ) {
+        UiRegistry.registerSettingsPanel(api, title, content)
+    }
+
+    override fun unregisterSettingsPanel() {
+        UiRegistry.unregisterSettingsPanel(api)
+    }
+
     override fun showMessage(message: LocalizedText, durationTicks: Int) {
         GameEngine.getInstance().alert(message.literal ?: message.key ?: VariableScope.nullOrMissingString)
+    }
+
+    override fun showGameMessage(message: LocalizedText, priority: Boolean, durationTicks: Int) {
+        val ui = GameEngine.getInstance()?.gameUI ?: return
+        val text = message.resolve()
+        if (priority) ui.showMediumPriorityMessage(text)
+        ui.warLogDisplay?.logMessage(text, durationTicks * 1000 / 60)
+    }
+
+    override fun showForm(definition: FormDefinition, onSubmit: (Map<String, String>) -> Unit) {
+        require(definition.fields.map { it.id }
+            .distinct().size == definition.fields.size) { "Form field ids must be unique" }
+        val generation = api.callbackGeneration
+        io.github.rwx.ui.CoreUiEventQueue.requestFormDialog(
+            definition.title.resolve(), definition.message.resolve(),
+            definition.fields.map { it.id }.toTypedArray(), definition.fields.map { it.label.resolve() }.toTypedArray(),
+            definition.fields.map { it.value }.toTypedArray(), definition.fields.map { it.hint }.toTypedArray(),
+            definition.confirmText.resolve(), definition.cancelText.resolve(),
+        ) { values ->
+            if (generation == api.callbackGeneration) CommandQueue.enqueue(api) {
+                if (generation == api.callbackGeneration) onSubmit(values)
+            }
+        }
     }
 
     override fun requestWorldPosition(

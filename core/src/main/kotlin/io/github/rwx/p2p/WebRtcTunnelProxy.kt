@@ -78,15 +78,6 @@ interface WebRtcTunnelProxy {
 
     fun broadcastMapFeatures(mapPath: String?, requiredFeatures: List<String>)
     fun broadcastFeatureMessage(message: FeatureMessage, excludeClientId: String? = null)
-    fun setFeatureReceiver(receiver: (FeatureMessage) -> Unit)
-
-    /** Ordered direct control send; false means the message was not accepted by the channel. */
-    fun trySendFeatureMessage(message: FeatureMessage): Boolean = false
-    fun retainControlConnection() = Unit
-    fun detachGameTransport() = Unit
-
-    /** Host-side loopback source port to authenticated peer, captured before lobby detachment. */
-    fun gamePeerBindings(): Map<Int, String> = emptyMap()
 
     fun getConnectedPeerIds(): Set<String>
 
@@ -152,7 +143,6 @@ private class UnsupportedWebRtcTunnelProxy(
 
     override fun broadcastMapFeatures(mapPath: String?, requiredFeatures: List<String>) = Unit
     override fun broadcastFeatureMessage(message: FeatureMessage, excludeClientId: String?) = Unit
-    override fun setFeatureReceiver(receiver: (FeatureMessage) -> Unit) = Unit
 
     override fun getConnectedPeerIds(): Set<String> = emptySet()
 

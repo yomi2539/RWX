@@ -1,0 +1,5 @@
+id = "area-control"
+name = "Area Control"
+description = "Capture and hold zones to earn points and win. Includes sandbox zone editing."
+version = "1.0.0"
+entrypoint = "io.github.mods.areacontrol.AreaControlMod"

@@ -4,6 +4,7 @@ import io.github.rwx.PlatformBridge
 import io.github.rwx.i18n.I18n
 import io.github.rwx.logger
 import io.github.rwx.mod.ModRepository
+import io.github.rwx.mod.registry.UiRegistry
 import io.github.rwx.p2p.transfer.TransferOperation
 import io.github.rwx.session.GameSession
 import io.github.rwx.ui.host.DialogSceneHost
@@ -90,6 +91,19 @@ internal class ModsController(
             scrollableMessage = true,
             buttons = listOf(DialogButton(I18n.common.close())),
         ))
+    }
+
+    fun showSettings(modId: String) {
+        val panel = UiRegistry.settingsPanelSnapshot(modId) ?: return
+        val mod = sceneHost.snapshot().mods.singleOrNull { it.id == modId }
+        dialogSceneHost.show(
+            Dialog(
+                title = panel.title.ifBlank { mod?.name ?: modId },
+                message = "",
+                buttons = listOf(DialogButton(I18n.common.close())),
+                content = panel.content,
+            )
+        )
     }
 
     fun reloadWithDialog() {

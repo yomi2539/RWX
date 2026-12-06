@@ -1,4 +1,5 @@
-<center>
+<div align="center">
+
 
 ![logo](logo.svg)
 
@@ -16,7 +17,7 @@
 [![Downloads](https://img.shields.io/github/downloads/yomi2539/RWX/total?style=flat-square&color=e74c3c)](https://github.com/yomi2539/RWX/releases)
 [![Netlify Status](https://api.netlify.com/api/v1/badges/5c73d6b0-e2f9-46d7-a0d2-271b8f81b6b2/deploy-status)](https://app.netlify.com/projects/rwx-docs/deploys)
 
-</center>
+</div>
 
 简体中文, [English](README.md)
 
@@ -45,8 +46,6 @@
 ### 玩法特性
 
 - [x] 区域控制模式
-- [x] 地图联通 / 地图传送门
-- [ ] 区域控制与地图联通的平衡 / 交互打磨
 
 ## 编译
 

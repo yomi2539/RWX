@@ -95,52 +95,81 @@ fun AppDialog(state: DialogUiState, enableAnimations: Boolean = true, onAction: 
                             .verticalScroll(rememberScrollState()).testTag("dialog-body"),
                         verticalArrangement = Arrangement.spacedBy(Spacing.md),
                     ) {
-                        state.messageLabel?.takeIf { it.isNotBlank() }?.let {
-                            Text(it, style = MaterialTheme.typography.labelLarge, color = palette.primary)
-                        }
-                        if (state.message.isNotBlank()) Text(state.message, color = palette.textSecondary)
-                        state.infoRows.forEachIndexed { index, row ->
-                            RichDialogRow(row, !submitted && !busy, Modifier.testTag("dialog-info-$index")) {
-                                dispatch(DialogUiAction.PressInfoRow(index, state.interactionRevision))
+                        val customContent = state.content
+                        if (customContent != null) {
+                            customContent()
+                        } else {
+                            state.messageLabel?.takeIf { it.isNotBlank() }?.let {
+                                Text(it, style = MaterialTheme.typography.labelLarge, color = palette.primary)
                             }
-                        }
-                        state.listItems.forEach { item ->
-                            Text(item.text, color = BattleRoomTeamColors.colorFor(item.colorIndex, palette.textSecondary.toUiColor()).toComposeColor())
-                        }
-                        state.textInput?.let { input ->
-                            OutlinedTextField(
-                                value = inputText,
-                                onValueChange = { inputText = it; dispatch(DialogUiAction.EditInput(it, input.valueRevision)) },
-                                placeholder = { Text(input.hint) },
-                                singleLine = true,
-                                visualTransformation = if (input.password) androidx.compose.ui.text.input.PasswordVisualTransformation()
-                                else androidx.compose.ui.text.input.VisualTransformation.None,
-                                enabled = !submitted && !busy,
-                                trailingIcon = if (input.trailingIcon != null || input.canChooseInput) {{
-                                    val icon = input.trailingIcon ?: Icon.Import
-                                    val description = input.trailingIconTooltip?.takeIf { it.isNotBlank() } ?: input.hint.ifBlank { icon.name }
-                                    if (input.canChooseInput) {
-                                        TooltipBox(
-                                            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-                                            tooltip = { PlainTooltip { Text(description) } },
-                                            state = rememberTooltipState(),
-                                        ) {
-                                            androidx.compose.material3.IconButton(
-                                                onClick = { dispatch(DialogUiAction.ChooseInput(state.interactionRevision)) },
-                                                enabled = !submitted && !busy,
-                                                modifier = Modifier.testTag("dialog-choose-input").semantics { contentDescription = description },
-                                            ) { AssetIcon(icon, Layout.contentIconSize, palette.primary) }
+                            if (state.message.isNotBlank()) Text(state.message, color = palette.textSecondary)
+                            state.infoRows.forEachIndexed { index, row ->
+                                RichDialogRow(row, !submitted && !busy, Modifier.testTag("dialog-info-$index")) {
+                                    dispatch(DialogUiAction.PressInfoRow(index, state.interactionRevision))
+                                }
+                            }
+                            state.listItems.forEach { item ->
+                                Text(
+                                    item.text,
+                                    color = BattleRoomTeamColors.colorFor(
+                                        item.colorIndex,
+                                        palette.textSecondary.toUiColor()
+                                    ).toComposeColor()
+                                )
+                            }
+                            state.textInput?.let { input ->
+                                OutlinedTextField(
+                                    value = inputText,
+                                    onValueChange = {
+                                        inputText = it; dispatch(
+                                        DialogUiAction.EditInput(
+                                            it,
+                                            input.valueRevision
+                                        )
+                                    )
+                                    },
+                                    placeholder = { Text(input.hint) },
+                                    singleLine = true,
+                                    visualTransformation = if (input.password) androidx.compose.ui.text.input.PasswordVisualTransformation()
+                                    else androidx.compose.ui.text.input.VisualTransformation.None,
+                                    enabled = !submitted && !busy,
+                                    trailingIcon = if (input.trailingIcon != null || input.canChooseInput) {
+                                        {
+                                            val icon = input.trailingIcon ?: Icon.Import
+                                            val description = input.trailingIconTooltip?.takeIf { it.isNotBlank() }
+                                                ?: input.hint.ifBlank { icon.name }
+                                            if (input.canChooseInput) {
+                                                TooltipBox(
+                                                    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                                                        TooltipAnchorPosition.Above
+                                                    ),
+                                                    tooltip = { PlainTooltip { Text(description) } },
+                                                    state = rememberTooltipState(),
+                                                ) {
+                                                    androidx.compose.material3.IconButton(
+                                                        onClick = { dispatch(DialogUiAction.ChooseInput(state.interactionRevision)) },
+                                                        enabled = !submitted && !busy,
+                                                        modifier = Modifier.testTag("dialog-choose-input")
+                                                            .semantics { contentDescription = description },
+                                                    ) { AssetIcon(icon, Layout.contentIconSize, palette.primary) }
+                                                }
+                                            } else AssetIcon(icon, Layout.contentIconSize, palette.primary)
                                         }
-                                    } else AssetIcon(icon, Layout.contentIconSize, palette.primary)
-                                }} else null,
-                                modifier = Modifier.fillMaxWidth().testTag("dialog-input").focusRequester(inputFocusRequester),
-                            )
-                        }
-                        state.fields.forEach { field ->
-                            key(field.id) {
-                                DialogField(field, values[field.id] ?: field.initialFormValue(), !submitted && !busy) { value ->
-                                    values = values + (field.id to value)
-                                    dispatch(DialogUiAction.EditField(field.id, value))
+                                    } else null,
+                                    modifier = Modifier.fillMaxWidth().testTag("dialog-input")
+                                        .focusRequester(inputFocusRequester),
+                                )
+                            }
+                            state.fields.forEach { field ->
+                                key(field.id) {
+                                    DialogField(
+                                        field,
+                                        values[field.id] ?: field.initialFormValue(),
+                                        !submitted && !busy
+                                    ) { value ->
+                                        values = values + (field.id to value)
+                                        dispatch(DialogUiAction.EditField(field.id, value))
+                                    }
                                 }
                             }
                         }

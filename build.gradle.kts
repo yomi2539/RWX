@@ -1,5 +1,4 @@
 import io.github.rwx.build.AppVersionSupport
-import io.github.rwx.build.I18nGenerationExtension
 import io.github.rwx.build.I18nGenerationSupport
 
 plugins {
@@ -24,8 +23,23 @@ allprojects {
 val generateI18nSources = I18nGenerationSupport.register(rootProject)
 val generateAppVersionSource = AppVersionSupport.register(rootProject)
 
-configure<I18nGenerationExtension> {
-    inputFormat = "properties"
+val bundledMods by configurations.creating {
+    isCanBeConsumed = false
+    isTransitive = false
+}
+
+dependencies {
+    bundledMods(project(":builtin-mods:area-control"))
+}
+
+val stageBuiltinMods by tasks.registering(Copy::class) {
+    from(bundledMods)
+    into(layout.projectDirectory.dir("assets/builtin_mods"))
+}
+
+// generateAssetList 由 android/desktop 子项目通过 AssetListGenerationSupport 注册到根项目
+tasks.matching { it.name == "generateAssetList" }.configureEach {
+    dependsOn(stageBuiltinMods)
 }
 
 project(":core").tasks.matching { it.name.startsWith("compile") }.configureEach {

@@ -263,6 +263,23 @@ public class MapObject {
         return this.properties.getProperty(str);
     }
 
+    public String getDescriptionIgnoreCase(String str) {
+        markPropertyVisited(str);
+        if (this.properties == null) {
+            return null;
+        }
+        String value = this.properties.getProperty(str);
+        if (value != null) {
+            return value;
+        }
+        for (String name : this.properties.stringPropertyNames()) {
+            if (name.equalsIgnoreCase(str)) {
+                return this.properties.getProperty(name);
+            }
+        }
+        return null;
+    }
+
     /* JADX INFO: renamed from: a */
     public String getPropertyOrDefault(String str, String str2) {
         markPropertyVisited(str);

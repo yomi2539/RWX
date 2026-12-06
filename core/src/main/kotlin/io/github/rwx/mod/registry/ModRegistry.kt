@@ -12,6 +12,7 @@ object ModRegistry {
         mods.add(mod)
     }
     fun release(owner: ApiImpl) {
+        owner.invalidateCallbacks()
         OwnedRegistry::class.sealedSubclasses.map { it.objectInstance!! }.forEach { it.unregister(owner) }
     }
     @JvmStatic

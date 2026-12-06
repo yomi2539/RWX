@@ -50,6 +50,7 @@ val assetListGeneration = AssetListGenerationSupport.register(project)
 dependencies {
     implementation(project(":mod-api"))
     implementation(project(":core"))
+    runtimeOnly(project(":builtin-mods:area-control"))
     implementation(project(":slick2d-lwjgl3"))
     implementation(project(":ui"))
     implementation(libs.kotlinx.coroutines.swing)

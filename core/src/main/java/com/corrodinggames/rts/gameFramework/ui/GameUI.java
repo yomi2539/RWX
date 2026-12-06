@@ -435,14 +435,14 @@ public final class GameUI extends Serializable {
     public final boolean unusedFlag3 = true;
     /* JADX INFO: renamed from: at */
     public final Paint tempTooltipPaint = new Paint();
-    final RectF areaEditorDragRect = new RectF();
-    final Paint areaEditorDragFillPaint = new Paint();
-    final Paint areaEditorDragBorderPaint = new Paint();
-    boolean areaEditorDragActive;
-    float areaEditorDragStartX;
-    float areaEditorDragStartY;
-    float areaEditorDragEndX;
-    float areaEditorDragEndY;
+    final RectF editorDragRect = new RectF();
+    final Paint editorDragFillPaint = new Paint();
+    final Paint editorDragBorderPaint = new Paint();
+    boolean editorDragActive;
+    float editorDragStartX;
+    float editorDragStartY;
+    float editorDragEndX;
+    float editorDragEndY;
 
     /* JADX INFO: renamed from: aU */
     public float tooltipX = 0.0f;
@@ -1648,76 +1648,69 @@ public final class GameUI extends Serializable {
             } else {
                 this.currentAction = null;
             }
-            this.areaEditorDragActive = false;
+            this.editorDragActive = false;
             this.screenFlashBlue = 0;
             return true;
         }
         return false;
     }
 
-    private boolean handleAreaEditorDragAction(GameEngine gameEngine, float worldX, float worldY, Point minimapPoint) {
-        if (!EditorOrBuilder.isAreaEditorAddAction(this.currentAction)) {
+    private boolean handleEditorDragAction(GameEngine gameEngine, float worldX, float worldY, Point minimapPoint) {
+        if (!EditorOrBuilder.isEditorAddAction(this.currentAction)) {
             return false;
         }
-        boolean circle = EditorOrBuilder.isAreaEditorCircleAddAction(this.currentAction);
+        boolean circle = EditorOrBuilder.isEditorCircleAddAction(this.currentAction);
         if (GameEngine.isNonPCPlatform() && gameEngine.isTouchDown() && gameEngine.getTouchPointerCount() >= 2) {
-            this.areaEditorDragStartX = screenToWorldX(gameEngine, gameEngine.getTouchX(0));
-            this.areaEditorDragStartY = screenToWorldY(gameEngine, gameEngine.getTouchY(0));
-            this.areaEditorDragEndX = screenToWorldX(gameEngine, gameEngine.getTouchX(1));
-            this.areaEditorDragEndY = screenToWorldY(gameEngine, gameEngine.getTouchY(1));
-            this.areaEditorDragActive = true;
-            drawAreaEditorDragPreview(
-                    gameEngine,
-                    this.areaEditorDragStartX,
-                    this.areaEditorDragStartY,
-                    this.areaEditorDragEndX,
-                    this.areaEditorDragEndY,
-                    circle
-            );
+            this.editorDragStartX = screenToWorldX(gameEngine, gameEngine.getTouchX(0));
+            this.editorDragStartY = screenToWorldY(gameEngine, gameEngine.getTouchY(0));
+            this.editorDragEndX = screenToWorldX(gameEngine, gameEngine.getTouchX(1));
+            this.editorDragEndY = screenToWorldY(gameEngine, gameEngine.getTouchY(1));
+            this.editorDragActive = true;
+            EditorOrBuilder.drawEditorPreview(this.currentAction, this.editorDragStartX, this.editorDragStartY, this.editorDragEndX, this.editorDragEndY);
             return true;
         }
-        if (GameEngine.isNonPCPlatform() && this.areaEditorDragActive && !gameEngine.isTouchDown()) {
-            EditorOrBuilder.addAreaEditorBounds(
+        if (GameEngine.isNonPCPlatform() && this.editorDragActive && !gameEngine.isTouchDown()) {
+            EditorOrBuilder.addEditorBounds(
                     this.currentAction,
-                    this.areaEditorDragStartX,
-                    this.areaEditorDragStartY,
-                    this.areaEditorDragEndX,
-                    this.areaEditorDragEndY,
+                    this.editorDragStartX,
+                    this.editorDragStartY,
+                    this.editorDragEndX,
+                    this.editorDragEndY,
                     circle
             );
-            this.areaEditorDragActive = false;
+            this.editorDragActive = false;
             clearCurrentAction();
             this.isSelectionBoxActive = false;
             return true;
         }
         boolean cancel = cancelCurrentAction();
         if (cancel || isMouseSelectionActive()) {
-            this.areaEditorDragActive = false;
+            this.editorDragActive = false;
             clearCurrentAction();
             this.isSelectionBoxActive = false;
             return true;
         }
-        if (!EditorOrBuilder.isAreaEditorAvailable()) {
-            this.areaEditorDragActive = false;
+        if (!EditorOrBuilder.isEditorAvailable()) {
+            this.editorDragActive = false;
             clearCurrentAction();
             this.isSelectionBoxActive = false;
             return true;
         }
         boolean pointerInWorld = minimapPoint == null && !this.isInputDisabled && !this.isKeyboardCtrlPressed && !this.isMiddleMousePressed;
         if (this.isMousePressed && pointerInWorld) {
-            if (!this.areaEditorDragActive) {
-                this.areaEditorDragStartX = screenToWorldX(gameEngine, this.mouseWorldX);
-                this.areaEditorDragStartY = screenToWorldY(gameEngine, this.mouseWorldY);
-                this.areaEditorDragActive = true;
+            if (!this.editorDragActive) {
+                this.editorDragStartX = screenToWorldX(gameEngine, this.mouseWorldX);
+                this.editorDragStartY = screenToWorldY(gameEngine, this.mouseWorldY);
+                this.editorDragActive = true;
             }
-            drawAreaEditorDragPreview(gameEngine, this.areaEditorDragStartX, this.areaEditorDragStartY, worldX, worldY, circle);
+            EditorOrBuilder.drawEditorPreview(this.currentAction, this.editorDragStartX, this.editorDragStartY, worldX, worldY);
             return true;
         }
         if (this.isSelectionBoxActive && pointerInWorld && !shouldShowMouseCursor()) {
-            float startX = this.areaEditorDragActive ? this.areaEditorDragStartX : worldX;
-            float startY = this.areaEditorDragActive ? this.areaEditorDragStartY : worldY;
-            EditorOrBuilder.addAreaEditorBounds(this.currentAction, startX, startY, worldX, worldY, circle);
-            this.areaEditorDragActive = false;
+            float startX = this.editorDragActive ? this.editorDragStartX : worldX;
+            float startY = this.editorDragActive ? this.editorDragStartY : worldY;
+            EditorOrBuilder.addEditorBounds(this.currentAction, startX, startY, worldX, worldY, circle);
+            this.editorDragActive = false;
             clearCurrentAction();
             this.isSelectionBoxActive = false;
             return true;
@@ -1731,55 +1724,6 @@ public final class GameUI extends Serializable {
 
     private float screenToWorldY(GameEngine gameEngine, float screenY) {
         return (screenY / gameEngine.zoom) + gameEngine.viewpointYSnapped;
-    }
-
-    private void drawAreaEditorDragPreview(GameEngine gameEngine, float startX, float startY, float endX, float endY, boolean circle) {
-        float left = Math.min(startX, endX);
-        float right = Math.max(startX, endX);
-        float top = Math.min(startY, endY);
-        float bottom = Math.max(startY, endY);
-        if (circle) {
-            float diameter = Math.min(right - left, bottom - top);
-            if (diameter <= 0.0f) {
-                diameter = 320.0f;
-            }
-            float centerX = (startX + endX) * 0.5f;
-            float centerY = (startY + endY) * 0.5f;
-            left = centerX - (diameter * 0.5f);
-            right = centerX + (diameter * 0.5f);
-            top = centerY - (diameter * 0.5f);
-            bottom = centerY + (diameter * 0.5f);
-        } else {
-            if (right - left <= 0.0f) {
-                left = startX - 210.0f;
-                right = startX + 210.0f;
-            }
-            if (bottom - top <= 0.0f) {
-                top = startY - 130.0f;
-                bottom = startY + 130.0f;
-            }
-        }
-        float zoom = gameEngine.zoom;
-        float screenLeft = (left - gameEngine.viewpointXSnapped) * zoom;
-        float screenTop = (top - gameEngine.viewpointYSnapped) * zoom;
-        float screenRight = (right - gameEngine.viewpointXSnapped) * zoom;
-        float screenBottom = (bottom - gameEngine.viewpointYSnapped) * zoom;
-        this.areaEditorDragFillPaint.a(Paint.Style.FILL);
-        this.areaEditorDragFillPaint.a(46, 94, 188, 108);
-        this.areaEditorDragBorderPaint.a(Paint.Style.STROKE);
-        this.areaEditorDragBorderPaint.a(2.0f);
-        this.areaEditorDragBorderPaint.a(230, 176, 224, 126);
-        if (circle) {
-            float centerX = (screenLeft + screenRight) * 0.5f;
-            float centerY = (screenTop + screenBottom) * 0.5f;
-            float radius = Math.min(screenRight - screenLeft, screenBottom - screenTop) * 0.5f;
-            gameEngine.renderGraphicsEngine.a(centerX, centerY, radius, this.areaEditorDragFillPaint);
-            gameEngine.renderGraphicsEngine.a(centerX, centerY, radius, this.areaEditorDragBorderPaint);
-        } else {
-            this.areaEditorDragRect.a(screenLeft, screenTop, screenRight, screenBottom);
-            gameEngine.renderGraphicsEngine.a(this.areaEditorDragRect, this.areaEditorDragFillPaint);
-            gameEngine.renderGraphicsEngine.a(this.areaEditorDragRect, this.areaEditorDragBorderPaint);
-        }
     }
 
     /* JADX INFO: renamed from: c */
@@ -2031,7 +1975,7 @@ public final class GameUI extends Serializable {
             }
             if (this.currentAction.getActionType() == ActionType.targetGround) {
                 drawActionTooltip(this.currentAction, false, baseUnitF, false, true);
-                if (handleAreaEditorDragAction(gameEngine, f2, f3, point)) {
+                if (handleEditorDragAction(gameEngine, f2, f3, point)) {
                     return;
                 }
                 BaseUnit baseUnitF2 = this.interfaceRenderer.getHighestUpgradeUnitInSelection();

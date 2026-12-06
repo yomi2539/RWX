@@ -3393,11 +3393,6 @@ public class CustomUnitConfigParser {
         return "builtin_mods";
     }
 
-    /* JADX INFO: renamed from: l */
-    public static String getBuiltinModsEnabledFolderName() {
-        return "builtin_mods_enabled";
-    }
-
     /* JADX INFO: renamed from: m */
     public static String getDefaultUserModsFolder() {
         String str;

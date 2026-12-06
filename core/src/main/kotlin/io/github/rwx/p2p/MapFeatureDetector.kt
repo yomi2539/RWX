@@ -2,7 +2,7 @@ package io.github.rwx.p2p
 
 import com.corrodinggames.rts.game.map.TileMap
 import io.github.rwx.logger
-import com.corrodinggames.rts.gameFramework.mission.AreaControlMode
+import io.github.rwx.mod.registry.GameModeRegistry
 import org.w3c.dom.Element
 import org.xml.sax.InputSource
 import java.io.ByteArrayInputStream
@@ -64,11 +64,6 @@ object MapFeatureDetector {
     private fun cacheKey(path: String): String =
         path.replace('\\', '/')
 
-    /**
-     * List-path probe: reads at most [LIGHTWEIGHT_READ_LIMIT_BYTES] from the head
-     * of the stream and matches feature keywords as plain text. Never builds a DOM,
-     * never holds more than 64KB per map, and always closes the stream via `use{}`.
-     */
     private fun detectLightweightFeatures(path: String): List<String> {
         return runCatching {
             TileMap.openMapInputStreamWithMovedFallback(path)?.use { input ->
@@ -89,17 +84,8 @@ object MapFeatureDetector {
                 builder.setEntityResolver { _, _ -> InputSource(ByteArrayInputStream(ByteArray(0))) }
                 val document = builder.parse(input)
                 val mapInfo = findMapInfo(document.documentElement) ?: return@use emptyList()
-                val mode = readProperty(mapInfo, AreaControlMode.MAP_INFO_PROPERTY)
-                    ?: readProperty(mapInfo, AreaControlMode.MAP_INFO_PROPERTY_ALIAS)
-                val features = mutableListOf<String>()
-                when {
-                    AreaControlMode.isAreaControlMode(mode) -> features += FeatureIds.AREA_CONTROL
-                    !mode.isNullOrBlank() -> features += "mode:${mode.trim()}"
-                }
-                if (hasMapLinks(mapInfo, document.documentElement)) {
-                    features += FeatureIds.MAP_LINKS
-                }
-                features.distinct()
+                modeFeature(readProperty(mapInfo, GameModeRegistry.MAP_PROPERTY))?.let { listOf(it) }
+                    ?: emptyList()
             } ?: emptyList()
         }.getOrElse { error ->
             logger.warn(error) { "RWX map feature detection failed for $path: ${error.message}" }
@@ -123,21 +109,12 @@ object MapFeatureDetector {
     }
 
     private fun detectFromHead(head: String): List<String> {
-        val lower = head.lowercase(Locale.ROOT)
-        val features = mutableListOf<String>()
-        val mode = propertyValueFromHead(head, AreaControlMode.MAP_INFO_PROPERTY)
-            ?: propertyValueFromHead(head, AreaControlMode.MAP_INFO_PROPERTY_ALIAS)
-        when {
-            mode != null && AreaControlMode.isAreaControlMode(mode) -> features += FeatureIds.AREA_CONTROL
-            !mode.isNullOrBlank() -> features += "mode:${mode.trim()}"
-        }
-        if (lower.contains("rwxmaplinks") || lower.contains("rwx_map_links") ||
-            lower.contains("rwx_map_portal")
-        ) {
-            features += FeatureIds.MAP_LINKS
-        }
-        return features.distinct()
+        val mode = propertyValueFromHead(head, GameModeRegistry.MAP_PROPERTY)
+        return modeFeature(mode)?.let { listOf(it) } ?: emptyList()
     }
+
+    private fun modeFeature(mode: String?): String? =
+        mode?.trim()?.lowercase(Locale.ROOT)?.takeIf(String::isNotEmpty)?.let { "mode:$it" }
 
     private fun propertyValueFromHead(head: String, propertyName: String): String? {
         var match = propertyOpenTag(propertyName).find(head)
@@ -193,19 +170,5 @@ object MapFeatureDetector {
             return value?.trim()?.takeIf { it.isNotEmpty() }
         }
         return null
-    }
-
-    private fun hasMapLinks(mapInfo: Element, root: Element): Boolean {
-        if (readProperty(mapInfo, "rwxMapLinks") != null || readProperty(mapInfo, "rwx_map_links") != null) {
-            return true
-        }
-        val objects = root.getElementsByTagName("object")
-        for (index in 0 until objects.length) {
-            val element = objects.item(index) as? Element ?: continue
-            if (element.getAttribute("type").equals("rwx_map_portal", ignoreCase = true)) {
-                return true
-            }
-        }
-        return false
     }
 }

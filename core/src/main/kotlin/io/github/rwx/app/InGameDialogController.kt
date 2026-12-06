@@ -355,8 +355,6 @@ internal fun requiresGameOverlay(event: CoreUiEvent): Boolean = when (event) {
     CoreUiEvent.InGameSurrenderRequested,
     is CoreUiEvent.InGameChatRequested,
     CoreUiEvent.InGamePlayerListRequested,
-    is CoreUiEvent.InGameMapJumpRequested,
-    CoreUiEvent.InGameMapListRequested,
     CoreUiEvent.InGameModWindowRequested,
     is CoreUiEvent.MessageDialogRequested,
     is CoreUiEvent.PasswordDialogRequested,
