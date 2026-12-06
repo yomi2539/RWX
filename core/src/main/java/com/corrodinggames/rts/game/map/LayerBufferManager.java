@@ -569,7 +569,8 @@ public final class LayerBufferManager {
 
     private void drawTerrainCell(LayerBufferCell cell, Texture texture, Paint paint) {
         GameEngine engine = GameEngine.getInstance();
-        if (!io.github.rwx.mod.registry.TerrainRegistry.drawCell(cell, engine.tileMap,
+        TileMap tileMap = engine.tileMap;
+        if (tileMap == null || !io.github.rwx.mod.registry.TerrainRegistry.drawCell(cell, tileMap,
                 engine.renderGraphicsEngine, resourceBackend(), texture, cell.tileSrcRect,
                 cell.screenDstRectF, paint, this.renderScale)) {
             engine.renderGraphicsEngine.a(texture, cell.tileSrcRect, cell.screenDstRectF, paint);

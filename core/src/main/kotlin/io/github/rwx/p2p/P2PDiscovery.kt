@@ -20,19 +20,28 @@ data class P2PDiscoveryResult(
     val receivedAtMs: Long = System.currentTimeMillis()
 )
 
+class ServiceRoomFetch(
+    val results: List<P2PDiscoveryResult>,
+    val succeededUrls: Set<String>,
+)
+
 class P2PServiceDiscoveryProvider(
     private val config: P2PConfig.ServiceDiscoveryConfig,
 ) {
-    fun fetchRooms(): List<P2PDiscoveryResult> {
-        if (!config.enable || config.urls.isEmpty()) return emptyList()
+    fun fetchRooms(): ServiceRoomFetch {
+        if (!config.enable || config.urls.isEmpty()) return ServiceRoomFetch(emptyList(), emptySet())
         val results = mutableListOf<P2PDiscoveryResult>()
+        val succeeded = linkedSetOf<String>()
         for (url in config.urls) {
-            results += fetchRooms(url)
+            fetchRooms(url)?.let {
+                succeeded += url
+                results += it
+            }
         }
-        return results
+        return ServiceRoomFetch(results, succeeded)
     }
 
-    private fun fetchRooms(url: String): List<P2PDiscoveryResult> {
+    private fun fetchRooms(url: String): List<P2PDiscoveryResult>? {
         return runCatching {
             val bytes = fetchBytes(url)
             val rooms = parseRooms(bytes)
@@ -49,7 +58,7 @@ class P2PServiceDiscoveryProvider(
                 .toList()
         }.onFailure { e ->
             logger.warn(e) { "Lobby service discovery failed: $url - ${e.message}" }
-        }.getOrDefault(emptyList())
+        }.getOrNull()
     }
 
     fun fetchCapabilities(baseUrl: String): io.github.rwx.p2p.transfer.SignalingCapabilities {

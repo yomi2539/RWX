@@ -3,6 +3,7 @@ package io.github.rwx.ui.host
 import io.github.rwx.i18n.I18n
 import io.github.rwx.ui.model.ResourceBrowserAction
 import io.github.rwx.ui.model.ResourceBrowserModel
+import io.github.rwx.ui.model.ResourceBrowserProvider
 import io.github.rwx.ui.model.ResourceBrowserSearchResult
 import io.github.rwx.ui.model.ResourceBrowserType
 
@@ -15,7 +16,7 @@ class ResourceBrowserSceneHost(
 
     fun setKeyword(keyword: String) {
         browserModel = browserModel.copy(
-            keyword = keyword.trim(), page = 0, items = emptyList(), statusText = "",
+            keyword = keyword.trim(), nextPage = null, items = emptyList(), statusText = "",
             revision = browserModel.revision + 1,
         )
     }
@@ -33,18 +34,27 @@ class ResourceBrowserSceneHost(
 
     fun setType(type: ResourceBrowserType) {
         browserModel = browserModel.copy(
-            type = type, page = 0, items = emptyList(), statusText = "",
+            type = type, nextPage = null, items = emptyList(), statusText = "",
+            revision = browserModel.revision + 1,
+        )
+    }
+
+    fun setProvider(provider: ResourceBrowserProvider) {
+        browserModel = browserModel.copy(
+            provider = provider, nextPage = null, items = emptyList(), statusText = "",
             revision = browserModel.revision + 1,
         )
     }
 
     fun applySearchResult(result: ResourceBrowserSearchResult) {
         val current = browserModel
-        val items = (if (result.append) current.items + result.items else result.items)
-            .associateBy { it.type to it.id }.values.toList()
+        val items = result.page?.let { page ->
+            (if (result.append) current.items + page.items else page.items)
+                .associateBy { it.type to it.id }.values.toList()
+        } ?: current.items
         browserModel = current.copy(
-            items = if (result.errorMessage == null) items else current.items,
-            page = if (result.errorMessage == null) result.page else current.page,
+            items = items,
+            nextPage = if (result.page == null) current.nextPage else result.page.nextPage,
             isLoading = false,
             statusText = result.errorMessage ?: if (items.isEmpty()) I18n.resourcebrowser.empty() else "",
             revision = current.revision + 1,

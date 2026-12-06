@@ -264,6 +264,7 @@ internal class ActionRouter(
             is ResourceBrowserOutcome.SearchSubmitted -> resourceBrowserController.submitSearch(outcome.keyword)
             ResourceBrowserOutcome.LoadMoreRequested -> resourceBrowserController.requestSearch(append = true)
             is ResourceBrowserOutcome.TypeSelected -> resourceBrowserController.selectType(outcome.type)
+            is ResourceBrowserOutcome.SourceSelected -> resourceBrowserController.selectSource(outcome.provider)
             is ResourceBrowserOutcome.OpenLink -> {
                 val url = outcome.item.bbsUrl
                 if (url.isNullOrBlank() || platformBridge?.openUrl(url) != true) {

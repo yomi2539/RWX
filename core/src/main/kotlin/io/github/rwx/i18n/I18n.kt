@@ -2631,6 +2631,15 @@ object I18n {
             ),
         )
 
+        val downloadMapPackMessage = entry(
+            key = "resourcebrowser.downloadMapPackMessage",
+            translations = linkedMapOf(
+                "en" to "Map pack saved. Enable it in Mods, then select Reload to play its maps.",
+                "ru" to "Пакет карт сохранён. Включите его в разделе «Моды», затем нажмите «Перезагрузить».",
+                "zh-CN" to "地图包已保存。在“模组”中启用后，点击“重新加载”即可游玩。",
+            ),
+        )
+
         val downloading = entry(
             key = "resourcebrowser.downloading",
             translations = linkedMapOf(
@@ -2721,12 +2730,30 @@ object I18n {
             ),
         )
 
+        val sourceRtsBox = entry(
+            key = "resourcebrowser.sourceRtsBox",
+            translations = linkedMapOf(
+                "en" to "RTSBox",
+                "ru" to "RTSBox",
+                "zh-CN" to "铁锈盒子",
+            ),
+        )
+
         val sourceSearch = entry(
             key = "resourcebrowser.sourceSearch",
             translations = linkedMapOf(
                 "en" to "RTSBox Search",
                 "ru" to "Поиск RTSBox",
                 "zh-CN" to "铁锈盒子搜索",
+            ),
+        )
+
+        val sourceSteamWorkshop = entry(
+            key = "resourcebrowser.sourceSteamWorkshop",
+            translations = linkedMapOf(
+                "en" to "Steam Workshop",
+                "ru" to "Мастерская Steam",
+                "zh-CN" to "Steam 创意工坊",
             ),
         )
 

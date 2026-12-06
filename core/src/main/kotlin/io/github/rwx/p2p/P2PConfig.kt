@@ -69,15 +69,14 @@ data class P2PConfig(
         @TomlComment("Optional: publish this client's hosted room to the lobby service.")
         val enable: Boolean = true,
         val timeoutMs: Int = 15000,
-        val updateIntervalMs: Long = 15000L,
+        val updateIntervalMs: Long = 120000L,
         val roomTtlMs: Long = 600000L,
         val deleteOnClose: Boolean = true
     )
 
     @Serializable
     data class LobbyConfig(
-        val roomAnnounceIntervalMs: Long = 3000L,
-        val roomTtlMs: Long = 15000L
+        val roomAnnounceIntervalMs: Long = 3000L
     )
 
     fun normalized(): P2PConfig {

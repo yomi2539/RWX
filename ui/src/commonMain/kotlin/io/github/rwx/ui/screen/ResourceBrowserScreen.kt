@@ -58,6 +58,13 @@ fun ResourceBrowserScreen(
             listState.scrollToItem(0)
         }
     }
+    var snapshotProvider by rememberSaveable { mutableStateOf(state.provider) }
+    LaunchedEffect(state.provider) {
+        if (state.provider != snapshotProvider) {
+            snapshotProvider = state.provider
+            listState.scrollToItem(0)
+        }
+    }
     val palette = LocalColorScheme.current.palette
     val submit = { onAction(ResourceBrowserAction.SubmitSearch(draft)) }
     var pullRefreshing by remember { mutableStateOf(false) }
@@ -83,11 +90,12 @@ fun ResourceBrowserScreen(
             }
         }
     }
-    LaunchedEffect(listState, state.isLoading) {
+    LaunchedEffect(listState, state.revision) {
+        if (state.isLoading || state.nextPage == null || state.statusText.isNotBlank()) return@LaunchedEffect
         snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
             .collect { lastIndex ->
-                if (lastIndex != null && state.items.isNotEmpty() && !state.isLoading &&
-                    lastIndex >= state.items.size - 3 && lastIndex >= 5
+                if (lastIndex != null && state.items.isNotEmpty() && lastIndex >= state.items.size - 3 &&
+                    (state.provider == ResourceBrowserProvider.SteamWorkshop || lastIndex >= 5)
                 ) {
                     onAction(ResourceBrowserAction.LoadMore)
                 }
@@ -112,6 +120,7 @@ fun ResourceBrowserScreen(
                         modifier = Modifier.testTag("resource-type-${type.name}"),
                     )
                 }
+                ResourceSourceMenu(state.provider) { onAction(ResourceBrowserAction.SelectSource(it)) }
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 OutlinedTextField(
@@ -183,6 +192,29 @@ fun ResourceBrowserScreen(
 }
 
 @Composable
+private fun ResourceSourceMenu(provider: ResourceBrowserProvider, onSelect: (ResourceBrowserProvider) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        OutlinedButton(onClick = { expanded = true }, modifier = Modifier.testTag("resource-source")) {
+            Text(provider.displayName)
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            ResourceBrowserProvider.entries.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(option.displayName) },
+                    leadingIcon = { RadioButton(selected = option == provider, onClick = null) },
+                    onClick = {
+                        expanded = false
+                        onSelect(option)
+                    },
+                    modifier = Modifier.testTag("resource-source-${option.name}"),
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun ResourceCard(
     index: Int,
     item: ResourceBrowserItem,
@@ -221,14 +253,14 @@ private fun ResourceCard(
         item.description?.takeIf { it.isNotBlank() }?.let {
             Text(it, color = palette.textSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
-        if (!item.bbsUrl.isNullOrBlank() || !item.downloadUrl.isNullOrBlank()) {
+        if (!item.bbsUrl.isNullOrBlank() || item.canDownload) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 if (!item.bbsUrl.isNullOrBlank()) {
                     TextButton(onClick = { onAction(ResourceBrowserAction.OpenLink(item)) }, modifier = Modifier.testTag("resource-open:$index")) {
                         Text(I18n.resourcebrowser.open())
                     }
                 }
-                if (!item.downloadUrl.isNullOrBlank()) {
+                if (item.canDownload) {
                     TextButton(onClick = { onAction(ResourceBrowserAction.Download(item)) }, modifier = Modifier.testTag("resource-download:$index")) {
                         Text(I18n.resourcebrowser.download())
                     }

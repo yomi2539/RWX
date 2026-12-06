@@ -9,6 +9,8 @@ import io.github.rwx.ui.model.Dialog
 import io.github.rwx.ui.model.LoadingDialogHandle
 import io.github.rwx.ui.model.DialogButton
 import io.github.rwx.ui.model.ResourceBrowserItem
+import io.github.rwx.ui.model.ResourceBrowserProvider
+import io.github.rwx.ui.model.ResourceBrowserSearchPage
 import io.github.rwx.ui.model.ResourceBrowserSearchResult
 import io.github.rwx.ui.model.ResourceBrowserSource
 import io.github.rwx.ui.model.ResourceBrowserType
@@ -16,7 +18,7 @@ import java.io.File
 import java.util.concurrent.atomic.AtomicReference
 
 internal class ResourceBrowserController(
-    private val searchResources: (ResourceBrowserSource, ResourceBrowserType, Int, String) -> Result<List<ResourceBrowserItem>>,
+    private val searchResources: (ResourceBrowserSource, ResourceBrowserType, Int, String) -> Result<ResourceBrowserSearchPage>,
     private val downloadResource: suspend (ResourceBrowserItem, (Float) -> Unit) -> Result<File>,
     private val sceneHost: ResourceBrowserSceneHost,
     private val loadingDialogSceneHost: LoadingDialogSceneHost,
@@ -39,26 +41,24 @@ internal class ResourceBrowserController(
     fun requestSearch(append: Boolean = false) {
         val state = sceneHost.currentModel()
         if (append && state.isLoading) return
-        val page = if (append) state.page + 1 else 1
+        val page = if (append) state.nextPage ?: return else 1
         val nextRequestId = ++requestId
         searchState.set(SearchObservation(nextRequestId))
         sceneHost.setLoading(true, I18n.resourcebrowser.loading())
         launchSearch {
             val result = searchResources(state.source, state.type, page, state.keyword)
             val completed = result.fold(
-                onSuccess = { items ->
+                onSuccess = { searchPage ->
                     ResourceBrowserSearchResult(
                         requestId = nextRequestId,
                         append = append,
-                        page = page,
-                        items = items,
+                        page = searchPage,
                     )
                 },
                 onFailure = { error ->
                     ResourceBrowserSearchResult(
                         requestId = nextRequestId,
                         append = append,
-                        page = page,
                         errorMessage = I18n.resourcebrowser.failed(error.message ?: error.javaClass.simpleName),
                     )
                 },
@@ -74,6 +74,12 @@ internal class ResourceBrowserController(
         if (sceneHost.currentModel().type == type) return
         sceneHost.setType(type)
         requestSearch(append = false)
+    }
+
+    fun selectSource(provider: ResourceBrowserProvider) {
+        if (sceneHost.currentModel().provider == provider) return
+        sceneHost.setProvider(provider)
+        requestSearch()
     }
 
     fun beginVisit() = sceneHost.beginVisit()
@@ -101,7 +107,7 @@ internal class ResourceBrowserController(
 
     fun download(item: ResourceBrowserItem) {
         if (downloadState.get() != null) return
-        if (item.downloadUrl.isNullOrBlank()) {
+        if (!item.canDownload) {
             showUnavailableDialog(I18n.resourcebrowser.missingDownloadUrl())
             return
         }
@@ -117,7 +123,7 @@ internal class ResourceBrowserController(
                 }
             }
             downloadState.updateAndGet { current ->
-                if (current?.id == id) current.copy(result = ResourceBrowserDownloadResult(item, result.exceptionOrNull())) else current
+                if (current?.id == id) current.copy(result = ResourceBrowserDownloadResult(item, result)) else current
             }
             CoreUiEventQueue.requestResourceBrowserDownloadCompleted()
         }
@@ -148,20 +154,22 @@ internal class ResourceBrowserController(
     fun handleDownloadCompleted() {
         val result = downloadState.getAndUpdate { if (it?.result != null) null else it }?.result ?: return
         hideLoading()
-        if (result.error == null) {
-            onDownloaded(result.item.type)
+        result.file.fold(onSuccess = { file ->
+            val mapPack = result.item.type == ResourceBrowserType.Map && result.item.workshopAssetId != null &&
+                file.extension.equals("rwmod", ignoreCase = true)
+            onDownloaded(if (mapPack) ResourceBrowserType.Mod else result.item.type)
             dialogSceneHost.show(
                 Dialog(
                     title = I18n.resourcebrowser.downloadDone(),
-                    message = I18n.resourcebrowser.downloadDoneMessage(),
+                    message = if (mapPack) I18n.resourcebrowser.downloadMapPackMessage() else I18n.resourcebrowser.downloadDoneMessage(),
                     buttons = listOf(DialogButton(I18n.common.ok())),
                 ),
             )
-        } else {
+        }, onFailure = { error ->
             showUnavailableDialog(
-                I18n.resourcebrowser.downloadFailed(result.error.message ?: result.error.javaClass.simpleName)
+                I18n.resourcebrowser.downloadFailed(error.message ?: error.javaClass.simpleName)
             )
-        }
+        })
     }
 }
 
@@ -172,7 +180,7 @@ private data class SearchObservation(
 
 private data class ResourceBrowserDownloadResult(
     val item: ResourceBrowserItem,
-    val error: Throwable?,
+    val file: Result<File>,
 )
 
 private data class DownloadObservation(

@@ -50,6 +50,7 @@ class P2PLobbyService private constructor() {
     @Volatile private var transferHandler: ((WebRtcTransferConnection, String) -> Unit)? = null
     private var lastDiscovery = 0L
     private var lastPublish = 0L
+    private var lastPublishedFingerprint: String? = null
     private var detectedMap: String? = null
     private var requiredFeatures: List<String> = emptyList()
     private var advertisedClientFeatures: List<String> = emptyList()
@@ -109,6 +110,7 @@ class P2PLobbyService private constructor() {
                 engine.networkEngine.p2pSession = true
                 discoveredRooms[room.roomId!!] = room
                 lastPublish = System.currentTimeMillis()
+                lastPublishedFingerprint = publishFingerprint(room)
             } catch (error: Exception) {
                 stopSession()
                 throw error
@@ -184,6 +186,7 @@ class P2PLobbyService private constructor() {
         cleanup { prepared?.room?.roomId?.let(transferSignals::closeRoom) }
         hostedRoom = null
         prepared = null
+        lastPublishedFingerprint = null
         activeServices = emptyList()
         cleanup { proxy.stop() }
         detectedMap = null
@@ -227,6 +230,9 @@ class P2PLobbyService private constructor() {
         if (result.isEmpty()) throw TransferException(TransferErrorCode.UNSUPPORTED_VERSION)
         return result
     }
+    private fun publishFingerprint(room: P2PRoomAdvertisement): String =
+        P2PJson.encodeToString(P2PRoomAdvertisement.serializer(), room.copy(seq = 0, expiresAtMs = 0))
+
     private fun serviceKey(value: String): String = value.trimEnd('/').removeSuffix("/rooms")
     private fun refreshUi() = CoreUiEventQueue.requestP2PRoomListRefresh()
     private fun clearExchange() { exchange?.close(); exchange = null; senders.values.forEach { it.queue.clear() } }
@@ -277,21 +283,43 @@ class P2PLobbyService private constructor() {
             discoveredRooms.entries.removeIf { it.value.isExpired(now) }
             hostedRoom?.let { room ->
                 updateRoom(room)
-                if (now - lastPublish >= config.discovery.service.publish.updateIntervalMs) {
+                val fingerprint = publishFingerprint(room)
+                if (fingerprint != lastPublishedFingerprint ||
+                    now - lastPublish >= config.discovery.service.publish.updateIntervalMs) {
                     lastPublish = now
+                    lastPublishedFingerprint = fingerprint
                     publisher.publishRoom(room)
                 }
             }
             if (inLobby && now - lastDiscovery >= config.discovery.service.refreshIntervalMs) {
                 lastDiscovery = now
-                discovery.fetchRooms().forEach { result ->
+                val batch = discovery.fetchRooms()
+                val fetchedIds = HashSet<String>(batch.results.size * 2)
+                batch.results.forEach { result ->
                     val room = result.room
-                    val previous = discoveredRooms[room.roomId]
-                    if (previous == null || previous.seq <= room.seq) discoveredRooms[room.roomId!!] = room
+                    val roomId = room.roomId
+                    if (roomId != null) {
+                        fetchedIds += roomId
+                        val previous = discoveredRooms[roomId]
+                        if (previous == null || previous.seq <= room.seq) discoveredRooms[roomId] = room
+                    }
                 }
+                evictClosedRooms(batch.succeededUrls, fetchedIds)
                 refreshUi()
             }
         } catch (_: Exception) { logger.info { "Lobby service update failed" } }
+    }
+
+    private fun evictClosedRooms(succeededUrls: Set<String>, fetchedIds: Set<String>) {
+        if (succeededUrls.isEmpty()) return
+        val confirmed = succeededUrls.map { serviceKey(it) }.toSet()
+        val known = senders.keys
+        val hostedId = hostedRoom?.roomId
+        discoveredRooms.entries.removeIf { (roomId, room) ->
+            if (roomId == hostedId || roomId in fetchedIds) return@removeIf false
+            val advertised = room.transfer?.signalingServices.orEmpty().map { serviceKey(it) }.filter { it in known }
+            advertised.isNotEmpty() && advertised.all { it in confirmed }
+        }
     }
 
     private fun activeModTitles(engine: GameEngine): List<String> {
@@ -349,7 +377,7 @@ class P2PLobbyService private constructor() {
             webrtcIceServers = config.webrtcIceServers.toMutableList()
             seq++
             lastSeenTimeMs = System.currentTimeMillis()
-            expiresAtMs = lastSeenTimeMs + config.lobby.roomTtlMs
+            expiresAtMs = lastSeenTimeMs + config.discovery.service.publish.roomTtlMs
         }
     }
 }
