@@ -34,6 +34,8 @@ import com.corrodinggames.rts.gameFramework.ui.widgets.*;
 import com.corrodinggames.rts.gameFramework.utility.GameViewUtils;
 import com.corrodinggames.rts.gameFramework.utility.SlickToAndroidKeycodes;
 import com.corrodinggames.rts.gameFramework.utility.UnitList;
+import io.github.rwx.input.MouseButtonRoles;
+import io.github.rwx.input.RallyPolicy;
 import io.github.rwx.geometry.Point;
 import io.github.rwx.geometry.PointF;
 import io.github.rwx.geometry.Rect;
@@ -473,6 +475,25 @@ public final class GameUI extends Serializable {
     public Texture metalDarkTexture = null;
     /* JADX INFO: renamed from: bm */
     Texture touchIndicatorTexture = null;
+
+    /** 右键拖动平移：拖动超过该屏幕距离（逻辑像素）才判定为平移而非点击。 */
+    static final float RIGHT_DRAG_THRESHOLD_SCREEN = 18.0f;
+
+    /** 右键拖动锚点（屏幕像素）；NaN 表示当前未在拖动。
+     *  必须用屏幕坐标：世界坐标含 viewpoint，拖动会改 viewpoint，形成反馈循环。 */
+    float rightDragAnchorX = Float.NaN;
+    float rightDragAnchorY = Float.NaN;
+
+    /** 拖动开始时记录的视角，用于绝对位移计算（避免累积误差）。 */
+    float rightDragStartViewX = 0.0f;
+    float rightDragStartViewY = 0.0f;
+
+    /** 本次右键拖动是否已越过阈值。 */
+    boolean rightDragMoved = false;
+
+    /** 右键拖动越阈值后，抑制松开帧误触发的一次右键指令。 */
+    boolean suppressOrderAfterRightDrag = false;
+
     /* JADX INFO: renamed from: bv */
     final Rect actionTooltipRect = new Rect();
     /* JADX INFO: renamed from: bw */
@@ -528,7 +549,7 @@ public final class GameUI extends Serializable {
 
     /* JADX INFO: renamed from: a */
     public boolean shouldUseCircleSelect() {
-        if (GameEngine.isDesktopMouseInput()) {
+        if (GameEngine.isMouseInputMode()) {
             return false;
         }
         return GameEngine.getInstance().settingsEngine.useCircleSelect;
@@ -924,12 +945,27 @@ public final class GameUI extends Serializable {
             this.uiScale = 0.0f;
         }
         this.isKeyboardCtrlPressed = false;
-        this.isKeyboardShiftPressed = gameEngine.getTouchX() > gameEngine.currentScreenWidthPixels;
+        if (GameEngine.isMouseInputMode() && gameEngine.settingsEngine.keyboardSupport) {
+            // 键鼠模式：Shift/Ctrl 直接读真实按键，
+            // 而不是触摸时代那个"指针超出屏幕宽度 = Shift"的模拟 hack。
+            this.isKeyboardShiftPressed = gameEngine.isAnyKeyPressed(59, 60);
+            this.isKeyboardCtrlPressed = gameEngine.isAnyKeyPressed(113, 114);
+        } else {
+            this.isKeyboardShiftPressed = gameEngine.getTouchX() > gameEngine.currentScreenWidthPixels;
+        }
         this.isSelectionBoxActive = !this.isMousePressed && this.isMouseOverUI;
         this.isRightClickDrag = this.isMousePressed && !this.isMouseOverUI;
-        if (GameEngine.isPC() && gameEngine.settingsEngine.mouseSupport) {
+        if (GameEngine.isMouseInputMode() && gameEngine.settingsEngine.mouseSupport) {
             this.selectionBoxMinWidth = gameEngine.getTouchX();
             this.selectionBoxMinHeight = gameEngine.getTouchY();
+        }
+        // 悬停时同步世界坐标，使建造预览/攻击线跟随鼠标（PC 版行为）。
+        // 原实现只在按下瞬间更新，导致预览停留在上次点击位置。
+        if (GameEngine.isMouseInputMode() && !this.isMousePressed) {
+            this.mouseWorldX = gameEngine.getTouchX();
+            this.mouseWorldY = gameEngine.getTouchY();
+            this.mouseScreenX = gameEngine.getTouchX();
+            this.mouseScreenY = gameEngine.getTouchY();
         }
         if (!this.isMousePressed && !this.isSelectionBoxActive) {
             this.isDoubleClick = false;
@@ -944,6 +980,9 @@ public final class GameUI extends Serializable {
             this.isGamePaused = isWorldClickAllowedAt(this.selectionBoxStartX, this.selectionBoxStartY);
             boolean z2 = false;
             if (this.isGamePaused && !this.isMouseOverUI) {
+                // 与 PC 基线一致：touchStartTime 每帧累加 f（帧增量，60fps 下 30 帧≈0.5s）。
+                // 单位必须是「帧」，不能写成秒量纲的 0.4，否则窗口缩到不足一帧，
+                // 双击永不命中，右键双击的「进军攻击」(attack-move) 也就不会出现。
                 if (this.touchStartTime < 30.0f) {
                     float fDistanceSq = Utility.distanceSq(this.touchX, this.touchY, this.selectionBoxStartX, this.selectionBoxStartY);
                     float f5 = 10.0f * gameEngine.screenScale;
@@ -968,9 +1007,15 @@ public final class GameUI extends Serializable {
                 this.mouseScreenX = this.selectionBoxStartX;
                 this.mouseScreenY = this.selectionBoxStartY;
                 this.isRightMousePressed = gameEngine.minimap.screenToWorld(this.selectionBoxStartX, this.selectionBoxStartY) != null;
-                this.isMiddleMousePressed = false;
-                if (!this.isRightMousePressed) {
-                    this.isMiddleMousePressed = this.selectionBoxStartX > gameEngine.currentScreenWidthPixels;
+                if (GameEngine.isMouseInputMode()) {
+                    // 键鼠模式下 isMiddleMousePressed 直接反映真实中键，
+                    // 否则中键平移地图会被"点击在侧栏区域"的触摸语义覆盖。
+                    this.isMiddleMousePressed = gameEngine.isMouseButtonPressed(3);
+                } else {
+                    this.isMiddleMousePressed = false;
+                    if (!this.isRightMousePressed) {
+                        this.isMiddleMousePressed = this.selectionBoxStartX > gameEngine.currentScreenWidthPixels;
+                    }
                 }
             }
             this.isMouseOverUI = true;
@@ -979,7 +1024,7 @@ public final class GameUI extends Serializable {
             float fDistanceSq2 = Utility.distanceSq(this.mouseWorldX, this.mouseWorldY, this.selectionBoxStartX, this.selectionBoxStartY);
             if (!this.isRightMousePressed) {
                 float f6 = 30.0f * gameEngine.screenScale;
-                if (GameEngine.isPC() && gameEngine.settingsEngine.mouseSupport && gameEngine.isMouseButtonPressed(3)) {
+                if (GameEngine.isMouseInputMode() && gameEngine.settingsEngine.mouseSupport && gameEngine.isMouseButtonPressed(3)) {
                     f6 = 0.0f;
                 }
                 if (!this.isInputDisabled && fDistanceSq2 > f6 * f6) {
@@ -988,7 +1033,13 @@ public final class GameUI extends Serializable {
                     if (gameEngine.settingsEngine.mouseOrders == 2) {
                         i = 2;
                     }
-                    if ((!gameEngine.settingsEngine.mouseSupport || this.lastTouchCount != i) && !isKeyboardSupportAndGraphicsEnabled(gameEngine)) {
+                    // 原逻辑用 lastTouchCount（按下瞬间的指针/按钮编号）与期望的"主操作键"比较，
+                    // 目的是把"拖拽"限定在主操作键（左键/右键）上，
+                    // 但它在键鼠模式下会把右键拖拽误判成"平移视角"，导致右键指令不触发。
+                    // 键鼠模式下应始终允许拖拽判定。
+                    if (!GameEngine.isMouseInputMode()
+                            && (!gameEngine.settingsEngine.mouseSupport || this.lastTouchCount != i)
+                            && !isKeyboardSupportAndGraphicsEnabled(gameEngine)) {
                         z3 = true;
                     }
                     if (z3) {
@@ -999,7 +1050,7 @@ public final class GameUI extends Serializable {
                 }
             }
         }
-        if (GameEngine.isPC() && gameEngine.settingsEngine.enableMouseCapture && !gameEngine.isStopped && gameEngine.activeGameView != null && ((gameEngine.activeGameView.isRendering() || GameEngine.isMouseCaptured) && (!this.isMousePressed || this.interfaceRenderer.isDragging))) {
+        if (GameEngine.isMouseInputMode() && gameEngine.settingsEngine.enableMouseCapture && !gameEngine.isStopped && gameEngine.activeGameView != null && ((gameEngine.activeGameView.isRendering() || GameEngine.isMouseCaptured) && (!this.isMousePressed || this.interfaceRenderer.isDragging))) {
             float f7 = (24.0f * gameEngine.settingsEngine.edgeScrollSpeed) / gameEngine.zoom;
             float f8 = gameEngine.viewpointX;
             float f9 = gameEngine.viewpointY;
@@ -1287,7 +1338,7 @@ public final class GameUI extends Serializable {
                     double d4 = (d2 * ((double) settingsEngine.scrollSpeed)) / ((double) gameEngine.zoom);
                     if (f != 0.0f && fDistance2 > 50.0d * ((double) f)) {
                         float f13 = 0.7f;
-                        if (GameEngine.isPC()) {
+                        if (GameEngine.isMouseInputMode()) {
                             f13 = 1.7f;
                         }
                         this.lastMouseX = (float) (d3 * ((double) f13));
@@ -1602,7 +1653,7 @@ public final class GameUI extends Serializable {
     /* JADX INFO: renamed from: a */
     public boolean drawInteractiveLabel(ConfirmationResult confirmationResult, boolean z) {
         GameEngine gameEngine = GameEngine.getInstance();
-        if (GameEngine.isPC() && !z) {
+        if (GameEngine.isMouseInputMode() && !z) {
             return false;
         }
         this.isTooltipVisible = true;
@@ -1768,10 +1819,10 @@ public final class GameUI extends Serializable {
             boolean z2 = true;
             boolean z3 = true;
             boolean z4 = true;
-            if (GameEngine.isPC() && gameEngine.settingsEngine.mouseSupport) {
-                if (gameEngine.settingsEngine.mouseOrders == 0) {
-                    z2 = true;
-                } else {
+        if (GameEngine.isMouseInputMode() && gameEngine.settingsEngine.mouseSupport) {
+            if (gameEngine.settingsEngine.mouseOrders == 0) {
+                z2 = true;
+            } else {
                     z2 = false;
                     z3 = false;
                     z4 = false;
@@ -1788,9 +1839,65 @@ public final class GameUI extends Serializable {
                     }
                 }
             }
-            float f4 = f2;
-            float f5 = f3;
-            if (this.isMousePressed && pointScreenToWorld != null && this.isRightMousePressed) {
+        float f4 = f2;
+        float f5 = f3;
+        // -----------------------------------------------------------------
+        // 键鼠模式下：按住右键拖动 = 平移视角（PC 版手感）。
+        //
+        // 原版没有这个行为 —— 触屏时代靠双指/边缘滚屏，PC 版靠
+        // enableMouseCapture 把指针推到屏幕边缘。两者都不符合"右键拖拽平移"
+        // 这种 RTS 常见习惯，因此这里显式实现。
+        //
+        // 与右键指令的区分：只有**拖动超过阈值**才算平移；
+        // 短按松开仍走下面的指令分支。
+        //
+        // 【量纲修正】锚点与位移必须用**屏幕像素**，不能用 f2/f3（世界坐标）。
+        // f2/f3 = screenX / zoom + viewpointXSnapped，而拖动过程会调用
+        // setViewpoint() 改变 viewpoint。用世界坐标做锚点会形成反馈循环：
+        //   视角移动 → 世界坐标随之改变 → 位移被抵消一半 → 逐帧振荡
+        // 表现为拖动不跟手、画面来回抖动的"残影"。屏幕坐标不受视角影响，
+        // 再统一除以 zoom 换算成世界位移即可。
+        // -----------------------------------------------------------------
+        if (GameEngine.isMouseInputMode() && this.isMousePressed && gameEngine.isMouseButtonPressed(2)) {
+            // 注意：NaN 与任何值比较都为 false（包括自身），必须用 isNaN()。
+            float sx = gameEngine.getTouchX();
+            float sy = gameEngine.getTouchY();
+            if (Float.isNaN(this.rightDragAnchorX) || Float.isNaN(this.rightDragAnchorY)) {
+                // 首次进入：记录屏幕锚点与当时的视角
+                this.rightDragAnchorX = sx;
+                this.rightDragAnchorY = sy;
+                this.rightDragStartViewX = gameEngine.viewpointX;
+                this.rightDragStartViewY = gameEngine.viewpointY;
+                this.rightDragMoved = false;
+            } else {
+                float dx = sx - this.rightDragAnchorX;
+                float dy = sy - this.rightDragAnchorY;
+                if (!this.rightDragMoved) {
+                    float threshold = RIGHT_DRAG_THRESHOLD_SCREEN * gameEngine.screenScale;
+                    if (dx * dx + dy * dy > threshold * threshold) {
+                        this.rightDragMoved = true;
+                    }
+                }
+                if (this.rightDragMoved) {
+                    float zoom = gameEngine.zoom > 0.0001f ? gameEngine.zoom : 1.0f;
+                    // 鼠标向右拖 → 视角向左移（内容跟手）；屏幕像素 / zoom = 世界位移
+                    gameEngine.setViewpoint(
+                            this.rightDragStartViewX - dx / zoom,
+                            this.rightDragStartViewY - dy / zoom
+                    );
+                    gameEngine.clampCameraPosition();
+                    // 拖动已消费这次点击，松开帧不应再下发一次右键指令
+                    this.suppressOrderAfterRightDrag = true;
+                    z = true;
+                }
+            }
+        } else if (!Float.isNaN(this.rightDragAnchorX)) {
+            // 刚才在拖动，现在结束：清锚点，但保留 suppress 标志到松开判定帧
+            this.rightDragAnchorX = Float.NaN;
+            this.rightDragAnchorY = Float.NaN;
+            this.rightDragMoved = false;
+        }
+        if (this.isMousePressed && pointScreenToWorld != null && this.isRightMousePressed) {
                 boolean z5 = false;
                 if (!z2 && !z4) {
                     z5 = true;
@@ -1806,7 +1913,9 @@ public final class GameUI extends Serializable {
                     z = true;
                 }
             }
-            if ((this.isGamePaused || pointScreenToWorld != null || z3 || z4) && !z && this.currentAction == null && this.isSelectionBoxActive) {
+            if ((this.isGamePaused || pointScreenToWorld != null || z3 || z4) && !z
+                    && !this.suppressOrderAfterRightDrag
+                    && this.currentAction == null && this.isSelectionBoxActive) {
                 if (this.uiScale > 30.0f) {
                     if (shouldUseCircleSelect() && pointScreenToWorld == null) {
                         float fCalculateUIWidth = calculateUIWidth() / gameEngine.zoom;
@@ -1883,9 +1992,20 @@ public final class GameUI extends Serializable {
                 gameEngine.renderGraphicsEngine.j();
             }
         }
+        // -----------------------------------------------------------------
+        // 不再在游戏画布上绘制自定义鼠标指针。
+        //
+        // Android 14 + 蓝牙鼠标由系统绘制原生光标（硬件叠加层，不受画布影响）；
+        // 而游戏画布并非每帧全屏清屏，在此逐帧画贴图会留下旧位置的图像，
+        // 拖动时形成一串"残影"，并与系统光标叠成双指针。
+        // 移除后既消除残影，也更贴近 PC 的系统光标体验。
+        // -----------------------------------------------------------------
         if (!this.isMousePressed) {
             this.uiScale = 0.0f;
             this.isInputDisabled = false;
+            // 右键拖动的抑制只覆盖松开后的判定帧，帧末清除，
+            // 避免影响下一次点击。
+            this.suppressOrderAfterRightDrag = false;
         }
         this.isMouseOverUI = this.isMousePressed;
         gameEngine.updateTouchInput();
@@ -1990,7 +2110,7 @@ public final class GameUI extends Serializable {
                 boolean zCancelCurrentAction = cancelCurrentAction();
                 boolean z = (!this.isSelectionBoxActive || this.isKeyboardCtrlPressed || !this.isGamePaused || this.isInputDisabled || shouldShowMouseCursor()) ? false : true;
                 if (this.currentAction.isInstant()) {
-                    if (GameEngine.isDesktopMouseInput()) {
+                    if (GameEngine.isMouseInputMode()) {
                         z = isMouseInputActive() && !this.isKeyboardCtrlPressed && this.isGamePaused && !this.isMiddleMousePressed && isInputEnabled();
                     } else {
                         z = this.isMousePressed && !this.isKeyboardCtrlPressed && this.isGamePaused && !this.isMiddleMousePressed && isInputEnabled();
@@ -2002,7 +2122,7 @@ public final class GameUI extends Serializable {
                     boolean z2 = (!this.isMousePressed || this.isInputDisabled || this.isKeyboardCtrlPressed || this.isMiddleMousePressed || point != null) ? false : true;
                     float touchX = f2;
                     float touchY = f3;
-                    if (GameEngine.isDesktopMouseInput() && gameEngine.settingsEngine.mouseSupport) {
+                    if (GameEngine.isMouseInputMode() && gameEngine.settingsEngine.mouseSupport) {
                         touchX = (gameEngine.getTouchX() / gameEngine.zoom) + gameEngine.viewpointXSnapped;
                         touchY = (gameEngine.getTouchY() / gameEngine.zoom) + gameEngine.viewpointYSnapped;
                         z2 = true;
@@ -2139,7 +2259,7 @@ public final class GameUI extends Serializable {
         boolean b3 = false;
         boolean b4 = false;
         boolean isKeyboardShiftPressed = false;
-        if (GameEngine.isDesktopMouseInput() && instance.settingsEngine.mouseSupport) {
+        if (GameEngine.isMouseInputMode() && instance.settingsEngine.mouseSupport) {
             b2 = true;
             isKeyboardShiftPressed = this.isKeyboardShiftPressed;
         }
@@ -2167,7 +2287,7 @@ public final class GameUI extends Serializable {
         boolean b8 = false;
         boolean b9 = true;
         boolean b10 = false;
-        if (GameEngine.isPC() && instance.settingsEngine.mouseSupport) {
+        if (GameEngine.isMouseInputMode() && instance.settingsEngine.mouseSupport) {
             b10 = true;
         }
         if (this.isBuildingMode && !b10) {
@@ -2190,13 +2310,19 @@ public final class GameUI extends Serializable {
             }
         }
         boolean b11 = false;
-        if (GameEngine.isDesktopMouseInput() && instance.settingsEngine.mouseSupport) {
+        if (GameEngine.isMouseInputMode() && instance.settingsEngine.mouseSupport) {
             b11 = true;
         }
         if (this.isSelectionBoxActive && !this.isInputDisabled) {
             b11 = true;
         }
-        if (GameEngine.isNonPCPlatform()) {
+        // 这一段是纯触屏的双指/视角补偿：触屏起点本来是屏幕坐标，
+        // 后面靠 b4 再加一次 viewpoint 转成世界坐标。
+        // 键鼠模式已改走 PC 路径（起点在上方按 "screen/zoom + viewpoint" 记录，
+        // 本身已是世界坐标）；若这里再次叠加 viewpoint，连续建造的起点会被一个
+        // 固定的巨大偏移主导，方向不再跟随鼠标 —— 表现为按住 Shift 拖动时
+        // 始终朝屏幕右下方连成一排。故键鼠模式跳过整段，与 PC 语义对齐。
+        if (GameEngine.isNonPCPlatform() && !GameEngine.isMouseInputMode()) {
             b4 = true;
             if (instance.getTouchPointerCount() == 2) {
                 b11 = true;
@@ -2232,7 +2358,7 @@ public final class GameUI extends Serializable {
         final UnitType unitType = this.currentAction.getUnitType();
         final int queueSize = this.currentAction.getQueueSize();
         boolean b12 = false;
-        if (GameEngine.isDesktopMouseInput() && instance.settingsEngine.mouseSupport && !instance.screenClipRect.b((int) this.selectionBoxMinWidth, (int) this.selectionBoxMinHeight)) {
+        if (GameEngine.isMouseInputMode() && instance.settingsEngine.mouseSupport && !instance.screenClipRect.b((int) this.selectionBoxMinWidth, (int) this.selectionBoxMinHeight)) {
             b12 = true;
         }
         BaseUnit baseUnit = BaseUnit.getPrototypeForUnitType(unitType);
@@ -2416,7 +2542,7 @@ public final class GameUI extends Serializable {
                         }
                     }
                     this.tooltipX = 5.0f;
-                    if (GameEngine.isDesktopMouseInput()) {
+                    if (GameEngine.isMouseInputMode()) {
                         this.tooltipX = 1.0f;
                     }
                     this.isScreenFlashActive = false;
@@ -2537,9 +2663,24 @@ public final class GameUI extends Serializable {
                 }
             }
             if (b6) {
-                this.clearCurrentAction();
-                if (this.isQueuedBuild) {
-                    this.clearSelection();
+                // 【右键与建造解耦】指令键（默认右键）在建造预设态下只做一件事：
+                // 退出建造态并取消对建造单位的选中，绝不生成任何放置命令。
+                //
+                // 先存 isQueuedBuild：clearCurrentAction() 会把它复位，基线写法
+                // 在其后判断恒为 false，clearSelection() 形同死代码。Shift 连建
+                // 属于排队建造，取消选中后原单位才能按已排好的建造路径逐个建造，
+                // 不会被后续右键「行进/进军」指令重新下令而覆盖整条路径。
+                // 右键长按拖动已被「平移视角」消费（suppress 覆盖松开判定帧）：
+                // 这次右键不是退出建造的指令，保留建造预设，让玩家可以边看地图
+                // 边继续 Shift 连建。右键同样不参与任何建造行为。
+                boolean consumedByPan = this.suppressOrderAfterRightDrag;
+                boolean wasQueuedBuild = this.isQueuedBuild;
+                if (!consumedByPan) {
+                    this.clearCurrentAction();
+                    // 仅键鼠模式补上这一步：纯触屏仍沿用基线行为，零变化。
+                    if (wasQueuedBuild && GameEngine.isMouseInputMode()) {
+                        this.clearSelection();
+                    }
                 }
             }
         }
@@ -2548,53 +2689,49 @@ public final class GameUI extends Serializable {
     /* JADX INFO: renamed from: m */
     public boolean shouldShowMouseCursor() {
         GameEngine gameEngine = GameEngine.getInstance();
-        if (GameEngine.isDesktopMouseInput() && gameEngine.settingsEngine.mouseSupport && !isMouseSelectionActive() && !canUseMouseSelection()) {
+        if (GameEngine.isMouseInputMode() && gameEngine.settingsEngine.mouseSupport && !isMouseSelectionActive() && !canUseMouseSelection()) {
             return true;
         }
         return false;
     }
 
     /* JADX INFO: renamed from: n */
+    /**
+     * 「指令键」是否按下：取消当前动作 / 退出建造预设 / 交给右键下令分支。
+     *
+     * 与 {@link #isMouseInputActive()} 严格互补 —— 分工由
+     * {@link MouseButtonRoles} 统一给出，避免两处逻辑漂移。
+     * 基线里那个空 if 表示「确认键不归本方法管」，不是反编译缺陷。
+     */
     public boolean isMouseSelectionActive() {
         GameEngine gameEngine = GameEngine.getInstance();
-        if (GameEngine.isDesktopMouseInput() && gameEngine.settingsEngine.mouseSupport && this.isSelectionBoxActive && !this.isInputDisabled && !this.showDebugInfo) {
-            int i = 1;
-            int i2 = 2;
-            if (gameEngine.settingsEngine.mousePlacement == 2) {
-                i = 2;
-                i2 = 1;
-            }
-            if (gameEngine.isMouseButtonPressed(i)) {
-            }
-            if (gameEngine.isMouseButtonPressed(i2)) {
-                return true;
-            }
+        if (!GameEngine.isMouseInputMode() || !gameEngine.settingsEngine.mouseSupport
+                || !this.isSelectionBoxActive || this.isInputDisabled || this.showDebugInfo) {
             return false;
         }
-        return false;
+        return gameEngine.isMouseButtonPressed(
+                MouseButtonRoles.orderButton(gameEngine.settingsEngine.mousePlacement));
     }
 
     /* JADX INFO: renamed from: o */
+    /**
+     * 「确认键」是否按下：框选/点选、确认建筑放置、记录 Shift 连建起点。
+     *
+     * 右键（默认指令键）**绝不能**返回 true：否则在建造预设态下
+     * {@link #handleBuildingPlacement(float, float, Point)} 会把右键松开
+     * 误判为「确认放置」，在右键位置生成单个建筑，并用一条非排队命令
+     * 覆盖 Shift 连建排好的整条建造路径。此处恢复 PC 基线的互补语义。
+     */
     public boolean isMouseInputActive() {
         GameEngine gameEngine = GameEngine.getInstance();
-        if (!GameEngine.isPC() || !gameEngine.settingsEngine.mouseSupport) {
+        if (!GameEngine.isMouseInputMode() || !gameEngine.settingsEngine.mouseSupport) {
             return false;
         }
-        if (this.isSelectionBoxActive || this.isMousePressed) {
-            int i = 1;
-            int i2 = 2;
-            if (gameEngine.settingsEngine.mousePlacement == 2) {
-                i = 2;
-                i2 = 1;
-            }
-            if (gameEngine.isMouseButtonPressed(i)) {
-                return true;
-            }
-            if (gameEngine.isMouseButtonPressed(i2)) {
-            }
+        if (!this.isSelectionBoxActive && !this.isMousePressed) {
             return false;
         }
-        return false;
+        return gameEngine.isMouseButtonPressed(
+                MouseButtonRoles.confirmButton(gameEngine.settingsEngine.mousePlacement));
     }
 
     /* JADX INFO: renamed from: p */
@@ -2608,6 +2745,7 @@ public final class GameUI extends Serializable {
     /* JADX INFO: renamed from: a */
     public void handleUnitSelectionClick(BaseUnit baseUnit) {
         GameEngine gameEngine = GameEngine.getInstance();
+        // 与 PC 基线一致：lastSelectionTime 以帧为单位（40 帧≈0.67s）。
         if (baseUnit != null && this.lastSelectedUnit == baseUnit && this.lastSelectionTime < 40.0f && !isControlKeyPressed(gameEngine)) {
             if (!isShiftKeyPressed(gameEngine)) {
                 clearSelection();
@@ -2711,7 +2849,7 @@ public final class GameUI extends Serializable {
             issueLoadIntoCommand(baseUnit);
             return true;
         }
-        if (GameEngine.isPC() && hasMovableUnitsSelected() && canSelectedUnitsLoadUp(baseUnit)) {
+        if (GameEngine.isMouseInputMode() && hasMovableUnitsSelected() && canSelectedUnitsLoadUp(baseUnit)) {
             issueAttackCommand(baseUnit);
             return true;
         }
@@ -3116,9 +3254,18 @@ public final class GameUI extends Serializable {
     public void issueMoveCommand(float worldX, float worldY, Point ScreenPoint) {
         GameEngine gameEngine = GameEngine.getInstance();
         if (!hasMovableUnitsSelected()) {
-            if (gameEngine.settingsEngine.quickRally && canSetRallyPoint()) {
+            // 集结点：选中可生产建筑时，右键（move 指令）应指定新单位的集结位置。
+            // PC 基线靠 settingsEngine.quickRally（PC 默认 true）；安卓默认值是
+            // GameEngine.isPC()，在安卓恒为 false，会让这里静默 return，
+            // 集结点功能整体不生效。仅在「安卓键鼠模式」补上 PC 语义；
+            // 纯触屏与 PC 完全沿用基线设置（策略与取舍见 RallyPolicy）。
+            boolean canRally = canSetRallyPoint();
+            boolean quickRally = RallyPolicy.isQuickRallyEnabled(
+                    gameEngine.settingsEngine.quickRally,
+                    GameEngine.isMouseInputMode(),
+                    GameEngine.isDesktopMouseInput());
+            if (quickRally && canRally) {
                 issueRallyPointCommand(worldX, worldY);
-                return;
             }
             return;
         }
@@ -4095,7 +4242,7 @@ public final class GameUI extends Serializable {
         String s2 = null;
         boolean b = false;
         boolean b2 = true;
-        if (GameEngine.isDesktopMouseInput()) {
+        if (GameEngine.isMouseInputMode()) {
             b2 = false;
         }
         if (am != null && s.shouldHideQueueInterface(am)) {
@@ -4171,7 +4318,7 @@ public final class GameUI extends Serializable {
             b7 = (int) float6;
             b = true;
         }
-        if (GameEngine.isPC() && shouldShowActionInfoHoverNearMouse && boolean5) {
+        if (GameEngine.isMouseInputMode() && shouldShowActionInfoHoverNearMouse && boolean5) {
             b7 = (int) (instance.getTouchY() - 40.0f);
         }
         this.actionTooltipRect.b = b7;
@@ -4180,7 +4327,7 @@ public final class GameUI extends Serializable {
         boolean b8 = true;
         final boolean b9 = false;
         int n = 7;
-        if (GameEngine.isPC()) {
+        if (GameEngine.isMouseInputMode()) {
             if (!shouldShowActionInfoHoverNearMouse) {
                 boolean8 = false;
                 b8 = false;
@@ -4192,7 +4339,7 @@ public final class GameUI extends Serializable {
         } else if (!boolean2) {
             b8 = false;
         }
-        if (!GameEngine.isPC() || boolean2 || !shouldShowActionInfoHoverNearMouse || !boolean5) {
+        if (!GameEngine.isMouseInputMode() || boolean2 || !shouldShowActionInfoHoverNearMouse || !boolean5) {
         }
         if (s2 != null) {
         }
@@ -4552,7 +4699,7 @@ public final class GameUI extends Serializable {
     public boolean isRectHovered(int i, int i2, int i3, int i4, IconGroup iconGroup) {
         this.tempDrawRect.a(i, i2, i + i3, i2 + i4);
         GameEngine gameEngine = GameEngine.getInstance();
-        if (GameEngine.isDesktopMouseInput() && gameEngine.settingsEngine.mouseSupport && this.tempDrawRect.b((int) gameEngine.getTouchX(), (int) gameEngine.getTouchY())) {
+        if (GameEngine.isMouseInputMode() && gameEngine.settingsEngine.mouseSupport && this.tempDrawRect.b((int) gameEngine.getTouchX(), (int) gameEngine.getTouchY())) {
             return true;
         }
         return false;

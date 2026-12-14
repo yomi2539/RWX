@@ -560,7 +560,9 @@ public class GameInterfaceRenderer extends Serializable {
         boolean z2 = false;
         boolean z3 = false;
         int i = 7;
-        if (GameEngine.isDesktopMouseInput()) {
+        // 键鼠模式（含安卓外接鼠标）使用与 PC 版一致的拖拽阈值。
+        // 触屏手指精度低，用较小阈值；鼠标用较大阈值避免轻微抖动误判为框选。
+        if (GameEngine.isMouseInputMode()) {
             i = 14;
         }
         if (this.gameEngine.isTouchDown() && this.gameUI.currentAction == null) {
@@ -785,7 +787,12 @@ public class GameInterfaceRenderer extends Serializable {
     /* JADX INFO: renamed from: a */
     public KeyBinding getAvailableActions(AbstractUnitAction abstractUnitAction, int i, ArrayList arrayList) {
         GameEngine gameEngine = GameEngine.getInstance();
-        if (!GameEngine.isPC()) {
+        // 键鼠模式下必须放行：这一行原为 `!isPC()` 直接 return null，
+        // 导致安卓端**所有单位动作的快捷键（含预设建造 ag[]）都不被分配**。
+        //
+        // 这里用 showsDesktopHints() 而非 isInputActive()：快捷键字母属于
+        // **界面静态提示**，不应因为鼠标暂时静止（detected 为 false）就消失。
+        if (!io.github.rwx.input.InputMode.showsDesktopHints()) {
             return null;
         }
         if (abstractUnitAction.getPrimaryKeyBinding() != null) {
@@ -1758,7 +1765,7 @@ public class GameInterfaceRenderer extends Serializable {
                 this.gameUI.forceModifiersInsideRect((float) this.unitRect.a, (float) this.unitRect.b, (float) this.unitRect.b(), (float) this.unitRect.c());
                 if (!this.isDraggingSelectionBox && this.unitRect.b((int) this.gameUI.selectionBoxMinWidth, (int) this.gameUI.selectionBoxMinHeight) && this.rectF.b((float) (int) this.gameUI.selectionBoxMinWidth, (float) (int) this.gameUI.selectionBoxMinHeight)) {
                     b = true;
-                    if (GameEngine.isPC()) {
+                    if (GameEngine.isMouseInputMode()) {
                         b12 = true;
                     }
                     if ((this.gameUI.isSelectionBoxActive || this.gameUI.isMousePressed) && this.gameUI.isSelectionBoxActive && this.gameUI.isInputEnabled()) {
@@ -1766,7 +1773,7 @@ public class GameInterfaceRenderer extends Serializable {
                         n36 = 1;
                     }
                 }
-                if (GameEngine.isPC() && this.gameUI.currentAction == null) {
+                if (GameEngine.isMouseInputMode() && this.gameUI.currentAction == null) {
                     if (b12) {
                         this.selectedUnit = baseUnit;
                         this.unitCommand = unitCommand;
@@ -1959,14 +1966,14 @@ public class GameInterfaceRenderer extends Serializable {
         if (baseUnit != null && baseUnit == this.selectedUnit) {
             if (this.unitCommand != null) {
                 boolean boolean6 = true;
-                if (GameEngine.isPC()) {
+                if (GameEngine.isMouseInputMode()) {
                     boolean6 = false;
                 }
                 boolean b16 = false;
                 if (this.unitCommand.isGuiBlinking()) {
                     b16 = true;
                 }
-                if (GameEngine.isPC() && this.unitCommand.alwaysShowsTooltip()) {
+                if (GameEngine.isMouseInputMode() && this.unitCommand.alwaysShowsTooltip()) {
                     b16 = true;
                 }
                 if (b16) {
@@ -1982,7 +1989,7 @@ public class GameInterfaceRenderer extends Serializable {
         } else {
             this.selectedUnit = null;
         }
-        if (GameEngine.isPC() && !b) {
+        if (GameEngine.isMouseInputMode() && !b) {
             this.selectedUnit = null;
             this.unitCommand = null;
         }
