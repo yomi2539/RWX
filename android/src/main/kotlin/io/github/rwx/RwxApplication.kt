@@ -18,6 +18,10 @@ class RwxApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // 注册按键名称解析器：否则界面上的快捷键提示会显示成 `<abstract>`。
+        // 桌面端在 DesktopMain / SlickGame / HeadlessGameSession 中分别注册，
+        // 安卓侧此前缺失，导致单位动作按钮的快捷键字母一直是占位符。
+        AndroidInputHandler.install()
         GameFontMetrics.install(AndroidGameFontMetrics)
 
         FileCrashReporter.get(

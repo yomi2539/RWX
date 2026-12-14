@@ -1873,6 +1873,28 @@ public abstract class GameEngine {
         return isPCOrIOSVersion && !isIOSVersion;
     }
 
+    // ---------------------------------------------------------------------
+    // 键鼠输入模式（安卓平板 + 外接键盘/鼠标）
+    //
+    // 状态与判定集中在 io.github.rwx.input.InputMode；
+    // 这里只保留薄适配层，让继承自反编译代码的交互逻辑
+    // （GameUI / GameInterfaceRenderer）能以既有风格调用。
+    //
+    // 不直接在本类实现的原因：
+    //  · 本类属于反编译继承层，应尽量少改
+    //  · 新增业务状态放在 io.github.rwx 下更利于上游审查与独立回退
+    // ---------------------------------------------------------------------
+
+    /** 当前是否应按桌面鼠标方式处理交互（PC 构建恒 true）。 */
+    public static boolean isMouseInputMode() {
+        return io.github.rwx.input.InputMode.isActive();
+    }
+
+    /** 是否允许平台层自动进入键鼠模式。 */
+    public static boolean allowsAutoMouseMode() {
+        return io.github.rwx.input.InputMode.allowsAutoDetect();
+    }
+
     /* JADX INFO: renamed from: ax */
     public static boolean isDedicatedServer() {
         return isNonAndroidVersion && !isPCOrIOSVersion;
