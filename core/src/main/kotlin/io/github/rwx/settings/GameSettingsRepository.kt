@@ -46,6 +46,13 @@ class GameSettingsRepository(
         model.mouseCaptureEnabled.value = live.enableMouseCapture
         model.mouseSupport.value = live.mouseSupport
         model.keyboardSupport.value = live.keyboardSupport
+        model.keyboardMouseModeAuto.value =
+            live.inputPreference == SettingsEngine.INPUT_PREFERENCE_AUTO
+        model.keyboardMouseMode.value = when (live.inputPreference) {
+            SettingsEngine.INPUT_PREFERENCE_MOUSE_ALWAYS -> true
+            SettingsEngine.INPUT_PREFERENCE_TOUCH_ONLY -> false
+            else -> live.inputPreference == SettingsEngine.INPUT_PREFERENCE_MOUSE_ALWAYS
+        }
         model.gestureZoom.value = live.gestureZoom
         model.useCircleSelect.value = live.useCircleSelect
         model.showUnitGroups.value = live.showUnitGroups
@@ -225,6 +232,13 @@ class GameSettingsRepository(
         settings.enableMouseCapture = model.mouseCaptureEnabled.value
         settings.mouseSupport = model.mouseSupport.value
         settings.keyboardSupport = model.keyboardSupport.value
+        // 三档偏好：自动识别的优先级高于强制开关
+        val preference = when {
+            model.keyboardMouseModeAuto.value -> SettingsEngine.INPUT_PREFERENCE_AUTO
+            model.keyboardMouseMode.value -> SettingsEngine.INPUT_PREFERENCE_MOUSE_ALWAYS
+            else -> SettingsEngine.INPUT_PREFERENCE_TOUCH_ONLY
+        }
+        settings.applyInputPreference(preference)
         settings.gestureZoom = model.gestureZoom.value
         settings.useCircleSelect = model.useCircleSelect.value
         settings.showUnitGroups = model.showUnitGroups.value
@@ -303,6 +317,13 @@ class GameSettingsRepository(
             .putBoolean(KEY_ENABLE_MOUSE_CAPTURE, model.mouseCaptureEnabled.value)
             .putBoolean(KEY_MOUSE_SUPPORT, model.mouseSupport.value)
             .putBoolean(KEY_KEYBOARD_SUPPORT, model.keyboardSupport.value)
+            .putInt(KEY_INPUT_PREFERENCE, SettingsEngine.INPUT_PREFERENCE_AUTO.let {
+                when {
+                    model.keyboardMouseModeAuto.value -> SettingsEngine.INPUT_PREFERENCE_AUTO
+                    model.keyboardMouseMode.value -> SettingsEngine.INPUT_PREFERENCE_MOUSE_ALWAYS
+                    else -> SettingsEngine.INPUT_PREFERENCE_TOUCH_ONLY
+                }
+            })
             .putBoolean(KEY_GESTURE_ZOOM, model.gestureZoom.value)
             .putBoolean(KEY_USE_CIRCLE_SELECT, model.useCircleSelect.value)
             .putBoolean(KEY_SHOW_UNIT_GROUPS, model.showUnitGroups.value)
@@ -362,6 +383,7 @@ class GameSettingsRepository(
         private const val KEY_SHOW_WAR_LOG_ON_SCREEN = "showWarLogOnScreen"
         private const val KEY_ENABLE_MOUSE_CAPTURE = "enableMouseCapture"
         private const val KEY_MOUSE_SUPPORT = "mouseSupport"
+        private const val KEY_INPUT_PREFERENCE = "inputPreference"
         private const val KEY_KEYBOARD_SUPPORT = "keyboardSupport"
         private const val KEY_GESTURE_ZOOM = "gestureZoom"
         private const val KEY_USE_CIRCLE_SELECT = "useCircleSelect"

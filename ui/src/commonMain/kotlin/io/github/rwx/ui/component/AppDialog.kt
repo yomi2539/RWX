@@ -157,7 +157,27 @@ fun AppDialog(state: DialogUiState, enableAnimations: Boolean = true, onAction: 
                                         }
                                     } else null,
                                     modifier = Modifier.fillMaxWidth().testTag("dialog-input")
-                                        .focusRequester(inputFocusRequester),
+                                        .focusRequester(inputFocusRequester)
+                                        .onPreviewKeyEvent { keyEvent ->
+                                            if (keyEvent.type != KeyEventType.KeyDown) {
+                                                return@onPreviewKeyEvent false
+                                            }
+                                            // PC 版习惯：输入框内按回车 = 提交主按钮（聊天框即"发送"）。
+                                            // 安卓外接硬件键盘走同一条路径。
+                                            if (keyEvent.key != Key.Enter && keyEvent.key != Key.NumPadEnter) {
+                                                return@onPreviewKeyEvent false
+                                            }
+                                            if (submitted || busy) return@onPreviewKeyEvent true
+                                            dispatch(
+                                                DialogUiAction.PressButton(
+                                                    index = primaryButtonIndex(state),
+                                                    inputText = inputText,
+                                                    formValues = values.toMap(),
+                                                    inputValueRevision = state.textInput?.valueRevision,
+                                                )
+                                            )
+                                            true
+                                        },
                                 )
                             }
                             state.fields.forEach { field ->
@@ -199,6 +219,19 @@ fun AppDialog(state: DialogUiState, enableAnimations: Boolean = true, onAction: 
             }
         }
     }
+}
+
+/**
+ * 输入框回车应提交的按钮索引。
+ *
+ * 约定：`buttons[0]` 是主操作（聊天框的"发送"、保存框的"保存"），
+ * `dismissButtonIndex` 指向取消类按钮。若对话框只有取消按钮，则回车仍走索引 0。
+ */
+internal fun primaryButtonIndex(state: DialogUiState): Int {
+    val labels = state.buttonLabels
+    if (labels.isEmpty()) return 0
+    val dismiss = state.dismissButtonIndex
+    return labels.indices.firstOrNull { it != dismiss } ?: 0
 }
 
 @Composable

@@ -42,4 +42,31 @@ internal class DialogController(
         )
     }
 
+    /**
+     * 提示用户"可以开启电脑模式键鼠操作"。
+     *
+     * 仅在平板 + 外接键鼠时由平台层调用一次。选择后立即生效并持久化。
+     */
+    fun showKeyboardMouseModePrompt(
+        onEnable: () -> Unit,
+        onKeepTouch: () -> Unit,
+    ) {
+        dialogSceneHost.show(
+            Dialog(
+                title = I18n.dialog.keyboardMouseMode.title(),
+                message = I18n.dialog.keyboardMouseMode.message(),
+                buttons = listOf(
+                    DialogButton(I18n.dialog.keyboardMouseMode.enable()) {
+                        dialogSceneHost.hide()
+                        onEnable()
+                    },
+                    DialogButton(I18n.dialog.keyboardMouseMode.keepTouch()) {
+                        dialogSceneHost.hide()
+                        onKeepTouch()
+                    },
+                ),
+            ),
+        )
+    }
+
 }

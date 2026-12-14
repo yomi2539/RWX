@@ -5,6 +5,8 @@ import io.github.rwx.logger
 import io.github.rwx.p2p.P2PLobbyService
 import io.github.rwx.ui.*
 import io.github.rwx.ui.model.*
+import com.corrodinggames.rts.gameFramework.GameEngine
+import com.corrodinggames.rts.gameFramework.SettingsEngine
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.coroutines.CoroutineContext
@@ -43,6 +45,30 @@ class AppSession internal constructor(
     val uiState: StateFlow<AppUiState> get() = uiController.state
     fun navigateBack() = onBack()
     fun setComposeUiEnabled(enabled: Boolean) = uiController.setComposeEnabled(enabled)
+
+    /**
+     * 提示是否开启"电脑模式键鼠操作"。
+     *
+     * 由平台层（安卓：平板 + 外接键鼠）在启动时调用一次，
+     * 用户选择后立即写入设置并持久化。
+     */
+    fun showKeyboardMouseModePrompt() {
+        val controller = inputPromptController ?: return
+        controller.showKeyboardMouseModePrompt(
+            onEnable = { setInputPreference(SettingsEngine.INPUT_PREFERENCE_MOUSE_ALWAYS) },
+            onKeepTouch = { setInputPreference(SettingsEngine.INPUT_PREFERENCE_TOUCH_ONLY) },
+        )
+    }
+
+    /** 把输入模式偏好写入引擎与设置，使其立即生效并持久化。 */
+    private fun setInputPreference(value: Int) {
+        val settings = GameEngine.getInstance()?.settingsEngine ?: SettingsEngine.getInstance()
+        settings.applyInputPreference(value)
+        settings.save()
+    }
+
+    /** 由 [installApp] 注入的对话框控制器；未初始化前调用是安全的空操作。 */
+    internal var inputPromptController: DialogController? = null
 
 }
 
@@ -364,6 +390,9 @@ fun installApp(
         battleRoomController = battleRoomController,
         startupPreparationController = startupPreparationController,
     ).start(startupTargetScreen)
+
+    // 供平台层（安卓平板 + 外接键鼠）在启动早期弹出"是否开启电脑模式"提示
+    session.inputPromptController = dialogController
 
     ActionRouter(
         actions = actions,

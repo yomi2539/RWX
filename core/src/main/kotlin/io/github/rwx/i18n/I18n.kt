@@ -1055,6 +1055,48 @@ object I18n {
 
     }
 
+    object dialog {
+        object keyboardMouseMode {
+            val enable = entry(
+                key = "dialog.keyboardMouseMode.enable",
+                translations = linkedMapOf(
+                    "en" to "Enable",
+                    "ru" to "Включить",
+                    "zh-CN" to "开启",
+                ),
+            )
+
+            val keepTouch = entry(
+                key = "dialog.keyboardMouseMode.keepTouch",
+                translations = linkedMapOf(
+                    "en" to "Keep touch controls",
+                    "ru" to "Оставить сенсорное управление",
+                    "zh-CN" to "保持触屏操作",
+                ),
+            )
+
+            val message = entry(
+                key = "dialog.keyboardMouseMode.message",
+                translations = linkedMapOf(
+                    "en" to "A keyboard and mouse were detected. Enable PC-style controls: left-drag to box-select, right-click to order, wheel to zoom, keyboard shortcuts.",
+                    "ru" to "Обнаружены клавиатура и мышь. Включить управление как на ПК: рамка выбора, приказы правой кнопкой, масштаб колесом, горячие клавиши.",
+                    "zh-CN" to "检测到已连接键盘和鼠标。是否开启电脑模式操作：左键框选、右键下令、滚轮缩放、键盘快捷键。",
+                ),
+            )
+
+            val title = entry(
+                key = "dialog.keyboardMouseMode.title",
+                translations = linkedMapOf(
+                    "en" to "Enable PC-style controls?",
+                    "ru" to "Включить управление как на ПК?",
+                    "zh-CN" to "开启电脑模式键鼠操作？",
+                ),
+            )
+
+        }
+
+    }
+
     object gamestart {
         val message = entry(
             key = "gamestart.message",
@@ -3217,6 +3259,24 @@ object I18n {
                     "en" to "Immersive fullscreen",
                     "ru" to "Погружающий полноэкранный режим",
                     "zh-CN" to "沉浸式全屏",
+                ),
+            )
+
+            val keyboardMouseMode = entry(
+                key = "settings.interface.keyboardMouseMode",
+                translations = linkedMapOf(
+                    "en" to "PC-style keyboard/mouse controls",
+                    "ru" to "Управление клавиатурой и мышью как на ПК",
+                    "zh-CN" to "电脑模式键鼠操作",
+                ),
+            )
+
+            val keyboardMouseModeAuto = entry(
+                key = "settings.interface.keyboardMouseModeAuto",
+                translations = linkedMapOf(
+                    "en" to "Auto-detect attached keyboard/mouse",
+                    "ru" to "Автоопределение подключённых клавиатуры и мыши",
+                    "zh-CN" to "自动识别外接键鼠",
                 ),
             )
 

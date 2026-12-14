@@ -109,6 +109,19 @@ public class SettingsEngine {
     public boolean keyboardSupport;
 
     public boolean forceEnglish;
+
+    /**
+     * 安卓端输入模式偏好（0=自动, 1=仅触屏, 2=始终键鼠）。
+     *
+     * 与 mouseSupport / keyboardSupport 的区别：
+     *  · mouseSupport / keyboardSupport 决定"是否接受这些设备的输入"
+     *  · inputPreference 决定"接到输入后是否按桌面 PC 的交互语义运行"
+     * 两者都开启时，平板外接键鼠即可获得与 PC 版一致的操作手感。
+     */
+    public int inputPreference;
+
+    /** 是否已向用户展示过"建议开启键鼠模式"的提示，避免每次启动重复打扰。 */
+    public boolean keyboardMousePromptShown;
     public String overrideLanguageCode;
 
     public boolean saveMultiplayerReplays;
@@ -321,6 +334,10 @@ public class SettingsEngine {
         this.shownAudioWarning = getBooleanPref("shownAudioWarning", false);
         this.mouseSupport = getBooleanPref("mouseSupport", !GameEngine.isBlueStacks());
         this.keyboardSupport = getBooleanPref("keyboardSupport", true);
+        // 默认"自动"：只在外接键鼠处于连接状态时才需要用户确认切换
+        this.inputPreference = getIntPref("inputPreference", INPUT_PREFERENCE_AUTO);
+        this.keyboardMousePromptShown = getBooleanPref("keyboardMousePromptShown", false);
+        io.github.rwx.input.InputMode.applyStored(this.inputPreference);
         this.forceEnglish = getBooleanPref("forceEnglish", GameEngine.isIOSVersion);
         boolean z2 = GameEngine.isPC();
         this.saveMultiplayerReplays = getBooleanPref("saveMultiplayerReplays", z2);
@@ -496,6 +513,8 @@ public class SettingsEngine {
         editorEdit.putBoolean("shownAudioWarning", this.shownAudioWarning);
         editorEdit.putBoolean("mouseSupport", this.mouseSupport);
         editorEdit.putBoolean("keyboardSupport", this.keyboardSupport);
+        editorEdit.putInt("inputPreference", this.inputPreference);
+        editorEdit.putBoolean("keyboardMousePromptShown", this.keyboardMousePromptShown);
         editorEdit.putBoolean("forceEnglish", this.forceEnglish);
         editorEdit.putBoolean("saveMultiplayerReplays", this.saveMultiplayerReplays);
         editorEdit.putBoolean("replaysShowRecordedChat", this.replaysShowRecordedChat);
@@ -649,5 +668,19 @@ public class SettingsEngine {
         FileHelper.overriddenExternalPath = storageRoot;
         gameEngine.settingsEngine.externalSAFWorking = true;
         return true;
+    }
+
+    // ------------------------------------------------------------------
+    // 输入模式偏好（安卓键鼠模式）
+    // ------------------------------------------------------------------
+
+    public static final int INPUT_PREFERENCE_AUTO = 0;
+    public static final int INPUT_PREFERENCE_TOUCH_ONLY = 1;
+    public static final int INPUT_PREFERENCE_MOUSE_ALWAYS = 2;
+
+    /** 应用输入模式偏好：写入字段并同步到 InputMode（调用方负责 save()）。 */
+    public void applyInputPreference(int value) {
+        this.inputPreference = value;
+        io.github.rwx.input.InputMode.applyStored(value);
     }
 }
