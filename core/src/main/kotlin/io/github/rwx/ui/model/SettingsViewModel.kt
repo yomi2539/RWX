@@ -124,6 +124,9 @@ class SettingsModel {
     val mouseCaptureEnabled: MutableState<Boolean> = mutableStateOf(false)
     val mouseSupport: MutableState<Boolean> = mutableStateOf(true)
     val keyboardSupport: MutableState<Boolean> = mutableStateOf(true)
+    /** 电脑模式键鼠操作：三档偏好以"自动识别"+"强制开关"两个布尔表达。 */
+    val keyboardMouseMode: MutableState<Boolean> = mutableStateOf(false)
+    val keyboardMouseModeAuto: MutableState<Boolean> = mutableStateOf(true)
     val gestureZoom: MutableState<Boolean> = mutableStateOf(true)
     val useCircleSelect: MutableState<Boolean> = mutableStateOf(false)
     val showUnitGroups: MutableState<Boolean> = mutableStateOf(true)
@@ -187,7 +190,10 @@ fun SettingsModel.colorScheme(): Scheme<Palette<UiColor>> = ColorSchemeRegistry.
 class SettingsViewModel(val model: SettingsModel) {
 
     private fun displayToggles(): List<SettingToggle> = buildList {
+        // 电脑模式键鼠操作放在最前面：这是平板外接键鼠用户最先要找的设置。
         if (isAndroidPlatform()) {
+            add(SettingToggle(I18n.settings.`interface`.keyboardMouseModeAuto, model.keyboardMouseModeAuto))
+            add(SettingToggle(I18n.settings.`interface`.keyboardMouseMode, model.keyboardMouseMode))
             add(SettingToggle(I18n.settings.display.batterySaving, model.batterySaving))
             add(SettingToggle(I18n.settings.display.highRefreshRate, model.highRefreshRate))
             add(SettingToggle(I18n.settings.`interface`.unlockedScreenRotation, model.unlockedScreenRotation))
