@@ -97,6 +97,9 @@ afterEvaluate {
             workingDir = project.file("..")
             jvmArgs = jvmArgs.filterNot { it.contains("launch.dir") }
             systemProperty("launch.dir", project.file("..").absolutePath)
+            if ("--enable-native-access=ALL-UNNAMED" !in jvmArgs) {
+                jvmArgs("--enable-native-access=ALL-UNNAMED")
+            }
         }
     }
 }

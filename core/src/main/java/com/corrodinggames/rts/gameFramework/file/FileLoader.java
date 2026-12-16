@@ -498,6 +498,11 @@ public class FileLoader {
 
     public String getGameDataPath() {
         if (GameEngine.isNonAndroidVersion) {
+            try {
+                String path = LegacyAssetBridge.storageRootDir().getAbsolutePath();
+                return path.endsWith("/") ? path : path + "/";
+            } catch (Throwable ignored) {
+            }
             return VariableScope.nullOrMissingString;
         }
         return getExternalStoragePath() + "/rustedWarfare/";
@@ -511,6 +516,11 @@ public class FileLoader {
                 absolutePath = absolutePath + "/";
             }
             return absolutePath;
+        }
+        try {
+            String path = LegacyAssetBridge.cacheDir().getAbsolutePath();
+            return path.endsWith("/") ? path : path + "/";
+        } catch (Throwable ignored) {
         }
         String strB = getGameDataPath();
         if (strB.equals(VariableScope.nullOrMissingString)) {

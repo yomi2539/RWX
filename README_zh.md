@@ -10,7 +10,6 @@
 ----
 
 ![GitHub Created At](https://img.shields.io/github/created-at/yomi2539/RWX?color=blue&style=for-the-badge)
-[![Discord](https://img.shields.io/discord/1352880561215246376?style=for-the-badge&logo=discord)](https://discord.gg/q2amh4Gt3f)
 [![QQ](https://img.shields.io/badge/QQ-982838086-orange?style=for-the-badge&logo=qq)](https://qm.qq.com/cgi-bin/qm/qr?k=kupOkNOePIjHK4sSdiJE-9YRdh3ANwum&jump_from=webapi&authKey=/fjvR18rZdV+4fe6gmVlBQkSwLZxoT0L2MYpxl8G2yph2YtqseZn2RAO556LJooZ)
 [![License](https://img.shields.io/github/license/yomi2539/RWX?style=for-the-badge&color=blue)](./LICENSE)
 
@@ -28,7 +27,6 @@
 - 支持 **Desktop + Android**
 - **P2P 联机**：全新联机方式
 - **区域控制**模式：占领区域、持续计分、改写胜负条件
-- **地图联通**：用传送门连接多张地图，单位可跨图转移
 - **JVM 模组**，便于更深度地扩展玩法
 
 ## 开发路线图

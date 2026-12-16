@@ -45,7 +45,7 @@ class DesktopPlatformBridge(headless: Boolean = false) : PlatformBridge {
     )
     override val isMobilePlatform: Boolean = false
     override val audio: PlatformAudio = if (headless) NoopPlatformAudio else DesktopPlatformAudio(storage)
-    override var filePickerHost: PlatformFilePickerHost?=null
+    override var filePickerHost: PlatformFilePickerHost? = null
 
     override fun createModClassLoader(modFile: File, parent: ClassLoader): ClassLoader {
         return URLClassLoader(arrayOf(modFile.toURI().toURL()), parent)
@@ -127,14 +127,15 @@ class DesktopPlatformStorage : PlatformStorage {
     val baseDir: File = defaultRoot()
     private val assetRoot: File = resolveAssetRoot()
     val localBaseDir: File = defaultLocalBaseDir()
-    override val rootDir: StorageLocation = location("/SD/rustedWarfare/", baseDir)
+    private val dataDir: File = defaultDataDir()
+    override val rootDir: StorageLocation = location("/SD/rustedWarfare/", dataDir)
     override val localDir: StorageLocation = location("/LOCAL/", localBaseDir)
     override val cacheDir: StorageLocation = location("/LOCAL/cache/", File(localBaseDir, "cache"))
-    override val modsDir: StorageLocation = location("/SD/mods/", File(baseDir, "mods"))
-    override val unitsDir: StorageLocation = location("/SD/rustedWarfare/units/", File(baseDir, "mods/units"))
-    override val mapsDir: StorageLocation = location("/SD/rustedWarfare/maps/", File(baseDir, "mods/maps"))
-    override val savesDir: StorageLocation = location("/SD/rustedWarfare/saves/", File(baseDir, "saves"))
-    override val replaysDir: StorageLocation = location("/SD/rustedWarfare/replays/", File(baseDir, "replays"))
+    override val modsDir: StorageLocation = location("/SD/mods/", File(dataDir, "mods"))
+    override val unitsDir: StorageLocation = location("/SD/rustedWarfare/units/", File(dataDir, "mods/units"))
+    override val mapsDir: StorageLocation = location("/SD/rustedWarfare/maps/", File(dataDir, "mods/maps"))
+    override val savesDir: StorageLocation = location("/SD/rustedWarfare/saves/", File(dataDir, "saves"))
+    override val replaysDir: StorageLocation = location("/SD/rustedWarfare/replays/", File(dataDir, "replays"))
 
     override fun location(kind: StorageKind): StorageLocation = when (kind) {
         StorageKind.ROOT -> rootDir
@@ -188,6 +189,7 @@ class DesktopPlatformStorage : PlatformStorage {
 
 
     override fun createDirectories() {
+        migrateLegacyData()
         listOf(
             rootDir,
             localDir,
@@ -200,9 +202,28 @@ class DesktopPlatformStorage : PlatformStorage {
         ).forEach { it.file.mkdirs() }
     }
 
+    private fun migrateLegacyData() {
+        if (baseDir.absoluteFile == dataDir.absoluteFile) return
+        for (name in listOf("mods", "saves", "replays")) {
+            val sourceDir = File(baseDir, name)
+            val targetDir = File(dataDir, name)
+            if (sourceDir.isDirectory && !targetDir.exists()) {
+                runCatching {
+                    sourceDir.copyRecursively(targetDir)
+                    sourceDir.deleteRecursively()
+                }
+            }
+        }
+    }
+
 
     companion object {
         private const val ASSETS_RESOURCE_PREFIX = "assets/"
+
+        private fun isWindowsOs(): Boolean =
+            System.getProperty("os.name", "").lowercase().contains("win")
+        fun defaultDataDir(): File =
+            if (isWindowsOs()) defaultRoot() else defaultLocalBaseDir()
 
         private val resolvedAssetRoot: File by lazy {
             configuredAssetRoot()
@@ -227,6 +248,7 @@ class DesktopPlatformStorage : PlatformStorage {
                 )
             }
         }
+
         fun defaultRoot(): File {
             val launchDir = System.getProperty("launch.dir")
             if (launchDir != null) {
@@ -323,7 +345,7 @@ internal fun configureDesktopLogging() {
     configure(
         property = "rwx.log.dir",
         environment = "RWX_LOG_DIR",
-        defaultValue = File(DesktopPlatformStorage.defaultRoot(), "logs").absolutePath,
+        defaultValue = File(DesktopPlatformStorage.defaultDataDir(), "logs").absolutePath,
     )
     configure("rwx.log.level", "RWX_LOG_LEVEL", "INFO")
     configure("rwx.log.consoleLevel", "RWX_CONSOLE_LOG_LEVEL", "INFO")

@@ -2,9 +2,12 @@ package io.github.rwx.steam
 
 import com.codedisaster.steamworks.SteamAPI
 import com.codedisaster.steamworks.SteamLibraryLoader
-import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import java.lang.foreign.Arena
+import java.lang.foreign.FunctionDescriptor
+import java.lang.foreign.Linker
+import java.lang.foreign.ValueLayout
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
@@ -110,7 +113,6 @@ class SteamworksBackend(
 class SteamBridge(
     private val backend: SteamBackend = SteamworksBackend(),
     private val env: (String) -> String? = System::getenv,
-    private val workingDir: File = File(System.getProperty("user.dir")),
 ) {
     var enabled: Boolean = false
         private set
@@ -118,7 +120,7 @@ class SteamBridge(
     fun init(noSteam: Boolean): Boolean {
         if (noSteam) return false
         if (env(NO_STEAM_ENV) == "1") return false
-        ensureAppIdFile()
+        setSteamAppIdEnv()
         enabled =
             try {
                 backend.loadAndInit()
@@ -128,13 +130,32 @@ class SteamBridge(
         return enabled
     }
 
-    private fun ensureAppIdFile() {
-        try {
-            val file = File(workingDir, "steam_appid.txt")
-            if (!file.exists()) {
-                file.writeText(STEAM_APP_ID.toString(), Charsets.US_ASCII)
+    private fun setSteamAppIdEnv() {
+        runCatching {
+            Arena.ofConfined().use { arena ->
+                val linker = Linker.nativeLinker()
+                val lookup = linker.defaultLookup()
+                val name = arena.allocateFrom("SteamAppId")
+                val value = arena.allocateFrom(STEAM_APP_ID.toString())
+                if (System.getProperty("os.name", "").lowercase().contains("win")) {
+                    val symbol = lookup.findOrThrow("_putenv_s")
+                    linker.downcallHandle(
+                        symbol,
+                        FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                    ).invoke(name, value)
+                } else {
+                    val symbol = lookup.findOrThrow("setenv")
+                    linker.downcallHandle(
+                        symbol,
+                        FunctionDescriptor.of(
+                            ValueLayout.JAVA_INT,
+                            ValueLayout.ADDRESS,
+                            ValueLayout.ADDRESS,
+                            ValueLayout.JAVA_INT,
+                        ),
+                    ).invoke(name, value, 1)
+                }
             }
-        } catch (_: Throwable) {
         }
     }
 

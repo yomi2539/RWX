@@ -9,7 +9,6 @@ Rebuilding and extending Rusted Warfare as an open-source cross-platform RTS gam
 ----
 
 ![GitHub Created At](https://img.shields.io/github/created-at/yomi2539/RWX?color=blue&style=for-the-badge)
-[![Discord](https://img.shields.io/discord/1352880561215246376?style=for-the-badge&logo=discord)](https://discord.gg/q2amh4Gt3f)
 [![License](https://img.shields.io/github/license/yomi2539/RWX?style=for-the-badge&color=blue)](./LICENSE)
 
 [![Downloads](https://img.shields.io/github/downloads/yomi2539/RWX/total?style=flat-square&color=e74c3c)](https://github.com/yomi2539/RWX/releases)
@@ -26,7 +25,6 @@ English, [简体中文](README_zh.md)
 - **Desktop + Android** supported
 - **P2P multiplayer**: A brand-new way to play together
 - **Area Control** mode: capture zones, continuous scoring, new win conditions
-- **Linked Maps**: connect multiple maps with portals and transfer units between them
 - **JVM modding** for deeper gameplay extensions
 
 ## Roadmap
