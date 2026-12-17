@@ -64,9 +64,22 @@ internal class EmbeddedSlickGameContainer(
             logger.warn { "Fullscreen is ignored by the AWT Slick container" }
         }
         if (initialized) {
-            enterOrtho()
+            applyOrthoProjection()
             graphics?.setDimensions(this.width, this.height)
         }
+    }
+
+    /**
+     * Slick's enterOrtho() uses renderer dimensions captured only by initDisplay(), so a
+     * post-startup resize would keep projecting at the old window size. Project with the
+     * container's current logical size instead. The physical framebuffer viewport is set
+     * separately in renderFrame().
+     */
+    private fun applyOrthoProjection() {
+        GL11.glMatrixMode(GL11.GL_PROJECTION)
+        GL11.glLoadIdentity()
+        GL11.glOrtho(0.0, width.toDouble(), height.toDouble(), 0.0, 1.0, -1.0)
+        GL11.glMatrixMode(GL11.GL_MODELVIEW)
     }
 
     fun start() {
