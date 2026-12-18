@@ -37,6 +37,8 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
+import io.github.rwx.desktopGameScale
+import io.github.rwx.scaledGameViewport
 
 internal fun configureLegacyDesktopPlatform() {
     GameEngine.isMenuBackgroundDisabled = true
@@ -244,6 +246,9 @@ class SlickGame(
     private val frameProbe by lazy { BenchFrameProbe() }
     private var lastAppliedWidth: Int = 0
     private var lastAppliedHeight: Int = 0
+    @Volatile
+    var gameScale: Float = 1f
+        private set
     private var lastAppliedTargetFrameRate: Int = -1
     private var lastAppliedVsync: Boolean? = null
     private var lastAppliedSmoothDeltas: Boolean? = null
@@ -276,12 +281,11 @@ class SlickGame(
         installNetworkCallbacks(activeEngine)
         activeEngine.colorizeLogMessage(view, false)
         view.onResume()
-        activeEngine.updateWindowResolution(container.width, container.height)
-        lastAppliedWidth = container.width
-        lastAppliedHeight = container.height
+        applyPendingSize(activeEngine, container)
         activeEngine.settingsEngine.numIncompleteLoadAttempts = 0
         activeEngine.settingsEngine.numLoadsSinceRunningGameOrNormalExit = 0
         engine = activeEngine
+        pointerCursorApplied = applyPointerCursor(container)
     }
 
     private fun applyPointerCursor(container: GameContainer): Boolean =
@@ -380,6 +384,11 @@ class SlickGame(
             renderPendingLayerRedraws(activeEngine)
         }
         notifyReadyAfterVisibleFrames(activeEngine)
+        if (container.isMouseGrabbed) {
+            val cursor = (graphicsEngine.a(R.drawable.pointer, true) as? SlickTexture)?.image()
+            val position = SlickCanvasHost.mouseCapture?.position()
+            if (cursor != null && position != null) graphics.drawImage(cursor, position.x.toFloat(), position.y.toFloat())
+        }
         } finally {
             if (probeOn) frameProbe.frame(System.nanoTime() - startNanos)
         }
@@ -391,7 +400,7 @@ class SlickGame(
         applyPendingRequest(activeEngine)
         applyPendingEngineCommands(activeEngine)
         applyPendingTextInputResponses()
-        updatePointerCursor(container, activeEngine)
+        updatePointerCursor(container)
         abortStartedGameAfterDisconnect(activeEngine)
     }
 
@@ -427,6 +436,10 @@ class SlickGame(
         )
 
     private fun applyContainerRuntimeSettings(activeEngine: GameEngine, container: GameContainer) {
+        container.setMouseGrabbed(
+            activeEngine.settingsEngine.enableMouseCapture && gameVisible &&
+                activeEngine.hasLoadedLevel && !activeEngine.isStopped && !runningMenuBackground,
+        )
         val vsync = activeEngine.settingsEngine.renderVsync
         val targetFrameRate = targetFrameRateFor(activeEngine, container)
         if (lastAppliedTargetFrameRate != targetFrameRate) {
@@ -462,11 +475,14 @@ class SlickGame(
                 }
             }
         }
-        if (lastAppliedWidth != container.width || lastAppliedHeight != container.height) {
+        val scale = desktopGameScale(container.width, container.height, activeEngine.settingsEngine.uiRenderScale)
+        if (lastAppliedWidth != container.width || lastAppliedHeight != container.height || gameScale != scale) {
             lastAppliedWidth = container.width
             lastAppliedHeight = container.height
-            GameEngine.screenSize = Point(container.width, container.height)
-            activeEngine.updateWindowResolution(container.width, container.height)
+            gameScale = scale
+            val viewport = scaledGameViewport(container.width, container.height, scale)
+            GameEngine.screenSize = Point(viewport.width, viewport.height)
+            activeEngine.updateWindowResolution(viewport.width, viewport.height, scale)
         }
     }
 
@@ -755,20 +771,8 @@ class SlickGame(
         }
     }
 
-    private fun updatePointerCursor(container: GameContainer, activeEngine: GameEngine) {
-        val shouldApply = gameVisible &&
-                activeEngine.hasLoadedLevel &&
-                !activeEngine.isMenuBackgroundMap &&
-                activeEngine.tileMap?.isCursorActive == true &&
-                runningMapPath != null &&
-                !runningMenuBackground
-        if (shouldApply == pointerCursorApplied) return
-        pointerCursorApplied = if (shouldApply) {
-            applyPointerCursor(container)
-        } else {
-            runCatching { container.setDefaultMouseCursor() }
-            false
-        }
+    private fun updatePointerCursor(container: GameContainer) {
+        if (!pointerCursorApplied) pointerCursorApplied = applyPointerCursor(container)
     }
 
     fun submit(request: SlickSessionRequest) {
@@ -1065,7 +1069,7 @@ class SlickGame(
     override fun mousePressed(button: Int, x: Int, y: Int) {
         val pointerId = pointerIdForButton(button)
         if (pointerId != -1) {
-            enqueueInputEvent(SlickInputEvent.PointerButton(x.toFloat(), y.toFloat(), true, pointerId))
+            enqueueInputEvent(SlickInputEvent.PointerButton(x / gameScale, y / gameScale, true, pointerId))
         }
         logSlickMenuInput("slickMousePressed button=$button pointerId=$pointerId xy=$x,$y ${engineTouchState()}")
     }
@@ -1073,17 +1077,17 @@ class SlickGame(
     override fun mouseReleased(button: Int, x: Int, y: Int) {
         val pointerId = pointerIdForButton(button)
         if (pointerId != -1) {
-            enqueueInputEvent(SlickInputEvent.PointerButton(x.toFloat(), y.toFloat(), false, pointerId))
+            enqueueInputEvent(SlickInputEvent.PointerButton(x / gameScale, y / gameScale, false, pointerId))
         }
         logSlickMenuInput("slickMouseReleased button=$button pointerId=$pointerId xy=$x,$y ${engineTouchState()}")
     }
 
     override fun mouseDragged(oldx: Int, oldy: Int, newx: Int, newy: Int) {
-        enqueueInputEvent(SlickInputEvent.Motion(newx.toFloat(), newy.toFloat()))
+        enqueueInputEvent(SlickInputEvent.Motion(newx / gameScale, newy / gameScale))
     }
 
     override fun mouseMoved(oldx: Int, oldy: Int, newx: Int, newy: Int) {
-        enqueueInputEvent(SlickInputEvent.Motion(newx.toFloat(), newy.toFloat()))
+        enqueueInputEvent(SlickInputEvent.Motion(newx / gameScale, newy / gameScale))
     }
 
     override fun mouseWheelMoved(change: Int) {

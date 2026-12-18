@@ -2,6 +2,7 @@ package io.github.rwx
 
 import androidx.compose.ui.awt.ComposePanel
 import io.github.rwx.slick.SlickUiFrame
+import io.github.rwx.slick.SlickCanvasHost
 import java.awt.BorderLayout
 import java.awt.Component
 import java.awt.Cursor
@@ -72,11 +73,14 @@ internal class ComposeTexturePanel(private val panel: ComposePanel) : JPanel(Bor
                 val pointerTarget = SwingUtilities.getDeepestComponentAt(panel, point.x, point.y) ?: panel
                 val target = if (event is MouseWheelEvent) panel else pointerTarget
                 target.dispatchEvent(SwingUtilities.convertMouseEvent(event.component, event, target))
-                if (pointerOwner == null) {
-                    pointerOwner = event.component
-                    gameCursor = event.component.cursor
+                if (SlickCanvasHost.mouseCapture?.isCaptured != true) {
+                    if (pointerOwner == null) {
+                        pointerOwner = event.component
+                        gameCursor = event.component.cursor
+                    }
+                    val cursor = pointerTarget.cursor
+                    event.component.cursor = if (cursor.type == Cursor.DEFAULT_CURSOR) gameCursor ?: cursor else cursor
                 }
-                event.component.cursor = pointerTarget.cursor
             }
             is KeyEvent -> {
                 val focus = KeyboardFocusManager.getCurrentKeyboardFocusManager().focusOwner

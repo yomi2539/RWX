@@ -183,7 +183,7 @@ internal fun AndroidOverlayContent(
     val screenStateHolder = rememberSaveableStateHolder()
     val dialogStateHolder = rememberSaveableStateHolder()
     val roomStateKey = state.battleRoom?.takeIf { state.screen == AppScreen.BattleRoom }?.let { "BattleRoom:${it.revision}" }
-    UiTheme(state.colorSchemeId) {
+    UiTheme(state.colorSchemeId, overlayOpacity = state.overlayOpacity) {
         Box(Modifier.fillMaxSize()) {
             val snackbarHostState = remember { SnackbarHostState() }
             LaunchedEffect(state.mods?.noticeRevision) {

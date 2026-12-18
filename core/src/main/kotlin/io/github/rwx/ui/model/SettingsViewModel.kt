@@ -116,6 +116,7 @@ class SettingsModel {
     val showFps: MutableState<Boolean> = mutableStateOf(false)
     val renderClouds: MutableState<Boolean> = mutableStateOf(false)
     val renderDoubleScale: MutableState<Boolean> = mutableStateOf(false)
+    val uiRenderScale: MutableState<Float> = mutableStateOf(1f)
     val softFogFading: MutableState<Boolean> = mutableStateOf(false)
     val shaderEffects: MutableState<Boolean> = mutableStateOf(false)
     val teamShaders: MutableState<Boolean> = mutableStateOf(false)
@@ -239,6 +240,9 @@ class SettingsViewModel(val model: SettingsModel) {
     }
 
     private fun displaySliders(): List<SettingSlider> = buildList {
+        if (isPcPlatform()) {
+            add(SettingSlider(I18n.settings.display.uiRenderScale, model.uiRenderScale, min = 0.5f, max = 3f))
+        }
         add(SettingSlider(I18n.settings.display.scrollSpeed, model.scrollSpeed, min = 0.5f, max = 2.0f))
         if (isPcPlatform()) {
             add(SettingSlider(I18n.settings.display.edgeScrollSpeed, model.edgeScrollSpeed, min = 0.5f, max = 2.0f))

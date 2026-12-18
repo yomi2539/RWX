@@ -39,6 +39,8 @@ class SlickGameSession(
     private val engineStartupWaiters = AtomicReference(CompletableFuture<Unit>())
     @Volatile
     private var game: SlickGame? = null
+    override val inputCoordinateScale: Float
+        get() = 1f / (game?.gameScale ?: 1f)
     @Volatile
     private var container: EmbeddedSlickGameContainer? = null
     @Volatile

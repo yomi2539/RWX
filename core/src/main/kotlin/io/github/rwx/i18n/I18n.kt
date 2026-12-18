@@ -3061,6 +3061,15 @@ object I18n {
                 ),
             )
 
+            val uiRenderScale = entry(
+                key = "settings.display.uiRenderScale",
+                translations = linkedMapOf(
+                    "en" to "Interface scale",
+                    "ru" to "Масштаб интерфейса",
+                    "zh-CN" to "界面缩放",
+                ),
+            )
+
             val useMinimapAllyColors = entry(
                 key = "settings.display.useMinimapAllyColors",
                 translations = linkedMapOf(

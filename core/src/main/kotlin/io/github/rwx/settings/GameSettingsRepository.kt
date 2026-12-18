@@ -13,6 +13,9 @@ import io.github.rwx.ui.model.SettingsModel
 
 const val KEY_ANDROID_OPENGL_RENDERER = "newRender"
 
+private fun normalizeUiRenderScale(value: Float): Float =
+    if (value.isFinite()) value.coerceIn(0.5f, 3f) else 1f
+
 class GameSettingsRepository(
     private val preferenceStorage: PreferenceStorage,
 ) {
@@ -32,6 +35,7 @@ class GameSettingsRepository(
         model.showFps.value = live.showFps
         model.renderClouds.value = live.renderClouds
         model.renderDoubleScale.value = live.renderDoubleScale
+        model.uiRenderScale.value = normalizeUiRenderScale(live.uiRenderScale)
         model.softFogFading.value = live.softFogFading
         model.shaderEffects.value = live.shaderEffects
         model.teamShaders.value = live.teamShaders
@@ -98,6 +102,7 @@ class GameSettingsRepository(
         model.showFps.value = prefs.getBoolean(KEY_SHOW_FPS, false)
         model.renderClouds.value = prefs.getBoolean(KEY_RENDER_CLOUDS, false)
         model.renderDoubleScale.value = prefs.getBoolean(KEY_RENDER_DOUBLE_SCALE, false)
+        model.uiRenderScale.value = normalizeUiRenderScale(prefs.getFloat(KEY_UI_RENDER_SCALE, 1f))
         model.softFogFading.value = prefs.getBoolean(KEY_SOFT_FOG_FADING, false)
         model.shaderEffects.value = prefs.getBoolean(KEY_SHADER_EFFECTS, false)
         model.teamShaders.value = prefs.getBoolean(KEY_TEAM_SHADERS, false)
@@ -212,6 +217,8 @@ class GameSettingsRepository(
         settings.showFps = model.showFps.value
         settings.renderClouds = model.renderClouds.value
         settings.renderDoubleScale = model.renderDoubleScale.value
+        model.uiRenderScale.value = normalizeUiRenderScale(model.uiRenderScale.value)
+        settings.uiRenderScale = model.uiRenderScale.value
         settings.softFogFading = model.softFogFading.value
         settings.shaderEffects = model.shaderEffects.value
         settings.teamShaders = model.teamShaders.value
@@ -258,6 +265,8 @@ class GameSettingsRepository(
     }
 
     private fun applySliderSettings(model: SettingsModel, settings: SettingsEngine) {
+        model.uiRenderScale.value = normalizeUiRenderScale(model.uiRenderScale.value)
+        settings.uiRenderScale = model.uiRenderScale.value
         settings.enableSounds = model.enableSounds.value
         settings.masterVolume = model.masterVolume.value
         settings.gameVolume = model.gameVolume.value
@@ -289,6 +298,7 @@ class GameSettingsRepository(
             .putBoolean(KEY_SHOW_FPS, model.showFps.value)
             .putBoolean(KEY_RENDER_CLOUDS, model.renderClouds.value)
             .putBoolean(KEY_RENDER_DOUBLE_SCALE, model.renderDoubleScale.value)
+            .putFloat(KEY_UI_RENDER_SCALE, normalizeUiRenderScale(model.uiRenderScale.value))
             .putBoolean(KEY_SOFT_FOG_FADING, model.softFogFading.value)
             .putBoolean(KEY_SHADER_EFFECTS, model.shaderEffects.value)
             .putBoolean(KEY_TEAM_SHADERS, model.teamShaders.value)
@@ -350,6 +360,7 @@ class GameSettingsRepository(
         private const val KEY_SHOW_FPS = "showFps"
         private const val KEY_RENDER_CLOUDS = "renderClouds"
         private const val KEY_RENDER_DOUBLE_SCALE = "renderDoubleScale"
+        private const val KEY_UI_RENDER_SCALE = "uiRenderScale"
         private const val KEY_SOFT_FOG_FADING = "softFogFading"
         private const val KEY_SHADER_EFFECTS = "shaderEffects"
         private const val KEY_TEAM_SHADERS = "teamShaders"

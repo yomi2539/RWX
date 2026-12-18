@@ -6,7 +6,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.ComposePanel
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import com.corrodinggames.rts.gameFramework.SettingsEngine
+import com.corrodinggames.rts.gameFramework.GameEngine
 import io.github.rwx.app.AppSession
 import io.github.rwx.geometry.Viewport
 import io.github.rwx.skia.SkiaOverlayPanelHost
@@ -24,6 +27,7 @@ import io.github.rwx.ui.platform.createDesktopComposePanel
 import org.lwjgl.opengl.awt.GLData
 import java.awt.Canvas
 import java.awt.Color
+import java.awt.Cursor
 import java.awt.Dimension
 import java.awt.GraphicsEnvironment
 import java.awt.event.ComponentAdapter
@@ -44,6 +48,7 @@ class SwingAppHost private constructor(
     val gameCanvas: Canvas,
     val menuPanel: ComposePanel,
     private val shutdownRenderer: () -> Unit,
+    private val gameCursor: Cursor,
     skiaGameContent: (@Composable (inputEnabled: Boolean) -> Unit)? = null,
 ) : PlatformFilePickerHost {
     private val skiaOverlayContent = mutableStateOf<(@Composable () -> Unit)?>(null)
@@ -51,7 +56,9 @@ class SwingAppHost private constructor(
     private val skiaGamePanel: ComposePanel? = skiaGameContent?.let { game ->
         createSkiaGamePanel(isVsyncEnabled = SettingsEngine.getInstance().renderVsync).apply {
             setContent {
-                Box(Modifier.fillMaxSize()) {
+                val captured = mouseCapture.isCaptured
+                val cursor = if (captured) mouseCapture.hiddenCursor else gameCursor
+                Box(Modifier.fillMaxSize().pointerHoverIcon(PointerIcon(cursor), overrideDescendants = captured)) {
                     game(skiaInputEnabled.value)
                     skiaOverlayContent.value?.invoke()
                 }
@@ -71,6 +78,12 @@ class SwingAppHost private constructor(
     private var overlayRequested = false
     private var uiState: AppUiState? = null
     private val closing = AtomicBoolean(false)
+    private val mouseCapture = DesktopMouseCapture(skiaGamePanel ?: gameCanvas) {
+        val engine = GameEngine.getInstance()
+        !closing.get() && frame.isFocused && acceptsDirectSkiaInput(uiState) &&
+            engine?.settingsEngine?.enableMouseCapture == true && engine.hasLoadedLevel &&
+            !engine.isStopped && !engine.isMenuBackgroundMap
+    }
     private val closed = CompletableFuture<Unit>()
     val closeCompletion: java.util.concurrent.CompletionStage<Unit> get() = closed
 
@@ -80,6 +93,9 @@ class SwingAppHost private constructor(
 
     init {
         checkEdt()
+        mouseCapture.setCursor(gameCursor)
+        gameCanvas.cursor = gameCursor
+        menuPanel.cursor = gameCursor
         content.background = Color.BLACK
         content.isOpaque = true
         content.preferredSize = Dimension(1280, 720)
@@ -95,6 +111,9 @@ class SwingAppHost private constructor(
         content.addComponentListener(object : ComponentAdapter() {
             override fun componentResized(e: ComponentEvent) = resizeContent()
         })
+        frame.addPropertyChangeListener("graphicsConfiguration") {
+            onEdt { if (!closing.get()) resizeContent() }
+        }
         frame.contentPane = content
         frame.minimumSize = Dimension(800, 600)
         frame.defaultCloseOperation = JFrame.DO_NOTHING_ON_CLOSE
@@ -215,6 +234,7 @@ class SwingAppHost private constructor(
         if (!closing.compareAndSet(false, true)) return closed
         onEdt {
             try {
+                mouseCapture.close()
                 session?.close()
                 session = null
                 Thread({
@@ -282,8 +302,10 @@ class SwingAppHost private constructor(
             val canvas = SlickAwtGLCanvas(GLData().apply { alphaSize = 8; depthSize = 24; stencilSize = 8 }, 0)
             val host = SwingAppHost(
                 frame, canvas, createDesktopComposePanel(), shutdownRenderer,
+                createDesktopPointerCursor(DesktopPlatformStorage()),
                 skiaGameContent,
             )
+            SlickCanvasHost.mouseCapture = host.mouseCapture
             SlickCanvasHost.install({ host.gameCanvas }) { visible, overlay ->
                 // Showing the initial peer must finish before Slick starts. Once showing, never
                 // wait under runInContext's JAWT lock: dispatch visibility asynchronously instead.

@@ -219,6 +219,24 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Generate release notes from commits
+        shell: bash
+        run: |
+          prev_tag="$(git describe --tags --abbrev=0 --exclude="$GITHUB_REF_NAME" HEAD 2>/dev/null || true)"
+          if [[ -n "$prev_tag" ]]; then
+            range="${prev_tag}..HEAD"
+          else
+            range="HEAD"
+          fi
+          {
+            echo "## What's Changed"
+            echo
+            git log --pretty=format:'- %s (%h)' "$range" | head -200
+          } > release_notes.md
+          cat release_notes.md
 
       - name: Download release artifacts
         uses: actions/download-artifact@v8
@@ -233,17 +251,6 @@ jobs:
           ls -R release-artifacts
           find release-artifacts -mindepth 1 -type d -empty -delete
           find release-artifacts -mindepth 1 -type d | (grep . && exit 1 || exit 0)
-
-      - name: Generate release notes
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api \
-            --method POST \
-            -H "Accept: application/vnd.github+json" \
-            "/repos/$GITHUB_REPOSITORY/releases/generate-notes" \
-            -f tag_name="$GITHUB_REF_NAME" \
-            --jq '.body' > release_notes.md
 
       - name: Create or update release
         uses: ncipollo/release-action@v1

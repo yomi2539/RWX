@@ -1,8 +1,12 @@
 package io.github.rwx.skia
 
 import com.corrodinggames.rts.gameFramework.GameEngine
+import com.corrodinggames.rts.R
 import io.github.rwx.DesktopRenderBackend
 import io.github.rwx.PlatformStorage
+import io.github.rwx.desktopGameScale
+import io.github.rwx.scaledGameViewport
+import io.github.rwx.geometry.Point
 import io.github.rwx.app.launchOnIO
 import io.github.rwx.bench.BenchFrameProbe
 import io.github.rwx.geometry.Rect
@@ -40,8 +44,10 @@ class SkiaGameSession(
 
     @Volatile
     private var coordinateScale: Float = 1f
+    @Volatile
+    private var surfaceScale: Float = 1f
     override val inputCoordinateScale: Float
-        get() = coordinateScale
+        get() = coordinateScale / surfaceScale
 
     fun setInputCoordinateScale(scale: Float) {
         if (!closed.get() && scale.isFinite() && scale > 0f) coordinateScale = scale
@@ -58,6 +64,7 @@ class SkiaGameSession(
     fun graphicsEngine(): SkiaGraphicsEngine = graphics
 
     private val hiddenFill = Paint().apply { setColor(0xFF000000.toInt()) }
+    private val pointerPaint = Paint()
 
     private val frameProbe by lazy { BenchFrameProbe() }
 
@@ -90,17 +97,22 @@ class SkiaGameSession(
                     .renderPendingRedraws(LAYER_REDRAW_BUDGET_MS)
             }
             runCatching {
-                if (hidden) {
-                    graphics.render(canvas, viewport.width, viewport.height) {
+                graphics.render(canvas, viewport.width, viewport.height) {
+                    if (hidden) {
                         it.a(Rect(0, 0, viewport.width, viewport.height), hiddenFill)
-                    }
-                } else if (paused) {
-                    graphics.render(canvas, viewport.width, viewport.height) {
+                    } else if (paused) {
                         (engine as com.corrodinggames.rts.game.GameLogic).drawWorldOnlyThreadSafe(0f)
-                    }
-                } else {
-                    graphics.render(canvas, viewport.width, viewport.height) {
+                    } else {
                         runGameLoop(engine, deltaSeconds)
+                    }
+                    if (!hidden && GameEngine.isMouseCaptured) {
+                        it.i()
+                        try {
+                            it.a(surfaceScale, surfaceScale)
+                            it.a(it.a(R.drawable.pointer, true), engine.touchX, engine.touchY, pointerPaint)
+                        } finally {
+                            it.j()
+                        }
                     }
                 }
             }.onFailure { error ->
@@ -252,7 +264,15 @@ class SkiaGameSession(
         val width = viewport.width.coerceAtLeast(1)
         val height = viewport.height.coerceAtLeast(1)
         lastViewport = Viewport(width, height)
-        engine.updateWindowResolution(width, height)
+        val scale = desktopGameScale(
+            (width / coordinateScale).toInt(),
+            (height / coordinateScale).toInt(),
+            engine.settingsEngine.uiRenderScale,
+        ) * coordinateScale
+        surfaceScale = scale
+        val gameViewport = scaledGameViewport(width, height, scale)
+        GameEngine.screenSize = Point(gameViewport.width, gameViewport.height)
+        engine.updateWindowResolution(gameViewport.width, gameViewport.height, scale)
         graphics.a(width, height)
         view.onSizeChanged()
     }

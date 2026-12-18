@@ -299,9 +299,11 @@ internal class EmbeddedSlickGameContainer(
         applyCursor(AwtCursor.getDefaultCursor())
     }
 
-    override fun setMouseGrabbed(grabbed: Boolean) = Unit
+    override fun setMouseGrabbed(grabbed: Boolean) {
+        SlickCanvasHost.mouseCapture?.setRequested(grabbed)
+    }
 
-    override fun isMouseGrabbed(): Boolean = false
+    override fun isMouseGrabbed(): Boolean = SlickCanvasHost.mouseCapture?.isCaptured == true
 
     fun destroy() {
         setDefaultMouseCursor()
@@ -331,12 +333,14 @@ internal class EmbeddedSlickGameContainer(
     }
 
     private fun applyCursor(cursor: AwtCursor) {
+        val action = {
+            val capture = SlickCanvasHost.mouseCapture
+            if (capture != null) capture.setCursor(cursor) else awtCanvas.cursor = cursor
+        }
         if (SwingUtilities.isEventDispatchThread()) {
-            awtCanvas.cursor = cursor
+            action()
         } else {
-            SwingUtilities.invokeLater {
-                awtCanvas.cursor = cursor
-            }
+            SwingUtilities.invokeLater(action)
         }
     }
 

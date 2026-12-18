@@ -390,16 +390,7 @@ fun List<String>.ModeLabel(): String? =
             ?.takeIf { it.isNotBlank() }
         ?.let { id ->
             GameModeRegistry.displayName(id)?.resolve(I18n.currentLocale.toLanguageTag())
-                ?: id.toDisplayModeLabel()
         }
-
-private fun String.toDisplayModeLabel(): String =
-    trim()
-        .replace('-', ' ')
-        .replace('_', ' ')
-        .split(Regex("\\s+"))
-        .filter { it.isNotBlank() }
-        .joinToString(" ") { word -> word.replaceFirstChar { it.titlecase() } }
 
 interface LevelSelectViewModelFactory {
     fun create(mode: LevelSelectMode): LevelSelectViewModel

@@ -4,8 +4,11 @@ import java.awt.Canvas
 import java.awt.Dimension
 import java.awt.event.InputEvent
 import javax.swing.SwingUtilities
+import io.github.rwx.DesktopMouseCapture
 
 object SlickCanvasHost {
+    @Volatile
+    internal var mouseCapture: DesktopMouseCapture? = null
     @Volatile
     private var uiFrameProvider: (() -> SlickUiFrame?)? = null
 
@@ -50,6 +53,7 @@ object SlickCanvasHost {
         visibilityController = null
         resizeController = null
         rendererShutdown = null
+        mouseCapture = null
     }
 
     fun setRendererShutdown(shutdown: (() -> Unit)?) {

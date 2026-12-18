@@ -73,7 +73,7 @@ class P2PLobbyService private constructor() {
         }
         senders.keys.forEach { url -> polling.scheduleWithFixedDelay({ poll(url) }, 500,
             config.discovery.service.signalPollIntervalMs, TimeUnit.MILLISECONDS) }
-        scheduler.scheduleWithFixedDelay(::tick, 0, config.lobby.roomAnnounceIntervalMs, TimeUnit.MILLISECONDS)
+        scheduler.scheduleWithFixedDelay(::tick, 0, config.discovery.roomAnnounceIntervalMs, TimeUnit.MILLISECONDS)
         started = true
     }
 

@@ -64,10 +64,6 @@
 更多信息请参考 [CI/CD 配置](.github/workflows/ci.yml) 以及
 [文档站快速开始](https://rwx-docs.netlify.app/zh/tutorial/getting-started)。
 
-## 感谢
-
-UI设计参考了[RWPP](https://github.com/RWPP-Team/RWPP)
-
 ## 免责声明
 
 本项目为 Rusted Warfare 的非官方扩展项目，旨在通过现代技术栈扩展游戏功能和玩法。本项目所使用的相关资产均归原作者所有。仅为学习研究目的，禁止商业用途。

@@ -62,10 +62,6 @@ Java 25 is required. Common release tasks:
 See the [workflow](.github/workflows/ci.yml) and the
 [getting started guide](https://rwx-docs.netlify.app/tutorial/getting-started) for more details.
 
-## Thanks
-
-The UI design references [RWPP](https://github.com/RWPP-Team/RWPP)
-
 ## Disclaimer
 
 This is an unofficial extension project for Rusted Warfare, aiming to extend game functionality and gameplay through a

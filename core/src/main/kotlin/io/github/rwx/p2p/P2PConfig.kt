@@ -12,8 +12,7 @@ import java.io.File
 @Serializable
 data class P2PConfig(
     val webrtc: WebRtcConfig = WebRtcConfig(),
-    val discovery: DiscoveryConfig = DiscoveryConfig(),
-    val lobby: LobbyConfig = LobbyConfig()
+    val discovery: DiscoveryConfig = DiscoveryConfig()
 ) {
     val webrtcIceServers: List<String>
         get() = webrtc.iceServers
@@ -45,6 +44,8 @@ data class P2PConfig(
 
     @Serializable
     data class DiscoveryConfig(
+        @TomlComment("Interval for the lobby service tick, including room announcements and discovery refreshes.")
+        val roomAnnounceIntervalMs: Long = 3000L,
         val service: ServiceDiscoveryConfig = ServiceDiscoveryConfig(),
     )
 
@@ -72,11 +73,6 @@ data class P2PConfig(
         val updateIntervalMs: Long = 120000L,
         val roomTtlMs: Long = 600000L,
         val deleteOnClose: Boolean = true
-    )
-
-    @Serializable
-    data class LobbyConfig(
-        val roomAnnounceIntervalMs: Long = 3000L
     )
 
     fun normalized(): P2PConfig {
