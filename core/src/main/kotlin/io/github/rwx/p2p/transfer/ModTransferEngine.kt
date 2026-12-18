@@ -51,7 +51,7 @@ object ModTransferEngine {
     fun capture(engine: GameEngine): ModEngineSnapshot {
         val manager = engine.modManager
         val active = manager.mods.filter { it.isEnabled }
-        val jvmIds = manager.jvmMods.mapNotNull { it.manifest?.id }.toSet()
+        val jvmIds = manager.jvmMods.mapNotNull { it.manifest.id }.toSet()
         val configs = synchronized(CustomUnitConfig.allConfigs) {
             CustomUnitConfig.allConfigs.filter { it.modInfo == null || it.modInfo.isEnabled }
         }

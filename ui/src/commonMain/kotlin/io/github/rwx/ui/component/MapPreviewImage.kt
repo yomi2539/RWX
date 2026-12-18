@@ -58,14 +58,22 @@ internal fun MapPreviewImage(
     revision: Long,
     modifier: Modifier = Modifier,
     loader: MapPreviewLoader = defaultMapPreviewLoader,
+    mapPath: String? = null,
 ) {
     val palette = LocalColorScheme.current.palette
     // A reload may reuse the same path with different bytes. Reset the composition (and cancel
     // its load) for either a new path or a new map-list revision; never reuse an old preview.
-    key(path, revision, loader) {
+    key(path, mapPath, revision, loader) {
         val image by produceState<ImageBitmap?>(null) {
-            value = if (path == null) null else try {
+            val direct = if (path == null) null else try {
                 loader(path)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
+            value = direct ?: if (mapPath == null) null else try {
+                generateMapPreview(mapPath, revision)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
@@ -80,7 +88,7 @@ internal fun MapPreviewImage(
                 Image(
                     bitmap = bitmap,
                     contentDescription = null,
-                    modifier = Modifier.fillMaxSize().testTag("preview-image:$path"),
+                    modifier = Modifier.fillMaxSize().testTag("preview-image:${path ?: mapPath ?: ""}"),
                     contentScale = ContentScale.Fit,
                 )
             }

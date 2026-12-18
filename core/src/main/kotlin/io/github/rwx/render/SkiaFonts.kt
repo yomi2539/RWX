@@ -49,7 +49,7 @@ internal class ShapedText : AutoCloseable {
     }
 
     override fun close() {
-        if (lazyBlob?.isInitialized() == true) lazyBlob?.value?.close()
+        if (lazyBlob?.isInitialized() == true) lazyBlob.value?.close()
         directBlob?.close()
         directBlob = null
         line?.close()

@@ -177,7 +177,7 @@ private fun MapTile(map: MapEntry, revision: Long, compact: Boolean, previewLoad
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.fillMaxWidth().height(if (compact) 94.dp else 138.dp)) {
-            MapPreviewImage(map.previewAssetPath, revision, Modifier.fillMaxSize(), previewLoader)
+            MapPreviewImage(map.previewAssetPath, revision, Modifier.fillMaxSize(), previewLoader, map.mapAssetPath.takeUnless { map.isSavedGame })
             map.ModeLabel()?.let { label ->
                 Text(
                     label,

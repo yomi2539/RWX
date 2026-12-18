@@ -123,7 +123,7 @@ class WebRtcSignalExchange(val roomId: String, val localClientId: String) {
         nowMs: Long,
         handle: (SignalEnvelope) -> Unit,
         onError: (Exception) -> Unit,
-    ) = synchronized(dispatchLock) {
+    ): Unit = synchronized(dispatchLock) {
         synchronized(this) {
             if (!active) return
             endpoints.getOrPut(serviceUrl) { EndpointState() }

@@ -48,7 +48,7 @@ object LegacyAssetBridge {
     @JvmStatic
     fun assetExists(path: String): Boolean {
         val normalized = path.trimAssetPath()
-        return File(assetRoot, normalized).isFile || platformStorage()?.assetFileExists(normalized) == true
+        return File(assetRoot, normalized).isFile || platformStorage().assetFileExists(normalized)
     }
 
     @JvmStatic

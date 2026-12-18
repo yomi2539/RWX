@@ -143,7 +143,7 @@ private fun RoomInfo(
         Box(Modifier.fillMaxWidth().height(mapPreviewHeight).testTag("battle-room-map")
             .clickable(enabled = model.isHost, role = Role.Button, onClick = { onAction(BattleRoomAction.SelectMap) })
             .pressScale(enableAnimations && model.isHost)) {
-            MapPreviewImage(model.info.mapPreviewAssetPath, model.mapRevision, Modifier.fillMaxSize(), loader)
+            MapPreviewImage(model.info.mapPreviewAssetPath, model.mapRevision, Modifier.fillMaxSize(), loader, model.info.mapAssetPath)
         }
         Text(model.info.mapTypeLabel, color = palette.textSecondary)
         model.info.rwxModeLabel?.let { Text(it, color = palette.primary, modifier = Modifier.testTag("battle-room-mode")) }
