@@ -47,6 +47,7 @@ class P2PLobbyService private constructor() {
     @Volatile private var exchange: WebRtcSignalExchange? = null
     @Volatile private var activeServices: List<String> = emptyList()
     private var senders: Map<String, ThreadPoolExecutor> = emptyMap()
+    private var signalWebSockets: SignalWebSocketClient? = null
     @Volatile private var transferHandler: ((WebRtcTransferConnection, String) -> Unit)? = null
     private var lastDiscovery = 0L
     private var lastPublish = 0L
@@ -68,11 +69,9 @@ class P2PLobbyService private constructor() {
                 Thread(work, "lobby-signal-send").apply { isDaemon = true }
             }
         }
-        val polling = Executors.newScheduledThreadPool(senders.size.coerceAtLeast(1)) { work ->
-            Thread(work, "lobby-signal-poll").apply { isDaemon = true }
+        signalWebSockets = SignalWebSocketClient { current, serviceUrl, envelope ->
+            handleIncomingSignal(current, serviceUrl, envelope)
         }
-        senders.keys.forEach { url -> polling.scheduleWithFixedDelay({ poll(url) }, 500,
-            config.discovery.service.signalPollIntervalMs, TimeUnit.MILLISECONDS) }
         scheduler.scheduleWithFixedDelay(::tick, 0, config.discovery.roomAnnounceIntervalMs, TimeUnit.MILLISECONDS)
         started = true
     }
@@ -97,6 +96,7 @@ class P2PLobbyService private constructor() {
             activeServices = services
             val current = WebRtcSignalExchange(room.roomId!!, localClientId)
             exchange = current
+            signalWebSockets?.update(current, services)
             try {
                 proxy.startHostSide(room.roomId!!, localClientId, engine.settingsEngine.networkPort, room.webrtcIceServers) {
                     send(current, it)
@@ -131,6 +131,7 @@ class P2PLobbyService private constructor() {
             clearExchange()
             exchange = current
             activeServices = services
+            signalWebSockets?.update(current, services)
             return PreparedP2PPeer(room, services, current).also { prepared = it }
         }
     }
@@ -235,7 +236,12 @@ class P2PLobbyService private constructor() {
 
     private fun serviceKey(value: String): String = value.trimEnd('/').removeSuffix("/rooms")
     private fun refreshUi() = CoreUiEventQueue.requestP2PRoomListRefresh()
-    private fun clearExchange() { exchange?.close(); exchange = null; senders.values.forEach { it.queue.clear() } }
+    private fun clearExchange() {
+        exchange?.close()
+        signalWebSockets?.update(null, emptyList())
+        exchange = null
+        senders.values.forEach { it.queue.clear() }
+    }
 
     private fun wrap(connection: WebRtcTransferConnection): WebRtcTransferConnection = object : WebRtcTransferConnection by connection {
         override fun close() { connection.close(); transferSignals.close(connection.sessionId) }
@@ -259,17 +265,15 @@ class P2PLobbyService private constructor() {
         }
     }
 
-    private fun poll(url: String) {
-        val current = exchange ?: return
-        if (url !in activeServices) return
-        val cursor = current.pollCursor(url, System.currentTimeMillis()) ?: return
-        try {
-            val incoming = discovery.fetchSignals(url, current.roomId, cursor, localClientId)
-            current.receive(url, incoming, System.currentTimeMillis(), handle = { envelope ->
-                if (envelope.purpose == "game") proxy.handleSignal(envelope.toProxySignal())
-                else transferSignals.decode(envelope, hostedRoom?.roomId)?.let(proxy::handleTransferSignal)
-            }, onError = { logger.warn(it) { "Rejected invalid signaling message" } })
-        } catch (_: Exception) { current.recordFailure(url, System.currentTimeMillis()) }
+    private fun handleIncomingSignal(
+        current: WebRtcSignalExchange,
+        serviceUrl: String,
+        envelope: SignalEnvelope,
+    ) {
+        current.receive(serviceUrl, listOf(envelope), System.currentTimeMillis(), handle = { incoming ->
+            if (incoming.purpose == "game") proxy.handleSignal(incoming.toProxySignal())
+            else transferSignals.decode(incoming, hostedRoom?.roomId)?.let(proxy::handleTransferSignal)
+        }, onError = { logger.warn(it) { "Rejected invalid signaling message" } })
     }
 
     private fun tick() {

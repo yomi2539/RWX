@@ -29,6 +29,7 @@ dependencies {
     compileOnly(libs.httpclient)
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.cio)
+    implementation(libs.ktor.client.websockets)
     implementation(libs.commons.compress)
     api(libs.kotlinx.coroutines.core)
     api(libs.tomlkt)

@@ -56,13 +56,11 @@ data class P2PConfig(
         val urls: List<String> = listOf(
             "https://p2p-lobby-services.shuangx339.workers.dev"
         ),
-        val refreshIntervalMs: Long = 15000L,
+        val refreshIntervalMs: Long = 30000L,
         val timeoutMs: Int = 15000,
         val maxBytes: Int = 262144,
         val maxRoomsPerUrl: Int = 200,
-        val publish: ServicePublishConfig = ServicePublishConfig(),
-        val signalPollIntervalMs: Long = 2000L,
-        val signalMaxEnvelopes: Int = 20
+        val publish: ServicePublishConfig = ServicePublishConfig()
     )
 
     @Serializable
@@ -86,8 +84,6 @@ data class P2PConfig(
                     urls = discovery.service.urls
                         .filter { it.startsWith("http://") || it.startsWith("https://") }
                         .distinct(),
-                    signalPollIntervalMs = discovery.service.signalPollIntervalMs.coerceIn(500L, 10000L),
-                    signalMaxEnvelopes = discovery.service.signalMaxEnvelopes.coerceIn(1, 200),
                 )
             )
         )

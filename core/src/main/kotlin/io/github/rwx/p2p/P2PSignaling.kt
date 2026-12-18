@@ -88,7 +88,7 @@ data class SignalEnvelope(
 }
 
 class WebRtcSignalExchange(val roomId: String, val localClientId: String) {
-    private data class EndpointState(var cursor: Long = 0, var failures: Int = 0, var lastPollMs: Long = 0)
+    private data class EndpointState(var cursor: Long = 0)
 
     private var active = true
     private val endpoints = mutableMapOf<String, EndpointState>()
@@ -112,11 +112,9 @@ class WebRtcSignalExchange(val roomId: String, val localClientId: String) {
     }
 
     @Synchronized
-    fun pollCursor(serviceUrl: String, nowMs: Long): Long? {
+    fun cursor(serviceUrl: String): Long? {
         if (!active) return null
-        val endpoint = endpoints.getOrPut(serviceUrl) { EndpointState() }
-        if (endpoint.failures > 0 && nowMs - endpoint.lastPollMs < backoffDelayMs(endpoint.failures)) return null
-        return endpoint.cursor
+        return endpoints.getOrPut(serviceUrl) { EndpointState() }.cursor
     }
 
     fun receive(
@@ -128,9 +126,7 @@ class WebRtcSignalExchange(val roomId: String, val localClientId: String) {
     ) = synchronized(dispatchLock) {
         synchronized(this) {
             if (!active) return
-            val endpoint = endpoints.getOrPut(serviceUrl) { EndpointState() }
-            endpoint.lastPollMs = nowMs
-            endpoint.failures = 0
+            endpoints.getOrPut(serviceUrl) { EndpointState() }
             receivedMessages.entries.removeIf { nowMs - it.value >= 300_000L }
         }
         for (envelope in envelopes.sortedBy { it.seq }) {
@@ -159,18 +155,4 @@ class WebRtcSignalExchange(val roomId: String, val localClientId: String) {
         }
     }
 
-    @Synchronized
-    fun recordFailure(serviceUrl: String, nowMs: Long) {
-        if (!active) return
-        val endpoint = endpoints.getOrPut(serviceUrl) { EndpointState() }
-        endpoint.lastPollMs = nowMs
-        endpoint.failures = (endpoint.failures + 1).coerceAtMost(3)
-    }
-
-    fun backoffDelayMs(consecutiveFailures: Int): Long = when {
-        consecutiveFailures <= 0 -> 0L
-        consecutiveFailures == 1 -> 2000L
-        consecutiveFailures == 2 -> 4000L
-        else -> 8000L
-    }
 }
