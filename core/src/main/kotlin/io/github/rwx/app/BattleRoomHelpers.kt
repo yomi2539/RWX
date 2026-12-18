@@ -1,6 +1,6 @@
 package io.github.rwx.app
 
-import com.corrodinggames.rts.gameFramework.GameEngine
+import com.corrodinggames.rts.game.units.custom.CustomUnitConfig
 import com.corrodinggames.rts.gameFramework.network.GameRoomSettings
 import io.github.rwx.BATTLE_ROOM_AUTO_TEAM_VALUE
 import io.github.rwx.BATTLE_ROOM_SPECTATOR_SPAWN_VALUE
@@ -95,6 +95,16 @@ internal fun Map<String, String>.toGameRoomSettings(base: GameRoomSettings = Gam
     }
 
 
+private fun startingUnitsField(label: String, selectedValue: Int): DialogFormField.Choice {
+    val values = (1..5).toList() + CustomUnitConfig.getAllCustomUnitTypeIds().filterIsInstance<Int>()
+    return DialogFormField.Choice(
+        id = "startingUnits",
+        label = label,
+        options = values.map { DialogFormOption(startingUnitsLabel(it), it.toString()) },
+        selectedIndex = values.indexOf(selectedValue).coerceAtLeast(0),
+    )
+}
+
 internal fun battleRoomOptionsForm(options: GameRoomSettings, maxPlayers: Int = 10): DialogForm =
     DialogForm(
         fields = listOf(
@@ -119,13 +129,9 @@ internal fun battleRoomOptionsForm(options: GameRoomSettings, maxPlayers: Int = 
                     .indexOf(options.aiDifficulty.toString())
                     .coerceAtLeast(0),
             ),
-            DialogFormField.Choice(
-                id = "startingUnits",
+            startingUnitsField(
                 label = I18n.battleroom.options.startingUnits(),
-                options = (1..5).map {
-                    DialogFormOption(startingUnitsLabel(it), it.toString())
-                },
-                selectedIndex = (options.startingUnits - 1).coerceIn(0, 4),
+                selectedValue = options.startingUnits,
             ),
             DialogFormField.Choice(
                 id = "fogMode",
@@ -210,14 +216,11 @@ internal fun playerConfigForm(
 private fun playerOverrideFields(player: BattleRoomPlayer, roomOptions: GameRoomSettings): List<DialogFormField> {
     val effectiveStartingUnits = player.startingUnitsOverride ?: roomOptions.startingUnits
     val effectiveAiDifficulty = player.aiDifficultyOverride ?: roomOptions.aiDifficulty
-    val startingUnitValues = (1..5).toList()
     val aiDifficultyValues = listOf(-2, -1, 0, 1, 2, 3)
     return listOf(
-        DialogFormField.Choice(
-            id = "startingUnits",
+        startingUnitsField(
             label = I18n.battleroom.options.overrideStartingUnits(),
-            options = startingUnitValues.map { DialogFormOption(startingUnitsLabel(it), it.toString()) },
-            selectedIndex = startingUnitValues.indexOf(effectiveStartingUnits).coerceAtLeast(0),
+            selectedValue = effectiveStartingUnits,
         ),
         DialogFormField.Choice(
             id = "aiDifficulty",
@@ -330,8 +333,8 @@ internal fun startingUnitsLabel(value: Int): String =
         5 -> I18n.battleroom.options.units.spider()
         9 -> I18n.battleroom.options.units.custom()
         else -> runCatching {
-            GameEngine.getInstance()?.networkEngine?.d(value)
-        }.getOrNull()?.takeIf { it != "Unknown" } ?: I18n.common.unknown()
+            CustomUnitConfig.c(value)?.unitName
+        }.getOrNull() ?: I18n.common.unknown()
     }
 
 private fun incomeLabel(value: Float): String =
