@@ -320,14 +320,9 @@ class LevelSelectViewModel(
             .filter { it.startsWith(MOD_PATH_PREFIX) }
             .map {
                 val mapPath = "$CUSTOM_LEVELS_DIR/$it"
-                val fileName = mapPath.substringAfterLast('/')
-                MapEntry(
-                    mapAssetPath = mapPath,
-                    playerCount = playerCount(fileName),
-                    requiredRwxFeatures = MapFeatureDetector.requiredFeaturesForMap(mapPath),
-                    previewOverride = MapEntry.cachedPreview(mapPath),
-                    hasSiblingIndex = true,
-                )
+                val directory = mapPath.substringBeforeLast('/', "")
+                val siblingNames = runCatching { FileHelper.listFiles(directory)?.toSet() }.getOrNull()
+                engineCustomMapEntry(mapPath, siblingNames)
             }
     }
 

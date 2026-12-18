@@ -37,7 +37,8 @@ private fun readMapPreviewBytes(path: String): ByteArray? {
         .getOrElse { if (it is CancellationException) throw it; null }
         ?.let { return it }
     if (!isCustomMapPreviewPath(path)) return null
-    return runCatching { FileHelper.openFileByPath(path)?.use { it.readBytes() } }
+    val resolvedPath = if (path.contains("MOD|")) FileHelper.convertAbstractPath(path) else path
+    return runCatching { FileHelper.openFileByPath(resolvedPath)?.use { it.readBytes() } }
         .getOrElse { if (it is CancellationException) throw it; null }
 }
 
