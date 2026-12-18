@@ -5,7 +5,6 @@ import com.corrodinggames.rts.gameFramework.mod.ModInfo
 import com.corrodinggames.rts.gameFramework.mod.ModManager
 import io.github.rwx.PlatformStorage
 import io.github.rwx.PreferenceStorage
-import io.github.rwx.mod.asset.JvmModAssetKeyStore
 import io.github.rwx.mod.registry.UiRegistry
 import io.github.rwx.ui.model.ModEntry
 import java.io.File
@@ -54,18 +53,6 @@ class ModRepository(
         val source = File(path.trim().trim('"', '\'')).absoluteFile
         if (!source.exists()) {
             return ModImportResult(false, "Import failed: file does not exist")
-        }
-        if (source.isFile && source.extension.lowercase(Locale.ROOT) in ASSET_CREDENTIAL_EXTENSIONS) {
-            return runCatching {
-                val imported = JvmModAssetKeyStore(storage).importFile(source)
-                ModImportResult(
-                    true,
-                    "Imported JVM mod asset ${imported.kind.name.lowercase().replace('_', ' ')} " +
-                            "${imported.id.take(12)}...",
-                )
-            }.getOrElse { error ->
-                ModImportResult(false, "Credential import failed: ${error.message ?: error.javaClass.simpleName}")
-            }
         }
         if (!source.isModSourceCandidate()) {
             return ModImportResult(false, "Import failed: unsupported mod source")
@@ -179,7 +166,6 @@ class ModRepository(
     companion object {
         private const val MOD_INFO_FILE = "mod-info.txt"
         private const val MAX_MOD_INFO_DEPTH = 4
-        private val ASSET_CREDENTIAL_EXTENSIONS = setOf("rwxkey", "rwxpub", "rwxlicense")
         private val SUPPORTED_MOD_FILE_EXTENSIONS = setOf("rwmod", "zip", "jar", "ini")
     }
 }

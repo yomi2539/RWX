@@ -17,7 +17,7 @@ internal fun modImportDialog(picker: PlatformFilePickerHost?, onImport: (String)
         onChooseInput = { complete ->
             if (picker == null) complete(null) else picker.openFilePicker(
                 title = I18n.modimport.chooseTitle(),
-                allowedExtensions = setOf("rwmod", "zip", "jar", "ini", "rwxkey", "rwxpub", "rwxlicense"),
+                allowedExtensions = setOf("rwmod", "zip", "jar", "ini"),
                 allowDirectories = true,
             ) { selection -> complete(selection?.let { DialogInputChoice(it.displayPath, it.path, it.release) }) }
         },

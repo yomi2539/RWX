@@ -1629,9 +1629,9 @@ object I18n {
         val message = entry(
             key = "modimport.message",
             translations = linkedMapOf(
-                "en" to "Enter a mod, asset key, author trust certificate, or license path.",
-                "ru" to "Введите мод, ключ актива, сертификат доверия автора или путь к лицензии.",
-                "zh-CN" to "输入模组、资产密钥、作者信任证书或许可证路径。",
+                "en" to "Enter a mod file or directory path.",
+                "ru" to "Введите путь к файлу мода или директории.",
+                "zh-CN" to "输入模组文件或目录路径。",
             ),
         )
 

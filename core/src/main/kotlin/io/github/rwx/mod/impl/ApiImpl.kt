@@ -17,12 +17,6 @@ import io.github.rwx.PlatformBridge
 import io.github.rwx.logger
 import io.github.rwx.mod.*
 import io.github.rwx.mod.api.*
-import io.github.rwx.mod.asset.JvmModAssetBridge
-import io.github.rwx.mod.asset.JvmModAssetKeyStore
-import io.github.rwx.mod.asset.JvmModAssetStore
-import io.github.rwx.mod.asset.OnlineAssetRevocationListFetcher
-import io.github.rwx.mod.assets.AssetVaultFormat
-import io.github.rwx.mod.assets.EmptyAssetCredentialResolver
 import io.github.rwx.mod.registry.*
 import java.io.File
 import java.io.InputStream
@@ -37,7 +31,6 @@ class ApiImpl private constructor(
     private val jarFile: File,
     private val workDir: File,
     internal val platformBridge: PlatformBridge?,
-    private val assetStore: JvmModAssetStore,
 ) : Api, AutoCloseable {
     val sourceFile: File get() = jarFile
     private val callbackEpoch = java.util.concurrent.atomic.AtomicLong()
@@ -56,7 +49,7 @@ class ApiImpl private constructor(
     private var engineModInfo: ModInfo? = null
 
     override val game: Game = GameImpl(this)
-    override val assets: Asset = AssetImpl(workDir, assetStore)
+    override val assets: Asset = AssetImpl(workDir)
     override val units: Units = unitApi
     override val unitWorld: UnitWorld = unitWorldApi
     override val commands: UnitCommands = commandApi
@@ -74,7 +67,6 @@ class ApiImpl private constructor(
 
     fun materializeDeclarations() {
         checkNotNull(engineModInfo) { "JVM mod ${manifest.id} must be registered with ModManager before loading content" }
-        extractJarResources()
         AudioRegistry.materialize(this)
         applyUnitDeclarations()
     }
@@ -157,6 +149,7 @@ class ApiImpl private constructor(
 
     private fun applyUnitDeclarations() {
         val generatedDirectory = workDir.resolve("units/_jvm_generated")
+        if (generatedDirectory.exists()) generatedDirectory.deleteRecursively()
         var generatedCount = 0
         unitExtensionBindings.clear()
 
@@ -312,7 +305,6 @@ class ApiImpl private constructor(
         modInfo.found = true
         modInfo.storageDescription = "JVM Mod: ${jarFile.name}"
         modInfo.dataRefreshed = true
-        JvmModAssetBridge.mount(modInfo, workDir, assetStore)
     }
 
     private fun extractJarResources() {
@@ -321,13 +313,15 @@ class ApiImpl private constructor(
         val zip = ZipFile(jarFile)
         zip.use { zip ->
             val entries = zip.entries()
+            val entryNames = hashSetOf<String>()
             while (entries.hasMoreElements()) {
                 val entry = entries.nextElement()
+                require(entryNames.add(entry.name)) { "Duplicate JAR entry: ${entry.name}" }
                 if (entry.isDirectory) continue
-                val name = entry.name
+                val name = entry.name.replace('\\', '/')
                 if (!name.startsWith("assets/")) continue
                 val normalized = runCatching {
-                    AssetVaultFormat.normalizeAssetPath(name)
+                    normalizeAssetPath(name)
                 }.getOrNull() ?: continue
                 if (!normalized.startsWith("assets/")) continue
                 val outFile = workDir.resolve(normalized).normalize()
@@ -460,9 +454,7 @@ class ApiImpl private constructor(
     }
 
     internal fun openPackagedResource(path: String): InputStream {
-        assetStore.open(path)?.let { return it }
         val file = resolvePackagedResourcePath(path)
-        require(file.isFile) { "Missing packaged resource: $path" }
         return file.inputStream()
     }
 
@@ -473,7 +465,7 @@ class ApiImpl private constructor(
         require(file.path == root.path || file.path.startsWith(root.path + File.separator)) {
             "Resource escapes the mod directory: $path"
         }
-        require(file.isFile || assetStore.exists(relative)) { "Missing packaged resource: $path" }
+        require(file.isFile) { "Missing packaged resource: $path" }
         return file
     }
 
@@ -486,7 +478,7 @@ class ApiImpl private constructor(
     }
 
     private fun normalizedPackagedPath(path: String): String =
-        AssetVaultFormat.normalizeAssetPath(path).also { normalized ->
+        normalizeAssetPath(path).also { normalized ->
             require(normalized.startsWith("assets/")) {
                 "JVM mod packaged resources must be under assets/: $path"
             }
@@ -494,9 +486,7 @@ class ApiImpl private constructor(
 
     override fun close() {
         invalidateCallbacks()
-        engineModInfo?.let(JvmModAssetBridge::unmount)
         engineModInfo = null
-        assetStore.close()
     }
 
     companion object {
@@ -510,21 +500,7 @@ class ApiImpl private constructor(
             platformBridge: PlatformBridge? = null,
         ): ApiImpl {
             val root = File(FileHelper.getCachePath(), "jvm-mod-api/${sanitizePathSegment(manifest.id)}")
-            val keyStore = platformBridge?.storage?.let(::JvmModAssetKeyStore)
-            val resolver = keyStore ?: EmptyAssetCredentialResolver
-            val assetStore = JvmModAssetStore(
-                jarFile,
-                manifest.id,
-                resolver,
-                OnlineAssetRevocationListFetcher,
-            )
-            return try {
-                assetStore.requireAuthorized()
-                ApiImpl(manifest, jarFile, root, platformBridge, assetStore)
-            } catch (error: Throwable) {
-                assetStore.close()
-                throw error
-            }
+            return ApiImpl(manifest, jarFile, root, platformBridge).also { it.extractJarResources() }
         }
 
         private fun sanitizePathSegment(value: String): String = value
@@ -586,10 +562,17 @@ private class GameImpl(private val api: Api) : Game {
     }
 }
 
-private class AssetImpl(
-    private val root: File,
-    private val store: JvmModAssetStore,
-) : Asset {
+private fun normalizeAssetPath(path: String): String {
+    val normalized = path.removePrefix("ROOT:").replace('\\', '/')
+    require(!normalized.startsWith('/')) { "Asset path must be relative: $path" }
+    require(normalized.isNotBlank()) { "Asset path must not be blank" }
+    require(normalized.split('/').none { it.isBlank() || it == "." || it == ".." }) {
+        "Invalid asset path: $path"
+    }
+    return normalized
+}
+
+private class AssetImpl(private val root: File) : Asset {
     private val mounts = linkedMapOf<String, File>()
 
     override fun mount(namespace: String, root: String) {
@@ -602,14 +585,13 @@ private class AssetImpl(
         val normalized = requireNotNull(normalizedPackagedAssetPathOrNull(path)) {
             "JVM mod packaged resources must be under assets/: $path"
         }
-        store.open(normalized)?.let { return ResourceStream(it) }
         return ResourceStream(resolveLocal(normalized).inputStream())
     }
 
     override fun exists(path: String): Boolean {
         resolveMount(path)?.let { return it.exists() }
         val normalized = normalizedPackagedAssetPathOrNull(path) ?: return false
-        return store.exists(normalized) || resolveLocal(normalized).exists()
+        return resolveLocal(normalized).exists()
     }
 
     override fun list(path: String): List<String> {
@@ -617,9 +599,10 @@ private class AssetImpl(
             return directory.listFiles()?.map { it.path } ?: emptyList()
         }
         val normalized = normalizedPackagedAssetPathOrNull(path) ?: return emptyList()
-        val packaged = store.list(normalized)
-        val local = resolveLocal(normalized).listFiles()?.map { it.path }.orEmpty()
-        return (packaged + local).distinct()
+        return resolveLocal(normalized).listFiles()
+            ?.sortedBy { it.name }
+            ?.map { "$normalized/${it.name}" }
+            ?: emptyList()
     }
 
     private fun resolveMount(path: String): File? {
@@ -633,7 +616,7 @@ private class AssetImpl(
     }
 
     private fun normalizedPackagedAssetPathOrNull(path: String): String? =
-        runCatching { AssetVaultFormat.normalizeAssetPath(path) }
+        runCatching { normalizeAssetPath(path.trimEnd('/', '\\')) }
             .getOrNull()
             ?.takeIf { it == "assets" || it.startsWith("assets/") }
 
