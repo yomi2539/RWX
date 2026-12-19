@@ -3,10 +3,13 @@ package io.github.rwx.render
 import com.corrodinggames.rts.R
 import com.corrodinggames.rts.gameFramework.graphics.Texture
 import org.jetbrains.skia.BlendMode
+import org.jetbrains.skia.DirectContext
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.Paint
 
 internal class SkiaResources(val readAsset: (String) -> ByteArray?) : AutoCloseable {
+    // Borrowed only during the host's render callback; never close the host context.
+    var recordingContext: DirectContext? = null
     private val textures = mutableSetOf<SkiaTexture>()
     private val atlasBuffers = SkiaAtlasBuffers()
     private val imports = LinkedHashMap<Texture, ImportedTexture>(16, 0.75f, true)

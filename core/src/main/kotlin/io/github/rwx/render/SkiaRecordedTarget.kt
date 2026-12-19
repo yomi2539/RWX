@@ -17,11 +17,13 @@ internal class SkiaRecordedTarget(
 ) : AutoCloseable {
     private val bounds = Rect.makeWH(width.toFloat(), height.toFloat())
     private val recorder = PictureRecorder()
+    private val snapshotRecorder = lazy(LazyThreadSafetyMode.NONE) { PictureRecorder() }
     private var canvas: Canvas? = recorder.beginRecording(bounds).apply {
         clipRect(bounds, false)
         if (seed != null) drawImage(seed, 0f, 0f)
     }
     private var picture: Picture? = null
+    private var delta: Picture? = null
     private var nearestShader: Shader? = null
     private var linearShader: Shader? = null
     private var atlas: SkiaAtlasBatch? = null
@@ -44,8 +46,30 @@ internal class SkiaRecordedTarget(
 
     private fun recordingCanvas(): Canvas {
         canvas?.let { return it }
-        val previous = checkNotNull(picture)
+        checkNotNull(picture)
+        if (delta !== picture) delta?.close()
+        delta = null
         val next = recorder.beginRecording(bounds)
+        next.clipRect(bounds, false)
+        closeShaders()
+        generations++
+        canvas = next
+        return next
+    }
+
+    fun snapshot(): Picture {
+        if (canvas == null) return checkNotNull(picture)
+        atlas?.flush(checkNotNull(canvas))
+        val changes = recorder.finishRecordingAsPicture()
+        canvas = null
+        delta = changes
+        val previous = picture
+        if (previous == null) {
+            picture = changes
+            return changes
+        }
+        val snapshots = snapshotRecorder.value
+        val next = snapshots.beginRecording(bounds)
         next.clipRect(bounds, false)
         // Drawing a picture directly would let its CLEAR/SRC operations modify the
         // destination. A picture shader isolates it just like an image snapshot.
@@ -56,20 +80,23 @@ internal class SkiaRecordedTarget(
                 next.drawRect(bounds, paint)
             }
         }
+        next.drawPicture(changes)
+        val result = snapshots.finishRecordingAsPicture()
         previous.close()
-        closeShaders()
-        picture = null
-        generations++
-        canvas = next
-        return next
+        picture = result
+        return result
     }
 
-    fun snapshot(): Picture = picture ?: run {
-        atlas?.flush(checkNotNull(canvas))
-        recorder.finishRecordingAsPicture()
-    }.also {
-        picture = it
-        canvas = null
+    /** A matching GPU surface already contains the previous batch, including its blend results. */
+    fun drawTo(canvas: Canvas, previousGeneration: Int?): Int {
+        val current = snapshot()
+        if (previousGeneration != null && previousGeneration == generations - 1) {
+            canvas.drawPicture(checkNotNull(delta))
+        } else {
+            canvas.clear(0)
+            canvas.drawPicture(current)
+        }
+        return generations
     }
 
     /** Borrowed until the next write; native draws retain their own references. */
@@ -94,9 +121,12 @@ internal class SkiaRecordedTarget(
     override fun close() {
         atlas?.close()
         closeShaders()
+        if (delta !== picture) delta?.close()
+        delta = null
         picture?.close()
         picture = null
         canvas = null
         recorder.close()
+        if (snapshotRecorder.isInitialized()) snapshotRecorder.value.close()
     }
 }

@@ -5,13 +5,16 @@ import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ColorType
+import org.jetbrains.skia.DirectContext
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.ImageInfo
 import org.jetbrains.skia.Picture
 import org.jetbrains.skia.Shader
 import org.jetbrains.skia.Surface
+import org.jetbrains.skia.SurfaceOrigin
+import org.jetbrains.skiko.InternalSkikoApi
 
-/** A raster render target with lazy, unpremultiplied ARGB readback. Use on the render thread. */
+/** A render target with GPU caching and lazy, unpremultiplied ARGB readback. Use on the render thread. */
 class SkiaTexture internal constructor(
     width: Int,
     height: Int,
@@ -20,8 +23,19 @@ class SkiaTexture internal constructor(
     private val atlasBuffers: SkiaAtlasBuffers,
     private val onClose: (SkiaTexture) -> Unit,
 ) : Texture(), AutoCloseable {
-    private val surface = Surface.makeRasterN32Premul(width, height)
+    private val rasterSurface = lazy(LazyThreadSafetyMode.NONE) {
+        Surface.makeRasterN32Premul(width, height).apply {
+            canvas.clear(if (hasAlpha) 0 else 0xff000000.toInt())
+        }
+    }
+    private val surface: Surface get() = rasterSurface.value
     private var snapshot: Image? = null
+    private var gpuSurface: Surface? = null
+    private var gpuSnapshot: Image? = null
+    private var gpuRecording: SkiaRecordedTarget? = null
+    private var gpuGeneration = -1
+    private var gpuContextId = 0L
+    private var gpuAllocationFailed = false
     private var uploadedRevision = 0
     private var uploadedPremultiplied = false
     private val pixelLoader = { readPixels() }
@@ -39,7 +53,6 @@ class SkiaTexture internal constructor(
         q = height
         m = hasAlpha
         updateCenter()
-        surface.canvas.clear(if (hasAlpha) 0 else 0xff000000.toInt())
         rendered()
     }
 
@@ -96,6 +109,37 @@ class SkiaTexture internal constructor(
         return recorded?.shader(linear)
     }
 
+    /** Only sample this image on the supplied context; recordings keep their portable CPU inputs. */
+    @OptIn(InternalSkikoApi::class)
+    internal fun gpuImage(context: DirectContext?): Image? {
+        if (context == null || !recordingEnabled) return null
+        synchronizePixels()
+        val recording = recorded ?: return null
+        val contextId = context.nativePtr
+        if (gpuContextId != contextId) {
+            discardGpuSurface()
+            gpuContextId = contextId
+        }
+        gpuSnapshot?.let { return it }
+        if (gpuAllocationFailed) return null
+        val target = gpuSurface ?: try {
+            Surface.makeRenderTarget(
+                context, true, ImageInfo(p, q, ColorType.RGBA_8888, ColorAlphaType.PREMUL),
+                0, SurfaceOrigin.TOP_LEFT, null,
+            ).also { gpuSurface = it }
+        } catch (_: IllegalArgumentException) {
+            // Unsupported dimensions/formats keep the existing picture path until the context changes.
+            gpuAllocationFailed = true
+            return null
+        }
+        // Use a fixed pixel grid, independent of the screen's scale and sampling transform.
+        // A consecutive batch can reuse the GPU's previous blend results. The full
+        // picture remains available for skipped batches, CPU reads and context recreation.
+        gpuGeneration = recording.drawTo(target.canvas, if (gpuRecording === recording) gpuGeneration else null)
+        gpuRecording = recording
+        return target.makeImageSnapshot().also { gpuSnapshot = it }
+    }
+
     internal fun canvasForDrawing(sourceImage: Image? = null, replaceContents: Boolean = false): Canvas {
         if (!recordingEnabled) return surfaceForDrawing(sourceImage).canvas
         return recordingForDrawing(sourceImage, replaceContents).canvas()
@@ -142,6 +186,9 @@ class SkiaTexture internal constructor(
     }
 
     private fun discardRecording() {
+        discardGpuSnapshot()
+        gpuRecording = null
+        gpuGeneration = -1
         recorded?.close()
         recorded = null
         rasterCurrent = true
@@ -166,6 +213,7 @@ class SkiaTexture internal constructor(
         check(!isClosed) { "Texture is closed" }
         cleared = false
         discardSnapshot()
+        discardGpuSnapshot()
         setPremultipliedAlpha(false)
         invalidateArgbPixelSnapshot(pixelLoader)
         uploadedRevision = getPixelRevision()
@@ -175,6 +223,21 @@ class SkiaTexture internal constructor(
     private fun discardSnapshot() {
         snapshot?.close()
         snapshot = null
+    }
+
+    private fun discardGpuSnapshot() {
+        gpuSnapshot?.close()
+        gpuSnapshot = null
+    }
+
+    private fun discardGpuSurface() {
+        discardGpuSnapshot()
+        gpuSurface?.close()
+        gpuSurface = null
+        gpuRecording = null
+        gpuGeneration = -1
+        gpuContextId = 0L
+        gpuAllocationFailed = false
     }
 
     private fun readPixels(): IntArray {
@@ -236,7 +299,8 @@ class SkiaTexture internal constructor(
         snapshot?.close()
         snapshot = null
         discardRecording()
-        surface.close()
+        discardGpuSurface()
+        if (rasterSurface.isInitialized()) surface.close()
         invalidateArgbPixelSnapshot()
         super.o()
         onClose(this)

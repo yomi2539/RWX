@@ -68,7 +68,9 @@ class SkiaGraphicsEngine private constructor(
         states.clear()
         val restoreCount = canvas.save()
         borrowedCanvas = canvas
+        val previousContext = resources.recordingContext
         try {
+            resources.recordingContext = canvas.recordingContext
             // Compose drawing nodes do not clip to their bounds by default. Keep clear/fill
             // operations inside this viewport without changing the caller's persistent clip.
             canvas.clipRect(SkiaRect.makeWH(width.toFloat(), height.toFloat()), false)
@@ -76,6 +78,7 @@ class SkiaGraphicsEngine private constructor(
             frameStateRestoreCount = canvas.save()
             draw(this)
         } finally {
+            resources.recordingContext = previousContext
             canvas.restoreToCount(restoreCount)
             borrowedCanvas = null
             state = INITIAL_STATE
@@ -402,7 +405,10 @@ class SkiaGraphicsEngine private constructor(
         val srcRight = source?.c?.toFloat() ?: resolved.width().toFloat()
         val srcBottom = source?.d?.toFloat() ?: resolved.height().toFloat()
         if (srcLeft >= srcRight || srcTop >= srcBottom || left >= right || top >= bottom) return
-        val recorded = resolved.recordedPicture()
+        // GPU snapshots must stay on the host canvas. A texture target records portable
+        // inputs so it remains usable outside the frame and after context recreation.
+        val gpuImage = if (target == null) resolved.gpuImage(resources.recordingContext) else null
+        val recorded = if (gpuImage == null) resolved.recordedPicture() else null
         if (recorded != null && (paint as? GamePaint)?.shaderProgram() == null && texture.B() == null) {
             if (paint == null && state === INITIAL_STATE && target != null && target !== resolved &&
                 srcLeft == 0f && srcTop == 0f && srcRight == resolved.width().toFloat() &&
@@ -442,7 +448,7 @@ class SkiaGraphicsEngine private constructor(
             }
             return
         }
-        val image = resolved.image()
+        val image = gpuImage ?: resolved.image()
         val sampling = if (paint?.isFilterBitmap() == true || texture.o) SamplingMode.LINEAR else SamplingMode.DEFAULT
         val hasShader = (paint as? GamePaint)?.shaderProgram() != null || texture.B() != null
         if (!hasShader && sampling == SamplingMode.DEFAULT && state === INITIAL_STATE &&
@@ -463,7 +469,12 @@ class SkiaGraphicsEngine private constructor(
                 paint, texture, image,
                 SkiaRect(srcLeft, srcTop, srcRight, srcBottom),
                 SkiaRect(left, top, right, bottom), sampling,
-            ) { runCatching { resources.resolve(it).image() }.getOrNull() }
+            ) {
+                runCatching {
+                    val input = resources.resolve(it)
+                    (if (target == null) input.gpuImage(resources.recordingContext) else null) ?: input.image()
+                }.getOrNull()
+            }
         } else {
             null
         }
