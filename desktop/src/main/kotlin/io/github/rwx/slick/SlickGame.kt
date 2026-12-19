@@ -19,10 +19,10 @@ import io.github.rwx.geometry.Point
 import io.github.rwx.geometry.Viewport
 import io.github.rwx.input.MultiTouchPointerState
 import io.github.rwx.logger
-import io.github.rwx.net.CoreUiNetworkCallbacks
+import io.github.rwx.net.SessionNetworkCallbacks
 import io.github.rwx.platform.CoreGameView
 import io.github.rwx.session.*
-import io.github.rwx.ui.InGameMenuController
+import io.github.rwx.session.GameMenuController
 import kotlinx.coroutines.CompletableDeferred
 import org.lwjgl.BufferUtils
 import org.lwjgl.opengl.GL11
@@ -93,7 +93,6 @@ internal fun shouldDriveSlickGameLoop(
 
 internal fun shouldRenderPausedSlickFrame(
     pausedBackground: Boolean,
-    gameSpeed: Float,
     hasLoadedLevel: Boolean,
     gameVisible: Boolean,
     runningMenuBackground: Boolean,
@@ -103,7 +102,7 @@ internal fun shouldRenderPausedSlickFrame(
         gameVisible &&
         !runningMenuBackground &&
         !networkMultiplayerActive &&
-        (pausedBackground || gameSpeed == 0f || enginePaused)
+        (pausedBackground || enginePaused)
 
 internal fun shouldCountSlickReadyFrame(
     hasLoadedLevel: Boolean,
@@ -313,7 +312,7 @@ class SlickGame(
     }
 
     private fun installNetworkCallbacks(activeEngine: GameEngine) {
-        activeEngine.networkEngine?.callbacks = object : CoreUiNetworkCallbacks() {
+        activeEngine.networkEngine?.callbacks = object : SessionNetworkCallbacks() {
             override fun onStartGameEvent() {
                 // A new game must load even if the previous game used the same map.
                 startedBattleRoomGameSetupComplete = false
@@ -427,7 +426,6 @@ class SlickGame(
     private fun shouldRenderPausedFrame(activeEngine: GameEngine): Boolean =
         shouldRenderPausedSlickFrame(
             pausedBackground = pausedBackground,
-            gameSpeed = activeEngine.gameSpeed,
             hasLoadedLevel = activeEngine.hasLoadedLevel,
             gameVisible = gameVisible,
             runningMenuBackground = runningMenuBackground,
@@ -1162,7 +1160,7 @@ class SlickGame(
     }
 
     private class SlickCoreGameView(
-        private val menuController: InGameMenuController,
+        private val menuController: GameMenuController,
     ) : CoreGameView {
         val pointerState = MultiTouchPointerState()
         private var rendering = true
@@ -1177,7 +1175,7 @@ class SlickGame(
 
         override fun isRendering(): Boolean = rendering
 
-        override fun getInGameMenuController(): InGameMenuController = menuController
+        override fun getInGameMenuController(): GameMenuController = menuController
 
         override fun onResume() {
             rendering = true

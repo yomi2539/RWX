@@ -2,10 +2,10 @@ package io.github.rwx.net
 
 import io.github.rwx.PlatformStorage
 import io.github.rwx.i18n.I18n
-import io.github.rwx.ui.model.ResourceBrowserItem
-import io.github.rwx.ui.model.ResourceBrowserSearchPage
-import io.github.rwx.ui.model.ResourceBrowserSource
-import io.github.rwx.ui.model.ResourceBrowserType
+import io.github.rwx.net.ResourceItem
+import io.github.rwx.net.ResourcePage
+import io.github.rwx.net.ResourceSource
+import io.github.rwx.net.ResourceType
 import io.ktor.client.*
 import io.ktor.client.engine.cio.*
 import io.ktor.client.plugins.*
@@ -28,23 +28,23 @@ class ResourceBrowserRepository(
     private val client: HttpClient = defaultResourceBrowserHttpClient(),
 ) {
     fun searchBlocking(
-        source: ResourceBrowserSource,
-        type: ResourceBrowserType,
+        source: ResourceSource,
+        type: ResourceType,
         page: Int,
         keyword: String,
-    ): Result<ResourceBrowserSearchPage> =
+    ): Result<ResourcePage> =
         runCatching {
             runBlocking {
                 when (source) {
-                    ResourceBrowserSource.RtsBoxSearch -> searchRtsBox(type, page, keyword).rtsBoxPage(page)
-                    ResourceBrowserSource.RtsBoxWeeklyDownloads -> searchWeeklyDownloads(type, page).rtsBoxPage(page)
-                    ResourceBrowserSource.SteamWorkshop -> searchWorkshop(type, page, keyword)
+                    ResourceSource.RtsBoxSearch -> searchRtsBox(type, page, keyword).rtsBoxPage(page)
+                    ResourceSource.RtsBoxWeeklyDownloads -> searchWeeklyDownloads(type, page).rtsBoxPage(page)
+                    ResourceSource.SteamWorkshop -> searchWorkshop(type, page, keyword)
                 }
             }
         }
 
     suspend fun download(
-        item: ResourceBrowserItem,
+        item: ResourceItem,
         progress: (Float) -> Unit,
     ): Result<File> =
         runCatching {
@@ -68,15 +68,15 @@ class ResourceBrowserRepository(
         }
 
     private suspend fun searchRtsBox(
-        type: ResourceBrowserType,
+        type: ResourceType,
         page: Int,
         keyword: String,
-    ): List<ResourceBrowserItem> {
+    ): List<ResourceItem> {
         val text = client.post(RTSBOX_SEARCH_URL) {
             setBody(
                 FormDataContent(
                     Parameters.build {
-                        append("bbs_id", if (type == ResourceBrowserType.Mod) "4" else "5")
+                        append("bbs_id", if (type == ResourceType.Mod) "4" else "5")
                         append("keyword", keyword)
                         append("page", page.coerceAtLeast(1).toString())
                     }
@@ -88,11 +88,11 @@ class ResourceBrowserRepository(
         return data.mapIndexedNotNull { index, element ->
             val info = element.jsonObjectOrNull() ?: return@mapIndexedNotNull null
             val title = info.string("title")?.takeIf { it.isNotBlank() } ?: return@mapIndexedNotNull null
-            ResourceBrowserItem(
+            ResourceItem(
                 id = "rtsbox-search-${type.name}-$page-$index-${title.hashCode()}",
                 title = title,
                 type = type,
-                sourceName = ResourceBrowserSource.RtsBoxSearch.displayName,
+                sourceName = I18n.resourcebrowser.sourceSearch(),
                 bbsUrl = info.string("bbsurl"),
                 imageUrl = info.string("img")?.resourcePreviewUrl(),
                 downloadUrl = info.firstString("downurl", "file_url", "download_url", "downloadUrl"),
@@ -102,14 +102,14 @@ class ResourceBrowserRepository(
     }
 
     private suspend fun searchWeeklyDownloads(
-        type: ResourceBrowserType,
+        type: ResourceType,
         page: Int,
-    ): List<ResourceBrowserItem> {
+    ): List<ResourceItem> {
         val text = client.post(RTSBOX_WEEKLY_DOWNLOADS_URL) {
             setBody(
                 FormDataContent(
                     Parameters.build {
-                        append("catID", if (type == ResourceBrowserType.Mod) "mod" else "map")
+                        append("catID", if (type == ResourceType.Mod) "mod" else "map")
                         append("type", "WeekDownload")
                         append("page", page.coerceAtLeast(1).toString())
                     }
@@ -121,11 +121,11 @@ class ResourceBrowserRepository(
             val info = element.jsonObjectOrNull() ?: return@mapNotNull null
             val postId = info.int("postID") ?: return@mapNotNull null
             val title = info.string("title")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-            ResourceBrowserItem(
+            ResourceItem(
                 id = "rtsbox-weekly-${type.name}-$postId",
                 title = title,
                 type = type,
-                sourceName = ResourceBrowserSource.RtsBoxWeeklyDownloads.displayName,
+                sourceName = I18n.resourcebrowser.sourceWeekly(),
                 bbsUrl = "https://www.rtsbox.cn/$postId.html",
                 imageUrl = info.string("img_url")?.resourcePreviewUrl(),
                 downloadUrl = info.firstString("file_url", "downurl", "download_url", "downloadUrl"),
@@ -135,13 +135,13 @@ class ResourceBrowserRepository(
     }
 
     private suspend fun searchWorkshop(
-        type: ResourceBrowserType,
+        type: ResourceType,
         page: Int,
         keyword: String,
-    ): ResourceBrowserSearchPage {
+    ): ResourcePage {
         val category = when (type) {
-            ResourceBrowserType.Mod -> WORKSHOP_MOD_CATEGORY
-            ResourceBrowserType.Map -> WORKSHOP_MAP_CATEGORY
+            ResourceType.Mod -> WORKSHOP_MOD_CATEGORY
+            ResourceType.Map -> WORKSHOP_MAP_CATEGORY
         }
         var currentPage = page.coerceAtLeast(1)
         do {
@@ -158,7 +158,7 @@ class ResourceBrowserRepository(
                 ?: error("Invalid Steam Workshop pagination")
             val items = entries.mapNotNull { (it as? JsonObject)?.workshopItem(type) }
             val nextPage = (currentPage + 1).takeIf { currentPage < totalPages }
-            if (items.isNotEmpty() || nextPage == null) return ResourceBrowserSearchPage(items, nextPage)
+            if (items.isNotEmpty() || nextPage == null) return ResourcePage(items, nextPage)
             currentPage = nextPage
         } while (true)
     }
@@ -172,9 +172,9 @@ class ResourceBrowserRepository(
         return url
     }
 
-    private suspend fun saveDownload(item: ResourceBrowserItem, response: HttpResponse, progress: (Float) -> Unit): File {
+    private suspend fun saveDownload(item: ResourceItem, response: HttpResponse, progress: (Float) -> Unit): File {
         val fileName = if (item.workshopAssetId != null) response.workshopFileName(item) else response.downloadFileName(item)
-        val root = if (item.type == ResourceBrowserType.Map && fileName.endsWith(".tmx", ignoreCase = true)) {
+        val root = if (item.type == ResourceType.Map && fileName.endsWith(".tmx", ignoreCase = true)) {
             storage.mapsDir.file
         } else {
             storage.unitsDir.file
@@ -218,17 +218,17 @@ private suspend fun HttpResponse.workshopData(): JsonObject {
     return response["data"] as? JsonObject ?: error("Invalid Steam Workshop response")
 }
 
-private fun JsonObject.workshopItem(type: ResourceBrowserType): ResourceBrowserItem? {
+private fun JsonObject.workshopItem(type: ResourceType): ResourceItem? {
     val metadata = this["metadata"] as? JsonObject ?: return null
     val publishedId = metadata.string("steam_workshop_id")?.takeIf { it.toULongOrNull() != null } ?: return null
     val title = workshopText("title") ?: return null
     val stats = this["stats"] as? JsonObject
     val assetId = string("id")?.takeIf { runCatching { UUID.fromString(it).toString() == it }.getOrDefault(false) }
-    return ResourceBrowserItem(
+    return ResourceItem(
         id = "steam-workshop-$publishedId",
         title = title,
         type = type,
-        sourceName = ResourceBrowserSource.SteamWorkshop.displayName,
+        sourceName = I18n.resourcebrowser.sourceSteamWorkshop(),
         description = workshopText("description"),
         downloadCount = stats?.int("downloads_count"),
         bbsUrl = "https://steamcommunity.com/sharedfiles/filedetails/?id=$publishedId",
@@ -244,11 +244,11 @@ private fun JsonObject.workshopText(key: String): String? {
     return translations.firstString(if (I18n.currentLocale.language == "zh") "zh" else "en", "en", "zh")
 }
 
-private fun HttpResponse.workshopFileName(item: ResourceBrowserItem): String {
+private fun HttpResponse.workshopFileName(item: ResourceItem): String {
     val extension = request.url.encodedPath.substringAfterLast('/').substringAfterLast('.', "").lowercase(Locale.ROOT)
     val installedExtension = when {
         extension in item.type.allowedExtensions -> extension
-        item.type == ResourceBrowserType.Map && extension in setOf("rwmod", "zip") -> "rwmod"
+        item.type == ResourceType.Map && extension in setOf("rwmod", "zip") -> "rwmod"
         else -> error("Unsupported Steam Workshop file type")
     }
     val name = item.title.safeResourceFileName()
@@ -268,8 +268,8 @@ private fun defaultResourceBrowserHttpClient(): HttpClient =
         }
     }
 
-private fun List<ResourceBrowserItem>.rtsBoxPage(page: Int): ResourceBrowserSearchPage =
-    ResourceBrowserSearchPage(this, (page.coerceAtLeast(1) + 1).takeIf { isNotEmpty() })
+private fun List<ResourceItem>.rtsBoxPage(page: Int): ResourcePage =
+    ResourcePage(this, (page.coerceAtLeast(1) + 1).takeIf { isNotEmpty() })
 
 private fun JsonElement.jsonObjectOrNull(): JsonObject? = this as? JsonObject
 
@@ -288,7 +288,7 @@ private fun JsonObject.firstInt(vararg names: String): Int? =
 private fun String.resourcePreviewUrl(): String =
     removeSuffix("!webp")
 
-private fun HttpResponse.downloadFileName(item: ResourceBrowserItem): String {
+private fun HttpResponse.downloadFileName(item: ResourceItem): String {
     val dispositionName = headers["Content-Disposition"]?.let(::contentDispositionFileName)
     val urlName = request.url.encodedPath.substringAfterLast('/').substringBefore('?').takeIf { it.isNotBlank() }
     val decoded = (dispositionName ?: urlName)
@@ -321,21 +321,21 @@ private fun contentDispositionFileName(value: String): String? {
 private fun String.safeResourceFileName(): String =
     replace(Regex("""[\\/:*?"<>|\p{Cntrl}]"""), "_").trim().ifBlank { "resource" }
 
-private fun String.extensionFor(type: ResourceBrowserType): String? {
+private fun String.extensionFor(type: ResourceType): String? {
     val extension = substringAfterLast('.', "").lowercase(Locale.ROOT).takeIf { it.isNotBlank() } ?: return null
     return extension.takeIf { it in type.allowedExtensions }
 }
 
-private val ResourceBrowserType.defaultExtension: String
+private val ResourceType.defaultExtension: String
     get() = when (this) {
-        ResourceBrowserType.Mod -> "rwmod"
-        ResourceBrowserType.Map -> "tmx"
+        ResourceType.Mod -> "rwmod"
+        ResourceType.Map -> "tmx"
     }
 
-private val ResourceBrowserType.allowedExtensions: Set<String>
+private val ResourceType.allowedExtensions: Set<String>
     get() = when (this) {
-        ResourceBrowserType.Mod -> setOf("rwmod", "zip", "jar", "ini")
-        ResourceBrowserType.Map -> setOf("tmx")
+        ResourceType.Mod -> setOf("rwmod", "zip", "jar", "ini")
+        ResourceType.Map -> setOf("tmx")
     }
 
 private fun uniqueDestination(root: File, fileName: String): File {

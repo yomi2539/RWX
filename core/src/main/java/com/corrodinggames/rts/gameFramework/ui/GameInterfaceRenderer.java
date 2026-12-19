@@ -34,7 +34,7 @@ import io.github.rwx.render.canvas.ArgbColor;
 import io.github.rwx.render.canvas.BlendColorFilter;
 import io.github.rwx.render.canvas.CanvasBlendMode;
 import io.github.rwx.render.canvas.Paint;
-import io.github.rwx.ui.InGameMenuController;
+import io.github.rwx.session.GameMenuController;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -2563,7 +2563,7 @@ public class GameInterfaceRenderer extends Serializable {
             GameEngine.logColored("selectMenuOption: gameView==null");
             return;
         }
-        InGameMenuController surfaceHolder = gameView.getInGameMenuController();
+        GameMenuController surfaceHolder = gameView.getInGameMenuController();
         if (surfaceHolder == null) {
             GameEngine.logColored("selectMenuOption: inGameActivity==null");
         } else {
@@ -2579,7 +2579,7 @@ public class GameInterfaceRenderer extends Serializable {
             GameEngine.logColored("selectMenuOption: gameView==null");
             return this.vObject;
         }
-        InGameMenuController surfaceHolder = gameView.getInGameMenuController();
+        GameMenuController surfaceHolder = gameView.getInGameMenuController();
         if (surfaceHolder == null) {
             GameEngine.logColored("selectMenuOption: inGameActivity==null");
             return this.vObject;

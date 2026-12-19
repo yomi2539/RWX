@@ -15,9 +15,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.github.rwx.ui.model.PauseMenuAction
 import io.github.rwx.ui.model.PauseMenuItem
-import io.github.rwx.ui.theme.Layout
-import io.github.rwx.ui.theme.LocalColorScheme
-import io.github.rwx.ui.theme.Spacing
+import io.github.rwx.ui.Layout
+import io.github.rwx.ui.LocalColorScheme
+import io.github.rwx.ui.Spacing
 
 /** The existing pause actions own saving, chat, surrender, and exit confirmation. */
 @Composable

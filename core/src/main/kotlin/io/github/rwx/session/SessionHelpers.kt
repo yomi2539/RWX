@@ -2,7 +2,7 @@ package io.github.rwx.session
 
 import io.github.rwx.battleRoomAiDifficultyLabel
 import io.github.rwx.battleRoomPlayerDisplayName
-import io.github.rwx.ui.model.BattleRoomPlayer
+import io.github.rwx.session.BattleRoomPlayerSnapshot
 
 
 const val DRAFT_LOCAL_PLAYER_ID: String = "local"
@@ -17,8 +17,8 @@ fun draftAiPlayerIndex(playerId: String): Int? =
 /** Finds the player [playerId] refers to, accepting both live team ids and draft slot ids. */
 fun resolveBattleRoomPlayerSnapshot(
     playerId: String,
-    players: List<BattleRoomPlayer>,
-): BattleRoomPlayer? {
+    players: List<BattleRoomPlayerSnapshot>,
+): BattleRoomPlayerSnapshot? {
     players.firstOrNull { it.id == playerId }?.let { return it }
     if (playerId == DRAFT_LOCAL_PLAYER_ID) {
         return players.firstOrNull { it.isLocal }
@@ -36,13 +36,13 @@ fun teamLabelFor(teamColorId: Int): String =
         "-"
     }
 
-internal fun BattleRoomLaunchConfig.draftBattleRoomPlayers(): List<BattleRoomPlayer> {
+internal fun BattleRoomLaunchConfig.draftBattleRoomPlayers(): List<BattleRoomPlayerSnapshot> {
     val totalPlayers = 1 + aiPlayerCount.coerceAtLeast(0)
     return (0 until totalPlayers).map { index ->
         val isLocal = index == 0
         val teamIndex = draftTeamColorIndex(index)
         val isSpectator = teamIndex < 0
-        BattleRoomPlayer(
+        BattleRoomPlayerSnapshot(
             id = if (isLocal) DRAFT_LOCAL_PLAYER_ID else "$DRAFT_AI_PLAYER_ID_PREFIX$index",
             name = if (isLocal) {
                 "Player"

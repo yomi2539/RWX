@@ -7,7 +7,7 @@ import com.corrodinggames.rts.gameFramework.PerformanceProfiler;
 import com.corrodinggames.rts.gameFramework.Utility;
 import com.corrodinggames.rts.gameFramework.file.FileHelper;
 import com.corrodinggames.rts.gameFramework.local.Locale;
-import io.github.rwx.ui.ServerListUiBridge;
+import io.github.rwx.net.ServerDiscovery;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.NameValuePair;
@@ -323,7 +323,7 @@ public class MasterServerClient {
             }
         }
         if (z) {
-            ServerListUiBridge.refreshUI();
+            ServerDiscovery.notifyListChanged();
         }
     }
 

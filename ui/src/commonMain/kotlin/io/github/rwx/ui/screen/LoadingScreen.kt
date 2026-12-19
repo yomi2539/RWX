@@ -14,9 +14,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.rwx.ui.model.LoadingUiState
-import io.github.rwx.ui.theme.Layout
-import io.github.rwx.ui.theme.LocalColorScheme
-import io.github.rwx.ui.theme.Spacing
+import io.github.rwx.ui.Layout
+import io.github.rwx.ui.LocalColorScheme
+import io.github.rwx.ui.Spacing
 
 @Composable
 fun LoadingScreen(state: LoadingUiState) {

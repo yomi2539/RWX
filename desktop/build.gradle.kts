@@ -61,11 +61,11 @@ dependencies {
     implementation(libs.lwjgl3.awt) {
         exclude(group = "org.lwjgl")
     }
-    val lwjglModules = listOf("lwjgl", "lwjgl-glfw", "lwjgl-opengl", "lwjgl-openal", "lwjgl-jawt")
+    val lwjglModules = listOf("lwjgl", "lwjgl-glfw", "lwjgl-opengl", "lwjgl-openal", "lwjgl-jawt", "lwjgl-egl")
     lwjglModules.forEach { module ->
         implementation("org.lwjgl:$module:$lwjglVersion")
     }
-    val lwjglNativeModules = lwjglModules - "lwjgl-jawt"
+    val lwjglNativeModules = lwjglModules - setOf("lwjgl-jawt", "lwjgl-egl")
     lwjglNativeModules.forEach { module ->
         runtimeOnly("org.lwjgl:$module:$lwjglVersion:$lwjglClassifier")
     }
@@ -92,8 +92,8 @@ tasks.named<Copy>("processResources") {
 
 afterEvaluate {
     // IDE/Gradle 直接跑时 $ROOTDIR 占位符不会被替换，显式覆写避免落到字面 $ROOTDIR
-    tasks.findByName("run")?.let { task ->
-        (task as JavaExec).apply {
+    tasks.matching { it.name == "hotRun" || it.name == "run" }.configureEach {
+        (this as JavaExec).apply {
             workingDir = project.file("..")
             jvmArgs = jvmArgs.filterNot { it.contains("launch.dir") }
             systemProperty("launch.dir", project.file("..").absolutePath)
@@ -129,7 +129,6 @@ compose {
             jvmArgs.addAll(
                 listOf(
                     "-Dfile.encoding=UTF-8",
-                    "-Dorg.lwjgl.opengl.contextAPI=native",
                     "-Dorg.lwjgl.system.stackSize=512",
                     "--enable-native-access=ALL-UNNAMED",
                     "--sun-misc-unsafe-memory-access=allow",
@@ -185,16 +184,9 @@ afterEvaluate {
     }.configureEach {
         dependsOn("packageAppImage")
     }
-    tasks.matching {
-        it.name in listOf(
-            "createDistributable",
-            "createReleaseDistributable",
-            "packageDistributionForCurrentOS",
-            "packageReleaseDistributionForCurrentOS",
-        )
-    }.configureEach {
-        if (isHostMac) {
-            dependsOn(generateMacOsIcns)
+    if (isHostMac) {
+        tasks.matching { it.name.endsWith("DistributableImpl") }.configureEach {
+            inputs.files(generateMacOsIcns.map { it.outputs.files })
         }
     }
     // UberJar 合并多方已签名 jar，必须剥离签名否则 java -jar 报 Invalid signature file digest。
@@ -205,3 +197,4 @@ afterEvaluate {
             }
         }
 }
+

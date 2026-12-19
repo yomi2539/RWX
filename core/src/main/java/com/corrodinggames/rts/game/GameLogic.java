@@ -38,12 +38,12 @@ import io.github.rwx.geometry.RectF;
 import io.github.rwx.mod.CommandQueue;
 import io.github.rwx.mod.UnitEventRuntime;
 import io.github.rwx.mod.impl.ModScheduler;
-import io.github.rwx.mod.registry.UiRegistry;
+import io.github.rwx.mod.registry.ModFrontendBridge;
 import io.github.rwx.platform.CoreGameView;
 import io.github.rwx.render.canvas.ArgbColor;
 import io.github.rwx.render.canvas.Paint;
 import io.github.rwx.render.canvas.Typeface;
-import io.github.rwx.ui.InGameMenuController;
+import io.github.rwx.session.GameMenuController;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -609,7 +609,7 @@ public class GameLogic extends GameEngine {
     public void loadLevel(boolean z, boolean z2, GameMode gameMode) {
         beginLoadingStatus("Loading map data", 8);
         loadLevel("Loading map data");
-        InGameMenuController surfaceHolder;
+        GameMenuController surfaceHolder;
         this.maxUnitCap = this.settingsEngine.teamUnitCapSinglePlayer;
         if (this.maxUnitCap < 1) {
             this.maxUnitCap = 1;
@@ -1417,7 +1417,7 @@ public class GameLogic extends GameEngine {
                     } else {
                         GameEngine.log("gotoNextLevel: No next level, finishing");
                         this.hasLoadedLevel = false;
-                        InGameMenuController var40 = this.activeGameView.getInGameMenuController();
+                        GameMenuController var40 = this.activeGameView.getInGameMenuController();
                         if (var40 != null) {
                             var40.b();
                             var40.m();
@@ -1455,7 +1455,7 @@ public class GameLogic extends GameEngine {
 
     /* JADX INFO: renamed from: h */
     public void stopAndClose() {
-        InGameMenuController surfaceHolder = this.activeGameView.getInGameMenuController();
+        GameMenuController surfaceHolder = this.activeGameView.getInGameMenuController();
         if (surfaceHolder != null) {
             if (!surfaceHolder.c()) {
                 surfaceHolder.b();
@@ -1707,7 +1707,7 @@ public class GameLogic extends GameEngine {
                 this.performanceProfiler.b(ProfilerSection.draw_game);
             }
             notifyWorldFrameRendered();
-            boolean isNativeHudVisible = UiRegistry.isNativeHudVisible();
+            boolean isNativeHudVisible = ModFrontendBridge.isNativeHudVisible();
             if (includeUi && !isGamePaused() && isNativeHudVisible) {
                 this.performanceProfiler.a(ProfilerSection.draw_gui);
                 drawUI(f);

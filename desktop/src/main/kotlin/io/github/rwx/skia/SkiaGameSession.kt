@@ -7,7 +7,7 @@ import io.github.rwx.PlatformStorage
 import io.github.rwx.desktopGameScale
 import io.github.rwx.scaledGameViewport
 import io.github.rwx.geometry.Point
-import io.github.rwx.app.launchOnIO
+import io.github.rwx.session.launchOnIO
 import io.github.rwx.bench.BenchFrameProbe
 import io.github.rwx.geometry.Rect
 import io.github.rwx.geometry.Viewport
@@ -20,8 +20,8 @@ import io.github.rwx.render.canvas.Paint
 import io.github.rwx.session.BattleRoomLaunchConfig
 import io.github.rwx.session.GameSession
 import io.github.rwx.session.hasActiveStartedGameConnection
-import io.github.rwx.ui.BattleRoomUiBridge
-import io.github.rwx.ui.InGameMenuController
+import io.github.rwx.session.BattleRoomRuntime
+import io.github.rwx.session.GameMenuController
 import org.jetbrains.skia.Canvas
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.roundToInt
@@ -153,7 +153,7 @@ class SkiaGameSession(
             gameEngine = engine
             applyViewport(engine, viewport)
 
-            BattleRoomUiBridge.setupGame()
+            BattleRoomRuntime.setupGame()
             if (!engine.hasLoadedLevel || engine.networkEngine?.hasActiveStartedGameConnection() != true) {
                 return@synchronized false
             }
@@ -421,11 +421,11 @@ class SkiaGameSession(
         if (!engine.hasLoadedLevel || engine.tileMap == null) return false
         if (engine.isMenuBackgroundMap) return false
         if (engine.isNetworkGameActive()) return false
-        return pausedBackground || engine.gameSpeed == 0f || engine.isPaused || engine.isStopped
+        return pausedBackground || engine.isPaused || engine.isStopped
     }
 
     private class SkiaCoreGameView(
-        private val menuController: InGameMenuController,
+        private val menuController: GameMenuController,
     ) : CoreGameView {
         private val pointerState = MultiTouchPointerState()
         private var rendering = true
@@ -448,7 +448,7 @@ class SkiaGameSession(
 
         override fun isRendering(): Boolean = rendering
 
-        override fun getInGameMenuController(): InGameMenuController = menuController
+        override fun getInGameMenuController(): GameMenuController = menuController
 
         override fun onResume() {
             rendering = true

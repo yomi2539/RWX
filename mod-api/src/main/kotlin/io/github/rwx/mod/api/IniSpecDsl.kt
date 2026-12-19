@@ -19,7 +19,7 @@ internal annotation class RequiredIniKey
 @UnitDsl
 class UnitIniBuilder internal constructor() {
     private val sections = linkedMapOf<String, Any>()
-    private val rawSections = linkedMapOf<String, kotlin.collections.MutableMap<String, Any?>>()
+    private val rawSections = linkedMapOf<String, MutableMap<String, Any?>>()
 
     fun core(configure: CoreSpec.() -> Unit) = section("core", ::CoreSpec, configure)
     fun graphics(configure: GraphicsSpec.() -> Unit) = section("graphics", ::GraphicsSpec, configure)
@@ -81,12 +81,12 @@ class UnitIniBuilder internal constructor() {
 
     internal fun build(): List<IniSpecSection> {
         val merged = linkedMapOf<String, IniSpecSection>()
-        sections.forEach { (name, spec) ->
+        sections.forEach { [name, spec] ->
             IniSpecCodec.encode(spec, includeRequiredDefaults = true, sectionName = name)
                 .takeIf { it.values.isNotEmpty() }
                 ?.let { merged[name] = IniSpecSection(name, it) }
         }
-        rawSections.forEach { (name, values) ->
+        rawSections.forEach { [name, values] ->
             if (values.isNotEmpty()) {
                 merged[name] = IniSpecSection(name, IniSpecValues(values.toMap()))
             }
@@ -134,7 +134,7 @@ internal object IniSpecCodec {
             }
             val key = keys[field.name] ?: field.name
             if (value is kotlin.collections.Map<*, *> && '{' in key) {
-                value.forEach { (placeholder, entry) ->
+                value.forEach { [placeholder, entry] ->
                     // Android's ICU regex engine requires escaping '}' (unlike the JVM).
                     values[key.replace(Regex("\\{[^}]+\\}"), placeholder.toString())] = entry
                 }
@@ -150,7 +150,7 @@ internal object IniSpecCodec {
         target: MutableMap<String, Any?>,
         mutators: kotlin.collections.Map<String, ProjectileMutatorSpec>?,
     ) {
-        mutators.orEmpty().forEach { (name, mutator) ->
+        mutators.orEmpty().forEach { [name, mutator] ->
             val prefix = "mutator${name}_"
             mutator.ifUnitWithTags?.let { target["${prefix}ifUnitWithTags"] = it }
             mutator.ifUnitWithoutTags?.let { target["${prefix}ifUnitWithoutTags"] = it }

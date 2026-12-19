@@ -50,7 +50,11 @@ dependencies {
 
 android {
     namespace = project.group.toString()
-    compileSdk = 37
+    compileSdk {
+        version=release(37){
+            minorApiLevel=1
+        }
+    }
     useLibrary("org.apache.http.legacy")
     testOptions.unitTests.isIncludeAndroidResources = true
 
@@ -127,41 +131,3 @@ tasks.matching { task -> task.name.contains("lintVital", ignoreCase = true) }
     .configureEach {
         dependsOn(assetListGeneration.task)
     }
-
-// WORKAROUND (CMP-9547): with AGP 9.x + com.android.kotlin.multiplatform.library,
-// :ui composeResources are not published as assets automatically. Register the
-// workaround copy output (see ui/build.gradle.kts) as a static asset source and
-// order it before asset merging. Remove once upstream fixes it.
-androidComponents {
-    onVariants(selector().all()) { variant ->
-        val composeResourcesAssetsDir = rootProject.file(
-            "ui/build/generated/compose/resourceGenerator/androidMain/assets"
-        )
-        variant.sources.assets?.addStaticSourceDirectory(composeResourcesAssetsDir.absolutePath)
-    }
-}
-
-afterEvaluate {
-    val composeResourceTasks = listOf(
-        ":ui:copyAndroidMainComposeResourcesToAndroidAssets",
-        ":ui:prepareComposeResourcesTaskForCommonMain",
-        ":ui:convertXmlValueResourcesForCommonMain",
-        ":ui:copyNonXmlValueResourcesForCommonMain"
-    )
-
-    tasks.matching { task ->
-        task.name.contains("merge") && task.name.contains("Assets")
-    }.configureEach {
-        composeResourceTasks.forEach { taskPath ->
-            dependsOn(taskPath)
-        }
-    }
-
-    tasks.matching { task ->
-        task.name.contains("lintVital", ignoreCase = true)
-    }.configureEach {
-        composeResourceTasks.forEach { taskPath ->
-            dependsOn(taskPath)
-        }
-    }
-}

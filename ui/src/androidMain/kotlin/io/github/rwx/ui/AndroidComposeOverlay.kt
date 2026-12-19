@@ -20,8 +20,6 @@ import io.github.rwx.ui.component.AppLoadingDialog
 import io.github.rwx.ui.model.*
 import io.github.rwx.ui.platform.PlatformComposeHost
 import io.github.rwx.ui.screen.*
-import io.github.rwx.ui.theme.Spacing
-import io.github.rwx.ui.theme.UiTheme
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
@@ -87,7 +85,7 @@ class AndroidComposeOverlay(
                         )
                     )
                 },
-                onModWindowAction = { revision, action -> session?.dispatch(AppAction.ModWindow(revision, action)) },
+                onModWindowClose = { revision -> session?.dispatch(AppAction.ModWindow(revision)) },
             )
         }
         scope.launch {
@@ -178,7 +176,7 @@ internal fun AndroidOverlayContent(
     onModsAction: (Long, ModsAction) -> Unit = { _, _ -> },
     onResourceBrowserAction: (Long, ResourceBrowserAction) -> Unit = { _, _ -> },
     onReplaySelectAction: (Long, ReplaySelectAction) -> Unit = { _, _ -> },
-    onModWindowAction: (Long, ModWindowAction) -> Unit = { _, _ -> },
+    onModWindowClose: (Long) -> Unit = {},
 ) {
     val screenStateHolder = rememberSaveableStateHolder()
     val dialogStateHolder = rememberSaveableStateHolder()
@@ -214,7 +212,6 @@ internal fun AndroidOverlayContent(
                         when (state.screen) {
                             AppScreen.Loading -> state.loading?.let { LoadingScreen(it) }
                             AppScreen.MainMenu -> MainMenuScreen(
-                                conditions = state.mainMenuConditions,
                                 items = state.mainMenuItems,
                                 colorSchemeId = state.colorSchemeId,
                                 menuBackgroundVisible = state.menuBackgroundVisible,
@@ -244,7 +241,7 @@ internal fun AndroidOverlayContent(
                                 ReplaySelectScreen(replays, onAction = { if (state.canInteractWithScreen) onReplaySelectAction(replays.revision, it) }, enableAnimations = state.enableAnimations)
                             }
                             AppScreen.ModWindow -> state.modWindow?.let { window ->
-                                ModWindowScreen(window, onAction = { if (state.canInteractWithScreen) onModWindowAction(window.revision, it) })
+                                ModWindowScreen(window, onClose = { if (state.canInteractWithScreen) onModWindowClose(window.revision) })
                             }
                             else -> Unit
                         }
@@ -253,7 +250,7 @@ internal fun AndroidOverlayContent(
                 val loading = state.loadingDialog
                 val dialog = state.dialog
                 if (loading != null) {
-                    androidx.compose.runtime.key(loading.revision) {
+                    key(loading.revision) {
                         AppLoadingDialog(loading, enableAnimations = state.enableAnimations) { onLoadingCancel(loading.revision) }
                     }
                 } else if (dialog != null) {

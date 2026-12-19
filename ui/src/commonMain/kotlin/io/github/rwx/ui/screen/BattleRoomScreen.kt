@@ -1,50 +1,33 @@
 package io.github.rwx.ui.screen
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.rwx.i18n.I18n
-import io.github.rwx.ui.component.MapPreviewImage
-import io.github.rwx.ui.component.MapPreviewLoader
-import io.github.rwx.ui.component.defaultMapPreviewLoader
-import io.github.rwx.ui.component.itemAppear
-import io.github.rwx.ui.component.pressScale
-import io.github.rwx.ui.component.withStableKeys
-import io.github.rwx.ui.component.Icon
+import io.github.rwx.ui.Corners
+import io.github.rwx.ui.Layout
+import io.github.rwx.ui.LocalColorScheme
+import io.github.rwx.ui.Spacing
+import io.github.rwx.ui.component.*
+import io.github.rwx.ui.generated.resources.Res
+import io.github.rwx.ui.generated.resources.addPerson
+import io.github.rwx.ui.generated.resources.select_all
+import io.github.rwx.ui.generated.resources.select_none
+import io.github.rwx.ui.generated.resources.start
 import io.github.rwx.ui.model.*
-import io.github.rwx.ui.theme.Corners
-import io.github.rwx.ui.theme.Layout
-import io.github.rwx.ui.theme.Spacing
-import io.github.rwx.ui.theme.LocalColorScheme
-import io.github.rwx.ui.theme.toComposeColor
-import io.github.rwx.ui.theme.toUiColor
 
-/** Presentation only: room commands, permission checks, and configuration dialogs stay in core. */
 @Composable
 fun BattleRoomScreen(
     model: BattleRoomModel,
@@ -52,8 +35,8 @@ fun BattleRoomScreen(
     previewLoader: MapPreviewLoader = defaultMapPreviewLoader,
     enableAnimations: Boolean = true,
 ) {
-    val palette = LocalColorScheme.current.palette
-    BoxWithConstraints(Modifier.fillMaxSize().background(palette.panelOverlay)) {
+    (val panelOverlay, val primaryContainer, val onPrimary) = LocalColorScheme.current.palette
+    BoxWithConstraints(Modifier.fillMaxSize().background(panelOverlay)) {
         val compact = maxWidth < 600.dp
         val viewportMinH = maxHeight
         val contentPadding = Spacing.sm
@@ -108,19 +91,19 @@ fun BattleRoomScreen(
                     onClick = { onAction(BattleRoomAction.AddAI) },
                     modifier = Modifier.align(Alignment.BottomStart).padding(Spacing.md).testTag("battle-room-add-ai"),
                     shape = CircleShape,
-                    containerColor = palette.primaryContainer,
-                    contentColor = palette.onPrimary,
+                    containerColor = primaryContainer,
+                    contentColor = onPrimary,
                 ) {
-                    Icon(Icon.AddPerson, Layout.contentIconSize, palette.onPrimary)
+                    AssetIcon(Res.drawable.addPerson, Layout.contentIconSize, onPrimary)
                 }
                 FloatingActionButton(
                     onClick = { onAction(BattleRoomAction.Start) },
                     modifier = Modifier.align(Alignment.BottomEnd).padding( Spacing.md).testTag("battle-room-start"),
                     shape = CircleShape,
-                    containerColor = palette.primaryContainer,
-                    contentColor = palette.onPrimary,
+                    containerColor = primaryContainer,
+                    contentColor = onPrimary,
                 ) {
-                    Icon(Icon.Start, Layout.contentIconSize, palette.onPrimary)
+                    AssetIcon(Res.drawable.start, Layout.contentIconSize, onPrimary)
                 }
             }
         }
@@ -138,7 +121,8 @@ private fun RoomInfo(
     contentPadding: Dp = Spacing.md,
 ) {
     val palette = LocalColorScheme.current.palette
-    Column(modifier.fillMaxWidth().testTag("battle-room-info").border(1.dp, palette.borderSubtle, RoundedCornerShape(Corners.sm)).padding(contentPadding),
+    Column(modifier.fillMaxWidth().testTag("battle-room-info").border(1.dp, palette.borderSubtle, RoundedCornerShape(
+        Corners.sm)).padding(contentPadding),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Box(Modifier.fillMaxWidth().height(mapPreviewHeight).testTag("battle-room-map")
             .clickable(enabled = model.isHost, role = Role.Button, onClick = { onAction(BattleRoomAction.SelectMap) })
@@ -157,7 +141,6 @@ private fun RoomInfo(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun RoomPlayers(
     model: BattleRoomModel,
@@ -166,58 +149,122 @@ private fun RoomPlayers(
     enableAnimations: Boolean = true,
 ) {
     val palette = LocalColorScheme.current.palette
+    var multiSelect by remember(model.revision, model.isHost, model.isAvailable) { mutableStateOf(false) }
+    var selectedIds by remember(model.revision, model.isHost, model.isAvailable) { mutableStateOf(emptySet<String>()) }
+    val playerIds = model.players.map { it.id }.toSet()
+    val selectedPlayers = model.players.filter { it.id in selectedIds }
+    LaunchedEffect(playerIds) { selectedIds = selectedIds.intersect(playerIds) }
+    fun configureSelected(operation: BattleRoomPlayerOperation) {
+        onAction(BattleRoomAction.ConfigurePlayers(selectedPlayers.map { it.id }, operation))
+    }
+    fun selectPlayer(playerId: String) {
+        selectedIds = setOf(playerId)
+        multiSelect = true
+    }
     Column(modifier.testTag("battle-room-players"), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        Row(Modifier.fillMaxWidth().background(palette.surfaceRaised).padding(Spacing.sm)) {
-            Text(I18n.battleroom.heading.name(), Modifier.weight(0.45f), style = MaterialTheme.typography.labelLarge)
-            Text(I18n.battleroom.heading.spawn(), Modifier.weight(0.16f), style = MaterialTheme.typography.labelLarge)
-            Text(I18n.battleroom.heading.team(), Modifier.weight(0.19f), style = MaterialTheme.typography.labelLarge)
-            Text(I18n.battleroom.heading.ping(), Modifier.weight(0.20f), style = MaterialTheme.typography.labelLarge)
+        if (model.isHost && multiSelect) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(
+                    onClick = { multiSelect = false; selectedIds = emptySet() },
+                    modifier = Modifier.testTag("battle-room-cancel-selection"),
+                ) { Text(I18n.common.cancel()) }
+                Text(I18n.battleroom.batch.selected(selectedPlayers.size), color = palette.textSecondary)
+            }
+            FlowRow(
+                Modifier.fillMaxWidth().testTag("battle-room-batch-actions"),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+            ) {
+                val allSelected = playerIds.isNotEmpty() && selectedPlayers.size == playerIds.size
+                OutlinedButton(
+                    onClick = { selectedIds = if (allSelected) emptySet() else playerIds },
+                    enabled = playerIds.isNotEmpty(),
+                    modifier = Modifier.testTag("battle-room-select-all"),
+                ) {
+                    if(allSelected) {
+                        AssetIcon(Res.drawable.select_none)
+                    }else{
+                        AssetIcon(Res.drawable.select_all)
+                    }
+                    Text(if (allSelected) I18n.battleroom.batch.clear() else I18n.battleroom.batch.selectAll(),
+                        modifier = Modifier.padding(start = Spacing.sm))
+                }
+                OutlinedButton(
+                    onClick = { configureSelected(BattleRoomPlayerOperation.Remove) },
+                    enabled = selectedPlayers.any { !it.isLocal },
+                    modifier = Modifier.testTag("battle-room-remove-selected"),
+                ) { Text(I18n.battleroom.batch.remove()) }
+                OutlinedButton(
+                    onClick = { configureSelected(BattleRoomPlayerOperation.SetTeam) },
+                    enabled = selectedPlayers.isNotEmpty(),
+                    modifier = Modifier.testTag("battle-room-set-team-selected"),
+                ) { Text(I18n.battleroom.batch.setTeam()) }
+                OutlinedButton(
+                    onClick = { configureSelected(BattleRoomPlayerOperation.OverrideStartingUnits) },
+                    enabled = selectedPlayers.isNotEmpty(),
+                    modifier = Modifier.testTag("battle-room-starting-units-selected"),
+                ) { Text(I18n.battleroom.options.overrideStartingUnits()) }
+            }
         }
+        PlayerTableHeader(multiSelect = multiSelect)
         if (model.players.isEmpty()) {
             Box(Modifier.fillMaxWidth().padding(Spacing.lg), contentAlignment = Alignment.Center) { Text(I18n.battleroom.noPlayers(), Modifier.testTag("battle-room-no-players")) }
         } else {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Column(Modifier
+                .fillMaxWidth()
+                .heightIn(max= 600.dp)
+                .verticalScroll(rememberScrollState())
+                ,verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 model.players.forEach { player ->
-                    Box(Modifier.itemAppear(enableAnimations)) {
-                    val status = when {
-                        player.isSpectator -> I18n.battleroom.status.spectator()
-                        !player.isReady -> I18n.battleroom.status.notReady()
-                        player.isAI -> I18n.battleroom.status.ai()
-                        player.isLocal -> I18n.battleroom.status.you()
-                        else -> I18n.battleroom.status.ready()
-                    }
-                    val nameColor = if (player.isSpectator || !player.isReady) palette.textDisabled else teamColor(player.nameColorIndex, palette.textPrimary)
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = Layout.compactBarMinHeight).background(palette.surfaceSunken)
-                            .testTag("battle-room-player:${player.id}").semantics { stateDescription = status }
-                            .clickable(enabled = model.canConfigurePlayer(player.id), role = Role.Button,
-                                onClick = { onAction(BattleRoomAction.SelectPlayer(player.id)) }).padding(Spacing.sm)
-                            .pressScale(enableAnimations && model.canConfigurePlayer(player.id)),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(player.name, Modifier.weight(0.45f), color = nameColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(player.spawnLabel, Modifier.weight(0.16f), color = if (player.isSpectator) palette.textDisabled else teamColor(player.spawnColorIndex, palette.textSecondary))
-                        Text(player.teamLabel, Modifier.weight(0.19f), color = if (player.isSpectator) palette.textDisabled else teamColor(player.teamColorIndex, palette.textSecondary))
-                        Text(player.pingLabel, Modifier.weight(0.20f), color = if (player.isSpectator) palette.textDisabled else palette.textSecondary)
-                    }
+                    key(player.id) {
+                        PlayerContextMenu(
+                            enabled = model.isHost && !multiSelect,
+                            canRemove = !player.isLocal,
+                            onSelect = { selectPlayer(player.id) },
+                            onRemove = { onAction(BattleRoomAction.ConfigurePlayers(listOf(player.id), BattleRoomPlayerOperation.Remove)) },
+                        ) {
+                            Box(Modifier.itemAppear(enableAnimations)) {
+                                val status = when {
+                                    player.isSpectator -> I18n.battleroom.status.spectator()
+                                    !player.isReady -> I18n.battleroom.status.notReady()
+                                    player.isAI -> I18n.battleroom.status.ai()
+                                    player.isLocal -> I18n.battleroom.status.you()
+                                    else -> I18n.battleroom.status.ready()
+                                }
+                                val selected = player.id in selectedIds
+                                val interaction = if (multiSelect) {
+                                    Modifier.toggleable(selected, role = Role.Checkbox, onValueChange = { checked ->
+                                        selectedIds = if (checked) selectedIds + player.id else selectedIds - player.id
+                                    })
+                                } else {
+                                    Modifier.combinedClickable(
+                                        enabled = model.canConfigurePlayer(player.id),
+                                        role = Role.Button,
+                                        onLongClickLabel = I18n.battleroom.batch.select(),
+                                        onLongClick = if (model.isHost) ({ selectPlayer(player.id) }) else null,
+                                        onClick = { onAction(BattleRoomAction.SelectPlayer(player.id)) },
+                                    )
+                                }
+                                PlayerTableRow(
+                                    player = player,
+                                    modifier = Modifier.testTag("battle-room-player:${player.id}"),
+                                    multiSelect = multiSelect,
+                                    selected = selected,
+                                    statusDescription = status,
+                                    interactionModifier = interaction,
+                                    animatePress = enableAnimations && model.canConfigurePlayer(player.id),
+                                )
+                            }
+                        }
                     }
                 }
             }
         }
     }
 }
-
 @Composable
 private fun RoomChat(model: BattleRoomModel, onAction: (BattleRoomAction) -> Unit, modifier: Modifier) {
-    val palette = LocalColorScheme.current.palette
     var draft by rememberSaveable { mutableStateOf("") }
-    val logState = rememberLazyListState()
-    val followingLatest = logState.layoutInfo.visibleItemsInfo.let { visible ->
-        visible.isEmpty() || visible.last().index >= model.chatLines.lastIndex - 1
-    }
-    LaunchedEffect(model.chatLines.size) {
-        if (model.chatLines.isNotEmpty() && followingLatest) logState.scrollToItem(model.chatLines.lastIndex)
-    }
     fun send() {
         val text = draft.trim()
         if (text.isNotEmpty()) {
@@ -225,33 +272,19 @@ private fun RoomChat(model: BattleRoomModel, onAction: (BattleRoomAction) -> Uni
             draft = ""
         }
     }
-    Column(modifier.testTag("battle-room-chat"), verticalArrangement = Arrangement.spacedBy(Spacing.tight)) {
-        Text(I18n.battleroom.chat(), style = MaterialTheme.typography.titleMedium, color = palette.primary)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(
-                value = draft, onValueChange = { draft = it }, singleLine = true,
-                label = { Text(I18n.battleroom.sendMessage()) },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = { send() }),
-                modifier = Modifier.weight(1f).testTag("battle-room-chat-input"),
-            )
-            Button(onClick = ::send, enabled = draft.isNotBlank(), modifier = Modifier.testTag("battle-room-send")) { Text(I18n.battleroom.send()) }
-        }
-        if (model.chatLines.isEmpty()) {
-            Box(Modifier.fillMaxWidth().weight(1f).background(palette.surfaceSunken), contentAlignment = Alignment.Center) {
-                Text(I18n.battleroom.emptyChat(), color = palette.textSecondary)
-            }
-        } else {
-            val chatKeys = remember(model.chatLines) { model.chatLines.withStableKeys { it.text } }
-            LazyColumn(Modifier.fillMaxWidth().weight(1f).background(palette.surfaceSunken).testTag("battle-room-chat-log"), state = logState) {
-                itemsIndexed(model.chatLines, key = { index, _ -> chatKeys[index] }) { _, line ->
-                    val color = battleRoomChatColorIndexFor(line, model.players)?.let { teamColor(it, palette.textPrimary) } ?: palette.textSecondary
-                    Text(line.text, Modifier.fillMaxWidth().padding(Spacing.xs), color = color, style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        }
-    }
+    ChatPanel(
+        lines = model.chatLines,
+        players = model.players,
+        draft = draft,
+        onDraftChange = { draft = it },
+        onSend = ::send,
+        title = I18n.battleroom.chat(),
+        placeholder = I18n.battleroom.sendMessage(),
+        emptyText = I18n.battleroom.emptyChat(),
+        sendLabel = I18n.battleroom.send(),
+        modifier = modifier.heightIn(min = 600.dp).testTag("battle-room-chat"),
+        logTestTag = "battle-room-chat-log",
+        inputTestTag = "battle-room-chat-input",
+        sendTestTag = "battle-room-send",
+    )
 }
-
-private fun teamColor(index: Int, fallback: Color): Color =
-    BattleRoomTeamColors.colorFor(index, fallback.toUiColor()).toComposeColor()

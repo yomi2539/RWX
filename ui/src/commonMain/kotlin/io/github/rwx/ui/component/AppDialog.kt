@@ -22,8 +22,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import io.github.rwx.ui.Corners
+import io.github.rwx.ui.Layout
+import io.github.rwx.ui.LocalColorScheme
+import io.github.rwx.ui.Spacing
+import io.github.rwx.ui.generated.resources.Res
+import io.github.rwx.ui.generated.resources.`import`
 import io.github.rwx.ui.model.*
-import io.github.rwx.ui.theme.*
 
 /** A real modal focus/input boundary, not a clickable scrim over the underlying page. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -88,7 +93,8 @@ fun AppDialog(state: DialogUiState, enableAnimations: Boolean = true, onAction: 
                 color = palette.surfaceBase,
                 tonalElevation = Layout.dialogElevation,
             ) {
-                Column(Modifier.fillMaxWidth().padding(Layout.dialogContentPadding), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                Column(Modifier.fillMaxWidth().padding(Layout.dialogContentPadding), verticalArrangement = Arrangement.spacedBy(
+                    Spacing.md)) {
                     Text(state.title, style = MaterialTheme.typography.headlineSmall, color = palette.primary)
                     Column(
                         Modifier.fillMaxWidth().weight(1f, fill = false)
@@ -113,8 +119,8 @@ fun AppDialog(state: DialogUiState, enableAnimations: Boolean = true, onAction: 
                                     item.text,
                                     color = BattleRoomTeamColors.colorFor(
                                         item.colorIndex,
-                                        palette.textSecondary.toUiColor()
-                                    ).toComposeColor()
+                                        palette.textSecondary,
+                                    )
                                 )
                             }
                             state.textInput?.let { input ->
@@ -135,9 +141,9 @@ fun AppDialog(state: DialogUiState, enableAnimations: Boolean = true, onAction: 
                                     enabled = !submitted && !busy,
                                     trailingIcon = if (input.trailingIcon != null || input.canChooseInput) {
                                         {
-                                            val icon = input.trailingIcon ?: Icon.Import
+                                            val icon = input.trailingIcon ?: Res.drawable.`import`
                                             val description = input.trailingIconTooltip?.takeIf { it.isNotBlank() }
-                                                ?: input.hint.ifBlank { icon.name }
+                                                ?: input.hint
                                             if (input.canChooseInput) {
                                                 TooltipBox(
                                                     positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
@@ -146,14 +152,14 @@ fun AppDialog(state: DialogUiState, enableAnimations: Boolean = true, onAction: 
                                                     tooltip = { PlainTooltip { Text(description) } },
                                                     state = rememberTooltipState(),
                                                 ) {
-                                                    androidx.compose.material3.IconButton(
+                                                    IconButton(
                                                         onClick = { dispatch(DialogUiAction.ChooseInput(state.interactionRevision)) },
                                                         enabled = !submitted && !busy,
                                                         modifier = Modifier.testTag("dialog-choose-input")
                                                             .semantics { contentDescription = description },
-                                                    ) { AssetIcon(icon, Layout.contentIconSize, palette.primary) }
+                                                    ) { AssetIcon(icon, Layout.contentIconSize) }
                                                 }
-                                            } else AssetIcon(icon, Layout.contentIconSize, palette.primary)
+                                            } else AssetIcon(icon, Layout.contentIconSize,)
                                         }
                                     } else null,
                                     modifier = Modifier.fillMaxWidth().testTag("dialog-input")

@@ -6,7 +6,7 @@ import com.corrodinggames.rts.gameFramework.network.GameModeType
 import io.github.rwx.PlatformStorage
 import io.github.rwx.logger
 import io.github.rwx.p2p.transfer.*
-import io.github.rwx.ui.CoreUiEventQueue
+import io.github.rwx.session.SessionEventQueue
 import org.koin.mp.KoinPlatform.getKoin
 import java.io.IOException
 import java.util.UUID
@@ -235,7 +235,7 @@ class P2PLobbyService private constructor() {
         P2PJson.encodeToString(P2PRoomAdvertisement.serializer(), room.copy(seq = 0, expiresAtMs = 0))
 
     private fun serviceKey(value: String): String = value.trimEnd('/').removeSuffix("/rooms")
-    private fun refreshUi() = CoreUiEventQueue.requestP2PRoomListRefresh()
+    private fun refreshUi() = SessionEventQueue.requestP2PRoomListRefresh()
     private fun clearExchange() {
         exchange?.close()
         signalWebSockets?.update(null, emptyList())

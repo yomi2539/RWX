@@ -15,7 +15,6 @@ interface PlatformFilePickerHost {
     fun openFilePicker(
         title: String,
         allowedExtensions: Set<String>,
-        allowDirectories: Boolean,
         onResult: (PlatformFileSelection?) -> Unit,
     )
     fun requestExternalStorage(onResult: (ExternalStorageSelection?) -> Unit)=Unit

@@ -7,11 +7,12 @@ import io.github.rwx.app.AppOptions
 import io.github.rwx.app.GameFramePresenter
 import io.github.rwx.app.installApp
 import io.github.rwx.di.coreModule
+import io.github.rwx.ui.di.uiModule
 import io.github.rwx.di.desktopModule
 import io.github.rwx.headless.HeadlessDesktopRunner
 import io.github.rwx.i18n.LocaleSettings
 import io.github.rwx.render.canvas.GameFontMetrics
-import io.github.rwx.settings.GameSettingsRepository
+import io.github.rwx.ui.settings.GameSettingsRepository
 import io.github.rwx.skia.SkiaGameSession
 import io.github.rwx.skia.SkiaGameView
 import io.github.rwx.slick.SlickFramePresenter
@@ -42,8 +43,6 @@ object DesktopMain : KoinComponent {
             }
             kotlin.system.exitProcess(exitCode)
         }
-        //use GLX instead of EGL in Linux Wayland
-        System.setProperty("org.lwjgl.opengl.contextAPI", "native")
         GameEngine.isMenuBackgroundDisabled = true
         GameEngine.isNonAndroidVersion = true
         GameEngine.isDesktopInitialized = true
@@ -51,7 +50,7 @@ object DesktopMain : KoinComponent {
         GameEngine.isPCOrIOSVersion = true
         InputController.b = DesktopInputHandler()
         ensureDesktopOpenAlMusicFactory()
-        GlobalContext.startKoin { modules(coreModule, desktopModule, module { single { options } }) }
+        GlobalContext.startKoin { modules(coreModule, uiModule, desktopModule, module { single { options } }) }
         val storedBackendId =
             get<PreferenceStorage>().preference(PREFERENCE_NAME).getString("desktopRenderBackend", "slick")
         val renderBackend = DesktopRenderBackend.selectedId(options.backendId, storedBackendId)

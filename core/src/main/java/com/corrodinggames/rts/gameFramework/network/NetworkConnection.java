@@ -4,7 +4,7 @@ import com.corrodinggames.rts.game.GameTeam;
 import com.corrodinggames.rts.game.units.custom.logicBooleans.VariableScope;
 import com.corrodinggames.rts.gameFramework.GameEngine;
 import com.corrodinggames.rts.gameFramework.Utility;
-import io.github.rwx.ui.BattleRoomUiBridge;
+import io.github.rwx.session.BattleRoomRuntime;
 
 import java.io.IOException;
 import java.net.InetAddress;
@@ -214,7 +214,7 @@ public class NetworkConnection {
             if (this.networkEngine.d(gameTeam) == null) {
                 gameTeam.removeFromTeamRegistry();
                 this.networkEngine.markPlayerUpdatePending();
-                BattleRoomUiBridge.updateUI();
+                BattleRoomRuntime.refreshNetworkState();
             }
         }
         if (this.receiveThread != null) {

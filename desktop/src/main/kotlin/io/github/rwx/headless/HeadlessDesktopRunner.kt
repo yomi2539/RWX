@@ -9,6 +9,7 @@ import io.github.rwx.di.coreModule
 import io.github.rwx.di.desktopModule
 import io.github.rwx.i18n.LocaleSettings
 import io.github.rwx.logger
+import io.github.rwx.mod.registry.ModFrontendBridge
 import io.github.rwx.render.canvas.GameFontMetrics
 import io.github.rwx.geometry.Viewport
 import io.github.rwx.session.GameSession
@@ -20,6 +21,7 @@ import java.util.concurrent.locks.LockSupport
 internal object HeadlessDesktopRunner {
     fun run(options: AppOptions) {
         System.setProperty("java.awt.headless", "true")
+        ModFrontendBridge.install(null)
         val app = GlobalContext.startKoin { modules(coreModule, desktopModule, module { single { options } }) }
         try {
             val storage = app.koin.get<PlatformStorage>()

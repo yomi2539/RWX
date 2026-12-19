@@ -11,7 +11,7 @@ import io.github.rwx.geometry.Rect;
 import io.github.rwx.platform.CoreGameView;
 import io.github.rwx.render.canvas.ArgbColor;
 import io.github.rwx.render.canvas.Paint;
-import io.github.rwx.ui.InGameMenuController;
+import io.github.rwx.session.GameMenuController;
 
 import java.util.ArrayList;
 
@@ -323,7 +323,7 @@ public class EndGameScreen {
                 GameEngine.logColored("showRateNow: gameView==null");
                 return;
             }
-            InGameMenuController surfaceHolder = gameView.getInGameMenuController();
+            GameMenuController surfaceHolder = gameView.getInGameMenuController();
             if (surfaceHolder == null) {
                 GameEngine.logColored("showRateNow: inGameActivity==null");
                 return;

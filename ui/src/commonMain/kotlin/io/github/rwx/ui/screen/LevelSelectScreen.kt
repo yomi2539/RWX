@@ -29,13 +29,11 @@ import io.github.rwx.ui.component.defaultMapPreviewLoader
 import io.github.rwx.ui.component.itemAppear
 import io.github.rwx.ui.component.pressScale
 import io.github.rwx.ui.model.*
-import io.github.rwx.ui.theme.Corners
-import io.github.rwx.ui.theme.Layout
-import io.github.rwx.ui.theme.LocalColorScheme
-import io.github.rwx.ui.theme.Spacing
+import io.github.rwx.ui.Corners
+import io.github.rwx.ui.Layout
+import io.github.rwx.ui.LocalColorScheme
+import io.github.rwx.ui.Spacing
 
-/** The browser only renders and filters the shared model; loading and navigation stay in core. */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LevelSelectScreen(
     state: LevelSelectUiState,
@@ -191,7 +189,7 @@ private fun MapTile(map: MapEntry, revision: Long, compact: Boolean, previewLoad
         }
         Text(
             map.displayName,
-            modifier = Modifier.fillMaxWidth().height(Layout.compactMenuButtonHeight),
+            modifier = Modifier.fillMaxWidth().height(34.dp),
             color = palette.textPrimary,
             style = MaterialTheme.typography.bodySmall,
             textAlign = TextAlign.Center,

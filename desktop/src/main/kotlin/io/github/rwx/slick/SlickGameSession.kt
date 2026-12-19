@@ -10,7 +10,7 @@ import io.github.rwx.logger
 import io.github.rwx.platform.CoreGameView
 import io.github.rwx.render.RenderBackend
 import io.github.rwx.session.*
-import io.github.rwx.ui.CoreUiEventQueue
+import io.github.rwx.session.SessionEventQueue
 import java.awt.Canvas
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
@@ -670,13 +670,12 @@ class SlickGameSession(
         val viewport = lastSlickViewport
         if (menuBackgroundReady) {
             markRendererMenuBackgroundReady()
-            CoreUiEventQueue.requestMenuBackgroundReady()
+            SessionEventQueue.requestMenuBackgroundReady()
             logger.info { "Embedded Slick menu background ready: $mapPath" }
             return
         }
         markRendererMapReady(mapPath, viewport)
         logger.info { "Embedded Slick map ready: $mapPath" }
-        println("RWX_SLICK_MAP_READY:$mapPath")
         System.out.flush()
     }
 

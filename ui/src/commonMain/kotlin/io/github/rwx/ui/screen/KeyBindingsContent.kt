@@ -1,7 +1,6 @@
 package io.github.rwx.ui.screen
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -14,8 +13,8 @@ import androidx.compose.ui.unit.dp
 import io.github.rwx.i18n.I18n
 import io.github.rwx.ui.component.itemAppear
 import io.github.rwx.ui.model.*
-import io.github.rwx.ui.theme.LocalColorScheme
-import io.github.rwx.ui.theme.Spacing
+import io.github.rwx.ui.LocalColorScheme
+import io.github.rwx.ui.Spacing
 
 @Composable
 internal fun KeyBindingsContent(

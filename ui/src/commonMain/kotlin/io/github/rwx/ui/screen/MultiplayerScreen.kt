@@ -32,17 +32,24 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.rwx.i18n.I18n
+import io.github.rwx.ui.component.AssetIcon
 import io.github.rwx.ui.component.itemAppear
 import io.github.rwx.ui.component.pressScale
 import io.github.rwx.ui.component.withStableKeys
-import io.github.rwx.ui.component.Icon
+import io.github.rwx.ui.generated.resources.Res
+import io.github.rwx.ui.generated.resources.add
+import io.github.rwx.ui.generated.resources.mods
+import io.github.rwx.ui.generated.resources.refresh
+import io.github.rwx.ui.generated.resources.replay
+import io.github.rwx.ui.generated.resources.room_password
+import io.github.rwx.ui.generated.resources.send
+import io.github.rwx.ui.generated.resources.settings
 import io.github.rwx.ui.model.*
-import io.github.rwx.ui.theme.Corners
-import io.github.rwx.ui.theme.Layout
-import io.github.rwx.ui.theme.LocalColorScheme
-import io.github.rwx.ui.theme.Spacing
+import io.github.rwx.ui.Corners
+import io.github.rwx.ui.Layout
+import io.github.rwx.ui.LocalColorScheme
+import io.github.rwx.ui.Spacing
 
-/** Lobby rendering only. Confirmation, direct addresses, hosting and player names use existing core dialogs. */
 @Composable
 fun MultiplayerScreen(
     state: MultiplayerRoomListModel,
@@ -82,7 +89,7 @@ fun MultiplayerScreen(
                     modifier = Modifier.testTag("multiplayer-player-name")
                         .semantics { contentDescription = I18n.multiplayer.lobbySettings() },
                 ) {
-                    Icon(Icon.Settings, Layout.contentIconSize, palette.primary)
+                    AssetIcon(Res.drawable.settings)
                 }
             }
             var joinAddress by remember(state.lobbyKind) { mutableStateOf("") }
@@ -106,7 +113,7 @@ fun MultiplayerScreen(
                         onClick = ::submitJoin,
                         modifier = Modifier.testTag("multiplayer-join-submit"),
                     ) {
-                        Icon(Icon.Send, Layout.contentIconSize, palette.primary)
+                        AssetIcon(Res.drawable.send)
                     }
                 },
                 singleLine = true,
@@ -166,7 +173,7 @@ fun MultiplayerScreen(
                     containerColor = palette.primaryContainer,
                     contentColor = palette.onPrimary,
                 ) {
-                    Icon(Icon.Add, Layout.contentIconSize, palette.onPrimary)
+                    AssetIcon(Res.drawable.add,  tint=palette.onPrimary)
                 }
                 if (!state.lastJoinAddress.isNullOrBlank()) {
                     ExtendedFloatingActionButton(
@@ -176,7 +183,7 @@ fun MultiplayerScreen(
                         containerColor = palette.primaryContainer,
                         contentColor = palette.onPrimary,
                     ) {
-                        Icon(Icon.Replay, Layout.contentIconSize, palette.onPrimary)
+                        AssetIcon(Res.drawable.replay,  tint = palette.onPrimary)
                         Spacer(Modifier.width(Spacing.sm))
                         Text(I18n.multiplayer.joinLastGame())
                     }
@@ -191,7 +198,7 @@ fun MultiplayerScreen(
                     if (state.isRefreshing) {
                         CircularProgressIndicator(Modifier.size(24.dp), color = palette.onPrimary, strokeWidth = 2.dp)
                     } else {
-                        Icon(Icon.Refresh, Layout.contentIconSize, palette.onPrimary)
+                        AssetIcon(Res.drawable.refresh,  tint = palette.onPrimary)
                     }
                 }
             }
@@ -272,8 +279,12 @@ private fun MultiplayerRoomCard(
 private fun RoomFlagIcons(room: MultiplayerRoomItem) {
     val palette = LocalColorScheme.current.palette
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        if (room.requiresPassword) Icon(Icon.Password, Layout.flagIconSize, palette.textSecondary, Modifier.testTag("room-flag-password"))
-        if (room.hasMods) Icon(Icon.Mods, Layout.flagIconSize, palette.textSecondary, Modifier.testTag("room-flag-mods"))
+        if (room.requiresPassword) {
+            AssetIcon(Res.drawable.room_password, Layout.flagIconSize, palette.textSecondary, Modifier.testTag("room-flag-password"))
+        }
+        if (room.hasMods) {
+            AssetIcon(Res.drawable.mods, Layout.flagIconSize, palette.textSecondary, Modifier.testTag("room-flag-mods"))
+        }
     }
 }
 

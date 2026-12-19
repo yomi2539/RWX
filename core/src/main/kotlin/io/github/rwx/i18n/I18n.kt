@@ -171,6 +171,99 @@ object I18n {
 
         }
 
+        object batch {
+            val clear = entry(
+                key = "battleroom.batch.clear",
+                translations = linkedMapOf(
+                    "en" to "Clear selection",
+                    "ru" to "Снять выбор",
+                    "zh-CN" to "清空选择",
+                ),
+            )
+
+            val failed = entry(
+                key = "battleroom.batch.failed",
+                translations = linkedMapOf(
+                    "en" to "Could not apply the operation to: {0}. Other selected players were processed.",
+                    "ru" to "Не удалось выполнить операцию для: {0}. Остальные выбранные игроки обработаны.",
+                    "zh-CN" to "以下玩家操作失败：{0}。其他所选玩家已处理。",
+                ),
+            )
+
+            val remove = entry(
+                key = "battleroom.batch.remove",
+                translations = linkedMapOf(
+                    "en" to "Remove",
+                    "ru" to "Удалить",
+                    "zh-CN" to "移除",
+                ),
+            )
+
+            val removeHint = entry(
+                key = "battleroom.batch.removeHint",
+                translations = linkedMapOf(
+                    "en" to "Remove {0} selected players? The host stays in the room.",
+                    "ru" to "Удалить выбранных игроков ({0})? Хост останется в комнате.",
+                    "zh-CN" to "确定移除所选的 {0} 名玩家？房主自己会保留。",
+                ),
+            )
+
+            val requiresHost = entry(
+                key = "battleroom.batch.requiresHost",
+                translations = linkedMapOf(
+                    "en" to "Only the room host can manage selected players. Select players currently in the room.",
+                    "ru" to "Только хост может управлять выбранными игроками. Выберите игроков, находящихся в комнате.",
+                    "zh-CN" to "仅房主可批量操作，请选择仍在房间中的玩家。",
+                ),
+            )
+
+            val roomDefault = entry(
+                key = "battleroom.batch.roomDefault",
+                translations = linkedMapOf(
+                    "en" to "Use room default",
+                    "ru" to "По умолчанию для комнаты",
+                    "zh-CN" to "使用房间默认",
+                ),
+            )
+
+            val select = entry(
+                key = "battleroom.batch.select",
+                translations = linkedMapOf(
+                    "en" to "Multi-select",
+                    "ru" to "Выбрать несколько",
+                    "zh-CN" to "多选",
+                ),
+            )
+
+            val selectAll = entry(
+                key = "battleroom.batch.selectAll",
+                translations = linkedMapOf(
+                    "en" to "Select all",
+                    "ru" to "Выбрать всех",
+                    "zh-CN" to "全选",
+                ),
+            )
+
+            val selected = entry(
+                key = "battleroom.batch.selected",
+                translations = linkedMapOf(
+                    "en" to "Selected: {0}",
+                    "ru" to "Выбрано: {0}",
+                    "zh-CN" to "已选择 {0} 名玩家",
+                ),
+            )
+
+            val setTeam = entry(
+                key = "battleroom.batch.setTeam",
+                translations = linkedMapOf(
+                    "en" to "Set team",
+                    "ru" to "Назначить команду",
+                    "zh-CN" to "设置队伍",
+                ),
+            )
+
+        }
+
         val changeTeam = entry(
             key = "battleroom.changeTeam",
             translations = linkedMapOf(
@@ -1372,15 +1465,6 @@ object I18n {
                 ),
             )
         ) {
-            val discord = entry(
-                key = "mainmenu.about.discord",
-                translations = linkedMapOf(
-                    "en" to "Discord",
-                    "ru" to "Discord",
-                    "zh-CN" to "Discord",
-                ),
-            )
-
             val github = entry(
                 key = "mainmenu.about.github",
                 translations = linkedMapOf(
@@ -1620,18 +1704,18 @@ object I18n {
         val chooseTitle = entry(
             key = "modimport.chooseTitle",
             translations = linkedMapOf(
-                "en" to "Choose a mod file or directory",
-                "ru" to "Выберите файл мода или директорию",
-                "zh-CN" to "选择模组文件或目录",
+                "en" to "Choose a mod file",
+                "ru" to "Выберите файл мода",
+                "zh-CN" to "选择模组文件",
             ),
         )
 
         val message = entry(
             key = "modimport.message",
             translations = linkedMapOf(
-                "en" to "Enter a mod file or directory path.",
-                "ru" to "Введите путь к файлу мода или директории.",
-                "zh-CN" to "输入模组文件或目录路径。",
+                "en" to "Enter a mod file path.",
+                "ru" to "Введите путь к файлу мода.",
+                "zh-CN" to "输入模组文件路径。",
             ),
         )
 

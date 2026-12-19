@@ -6,6 +6,7 @@ import com.corrodinggames.rts.gameFramework.MusicManager
 import io.github.rwx.audio.AndroidMediaMusicFactory
 import io.github.rwx.di.androidModule
 import io.github.rwx.di.coreModule
+import io.github.rwx.ui.di.uiModule
 import io.github.rwx.mod.api.LogLevel
 import io.github.rwx.render.canvas.GameFontMetrics
 import org.koin.android.ext.koin.androidContext
@@ -30,7 +31,7 @@ class RwxApplication : Application() {
 
         startKoin {
             androidContext(this@RwxApplication)
-            modules(coreModule, androidModule(this@RwxApplication))
+            modules(coreModule, uiModule, androidModule(this@RwxApplication))
         }
 
         val storage = getKoin().get<PlatformStorage>()

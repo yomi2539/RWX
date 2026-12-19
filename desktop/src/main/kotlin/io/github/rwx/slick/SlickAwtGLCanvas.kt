@@ -1,8 +1,12 @@
 package io.github.rwx.slick
 
+import org.lwjgl.egl.EGL10.EGL_NO_DISPLAY
+import org.lwjgl.egl.EGL10.eglGetCurrentDisplay
+import org.lwjgl.egl.EGL11.eglSwapInterval
 import org.lwjgl.opengl.*
 import org.lwjgl.opengl.awt.AWTGLCanvas
 import org.lwjgl.opengl.awt.GLData
+import org.lwjgl.opengl.awt.PlatformLinuxEGLCanvas
 import org.lwjgl.opengl.awt.PlatformLinuxGLCanvas
 import org.lwjgl.system.Platform
 import java.awt.event.MouseEvent
@@ -28,6 +32,7 @@ internal class SlickAwtGLCanvas(
         if (!drawingSurfaceInitialized) return
         super.disposeCanvas()
         drawingSurfaceInitialized = false
+        appliedSwapInterval = null
     }
 
     internal fun isGlContextCurrent(): Boolean = context != 0L && platformCanvas.isCurrent(context)
@@ -71,6 +76,11 @@ internal class SlickAwtGLCanvas(
     }
 
     private fun applyLinuxSwapInterval(interval: Int): Boolean {
+        if (platformCanvas is PlatformLinuxEGLCanvas) {
+            val display = eglGetCurrentDisplay()
+            return display != EGL_NO_DISPLAY && eglSwapInterval(display, interval)
+        }
+
         val capabilities = GL.getCapabilitiesGLX()
         if (!capabilities.GLX_EXT_swap_control) return false
 

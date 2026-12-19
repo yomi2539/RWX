@@ -1,7 +1,7 @@
 package io.github.rwx.platform;
 
 import io.github.rwx.input.MultiTouchPointerState;
-import io.github.rwx.ui.InGameMenuController;
+import io.github.rwx.session.GameMenuController;
 
 public interface CoreGameView {
     void pause();
@@ -12,7 +12,7 @@ public interface CoreGameView {
 
     boolean isRendering();
 
-    InGameMenuController getInGameMenuController();
+    GameMenuController getInGameMenuController();
 
     void onResume();
 

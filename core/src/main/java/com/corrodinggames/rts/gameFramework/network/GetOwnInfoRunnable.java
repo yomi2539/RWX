@@ -1,7 +1,7 @@
 package com.corrodinggames.rts.gameFramework.network;
 
 import com.corrodinggames.rts.gameFramework.GameEngine;
-import io.github.rwx.ui.ServerListUiBridge;
+import io.github.rwx.net.ServerDiscovery;
 import org.apache.http.client.ClientProtocolException;
 import org.apache.http.message.BasicNameValuePair;
 
@@ -51,7 +51,7 @@ class GetOwnInfoRunnable implements Runnable {
                         }
                     }
                 } else {
-                    ServerListUiBridge.refreshUI();
+                    ServerDiscovery.notifyListChanged();
                     GameEngine.log("GetOwnInfoRunnable", "Completed load from master server without error");
                     return;
                 }

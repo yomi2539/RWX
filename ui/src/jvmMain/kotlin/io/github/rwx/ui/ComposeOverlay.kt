@@ -22,8 +22,6 @@ import io.github.rwx.ui.input.DesktopKeyBindingCapture
 import io.github.rwx.ui.input.forwardUnconsumedInputToGame
 import io.github.rwx.ui.model.*
 import io.github.rwx.ui.screen.*
-import io.github.rwx.ui.theme.Spacing
-import io.github.rwx.ui.theme.UiTheme
 
 
 @Composable
@@ -41,7 +39,7 @@ fun ComposeOverlayContent(
     onModsAction: (Long, ModsAction) -> Unit = { _, _ -> },
     onResourceBrowserAction: (Long, ResourceBrowserAction) -> Unit = { _, _ -> },
     onReplaySelectAction: (Long, ReplaySelectAction) -> Unit = { _, _ -> },
-    onModWindowAction: (Long, ModWindowAction) -> Unit = { _, _ -> },
+    onModWindowClose: (Long) -> Unit = {},
     onGameInput: (GameInputEvent) -> Unit = {},
 ) {
     val focusRequester = remember { FocusRequester() }
@@ -150,7 +148,7 @@ fun ComposeOverlayContent(
                         if (state.screen == AppScreen.BattleRoom && room != null) {
                             onBattleRoomAction(room.revision, BattleRoomAction.Back)
                         } else if (state.screen == AppScreen.ModWindow && modWindow != null) {
-                            onModWindowAction(modWindow.revision, ModWindowAction.Close)
+                            onModWindowClose(modWindow.revision)
                         } else onBack()
                     }
                     handled
@@ -188,7 +186,6 @@ fun ComposeOverlayContent(
                         when (state.screen) {
                         AppScreen.Loading -> state.loading?.let { LoadingScreen(it) }
                         AppScreen.MainMenu -> MainMenuScreen(
-                            conditions = state.mainMenuConditions,
                             items = state.mainMenuItems,
                             colorSchemeId = state.colorSchemeId,
                             menuBackgroundVisible = state.menuBackgroundVisible,
@@ -221,7 +218,7 @@ fun ComposeOverlayContent(
                             ReplaySelectScreen(replays, onAction = { if (state.canInteractWithScreen) onReplaySelectAction(replays.revision, it) }, enableAnimations = state.enableAnimations)
                         }
                         AppScreen.ModWindow -> state.modWindow?.let { window ->
-                            ModWindowScreen(window, onAction = { if (state.canInteractWithScreen) onModWindowAction(window.revision, it) })
+                            ModWindowScreen(window, onClose = { if (state.canInteractWithScreen) onModWindowClose(window.revision) })
                         }
                         else -> Unit
                     }
@@ -230,7 +227,7 @@ fun ComposeOverlayContent(
                 val loading = state.loadingDialog
                 val dialog = state.dialog
                 if (loading != null) {
-                    androidx.compose.runtime.key(loading.revision) {
+                    key(loading.revision) {
                         AppLoadingDialog(loading, enableAnimations = state.enableAnimations) { onLoadingCancel(loading.revision) }
                     }
                 } else if (dialog != null) {

@@ -19,14 +19,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.rwx.i18n.I18n
-import io.github.rwx.ui.ColorSchemeRegistry
+import io.github.rwx.ui.*
 import io.github.rwx.ui.component.itemAppear
 import io.github.rwx.ui.component.pressScale
 import io.github.rwx.ui.model.*
-import io.github.rwx.ui.theme.Corners
-import io.github.rwx.ui.theme.LocalColorScheme
-import io.github.rwx.ui.theme.Spacing
-import io.github.rwx.ui.theme.schemeForCompose
 import kotlin.math.roundToInt
 
 /** Settings rendering only: the shared model and ActionRouter still own edits and persistence. */
@@ -264,7 +260,7 @@ private fun SettingsSlider(item: SettingsItemState.Slider, onChange: (Float) -> 
 
 @Composable
 private fun SettingsColorScheme(item: SettingsItemState.ColorScheme, enableAnimations: Boolean = true, onSelect: () -> Unit) {
-    val preview = ColorSchemeRegistry.schemeForCompose(item.id).palette
+    val preview = ColorSchemeRegistry.schemeFor(item.id).withOverlayOpacity(1f).palette
     SettingsCard {
         Row(
             Modifier.fillMaxWidth().testTag("color-scheme:${item.id.value}")

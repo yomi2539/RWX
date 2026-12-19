@@ -16,15 +16,15 @@ import com.corrodinggames.rts.game.GameLogic
 import com.corrodinggames.rts.game.map.TileMap
 import com.corrodinggames.rts.gameFramework.GameEngine
 import com.corrodinggames.rts.gameFramework.MusicManager
-import io.github.rwx.app.launchOnIO
+import io.github.rwx.session.launchOnIO
 import io.github.rwx.audio.AndroidMediaMusicFactory
 import io.github.rwx.geometry.Point
 import io.github.rwx.geometry.Viewport
 import io.github.rwx.input.MultiTouchPointerState
 import io.github.rwx.platform.CoreGameView
 import io.github.rwx.session.GameSession
-import io.github.rwx.ui.BattleRoomUiBridge
-import io.github.rwx.ui.InGameMenuController
+import io.github.rwx.session.BattleRoomRuntime
+import io.github.rwx.session.GameMenuController
 import kotlin.math.roundToInt
 
 internal class AndroidGameSession(
@@ -365,7 +365,7 @@ internal class AndroidGameSession(
             // The original Android battleroom runs startGameCommon() before opening
             // InGameActivity. Android has no renderer callback equivalent to SlickGame's, so
             // complete that load here before exposing the GameView.
-            BattleRoomUiBridge.setupGame()
+            BattleRoomRuntime.setupGame()
             val activeMapPath = activeRunningMapPath(engine) ?: return@synchronized false
 
             updateLoadState {
@@ -562,7 +562,7 @@ internal class AndroidGameSession(
     }
 
     private class AndroidCoreGameView(
-        private val menuController: InGameMenuController,
+        private val menuController: GameMenuController,
     ) : CoreGameView {
         private val pointerState = MultiTouchPointerState()
         private val pointerXs = FloatArray(MAX_TOUCH_POINTERS)
@@ -580,7 +580,7 @@ internal class AndroidGameSession(
 
         override fun isRendering(): Boolean = rendering
 
-        override fun getInGameMenuController(): InGameMenuController = menuController
+        override fun getInGameMenuController(): GameMenuController = menuController
 
         override fun onResume() {
             surfaceActive = true

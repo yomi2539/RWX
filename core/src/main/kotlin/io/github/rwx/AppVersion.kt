@@ -2,6 +2,6 @@
 package io.github.rwx
 
 object AppVersion {
-    const val NAME: String = "1.2.0"
-    const val CODE: Int = 10200
+    const val NAME: String = "1.2.1"
+    const val CODE: Int = 10201
 }

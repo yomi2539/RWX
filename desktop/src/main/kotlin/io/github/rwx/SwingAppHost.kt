@@ -29,18 +29,18 @@ import java.awt.Canvas
 import java.awt.Color
 import java.awt.Cursor
 import java.awt.Dimension
+import java.awt.FileDialog
 import java.awt.GraphicsEnvironment
 import java.awt.event.ComponentAdapter
 import java.awt.event.ComponentEvent
 import java.awt.event.WindowAdapter
 import java.awt.event.WindowEvent
+import java.io.File
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.atomic.AtomicBoolean
-import javax.swing.JFileChooser
 import javax.swing.JFrame
 import javax.swing.JLayeredPane
 import javax.swing.SwingUtilities
-import javax.swing.filechooser.FileNameExtensionFilter
 
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 class SwingAppHost private constructor(
@@ -268,24 +268,29 @@ class SwingAppHost private constructor(
     override fun openFilePicker(
         title: String,
         allowedExtensions: Set<String>,
-        allowDirectories: Boolean,
         onResult: (PlatformFileSelection?) -> Unit,
     ) = onEdt {
         if (closing.get()) { onResult(null); return@onEdt }
         val selection = runCatching {
             val extensions = allowedExtensions.map { it.trim().removePrefix(".") }
-                .filter(String::isNotEmpty).sorted().toTypedArray()
-            val chooser = JFileChooser().apply {
-                dialogTitle = title
-                fileSelectionMode = if (allowDirectories) JFileChooser.FILES_AND_DIRECTORIES else JFileChooser.FILES_ONLY
-                isMultiSelectionEnabled = false
+                .filter(String::isNotEmpty).sorted()
+            fun acceptsFileName(name: String) =
+                extensions.isEmpty() || extensions.any { name.endsWith(".$it", ignoreCase = true) }
+            val dialog = FileDialog(frame, title, FileDialog.LOAD)
+            try {
+                dialog.isMultipleMode = false
                 if (extensions.isNotEmpty()) {
-                    fileFilter = FileNameExtensionFilter("Supported files (${extensions.joinToString()})", *extensions)
-                    isAcceptAllFileFilterUsed = false
+                    dialog.setFilenameFilter { directory, name ->
+                        File(directory, name).isDirectory || acceptsFileName(name)
+                    }
                 }
+                dialog.isVisible = true
+                dialog.files.singleOrNull()?.absoluteFile
+                    ?.takeIf { it.isFile && acceptsFileName(it.name) }
+                    ?.let { PlatformFileSelection(path = it.path) }
+            } finally {
+                dialog.dispose()
             }
-            chooser.takeIf { it.showOpenDialog(frame) == JFileChooser.APPROVE_OPTION }
-                ?.selectedFile?.absoluteFile?.let { PlatformFileSelection(path = it.path) }
         }.getOrNull()
         onResult(selection)
     }
@@ -298,7 +303,7 @@ class SwingAppHost private constructor(
         ): SwingAppHost {
             checkEdt() // Check before creating even the first Swing/Compose/native component.
             val frame = JFrame(System.getProperty("rwx.windowTitle")
-                ?: System.getenv("RWX_WINDOW_TITLE") ?: "RWX Game").apply { isUndecorated = fullscreen }
+                ?: System.getenv("RWX_WINDOW_TITLE") ?: AppMetadata.APP_NAME).apply { isUndecorated = fullscreen }
             val canvas = SlickAwtGLCanvas(GLData().apply { alphaSize = 8; depthSize = 24; stencilSize = 8 }, 0)
             val host = SwingAppHost(
                 frame, canvas, createDesktopComposePanel(), shutdownRenderer,

@@ -21,7 +21,7 @@ import io.github.rwx.mod.api.Api;
 import io.github.rwx.mod.impl.ApiImpl;
 import io.github.rwx.mod.impl.ModScheduler;
 import io.github.rwx.mod.registry.ModRegistry;
-import io.github.rwx.mod.registry.UiRegistry;
+import io.github.rwx.mod.registry.ModFrontendBridge;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -723,7 +723,7 @@ public class ModManager {
         this.jvmModInfos.clear();
         ModRegistry.clear();
         ModScheduler.clear();
-        UiRegistry.clear();
+        ModFrontendBridge.clear();
         UnitEventRuntime.clear();
         File stagingDirectory = new File(LegacyAssetBridge.cacheDir(), "jvm-mod-staging");
         clearDirectory(stagingDirectory);

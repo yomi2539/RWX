@@ -3,7 +3,7 @@ package io.github.rwx.ui.input
 import androidx.compose.ui.awt.awtEventOrNull
 import androidx.compose.ui.input.key.*
 import com.corrodinggames.rts.gameFramework.utility.SlickToAndroidKeycodes.AndroidCodes
-import io.github.rwx.settings.KeyBindingInput
+import io.github.rwx.ui.settings.KeyBindingInput
 import java.awt.event.KeyEvent as AwtKeyEvent
 
 internal data class BindingStroke(val keyCode: Int, val modifiers: Int)

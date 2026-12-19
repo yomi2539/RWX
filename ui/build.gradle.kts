@@ -12,8 +12,13 @@ kotlin {
 
     android {
         namespace = "${project.group}.ui"
-        compileSdk = 37
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 1
+            }
+        }
         minSdk = 28
+        androidResources.enable=true
     }
 
     jvm {
@@ -30,9 +35,6 @@ kotlin {
             api(libs.compose.resources)
             api(project(":core"))
         }
-        jvmMain.dependencies {
-            implementation(compose.desktop.currentOs)
-        }
         jvmTest.dependencies {
             implementation(kotlin("test-junit5"))
             implementation(libs.ui.test)
@@ -44,20 +46,4 @@ kotlin {
 
 tasks.withType<Test>().configureEach {
     systemProperty("rwx.ui.windowTests", providers.systemProperty("rwx.ui.windowTests").getOrElse("false"))
-}
-
-// WORKAROUND (CMP-9547): Compose Multiplatform 1.12.0 doesn't wire
-// CopyResourcesToAndroidAssetsTask.outputDirectory when the Android target uses
-// com.android.kotlin.multiplatform.library (AGP 9.x), so :ui composeResources
-// never reach the APK and the app crashes with MissingResourceException.
-// Set the output dir via reflection; remove once upstream fixes it.
-project.afterEvaluate {
-    tasks.named("copyAndroidMainComposeResourcesToAndroidAssets").configure {
-        val outputDir = project.layout.buildDirectory.dir(
-            "generated/compose/resourceGenerator/androidMain/assets"
-        )
-        val method = this::class.java.getMethod("getOutputDirectory")
-        val property = method.invoke(this) as org.gradle.api.file.DirectoryProperty
-        property.set(outputDir)
-    }
 }

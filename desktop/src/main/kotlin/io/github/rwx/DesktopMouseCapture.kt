@@ -34,7 +34,9 @@ internal class DesktopMouseCapture(
     private var nativePosition = Point()
     @Volatile
     private var virtualPosition = Point()
-    private var warpPending = false
+    private var warpTarget: Point? = null
+    private var warpStartedNanos = 0L
+    private var warpEventTime = 0L
 
     val hiddenCursor: Cursor by lazy {
         Toolkit.getDefaultToolkit().createCustomCursor(
@@ -105,23 +107,32 @@ internal class DesktopMouseCapture(
         if (robot == null || robotDevice !== device) {
             robot = Robot(device)
             robotDevice = device
-            warpPending = false
+            warpTarget = null
         }
     }
 
     private fun processMouseEvent(event: MouseEvent) {
         if (!isCaptured) return
         val local = SwingUtilities.convertPoint(event.component, event.point, target)
+        if (event.id == MouseEvent.MOUSE_EXITED &&
+            (local.x !in 0 until target.width || local.y !in 0 until target.height)
+        ) {
+            releaseCapture(restorePosition = false)
+            return
+        }
         if (event.id == MouseEvent.MOUSE_MOVED || event.id == MouseEvent.MOUSE_DRAGGED) {
-            val center = Point(target.width / 2, target.height / 2)
-            if (warpPending && local == center) {
-                warpPending = false
-            } else {
-                virtualPosition = clampCapturedPointer(
-                    Point(virtualPosition.x + local.x - nativePosition.x, virtualPosition.y + local.y - nativePosition.y),
-                    target.width, target.height,
-                )
+            val pending = warpTarget
+            // AWT can coalesce the recenter event with the user's next move. In
+            // that case only the movement from the warp target is real input.
+            if (pending != null && (local == pending ||
+                    (event.`when` >= warpEventTime && local.distanceSq(pending) < local.distanceSq(nativePosition)))) {
+                nativePosition = pending
+                warpTarget = null
             }
+            virtualPosition = clampCapturedPointer(
+                Point(virtualPosition.x + local.x - nativePosition.x, virtualPosition.y + local.y - nativePosition.y),
+                target.width, target.height,
+            )
             nativePosition = local
         }
         val translated = SwingUtilities.convertPoint(target, virtualPosition, event.component)
@@ -129,18 +140,23 @@ internal class DesktopMouseCapture(
     }
 
     private fun recenter() {
-        if (warpPending) return
+        // Never latch capture forever if the platform drops the warp event.
+        val now = System.nanoTime()
+        if (warpTarget != null && now - warpStartedNanos < WARP_RETRY_NANOS) return
+        warpTarget = null
         val center = Point(target.width / 2, target.height / 2)
         if (nativePosition == center) return
         val origin = target.locationOnScreen
-        warpPending = true
+        warpTarget = center
+        warpStartedNanos = now
+        warpEventTime = System.currentTimeMillis()
         robot?.mouseMove(origin.x + center.x, origin.y + center.y)
     }
 
     private fun releaseCapture(restorePosition: Boolean) {
         isCaptured = false
         GameEngine.isMouseCaptured = false
-        warpPending = false
+        warpTarget = null
         target.cursor = normalCursor
         if (restorePosition) {
             val origin = target.locationOnScreen
@@ -162,6 +178,8 @@ internal class DesktopMouseCapture(
         if (isCaptured) releaseCapture(restorePosition = false)
     }
 }
+
+private const val WARP_RETRY_NANOS = 100_000_000L
 
 internal fun clampCapturedPointer(point: Point, width: Int, height: Int): Point = Point(
     point.x.coerceIn(0, (width - 1).coerceAtLeast(0)),

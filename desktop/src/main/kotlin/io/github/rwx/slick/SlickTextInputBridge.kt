@@ -2,7 +2,7 @@ package io.github.rwx.slick
 
 import com.corrodinggames.rts.gameFramework.network.PasswordHandler
 import io.github.rwx.logger
-import io.github.rwx.ui.CoreUiEventQueue
+import io.github.rwx.session.SessionEventQueue
 
 internal class SlickTextInputBridge {
     fun deliver(game: SlickGame, request: SlickTextInputRequest): Boolean {
@@ -18,7 +18,7 @@ internal class SlickTextInputBridge {
     }
 
     private fun enqueue(game: SlickGame, request: SlickTextInputRequest) {
-        CoreUiEventQueue.requestPasswordDialog(
+        SessionEventQueue.requestPasswordDialog(
             object : PasswordHandler() {
                 override fun submitPassword(str: String?) {
                     game.submitTextInput(request.id,str.orEmpty())

@@ -17,7 +17,7 @@ import androidx.compose.ui.platform.testTag
 import com.corrodinggames.rts.gameFramework.file.FileHelper
 import io.github.rwx.LegacyAssetBridge
 import io.github.rwx.i18n.I18n
-import io.github.rwx.ui.theme.LocalColorScheme
+import io.github.rwx.ui.LocalColorScheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

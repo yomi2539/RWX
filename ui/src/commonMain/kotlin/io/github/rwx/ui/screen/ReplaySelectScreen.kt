@@ -26,10 +26,10 @@ import io.github.rwx.ui.model.ReplayBrowser
 import io.github.rwx.ui.model.ReplayEntry
 import io.github.rwx.ui.model.ReplaySelectAction
 import io.github.rwx.ui.model.ReplaySelectUiState
-import io.github.rwx.ui.theme.Corners
-import io.github.rwx.ui.theme.Layout
-import io.github.rwx.ui.theme.LocalColorScheme
-import io.github.rwx.ui.theme.Spacing
+import io.github.rwx.ui.Corners
+import io.github.rwx.ui.Layout
+import io.github.rwx.ui.LocalColorScheme
+import io.github.rwx.ui.Spacing
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalFoundationApi::class)

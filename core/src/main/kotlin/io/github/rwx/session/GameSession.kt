@@ -7,7 +7,6 @@ import com.corrodinggames.rts.gameFramework.*
 import com.corrodinggames.rts.gameFramework.graphics.GraphicsEngine
 import com.corrodinggames.rts.gameFramework.network.*
 import com.corrodinggames.rts.gameFramework.network.ChatMessage
-import io.github.rwx.app.launchOnIO
 import io.github.rwx.applyBattleRoomPlayerConfig
 import io.github.rwx.battleRoomPlayerDisplayName
 import io.github.rwx.battleRoomPlayerPingLabel
@@ -15,13 +14,13 @@ import io.github.rwx.geometry.Point
 import io.github.rwx.geometry.Viewport
 import io.github.rwx.logger
 import io.github.rwx.map.MapMetadata
-import io.github.rwx.net.CoreUiNetworkCallbacks
+import io.github.rwx.net.SessionNetworkCallbacks
 import io.github.rwx.platform.CoreGameView
 import io.github.rwx.render.RenderBackend
-import io.github.rwx.ui.BattleRoomUiBridge
-import io.github.rwx.ui.InGameMenuCallbacks
-import io.github.rwx.ui.InGameMenuController
-import io.github.rwx.ui.model.BattleRoomPlayer
+import io.github.rwx.session.BattleRoomRuntime
+import io.github.rwx.session.GameMenuCallbacks
+import io.github.rwx.session.GameMenuController
+import io.github.rwx.session.BattleRoomPlayerSnapshot
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
@@ -41,7 +40,7 @@ internal fun battleRoomPlayerTeams(): List<PlayerTeam> = PlayerTeam.getSortedTea
 abstract class GameSession {
     protected val gameLock = Any()
     private val engineStartLock = Any()
-    val inGameMenuController = InGameMenuController()
+    val inGameMenuController = GameMenuController()
 
     protected abstract val renderBackend: RenderBackend
     protected open val defaultPreloadViewport: Viewport = Viewport(1280, 720)
@@ -119,7 +118,7 @@ abstract class GameSession {
     // the app layer's 500ms network poll; while the engine is busy, readers get these instead of
     // parking on gameLock behind a multi-second load.
     private val publishedBattleRoom = AtomicReference<BattleRoomSnapshot?>(null)
-    private val publishedPlayerList = AtomicReference<List<BattleRoomPlayer>>(emptyList())
+    private val publishedPlayerList = AtomicReference<List<BattleRoomPlayerSnapshot>>(emptyList())
     private val publishedChatHistory = AtomicReference<List<MultiplayerChatSnapshot>>(emptyList())
 
     @Volatile
@@ -196,7 +195,7 @@ abstract class GameSession {
         }
     }
 
-    open fun setInGameMenuCallbacks(callbacks: InGameMenuCallbacks?) {
+    open fun setInGameMenuCallbacks(callbacks: GameMenuCallbacks?) {
         inGameMenuController.setCallbacks(callbacks)
     }
 
@@ -407,7 +406,7 @@ abstract class GameSession {
             // Keep the config around so a room rebuild can restore the rules,
             // but do NOT mark the level running: the level loads only at "Start game".
             updateLoadState { it.copy(activeRendererBattleRoomConfig = config) }
-            BattleRoomUiBridge.updateUI()
+            BattleRoomRuntime.refreshNetworkState()
             true
         }
 
@@ -484,7 +483,7 @@ abstract class GameSession {
                             networkEngine.disconnectNetworking("starting new")
                             networkEngine.a(socket)
                             networkEngine.p2pSession = p2pSession
-                            BattleRoomUiBridge.updateUI()
+                            BattleRoomRuntime.refreshNetworkState()
                         }.onFailure { error ->
                             socket.close()
                             latestBattleRoomJoinError =
@@ -607,7 +606,7 @@ abstract class GameSession {
                 settings.mapPath = if (isSavedGame) requestedMapPath else engine.currentMapFilename
                 networkEngine.a(settings)
             }
-            BattleRoomUiBridge.updateUI()
+            BattleRoomRuntime.refreshNetworkState()
             true
         }
     }
@@ -624,7 +623,7 @@ abstract class GameSession {
             repeat(addCount) {
                 networkEngine.addAIToGame()
             }
-            BattleRoomUiBridge.updateUI()
+            BattleRoomRuntime.refreshNetworkState()
             true
         }
     }
@@ -636,7 +635,7 @@ abstract class GameSession {
             if (!networkEngine.isServer) return@runBattleRoomCommand false
             if (PlayerTeam.TEAM_NEUTRAL == target) return@runBattleRoomCommand true
             PlayerTeam.setMaxTeamId(target, true)
-            BattleRoomUiBridge.updateUI()
+            BattleRoomRuntime.refreshNetworkState()
             true
         }
     }
@@ -649,7 +648,7 @@ abstract class GameSession {
             },
         ) { _, networkEngine ->
             networkEngine.applyBattleRoomTeamLayout(layout)
-            BattleRoomUiBridge.updateUI()
+            BattleRoomRuntime.refreshNetworkState()
             true
         }
 
@@ -663,7 +662,7 @@ abstract class GameSession {
             networkEngine.roomSettings = options
             val settings = networkEngine.getEditableRoomSettings() ?: options
             networkEngine.a(settings)
-            BattleRoomUiBridge.updateUI()
+            BattleRoomRuntime.refreshNetworkState()
             true
         }
 
@@ -709,7 +708,7 @@ abstract class GameSession {
                 return@editBattleRoom false
             }
             networkEngine.e(player)
-            BattleRoomUiBridge.updateUI()
+            BattleRoomRuntime.refreshNetworkState()
             true
         }
 
@@ -1086,7 +1085,7 @@ abstract class GameSession {
         }
     }
 
-    open fun multiplayerPlayerList(): List<BattleRoomPlayer> {
+    open fun multiplayerPlayerList(): List<BattleRoomPlayerSnapshot> {
         if (isEngineBusyForUiReads()) return publishedPlayerList.get()
         return synchronized(gameLock) {
             val engine = activeEngineLocked() ?: return@synchronized emptyList()
@@ -1350,8 +1349,8 @@ abstract class GameSession {
 
     private fun installCoreNetworkCallbacksIfMissing(engine: GameEngine) {
         val networkEngine = engine.networkEngine ?: return
-        if (networkEngine.callbacks !is CoreUiNetworkCallbacks) {
-            networkEngine.callbacks = CoreUiNetworkCallbacks()
+        if (networkEngine.callbacks !is SessionNetworkCallbacks) {
+            networkEngine.callbacks = SessionNetworkCallbacks()
         }
     }
 
@@ -1394,11 +1393,11 @@ abstract class GameSession {
             ?: teams.getOrNull(draftIndex)
     }
 
-    private fun PlayerTeam.toBattleRoomPlayer(isLocal: Boolean): BattleRoomPlayer {
+    private fun PlayerTeam.toBattleRoomPlayer(isLocal: Boolean): BattleRoomPlayerSnapshot {
         val isSpectator = isSpectatorTeamColor
         val isAi = isTeamSpectator || isTeamControlledByAI
         val teamIndex = teamColorId.takeIf { it >= 0 } ?: -1
-        return BattleRoomPlayer(
+        return BattleRoomPlayerSnapshot(
             id = teamId.toString(),
             name = battleRoomPlayerDisplayName(teamName, isAi, teamId),
             spawnLabel = if (isSpectator) "Spec" else (teamId + 1).toString(),
@@ -1586,7 +1585,7 @@ abstract class GameSession {
         }
 
         check(networkEngine.startBattleRoomGame()) { "Unable to start battle room game" }
-        BattleRoomUiBridge.setupGame()
+        BattleRoomRuntime.setupGame()
         val resolvedMapPath = activeRunningMapPath(engine) ?: config.room.mapPath
         updateLoadState {
             it.copy(

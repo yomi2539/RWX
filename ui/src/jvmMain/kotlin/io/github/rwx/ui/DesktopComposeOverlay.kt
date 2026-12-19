@@ -77,7 +77,7 @@ class DesktopComposeOverlay constructor(
                         )
                     )
                 },
-                onModWindowAction = { revision, action -> session?.dispatch(AppAction.ModWindow(revision, action)) },
+                onModWindowClose = { revision -> session?.dispatch(AppAction.ModWindow(revision)) },
                 onGameInput = { event -> session?.dispatch(AppAction.GameInput(event)) },
             )
         }

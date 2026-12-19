@@ -21,15 +21,17 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.rwx.i18n.I18n
+import io.github.rwx.ui.component.AssetIcon
 import io.github.rwx.ui.component.itemAppear
-import io.github.rwx.ui.component.Icon
-import io.github.rwx.ui.model.ModUiEntry
+import io.github.rwx.ui.generated.resources.Res
+import io.github.rwx.ui.generated.resources.apply
+import io.github.rwx.mod.ModCatalogEntry
 import io.github.rwx.ui.model.ModsAction
 import io.github.rwx.ui.model.ModsUiState
-import io.github.rwx.ui.theme.Corners
-import io.github.rwx.ui.theme.Layout
-import io.github.rwx.ui.theme.LocalColorScheme
-import io.github.rwx.ui.theme.Spacing
+import io.github.rwx.ui.Corners
+import io.github.rwx.ui.Layout
+import io.github.rwx.ui.LocalColorScheme
+import io.github.rwx.ui.Spacing
 import kotlinx.coroutines.launch
 
 @Composable
@@ -124,7 +126,7 @@ fun ModsScreen(
                 containerColor = palette.primaryContainer,
                 contentColor = palette.onPrimary,
             ) {
-                Icon(Icon.Apply, Layout.contentIconSize, palette.onPrimary)
+                AssetIcon(Res.drawable.apply, Layout.contentIconSize, palette.onPrimary)
             }
         }
     }
@@ -145,7 +147,7 @@ private fun EmptyLibraryMessage(text: String, tag: String) {
 @Composable
 private fun ModCard(
     index: Int,
-    mod: ModUiEntry,
+    mod: ModCatalogEntry,
     compact: Boolean,
     hasUniqueId: Boolean,
     revision: Long,

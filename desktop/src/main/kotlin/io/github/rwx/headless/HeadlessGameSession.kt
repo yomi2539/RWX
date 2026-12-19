@@ -19,9 +19,9 @@ import io.github.rwx.render.SkiaGraphicsEngine
 import io.github.rwx.session.BattleRoomLaunchConfig
 import io.github.rwx.session.GameSession
 import io.github.rwx.session.hasActiveStartedGameConnection
-import io.github.rwx.ui.BattleRoomUiBridge
-import io.github.rwx.ui.CoreUiEvent
-import io.github.rwx.ui.CoreUiEventQueue
+import io.github.rwx.session.BattleRoomRuntime
+import io.github.rwx.session.SessionEvent
+import io.github.rwx.session.SessionEventQueue
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.roundToInt
 
@@ -58,14 +58,14 @@ class HeadlessGameSession(
             if (!engine.hasLoadedLevel && engine.networkEngine.hasActiveStartedGameConnection()) {
                 check(adoptStartedGameFromEngine(resolved)) { "Unable to load the started network game" }
             }
-            CoreUiEventQueue.drain { event ->
+            SessionEventQueue.drain { event ->
                 when (event) {
-                    is CoreUiEvent.MessageDialogRequested -> logger.info { "${event.title}: ${event.message}" }
-                    is CoreUiEvent.PasswordDialogRequested -> {
+                    is SessionEvent.MessageDialogRequested -> logger.info { "${event.title}: ${event.message}" }
+                    is SessionEvent.PasswordDialogRequested -> {
                         event.handler.cancelPasswordEntry()
                         latestBattleRoomJoinError = "The server requires a password"
                     }
-                    is CoreUiEvent.BattleRoomClosed -> {
+                    is SessionEvent.BattleRoomClosed -> {
                         latestBattleRoomJoinError = listOfNotNull(event.reason, event.message)
                             .joinToString(": ").ifBlank { "Server closed the connection" }
                     }
@@ -127,7 +127,7 @@ class HeadlessGameSession(
         if (closed.get()) return@synchronized false
         val engine = gameEngine ?: return@synchronized false
         if (!engine.networkEngine.hasActiveStartedGameConnection()) return@synchronized false
-        if (!engine.hasLoadedLevel) BattleRoomUiBridge.setupGame()
+        if (!engine.hasLoadedLevel) BattleRoomRuntime.setupGame()
         if (!engine.hasLoadedLevel) return@synchronized false
         applyViewport(engine, viewport)
         updateLoadState { it.copy(runningMapPath = engine.currentMapPath, menuBackgroundActive = false) }

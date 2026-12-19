@@ -5,8 +5,8 @@ import com.corrodinggames.rts.gameFramework.mod.ModInfo
 import com.corrodinggames.rts.gameFramework.mod.ModManager
 import io.github.rwx.PlatformStorage
 import io.github.rwx.PreferenceStorage
-import io.github.rwx.mod.registry.UiRegistry
-import io.github.rwx.ui.model.ModEntry
+import io.github.rwx.mod.registry.ModFrontendBridge
+import io.github.rwx.mod.ModCatalogEntry
 import java.io.File
 import java.util.*
 
@@ -22,7 +22,7 @@ class ModRepository(
 
     fun hasEnabledMods(): Boolean = liveModManager()?.mods?.any { !it.disabled } == true
 
-    fun listMods(): List<ModEntry> {
+    fun listMods(): List<ModCatalogEntry> {
         val manager = liveModManager() ?: return emptyList()
         if (manager.mods.isEmpty()) {
             this.runCatching {
@@ -38,12 +38,12 @@ class ModRepository(
                 if (this is JvmModManifest)
                     this.description = modInfo.fullDescription
             }
-            ModEntry(
+            ModCatalogEntry(
                 manifest,
                 !modInfo.disabled,
                 modInfo.statusMessage(),
                 modInfo.path,
-                hasSettingsPanel = UiRegistry.hasSettingsPanel(manifest.id),
+                hasSettingsPanel = ModFrontendBridge.hasSettingsPanel(manifest.id),
             )
         }
         return legacyModEntries
@@ -54,18 +54,14 @@ class ModRepository(
         if (!source.exists()) {
             return ModImportResult(false, "Import failed: file does not exist")
         }
-        if (!source.isModSourceCandidate()) {
-            return ModImportResult(false, "Import failed: unsupported mod source")
+        if (!source.isModFileCandidate()) {
+            return ModImportResult(false, "Import failed: unsupported mod file")
         }
 
         val targetRoot = storage.unitsDir.file.also { it.mkdirs() }
         val target = uniqueDestination(targetRoot, source.name)
         return runCatching {
-            if (source.isDirectory) {
-                source.copyRecursively(target, overwrite = false)
-            } else {
-                source.copyTo(target, overwrite = false)
-            }
+            source.copyTo(target, overwrite = false)
             liveModManager()?.let { manager ->
                 manager.loadAllMods()
                 manager.loadModSelection()
@@ -136,16 +132,8 @@ class ModRepository(
         }
     }
 
-    private fun File.isModSourceCandidate(): Boolean {
-        if (isDirectory) return containsModInfo()
-        if (!isFile) return false
-        return extension.lowercase(Locale.ROOT) in SUPPORTED_MOD_FILE_EXTENSIONS
-    }
-
-    private fun File.containsModInfo(): Boolean =
-        walkTopDown()
-            .onEnter { dir -> toPath().relativize(dir.toPath()).nameCount <= MAX_MOD_INFO_DEPTH }
-            .any { file -> file.isFile && file.name.equals(MOD_INFO_FILE, ignoreCase = true) }
+    private fun File.isModFileCandidate(): Boolean =
+        isFile && extension.lowercase(Locale.ROOT) in SUPPORTED_MOD_FILE_EXTENSIONS
 
     private fun uniqueDestination(root: File, sourceName: String): File {
         val first = File(root, sourceName)
@@ -164,8 +152,6 @@ class ModRepository(
     }
 
     companion object {
-        private const val MOD_INFO_FILE = "mod-info.txt"
-        private const val MAX_MOD_INFO_DEPTH = 4
         private val SUPPORTED_MOD_FILE_EXTENSIONS = setOf("rwmod", "zip", "jar", "ini")
     }
 }

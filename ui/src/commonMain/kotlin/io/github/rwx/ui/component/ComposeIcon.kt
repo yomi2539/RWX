@@ -1,5 +1,6 @@
 package io.github.rwx.ui.component
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,38 +15,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import io.github.rwx.ui.Palette
 import io.github.rwx.ui.Scheme
-import io.github.rwx.ui.theme.Fonts
-import io.github.rwx.ui.theme.Layout
-import io.github.rwx.ui.theme.Spacing
-
-/**
- * Renders an icon with the given size and color tint.
- */
-@Composable
-fun Icon(
-    icon: Icon,
-    size: Dp,
-    tint: Color,
-    modifier: Modifier = Modifier,
-) {
-    AssetIcon(Icon.valueOf(icon.name), size, tint, modifier)
-}
+import io.github.rwx.ui.Fonts
+import io.github.rwx.ui.Layout
+import io.github.rwx.ui.LocalColorScheme
+import io.github.rwx.ui.Spacing
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 
 
 @Composable
 fun IconButton(
-    icon: Icon,
-    scheme: Scheme<Palette<Color>>,
-    size: Dp = Layout.iconButtonSize,
-    iconSize: Dp = Layout.iconButtonGlyphSize,
+    icon: DrawableResource,
+    scheme: Scheme,
+    size: Dp = 56.dp,
+    iconSize: Dp = 28.dp,
     onPressed: () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -65,7 +56,7 @@ fun IconButton(
             .clickable(role = Role.Button, onClick = onPressed),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, iconSize, iconColor)
+        AssetIcon(icon, iconSize, iconColor)
     }
 }
 
@@ -75,9 +66,9 @@ fun IconButton(
 @Composable
 fun TextIconButton(
     label: String,
-    icon: Icon,
+    icon: DrawableResource,
     width: Dp?,
-    scheme: Scheme<Palette<Color>>,
+    scheme: Scheme,
     emphasized: Boolean = false,
     fontSize: TextUnit = Fonts.bodySmall,
     height: Dp = Layout.menuButtonHeight,
@@ -113,10 +104,10 @@ fun TextIconButton(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                modifier = Modifier.size(Layout.textButtonIconSlotSize),
+                modifier = Modifier.size(32.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, Layout.textButtonGlyphSize, iconColor)
+                AssetIcon(icon, 24.dp, iconColor)
             }
             Text(
                 text = label,
@@ -129,4 +120,14 @@ fun TextIconButton(
             )
         }
     }
+}
+
+@Composable
+fun AssetIcon(icon: DrawableResource, size: Dp= Layout.contentIconSize, tint: Color= LocalColorScheme.current.palette.primary, modifier: Modifier = Modifier) {
+    Image(
+        painterResource(icon),
+        contentDescription = null,
+        colorFilter = ColorFilter.tint(tint),
+        modifier = modifier.size(size),
+    )
 }

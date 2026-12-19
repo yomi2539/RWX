@@ -18,6 +18,7 @@ version = property("version") as String
 allprojects {
     group = rootProject.group
     version = rootProject.version
+
 }
 
 val generateI18nSources = I18nGenerationSupport.register(rootProject)
@@ -32,7 +33,7 @@ dependencies {
     bundledMods(project(":builtin-mods:area-control"))
 }
 
-val stageBuiltinMods by tasks.registering(Copy::class) {
+val stageBuiltinMods = tasks.register<Copy>("stageBuiltinMods") {
     from(bundledMods)
     into(layout.projectDirectory.dir("assets/builtin_mods"))
 }

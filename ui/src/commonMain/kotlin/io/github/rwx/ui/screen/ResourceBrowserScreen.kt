@@ -1,6 +1,5 @@
 package io.github.rwx.ui.screen
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -22,13 +21,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.rwx.i18n.I18n
+import io.github.rwx.net.ResourceItem
+import io.github.rwx.net.ResourceType
 import io.github.rwx.ui.component.itemAppear
 import io.github.rwx.ui.component.withStableKeys
 import io.github.rwx.ui.model.*
-import io.github.rwx.ui.theme.Corners
-import io.github.rwx.ui.theme.Layout
-import io.github.rwx.ui.theme.LocalColorScheme
-import io.github.rwx.ui.theme.Spacing
+import io.github.rwx.ui.Corners
+import io.github.rwx.ui.Layout
+import io.github.rwx.ui.LocalColorScheme
+import io.github.rwx.ui.Spacing
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
@@ -112,7 +113,7 @@ fun ResourceBrowserScreen(
                 OutlinedButton(onClick = { onAction(ResourceBrowserAction.Back) }, modifier = Modifier.testTag("resource-back")) {
                     Text(I18n.common.back())
                 }
-                ResourceBrowserType.entries.forEach { type ->
+                ResourceType.entries.forEach { type ->
                     FilterChip(
                         selected = state.type == type,
                         onClick = { onAction(ResourceBrowserAction.SelectType(type)) },
@@ -217,7 +218,7 @@ private fun ResourceSourceMenu(provider: ResourceBrowserProvider, onSelect: (Res
 @Composable
 private fun ResourceCard(
     index: Int,
-    item: ResourceBrowserItem,
+    item: ResourceItem,
     revision: Long,
     previewLoader: ResourcePreviewLoader,
     onAction: (ResourceBrowserAction) -> Unit,

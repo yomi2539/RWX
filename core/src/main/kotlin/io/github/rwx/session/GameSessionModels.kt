@@ -2,7 +2,7 @@ package io.github.rwx.session
 
 import com.corrodinggames.rts.gameFramework.network.GameModeType
 import com.corrodinggames.rts.gameFramework.network.GameRoomSettings
-import io.github.rwx.ui.model.BattleRoomPlayer
+import io.github.rwx.session.BattleRoomPlayerSnapshot
 
 data class GameLoadingStatus(
     val text: String = "Loading...",
@@ -33,7 +33,7 @@ data class BattleRoomSnapshot(
     val room: BattleRoomCoreConfig,
     val mapDisplayName: String,
     val mapTypeLabel: String,
-    val players: List<BattleRoomPlayer>,
+    val players: List<BattleRoomPlayerSnapshot>,
     val isHost: Boolean,
     val isNetworkMultiplayer: Boolean = false,
 

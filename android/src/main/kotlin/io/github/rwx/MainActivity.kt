@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.lifecycleScope
 import io.github.rwx.app.*
+import io.github.rwx.session.launchOnIO
 import io.github.rwx.di.selectedAndroidRenderBackend
 import io.github.rwx.p2p.P2PLobbyService
 import io.github.rwx.session.GameSession
@@ -179,7 +180,6 @@ class MainActivity : ComponentActivity(), PlatformFilePickerHost, KoinComponent 
     override fun openFilePicker(
         title: String,
         allowedExtensions: Set<String>,
-        allowDirectories: Boolean,
         onResult: (PlatformFileSelection?) -> Unit,
     ) {
         runOnUiThread {

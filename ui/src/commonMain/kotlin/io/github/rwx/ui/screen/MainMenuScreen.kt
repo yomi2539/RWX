@@ -22,30 +22,27 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.rwx.ui.ColorSchemeId
-import io.github.rwx.ui.ColorSchemeRegistry
-import io.github.rwx.ui.Palette
-import io.github.rwx.ui.Scheme
+import io.github.rwx.AppMetadata
+import io.github.rwx.ui.*
+import io.github.rwx.ui.component.AssetIcon
 import io.github.rwx.ui.component.GradientText
-import io.github.rwx.ui.component.Icon
 import io.github.rwx.ui.component.TextIconButton
 import io.github.rwx.ui.component.pressScale
+import io.github.rwx.ui.generated.resources.*
 import io.github.rwx.ui.model.MainMenuAction
-import io.github.rwx.ui.model.MainMenuConditions
 import io.github.rwx.ui.model.MainMenuItem
-import io.github.rwx.ui.theme.*
+import org.jetbrains.compose.resources.DrawableResource
 
 /** Compose rendering of the shared launcher model, using the actual host constraints. */
 @Composable
 fun MainMenuScreen(
-    conditions: MainMenuConditions,
-    items: List<MainMenuItem> = io.github.rwx.ui.model.MainMenuViewModel.items(conditions),
+    items: List<MainMenuItem>,
     colorSchemeId: ColorSchemeId = ColorSchemeRegistry.defaultSchemeId,
     menuBackgroundVisible: Boolean = false,
     enableAnimations: Boolean = true,
     onMenuAction: (MainMenuAction) -> Unit = {},
 ) {
-    val scheme = ColorSchemeRegistry.schemeForCompose(colorSchemeId, LocalOverlayOpacity.current)
+    val scheme = ColorSchemeRegistry.schemeFor(colorSchemeId).withOverlayOpacity(LocalOverlayOpacity.current)
 
     CompositionLocalProvider(LocalColorScheme provides scheme) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -81,7 +78,7 @@ internal data class MainMenuLayoutMetrics(
 @Composable
 private fun MainMenuLauncher(
     items: List<MainMenuItem>,
-    scheme: Scheme<Palette<Color>>,
+    scheme: Scheme,
     metrics: MainMenuLayoutMetrics,
     menuBackgroundVisible: Boolean,
     enableAnimations: Boolean,
@@ -142,7 +139,7 @@ private fun MainMenuLauncher(
                 containerColor = scheme.palette.primaryContainer,
                 contentColor = scheme.palette.onPrimary,
             ) {
-                Icon(Icon.Continue, Layout.contentIconSize, scheme.palette.onPrimary)
+                AssetIcon(Res.drawable.`continue`, Layout.contentIconSize, scheme.palette.onPrimary)
             }
         }
     }
@@ -151,14 +148,14 @@ private fun MainMenuLauncher(
 @Composable
 internal fun MainMenuHeader(
     contentWidth: Dp,
-    scheme: Scheme<Palette<Color>>,
+    scheme: Scheme,
     isShortLandscape: Boolean,
 ) {
     // Title with gradient
     Box(
         modifier = Modifier
             .width(contentWidth)
-            .height(if (isShortLandscape) 88.dp else Layout.mainMenuTitleHeight)
+            .height(if (isShortLandscape) 88.dp else 128.dp)
             .padding(bottom = Spacing.xs)
     ) {
         GradientText(
@@ -172,7 +169,7 @@ internal fun MainMenuHeader(
 
     // Subtitle
     Text(
-        text = "Rusted Warfare Extension",
+        text = AppMetadata.APP_NAME,
         modifier = Modifier
             .width(contentWidth)
             .padding(bottom = if (isShortLandscape) Spacing.sm else Spacing.xl),
@@ -185,7 +182,7 @@ internal fun MainMenuHeader(
 @Composable
 private fun MainMenuFooter(
     items: List<MainMenuItem>,
-    scheme: Scheme<Palette<Color>>,
+    scheme: Scheme,
     width: Dp,
     onAction: (MainMenuAction) -> Unit,
 ) {
@@ -216,7 +213,7 @@ private fun MainMenuFooter(
 @Composable
 private fun MainMenuHorizontal(
     items: List<MainMenuItem>,
-    scheme: Scheme<Palette<Color>>,
+    scheme: Scheme,
     width: Dp,
     height: Dp,
     enableAnimations: Boolean,
@@ -260,7 +257,7 @@ private fun MainMenuHorizontal(
 @Composable
 private fun MainMenuColumns(
     items: List<MainMenuItem>,
-    scheme: Scheme<Palette<Color>>,
+    scheme: Scheme,
     width: Dp,
     height: Dp,
     enableAnimations: Boolean,
@@ -310,7 +307,7 @@ private fun MainMenuColumns(
                 MainMenuColumn(
                     items = rightItems,
                     width = columnWidth,
-                    topOffset = Layout.mainMenuColumnStagger,
+                    topOffset = 36.dp,
                     scheme = scheme,
                     enableAnimations = enableAnimations,
                     onAction = onAction
@@ -325,7 +322,7 @@ private fun MainMenuColumn(
     items: List<MainMenuItem>,
     width: Dp,
     topOffset: Dp,
-    scheme: Scheme<Palette<Color>>,
+    scheme: Scheme,
     enableAnimations: Boolean,
     onAction: (MainMenuAction) -> Unit,
 ) {
@@ -345,7 +342,7 @@ private fun MainMenuColumn(
 @Composable
 private fun MainMenuTileCard(
     item: MainMenuItem,
-    scheme: Scheme<Palette<Color>>,
+    scheme: Scheme,
     enableAnimations: Boolean,
     onPressed: () -> Unit,
 ) {
@@ -381,7 +378,7 @@ private fun MainMenuTileCard(
                     .height(62.dp),
                 contentAlignment = Alignment.BottomCenter
             ) {
-                Icon(item.action.menuIcon, Layout.mainMenuTileIconSize, iconColor)
+                AssetIcon(item.action.menuIcon, 44.dp, iconColor)
             }
             Text(
                 text = item.label,
@@ -405,7 +402,7 @@ internal fun mainMenuLayoutMetrics(viewportWidth: Dp, viewportHeight: Dp): MainM
     val menuHeight = if (isShortLandscape) {
         Layout.mainMenuTileHeight.value + MAIN_MENU_HORIZONTAL_SCROLLBAR_CHROME_DP
     } else {
-        (height - MAIN_MENU_VERTICAL_CHROME_DP).coerceIn(1f, Layout.mainMenuMaxViewportHeight.value)
+        (height - MAIN_MENU_VERTICAL_CHROME_DP).coerceIn(1f, 460.dp.value)
     }
     return MainMenuLayoutMetrics(contentWidth, menuHeight.dp, isShortLandscape)
 }
@@ -419,7 +416,7 @@ private fun mainMenuColumnWidth(contentWidth: Dp): Dp {
     return contentWidth.splitEvenly(
         count = MAIN_MENU_COLUMN_COUNT,
         totalGap = Layout.mainMenuColumnGap,
-        maxWidth = Layout.mainMenuTileMaxWidth
+        maxWidth = 176.dp
     )
 }
 
@@ -437,17 +434,17 @@ private fun Dp.splitEvenly(count: Int, totalGap: Dp, maxWidth: Dp): Dp {
 /**
  * Maps MainMenuAction to its corresponding icon.
  */
-private val MainMenuAction.menuIcon: Icon
+private val MainMenuAction.menuIcon: DrawableResource
     get() = when (this) {
-        MainMenuAction.Continue -> Icon.Continue
-        MainMenuAction.SinglePlayer -> Icon.Map
-        MainMenuAction.WatchReplay -> Icon.Replay
-        MainMenuAction.Sandbox -> Icon.Sandbox
+        MainMenuAction.Continue -> Res.drawable.`continue`
+        MainMenuAction.SinglePlayer -> Res.drawable.map
+        MainMenuAction.WatchReplay -> Res.drawable.replay
+        MainMenuAction.Sandbox -> Res.drawable.sandbox
         MainMenuAction.Multiplayer,
-        MainMenuAction.P2PMultiplayer -> Icon.Multiplayer
-        MainMenuAction.Settings -> Icon.Settings
-        MainMenuAction.Mods -> Icon.Mods
-        MainMenuAction.ResourceBrowser -> Icon.Search
-        MainMenuAction.About -> Icon.Help
-        MainMenuAction.Exit -> Icon.Exit
+        MainMenuAction.P2PMultiplayer -> Res.drawable.multiplayer
+        MainMenuAction.Settings -> Res.drawable.settings
+        MainMenuAction.Mods -> Res.drawable.mods
+        MainMenuAction.ResourceBrowser -> Res.drawable.search
+        MainMenuAction.About -> Res.drawable.help
+        MainMenuAction.Exit -> Res.drawable.exit
     }

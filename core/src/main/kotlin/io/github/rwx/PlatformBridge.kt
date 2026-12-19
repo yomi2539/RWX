@@ -64,6 +64,7 @@ data class AppMetadata(
     val signature: String? = null,
 ) {
     companion object {
+        const val APP_NAME = "Rusted Warfare Extension"
         const val VERSION_NAME = AppVersion.NAME
         const val COMPATIBLE_CORE_VERSION_CODE = 176
     }

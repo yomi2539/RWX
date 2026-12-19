@@ -34,7 +34,7 @@ import io.github.rwx.geometry.RectF;
 import io.github.rwx.map.MapMetadata;
 import io.github.rwx.platform.CoreGameView;
 import io.github.rwx.render.canvas.Paint;
-import io.github.rwx.ui.CoreUiEventQueue;
+import io.github.rwx.session.SessionEventQueue;
 
 import java.io.*;
 import java.text.SimpleDateFormat;
@@ -1318,7 +1318,7 @@ public abstract class GameEngine {
 
     /* JADX INFO: renamed from: c */
     public void showMessageBox(String str, String str2) {
-        CoreUiEventQueue.requestMessageDialog(str, str2);
+        SessionEventQueue.requestMessageDialog(str, str2);
         if (this.platformCallbacks != null) {
             this.platformCallbacks.a(str, str2);
         }

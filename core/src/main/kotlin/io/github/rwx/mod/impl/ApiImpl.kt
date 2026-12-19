@@ -1,6 +1,5 @@
 package io.github.rwx.mod.impl
 
-import androidx.compose.runtime.Composable
 import com.corrodinggames.rts.game.PlayerTeam
 import com.corrodinggames.rts.game.units.UnitTypeEnum
 import com.corrodinggames.rts.game.units.custom.AnimationTag
@@ -39,6 +38,17 @@ class ApiImpl private constructor(
         callbackEpoch.incrementAndGet()
         CommandQueue.cancel(this)
     }
+
+    /** Captures the current mod generation and submits work only while it is still loaded. */
+    fun <T> commandHandler(callback: (T) -> Unit): (T) -> Unit {
+        val generation = callbackGeneration
+        return { value ->
+            if (generation == callbackGeneration) CommandQueue.enqueue(this) {
+                if (generation == callbackGeneration) callback(value)
+            }
+        }
+    }
+
     private val unitApi = UnitApiImpl()
     private val unitWorldApi = UnitWorldImpl()
     private val commandApi = UnitCommandsImpl(this)
@@ -58,7 +68,7 @@ class ApiImpl private constructor(
     override val localization: Localization = LocalizationImpl()
     override val audio: Audio = AudioImpl(this)
     override val graphics: Graphics = GraphicsImpl(this)
-    override val ui: Ui = UiImpl(this)
+    override val ui: Ui by lazy { ModFrontendBridge.createUi(this) }
     override val preferences: ModPreferences = ModPreferencesImpl(platformBridge?.preferenceStorage, manifest.id)
     override val ai: AiBehavior = AiBehaviorImpl(commandApi, unitWorldApi)
     override val network: Network = NetworkImpl(this)
@@ -349,7 +359,7 @@ class ApiImpl private constructor(
         engineModInfo?.addWarning(message)
     }
 
-    internal fun selectedUnits(): List<UnitRuntimeState> = unitWorldApi.selectedUnits()
+    fun selectedUnits(): List<UnitRuntimeState> = unitWorldApi.selectedUnits()
 
     private fun applyUnitShaderBindings(nativeUnits: Map<String, CustomUnitConfig>): Int {
         val requestedBindings = linkedMapOf<String, String?>()
@@ -1106,92 +1116,6 @@ private class AiBehaviorImpl(
 
     private fun UnitCommandRequest.rejected(message: String): UnitCommandResult =
         UnitCommandResult(id, false, message)
-}
-
-private class UiImpl(private val api: ApiImpl) : Ui {
-    override fun addInGameMenuItem(menuId: Int?, text: LocalizedText, onClick: (Int) -> Unit): Int =
-        UiRegistry.addInGameMenuItem(api, menuId, text, onClick)
-
-    override fun removeInGameMenuItem(menuId: Int) {
-        UiRegistry.removeInGameMenuItem(menuId)
-    }
-
-    override fun selectedUnits(): List<UnitRuntimeState> = api.selectedUnits()
-
-    override fun registerHud(id: String, order: Int, content: @Composable () -> Unit) {
-        UiRegistry.registerHud(api, id, order, content)
-    }
-
-    override fun unregisterHud(id: String) {
-        UiRegistry.unregisterHud(api, id)
-    }
-
-    override fun setNativeHudVisible(visible: Boolean) {
-        UiRegistry.setNativeHudVisible(api, visible)
-    }
-
-    override fun registerWindow(
-        id: String,
-        title: LocalizedText,
-        content: @Composable (ModWindowContext) -> Unit,
-    ) {
-        UiRegistry.registerWindow(api, id, title, content)
-    }
-
-    override fun openWindow(id: String) {
-        UiRegistry.openWindow(id)
-    }
-
-    override fun closeWindow() {
-        UiRegistry.closeWindow()
-    }
-
-    override fun refreshWindow() {
-        UiRegistry.refreshWindow()
-    }
-
-    override fun registerSettingsPanel(
-        title: LocalizedText,
-        content: @Composable (context: ModSettingsContext) -> Unit
-    ) {
-        UiRegistry.registerSettingsPanel(api, title, content)
-    }
-
-    override fun unregisterSettingsPanel() {
-        UiRegistry.unregisterSettingsPanel(api)
-    }
-
-    override fun showMessage(message: LocalizedText, durationTicks: Int) {
-        GameEngine.getInstance().alert(message.literal ?: message.key ?: VariableScope.nullOrMissingString)
-    }
-
-    override fun showGameMessage(message: LocalizedText, priority: Boolean, durationTicks: Int) {
-        val ui = GameEngine.getInstance()?.gameUI ?: return
-        val text = message.resolve()
-        if (priority) ui.showMediumPriorityMessage(text)
-        ui.warLogDisplay?.logMessage(text, durationTicks * 1000 / 60)
-    }
-
-    override fun showForm(definition: FormDefinition, onSubmit: (Map<String, String>) -> Unit) {
-        require(definition.fields.map { it.id }
-            .distinct().size == definition.fields.size) { "Form field ids must be unique" }
-        val generation = api.callbackGeneration
-        io.github.rwx.ui.CoreUiEventQueue.requestFormDialog(
-            definition.title.resolve(), definition.message.resolve(),
-            definition.fields.map { it.id }.toTypedArray(), definition.fields.map { it.label.resolve() }.toTypedArray(),
-            definition.fields.map { it.value }.toTypedArray(), definition.fields.map { it.hint }.toTypedArray(),
-            definition.confirmText.resolve(), definition.cancelText.resolve(),
-        ) { values ->
-            if (generation == api.callbackGeneration) CommandQueue.enqueue(api) {
-                if (generation == api.callbackGeneration) onSubmit(values)
-            }
-        }
-    }
-
-    override fun requestWorldPosition(
-        onSelected: (WorldPosition) -> Unit,
-        onCancelled: () -> Unit,
-    ): WorldPositionSelection = UiRegistry.requestWorldPosition(api, onSelected, onCancelled)
 }
 
 private fun Any?.toIniValue(): String = when (this) {

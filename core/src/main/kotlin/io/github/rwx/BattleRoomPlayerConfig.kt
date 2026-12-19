@@ -2,7 +2,7 @@ package io.github.rwx
 
 import com.corrodinggames.rts.game.PlayerTeam
 import com.corrodinggames.rts.gameFramework.network.NetworkEngine
-import io.github.rwx.ui.BattleRoomUiBridge
+import io.github.rwx.session.BattleRoomRuntime
 
 fun applyBattleRoomPlayerConfig(
     networkEngine: NetworkEngine,
@@ -40,7 +40,7 @@ fun applyBattleRoomPlayerConfig(
         networkEngine.refreshAIDifficultyForTeams()
         networkEngine.refreshTeamSortAndAiGroups()
         runCatching { networkEngine.broadcastServerInfoToLargePacketConnections() }
-        BattleRoomUiBridge.updateUI()
+        BattleRoomRuntime.refreshNetworkState()
         return true
     }
 
@@ -62,7 +62,7 @@ fun applyBattleRoomPlayerConfig(
             }
             networkEngine.b(player, commandTeam)
         }
-        BattleRoomUiBridge.updateUI()
+        BattleRoomRuntime.refreshNetworkState()
         return true
     }
 

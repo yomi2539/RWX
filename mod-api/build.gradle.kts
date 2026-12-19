@@ -13,7 +13,7 @@ val iniSpecSources = fileTree("src/main/kotlin/io/github/rwx/mod/api/specs") {
     include("*Spec.kt")
 }
 val generatedIniSpecDir = layout.buildDirectory.dir("generated/sources/iniSpecMetadata/main/kotlin")
-val generateIniSpecMetadata by tasks.registering {
+val generateIniSpecMetadata = tasks.register("generateIniSpecMetadata") {
     inputs.files(iniSpecSources)
     outputs.dir(generatedIniSpecDir)
 
