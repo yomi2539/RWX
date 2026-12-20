@@ -1,1 +1,25 @@
 CLASS com/corrodinggames/rts/gameFramework/utility/a/b com/corrodinggames/rts/gameFramework/utility/saf/SafFileSystem
+	FIELD a treeUri Landroid/net/Uri;
+	FIELD b rootDocumentUri Landroid/net/Uri;
+	FIELD c readablePath Ljava/lang/String;
+	FIELD d writable Z
+	FIELD e root Lcom/corrodinggames/rts/gameFramework/utility/a/c;
+	FIELD f closed Z
+	FIELD g generation I
+	METHOD a close ()V
+	METHOD b testRoot ()V
+	METHOD c getContext ()Landroid/content/Context;
+	METHOD a exists (Ljava/lang/String;)Z
+	METHOD b openAssetInputStream (Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/utility/j;
+	METHOD c getLastModified (Ljava/lang/String;)J
+	METHOD d getSize (Ljava/lang/String;)J
+	METHOD a openOutputStream (Ljava/lang/String;Z)Ljava/io/OutputStream;
+	METHOD e delete (Ljava/lang/String;)Z
+	METHOD a rename (Ljava/lang/String;Ljava/lang/String;)Z
+	METHOD f getUri (Ljava/lang/String;)Landroid/net/Uri;
+	METHOD g listDir (Ljava/lang/String;)[Ljava/lang/String;
+	METHOD h isDirectory (Ljava/lang/String;)Z
+	METHOD i getParentUri (Ljava/lang/String;)Landroid/net/Uri;
+	METHOD j createDirectory (Ljava/lang/String;)Z
+	METHOD k findFile (Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/utility/a/c;
+	METHOD l resolveFile (Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/utility/a/c;

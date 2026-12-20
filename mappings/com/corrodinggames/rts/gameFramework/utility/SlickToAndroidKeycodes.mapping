@@ -14,3 +14,4 @@ CLASS com/corrodinggames/rts/gameFramework/utility/SlickToAndroidKeycodes
 	METHOD b initializeGdxToAndroidMap ()V
 	METHOD c convertSlickToGdxKeyCode (I)Ljava/lang/Integer;
 	METHOD c initializeGdxToSlickMap ()V
+	METHOD a getKeyName (I)Ljava/lang/String;

@@ -1,1 +1,4 @@
 CLASS com/corrodinggames/rts/gameFramework/n/a/a com/corrodinggames/rts/gameFramework/mission/conditions/TriggerCondition
+	METHOD a isEnabled (Lcom/corrodinggames/rts/gameFramework/n/a;)Z
+	METHOD b isMet (Lcom/corrodinggames/rts/gameFramework/n/a;)Z
+	METHOD c onActivate (Lcom/corrodinggames/rts/gameFramework/n/a;)Z

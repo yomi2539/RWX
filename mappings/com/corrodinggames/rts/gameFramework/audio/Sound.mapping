@@ -1,3 +1,5 @@
 CLASS com/corrodinggames/rts/gameFramework/a/i com/corrodinggames/rts/gameFramework/audio/Sound
 	FIELD d volume F
+	FIELD e name Ljava/lang/String;
 	FIELD f isLooping Z
+	METHOD a play (FFIIF)V

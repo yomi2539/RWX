@@ -1,1 +1,10 @@
 CLASS com/corrodinggames/rts/gameFramework/utility/u com/corrodinggames/rts/gameFramework/utility/UnitList
+	FIELD a EMPTY_BASE_UNITS [Lcom/corrodinggames/rts/game/units/am;
+	FIELD b size I
+	FIELD c elements [Lcom/corrodinggames/rts/game/units/am;
+	METHOD e getModCount (Lcom/corrodinggames/rts/gameFramework/utility/u;)I
+	METHOD d incrementModCount (Lcom/corrodinggames/rts/gameFramework/utility/u;)I
+	METHOD a getElements ()[Lcom/corrodinggames/rts/game/units/am;
+	METHOD b addFast (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD c newCapacity (I)I
+	METHOD a indexOutOfBounds (II)Ljava/lang/IndexOutOfBoundsException;

@@ -1,3 +1,5 @@
 CLASS com/corrodinggames/rts/gameFramework/f/w com/corrodinggames/rts/gameFramework/statistics/AndroidMenuItem
 	FIELD a title Ljava/lang/CharSequence;
+	FIELD b icon Landroid/graphics/drawable/Drawable;
 	FIELD c id I
+	METHOD a setItemId (I)Landroid/view/MenuItem;

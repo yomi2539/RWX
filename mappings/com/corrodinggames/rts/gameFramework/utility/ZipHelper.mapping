@@ -1,4 +1,19 @@
 CLASS com/corrodinggames/rts/gameFramework/utility/ah com/corrodinggames/rts/gameFramework/utility/ZipHelper
+	FIELD a entryPrefix Ljava/lang/String;
 	FIELD b zipPath Ljava/lang/String;
 	FIELD c zipFile Ljava/util/zip/ZipFile;
 	FIELD d entries [Ljava/lang/String;
+	FIELD e closed Z
+	METHOD a close ()V
+	METHOD a openZipFromStream (Ljava/io/InputStream;Ljava/nio/charset/Charset;)Ljava/util/zip/ZipFile;
+	METHOD a openZipWithCharset (Ljava/lang/String;Ljava/nio/charset/Charset;)Ljava/util/zip/ZipFile;
+	METHOD b buildEntryCache ()V
+	METHOD a log (Ljava/lang/String;)V
+	METHOD b containsEntry (Ljava/lang/String;)Z
+	METHOD c containsEntryIgnoreCase (Ljava/lang/String;)Z
+	METHOD d isDirectory (Ljava/lang/String;)Z
+	METHOD e listDir (Ljava/lang/String;)[Ljava/lang/String;
+	METHOD f getEntry (Ljava/lang/String;)Ljava/util/zip/ZipEntry;
+	METHOD g resolveEntryName (Ljava/lang/String;)Ljava/lang/String;
+	METHOD h getEntrySize (Ljava/lang/String;)J
+	METHOD i openAssetInputStream (Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/utility/j;

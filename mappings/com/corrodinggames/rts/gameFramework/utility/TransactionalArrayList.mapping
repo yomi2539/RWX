@@ -3,3 +3,11 @@ CLASS com/corrodinggames/rts/gameFramework/utility/o com/corrodinggames/rts/game
 	FIELD b completedOperations Lcom/corrodinggames/rts/gameFramework/utility/m;
 	FIELD c size I
 	FIELD d elements [Ljava/lang/Object;
+	METHOD e getModCount (Lcom/corrodinggames/rts/gameFramework/utility/o;)I
+	METHOD d incrementModCount (Lcom/corrodinggames/rts/gameFramework/utility/o;)I
+	METHOD a queueAdd (Ljava/lang/Object;)V
+	METHOD b queueRemove (Ljava/lang/Object;)V
+	METHOD a commit ()V
+	METHOD b getElements ()[Ljava/lang/Object;
+	METHOD a newCapacity (I)I
+	METHOD a indexOutOfBounds (II)Ljava/lang/IndexOutOfBoundsException;

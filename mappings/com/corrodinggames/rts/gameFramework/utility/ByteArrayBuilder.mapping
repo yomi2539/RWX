@@ -1,3 +1,7 @@
 CLASS com/corrodinggames/rts/gameFramework/utility/w com/corrodinggames/rts/gameFramework/utility/ByteArrayBuilder
 	FIELD a buffer [B
 	FIELD b size I
+	METHOD a ensureCapacity (I)V
+	METHOD a reset ()V
+	METHOD b size ()I
+	METHOD a checkBounds (III)V

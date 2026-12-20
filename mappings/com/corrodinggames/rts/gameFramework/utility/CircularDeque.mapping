@@ -1,4 +1,12 @@
 CLASS com/corrodinggames/rts/gameFramework/utility/g com/corrodinggames/rts/gameFramework/utility/CircularDeque
+	FIELD a assertionsDisabled Z
 	FIELD b elements [Ljava/lang/Object;
 	FIELD c head I
 	FIELD d tail I
+	METHOD c doubleCapacity ()V
+	METHOD a copyElementsTo ([Ljava/lang/Object;)[Ljava/lang/Object;
+	METHOD a addLast (Ljava/lang/Object;)V
+	METHOD a pollFirst ()Ljava/lang/Object;
+	METHOD b removeElement (Ljava/lang/Object;)Z
+	METHOD d checkInvariants ()V
+	METHOD a removeAt (I)Z

@@ -1,1 +1,7 @@
 CLASS com/corrodinggames/rts/game/units/a/h com/corrodinggames/rts/game/units/actions/FilteredUnitAction
+	FIELD a wrappedAction Lcom/corrodinggames/rts/game/units/a/s;
+	FIELD b actionFilter Lcom/corrodinggames/rts/game/units/a/b;
+	FIELD c useWrappedChecks Z
+	FIELD d cachedSelectionCounter I
+	FIELD e cachedIsAvailable Z
+	FIELD f modHighlightColor I

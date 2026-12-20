@@ -1,2 +1,3 @@
 CLASS com/corrodinggames/rts/gameFramework/utility/b com/corrodinggames/rts/gameFramework/utility/CachedStackTrace
 	FIELD a stackTrace Ljava/lang/String;
+	FIELD b stackTraceElements [Ljava/lang/StackTraceElement;

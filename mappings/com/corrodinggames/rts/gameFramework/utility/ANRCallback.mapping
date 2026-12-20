@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/gameFramework/utility/e com/corrodinggames/rts/gameFramework/utility/ANRCallback
+	METHOD a onANR (Lcom/corrodinggames/rts/gameFramework/utility/a;)V

@@ -1,3 +1,11 @@
 CLASS com/corrodinggames/rts/gameFramework/utility/m com/corrodinggames/rts/gameFramework/utility/FastArrayList
 	FIELD a size I
 	FIELD b elements [Ljava/lang/Object;
+	METHOD e getModCount (Lcom/corrodinggames/rts/gameFramework/utility/m;)I
+	METHOD d incrementModCount (Lcom/corrodinggames/rts/gameFramework/utility/m;)I
+	METHOD a getElements ()[Ljava/lang/Object;
+	METHOD b newCapacity (I)I
+	METHOD a indexOutOfBounds (II)Ljava/lang/IndexOutOfBoundsException;
+	METHOD a getUnchecked (I)Ljava/lang/Object;
+	METHOD b removeLastElement ()Ljava/lang/Object;
+	METHOD c popLast ()Ljava/lang/Object;

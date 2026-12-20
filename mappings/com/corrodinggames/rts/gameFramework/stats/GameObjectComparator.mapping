@@ -2,3 +2,8 @@ CLASS com/corrodinggames/rts/gameFramework/g/d com/corrodinggames/rts/gameFramew
 	FIELD a cachedStat I
 	METHOD b compareTo (Lcom/corrodinggames/rts/gameFramework/g/d;)I
 	METHOD b updateCachedStat (Lcom/corrodinggames/rts/gameFramework/g/f;)V
+	METHOD b getName ()Ljava/lang/String;
+	METHOD a isGroupHeader ()Z
+	METHOD c getColor ()I
+	METHOD d getLabelColor ()I
+	METHOD a getStatValue (Lcom/corrodinggames/rts/gameFramework/g/f;)I

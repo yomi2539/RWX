@@ -1,1 +1,11 @@
 CLASS com/corrodinggames/rts/gameFramework/utility/a/c com/corrodinggames/rts/gameFramework/utility/saf/SafFile
+	FIELD a path Ljava/lang/String;
+	FIELD b uri Landroid/net/Uri;
+	FIELD c isDirectory Z
+	FIELD d children Ljava/util/HashMap;
+	FIELD e childrenLowerCase Ljava/util/HashMap;
+	FIELD f stale Z
+	FIELD g generation I
+	FIELD h fileSystem Lcom/corrodinggames/rts/gameFramework/utility/a/b;
+	METHOD a getChildrenMap ()Ljava/util/HashMap;
+	METHOD a loadChildren (Landroid/content/Context;)V

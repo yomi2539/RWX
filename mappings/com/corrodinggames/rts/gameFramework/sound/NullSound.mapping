@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/gameFramework/a/g com/corrodinggames/rts/gameFramework/sound/NullSound
+	METHOD a play (FFIIF)V

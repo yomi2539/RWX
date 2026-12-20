@@ -1,1 +1,7 @@
 CLASS com/corrodinggames/rts/gameFramework/l/a com/corrodinggames/rts/gameFramework/platform/PlatformExtension
+	FIELD a backend Lcom/corrodinggames/rts/gameFramework/l/c;
+	METHOD a getOsVersion ()Ljava/lang/String;
+	METHOD b isShareSupported ()Z
+	METHOD a shareFile (Ljava/io/File;)V
+	METHOD a pickFile (Lcom/corrodinggames/rts/gameFramework/l/b;)V
+	METHOD c getTopInset ()F

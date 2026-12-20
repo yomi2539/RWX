@@ -1,3 +1,6 @@
 CLASS com/corrodinggames/rts/gameFramework/n/b com/corrodinggames/rts/gameFramework/mission/TriggerGroup
 	FIELD a triggers Lcom/corrodinggames/rts/gameFramework/utility/m;
 	FIELD b requireAll Z
+	METHOD a hasTriggers ()Z
+	METHOD a addTrigger (Lcom/corrodinggames/rts/gameFramework/n/a;)V
+	METHOD b isSatisfied ()Z

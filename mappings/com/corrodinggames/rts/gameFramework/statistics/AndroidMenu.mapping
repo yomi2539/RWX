@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/gameFramework/f/v com/corrodinggames/rts/gameFramework/statistics/AndroidMenu
+	FIELD a menuItems Ljava/util/ArrayList;

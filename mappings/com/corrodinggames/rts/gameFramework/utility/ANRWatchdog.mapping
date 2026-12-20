@@ -1,5 +1,13 @@
 CLASS com/corrodinggames/rts/gameFramework/utility/d com/corrodinggames/rts/gameFramework/utility/ANRWatchdog
+	FIELD a defaultAnrCallback Lcom/corrodinggames/rts/gameFramework/utility/e;
+	FIELD b defaultInterruptCallback Lcom/corrodinggames/rts/gameFramework/utility/f;
 	FIELD c anrCallback Lcom/corrodinggames/rts/gameFramework/utility/e;
 	FIELD d interruptCallback Lcom/corrodinggames/rts/gameFramework/utility/f;
+	FIELD e handler Landroid/os/Handler;
 	FIELD f intervalMs I
+	FIELD g threadNamePrefix Ljava/lang/String;
+	FIELD h includeEmptyStacks Z
+	FIELD i reportWhenDebuggerConnected Z
 	FIELD j tickCount I
+	FIELD k tickRunnable Ljava/lang/Runnable;
+	METHOD a setAnrCallback (Lcom/corrodinggames/rts/gameFramework/utility/e;)Lcom/corrodinggames/rts/gameFramework/utility/d;

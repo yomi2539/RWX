@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/gameFramework/utility/c com/corrodinggames/rts/gameFramework/utility/CachedThrowable
+	FIELD a cachedStackTrace Lcom/corrodinggames/rts/gameFramework/utility/b;

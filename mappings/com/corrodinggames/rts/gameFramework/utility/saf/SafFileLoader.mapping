@@ -1,1 +1,14 @@
 CLASS com/corrodinggames/rts/gameFramework/utility/a/a com/corrodinggames/rts/gameFramework/utility/saf/SafFileLoader
+	FIELD a safInterface Lcom/corrodinggames/rts/appFramework/android/AndroidSAF;
+	FIELD b openFileSystems Ljava/util/HashMap;
+	FIELD c nextLinkId I
+	METHOD h log (Ljava/lang/String;)V
+	METHOD i logDebug (Ljava/lang/String;)V
+	METHOD j logWarning (Ljava/lang/String;)V
+	METHOD k logDebugWarning (Ljava/lang/String;)V
+	METHOD l isSafLinkPath (Ljava/lang/String;)Z
+	METHOD m extractSafLink (Ljava/lang/String;)Ljava/lang/String;
+	METHOD d getFileSystem (Ljava/lang/String;Z)Lcom/corrodinggames/rts/gameFramework/utility/a/b;
+	METHOD a createSafLink (Landroid/net/Uri;Z)Ljava/lang/String;
+	METHOD a registerSafLink (Landroid/net/Uri;ZLjava/lang/String;)Lcom/corrodinggames/rts/gameFramework/utility/a/b;
+	METHOD n toRelativePath (Ljava/lang/String;)Ljava/lang/String;

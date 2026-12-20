@@ -2,3 +2,8 @@ CLASS com/corrodinggames/rts/game/units/a/g com/corrodinggames/rts/game/units/ac
 	FIELD a wrappedAction Lcom/corrodinggames/rts/game/units/a/s;
 	FIELD b unit Lcom/corrodinggames/rts/game/units/y;
 	FIELD c actionFilter Lcom/corrodinggames/rts/game/units/a/b;
+	FIELD d savedSelectedUnitsCache Lcom/corrodinggames/rts/gameFramework/utility/u;
+	FIELD e tempSelectedUnitList Lcom/corrodinggames/rts/gameFramework/utility/u;
+	METHOD K saveSelectedUnits ()V
+	METHOD L restoreSelectedUnits ()V
+	METHOD a matches (Lcom/corrodinggames/rts/game/units/a/g;)Z

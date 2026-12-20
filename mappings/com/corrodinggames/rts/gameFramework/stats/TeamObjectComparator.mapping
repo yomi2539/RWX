@@ -2,3 +2,8 @@ CLASS com/corrodinggames/rts/gameFramework/g/b com/corrodinggames/rts/gameFramew
 	FIELD a name Ljava/lang/String;
 	FIELD b teamColorId I
 	FIELD c teams Ljava/util/ArrayList;
+	METHOD a isGroupHeader ()Z
+	METHOD b getName ()Ljava/lang/String;
+	METHOD c getColor ()I
+	METHOD d getLabelColor ()I
+	METHOD a getStatValue (Lcom/corrodinggames/rts/gameFramework/g/f;)I

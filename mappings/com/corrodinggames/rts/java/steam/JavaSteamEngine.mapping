@@ -1,2 +1,16 @@
 CLASS com/corrodinggames/rts/java/c/b com/corrodinggames/rts/java/steam/JavaSteamEngine
 	CLASS 1 AnonymousClass1
+	METHOD b init ()V
+	METHOD a update (F)V
+	METHOD d disableSteam ()V
+	METHOD c getPersonaName ()Ljava/lang/String;
+	METHOD f isSteamDisabled ()Z
+	METHOD i createLobby ()V
+	METHOD j stopLobby ()V
+	METHOD g showInviteDialog ()V
+	METHOD k updateWorkshopSubscriptions ()V
+	METHOD l loadWorkshopMods ()V
+	METHOD m showWorkshop ()V
+	METHOD a showWorkshopMod (Lcom/corrodinggames/rts/gameFramework/i/b;)V
+	METHOD b publishWorkshopMod (Lcom/corrodinggames/rts/gameFramework/i/b;)V
+	METHOD a uploadWorkshopMod (Lcom/corrodinggames/rts/gameFramework/i/b;ZLjava/lang/String;)V

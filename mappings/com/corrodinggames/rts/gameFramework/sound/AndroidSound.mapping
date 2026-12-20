@@ -3,3 +3,4 @@ CLASS com/corrodinggames/rts/gameFramework/a/b com/corrodinggames/rts/gameFramew
 	FIELD b soundId I
 	FIELD c parentFactory Lcom/corrodinggames/rts/gameFramework/a/a;
 	METHOD b playDirect (FFIIF)V
+	METHOD a play (FFIIF)V

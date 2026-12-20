@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/gameFramework/n/d com/corrodinggames/rts/gameFramework/mission/TriggerExecutor
+	METHOD a execute (Lcom/corrodinggames/rts/gameFramework/n/f;Lcom/corrodinggames/rts/gameFramework/n/a;)V

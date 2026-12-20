@@ -1,3 +1,11 @@
 CLASS com/corrodinggames/rts/gameFramework/utility/s com/corrodinggames/rts/gameFramework/utility/GameObjectArrayList
+	FIELD a EMPTY_GAME_OBJECTS [Lcom/corrodinggames/rts/gameFramework/w;
 	FIELD b size I
+	FIELD c elements [Lcom/corrodinggames/rts/gameFramework/w;
 	FIELD d name Ljava/lang/String;
+	METHOD e getModCount (Lcom/corrodinggames/rts/gameFramework/utility/s;)I
+	METHOD f incrementModCount (Lcom/corrodinggames/rts/gameFramework/utility/s;)I
+	METHOD a getElements ()[Lcom/corrodinggames/rts/gameFramework/w;
+	METHOD c newCapacity (I)I
+	METHOD a indexOutOfBounds (II)Ljava/lang/IndexOutOfBoundsException;
+	METHOD b clearFast ()V

@@ -1,8 +1,28 @@
 CLASS com/corrodinggames/rts/gameFramework/n/f com/corrodinggames/rts/gameFramework/mission/MissionEngine
+	FIELD A waveBannerTimer F
+	FIELD D attackPoints Ljava/util/ArrayList;
+	FIELD E waveBannerTitlePaint Landroid/graphics/Paint;
+	FIELD F waveBannerTextPaint Landroid/graphics/Paint;
+	FIELD G waveCountdownTitlePaint Landroid/graphics/Paint;
+	FIELD H waveCountdownTextPaint Landroid/graphics/Paint;
+	FIELD J triggers Ljava/util/ArrayList;
+	FIELD K foundPoint Landroid/graphics/PointF;
+	FIELD L cameraPanIndex I
+	FIELD M cameraPanTimer F
+	FIELD N usesWaveList Z
+	FIELD O waves Ljava/util/ArrayList;
+	FIELD P waveSpawnPoint Landroid/graphics/PointF;
+	FIELD Q spawnLocked Z
+	FIELD R hasSpawnPoint Z
+	FIELD S spawnerPool Ljava/util/ArrayList;
+	FIELD T bossSpawnerPool Ljava/util/ArrayList;
+	FIELD a mapDebug Z
 	FIELD b lastSaveTime I
 	FIELD c lastAutosaveTime I
 	FIELD d team3 Lcom/corrodinggames/rts/game/n;
 	FIELD e waveSpawnMode Lcom/corrodinggames/rts/gameFramework/n/l;
+	FIELD f defeatWaveMode Lcom/corrodinggames/rts/gameFramework/n/l;
+	FIELD g objectives Ljava/util/ArrayList;
 	FIELD h introText Lcom/corrodinggames/rts/game/units/custom/bb;
 	FIELD i hasMapText Z
 	FIELD j showIntro Z
@@ -13,3 +33,40 @@ CLASS com/corrodinggames/rts/gameFramework/n/f com/corrodinggames/rts/gameFramew
 	FIELD o shareFogWithAllies Z
 	FIELD p isTutorial Z
 	FIELD q hasCameraStartMarker Z
+	FIELD r waveNumber I
+	FIELD s waveBannerText Ljava/lang/String;
+	FIELD t nextWaveText Ljava/lang/String;
+	FIELD u waveStep I
+	FIELD v waveUnitCount I
+	FIELD w waveTier I
+	FIELD y aiDifficulty I
+	FIELD z waveCountdown F
+	METHOD a reportWarning (Ljava/lang/String;)V
+	METHOD a read (Lcom/corrodinggames/rts/gameFramework/j/k;)V
+	METHOD a isSkirmish ()Z
+	METHOD a loadMap (Z)V
+	METHOD a addSpawner (Ljava/util/ArrayList;Ljava/lang/String;F)V
+	METHOD a addSpawner (Ljava/util/ArrayList;Lcom/corrodinggames/rts/game/units/as;F)V
+	METHOD a addWaveUnits (Lcom/corrodinggames/rts/gameFramework/n/i;IF)V
+	METHOD a matchesWaveMode (Lcom/corrodinggames/rts/gameFramework/n/l;Lcom/corrodinggames/rts/game/units/am;)Z
+	METHOD a logTriggerActivated (Lcom/corrodinggames/rts/gameFramework/n/a;)V
+	METHOD a updateTriggers (I)V
+	METHOD b logTrigger (Ljava/lang/String;)V
+	METHOD b shareFogWithAllies ()Z
+	METHOD b drawHud (F)V
+	METHOD b createWave (Z)Lcom/corrodinggames/rts/gameFramework/n/i;
+	METHOD c updateObjectives ()V
+	METHOD c reportError (Ljava/lang/String;)V
+	METHOD c createClassicWave (Z)Lcom/corrodinggames/rts/gameFramework/n/i;
+	METHOD c update (F)V
+	METHOD d findTriggerByRawId (Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/n/a;
+	METHOD d getCurrentWave ()Lcom/corrodinggames/rts/gameFramework/n/g;
+	METHOD e findTriggerByUniqueId (Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/n/a;
+	METHOD e pickSpawnPoint ()V
+	METHOD f findPoint (Ljava/lang/String;)Landroid/graphics/PointF;
+	METHOD f initDefaultSpawners ()V
+	METHOD g loadSurvivalWaves (Ljava/lang/String;)V
+	METHOD g isDebugLoggingEnabled ()Z
+	METHOD h logScript (Ljava/lang/String;)V
+	METHOD h convertNeutralUnits ()Z
+	METHOD i reportScriptError (Ljava/lang/String;)V

@@ -1,3 +1,5 @@
 CLASS com/corrodinggames/rts/gameFramework/utility/ac com/corrodinggames/rts/gameFramework/utility/ConfigKeyValue
 	FIELD a key Ljava/lang/String;
 	FIELD b value Ljava/lang/String;
+	METHOD a getKey ()Ljava/lang/String;
+	METHOD b getValue ()Ljava/lang/String;

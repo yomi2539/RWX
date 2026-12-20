@@ -1,1 +1,22 @@
 CLASS com/corrodinggames/rts/gameFramework/utility/al com/corrodinggames/rts/gameFramework/utility/StringUtils
+	METHOD a splitByEitherOutsideParens (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)Ljava/util/ArrayList;
+	METHOD a splitOutsideParens (Ljava/lang/String;Ljava/lang/String;ZZ)Ljava/util/ArrayList;
+	METHOD a splitOutsideBrackets (Ljava/lang/String;Ljava/lang/String;Z)Ljava/util/ArrayList;
+	METHOD b splitOutsideBracketsToArray (Ljava/lang/String;Ljava/lang/String;Z)[Ljava/lang/String;
+	METHOD a findMatchingParen (Ljava/lang/String;I)I
+	METHOD a getParenDepth (Ljava/lang/String;)I
+	METHOD b getRawParenDepth (Ljava/lang/String;)I
+	METHOD a splitOutsideQuotes (Ljava/lang/String;C)[Ljava/lang/String;
+	METHOD b splitEscaped (Ljava/lang/String;C)[Ljava/lang/String;
+	METHOD a joinEscaped ([Ljava/lang/String;)Ljava/lang/String;
+	METHOD a indexOfOutsideParens (Ljava/lang/String;Ljava/lang/String;)I
+	METHOD a indexOfOutsideParens (Ljava/lang/String;Ljava/lang/String;I)I
+	METHOD b indexOfOutsideBrackets (Ljava/lang/String;Ljava/lang/String;I)I
+	METHOD b isWordChar (Ljava/lang/String;I)Z
+	METHOD a indexOfEither (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I
+	METHOD a indexOfAny (Ljava/lang/String;I[Ljava/lang/String;)I
+	METHOD c stripLeadingSigns (Ljava/lang/String;)Ljava/lang/String;
+	METHOD b splitAtFirst (Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;
+	METHOD c splitAtFirstOutsideBrackets (Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;
+	METHOD d capitalize (Ljava/lang/String;)Ljava/lang/String;
+	METHOD e splitByComma (Ljava/lang/String;)[Ljava/lang/String;

@@ -3,6 +3,9 @@ CLASS com/corrodinggames/rts/gameFramework/n/g com/corrodinggames/rts/gameFramew
 	FIELD b lockSpawn Z
 	FIELD c unlockSpawn Z
 	FIELD d timeSeconds F
+	FIELD e startTimeSeconds I
 	FIELD f messageText Ljava/lang/String;
 	FIELD g noTimer Z
 	FIELD h hasMessage Z
+	METHOD a activate ()V
+	METHOD a parse (Ljava/lang/String;)Z

@@ -1,2 +1,7 @@
 CLASS com/corrodinggames/rts/gameFramework/g/e com/corrodinggames/rts/gameFramework/stats/TeamComparator
 	FIELD a team Lcom/corrodinggames/rts/game/n;
+	METHOD a isGroupHeader ()Z
+	METHOD b getName ()Ljava/lang/String;
+	METHOD c getColor ()I
+	METHOD d getLabelColor ()I
+	METHOD a getStatValue (Lcom/corrodinggames/rts/gameFramework/g/f;)I

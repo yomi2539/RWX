@@ -1,2 +1,4 @@
 CLASS com/corrodinggames/rts/gameFramework/utility/a com/corrodinggames/rts/gameFramework/utility/ANRException
-	CLASS 1 AnonymousClass1
+	METHOD a create (Ljava/lang/String;Z)Lcom/corrodinggames/rts/gameFramework/utility/a;
+	METHOD a create ()Lcom/corrodinggames/rts/gameFramework/utility/a;
+	METHOD a describeThread (Ljava/lang/Thread;)Ljava/lang/String;

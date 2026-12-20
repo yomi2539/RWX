@@ -1,3 +1,6 @@
 CLASS com/corrodinggames/rts/game/units/a/d com/corrodinggames/rts/game/units/actions/AttackModeAction
 	FIELD a selectionChangeCounter I
 	FIELD b attackMode Lcom/corrodinggames/rts/game/units/a;
+	METHOD a toggleAttackMode (Lcom/corrodinggames/rts/game/units/a;)Lcom/corrodinggames/rts/game/units/a;
+	METHOD q getCurrentAttackMode ()Lcom/corrodinggames/rts/game/units/a;
+	METHOD r resolveAttackMode ()Lcom/corrodinggames/rts/game/units/a;

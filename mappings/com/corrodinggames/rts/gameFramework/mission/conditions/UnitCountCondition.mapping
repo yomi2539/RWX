@@ -15,3 +15,6 @@ CLASS com/corrodinggames/rts/gameFramework/n/a/c com/corrodinggames/rts/gameFram
 	FIELD n requireNotTransporting Z
 	FIELD o requiredTag Lcom/corrodinggames/rts/game/units/custom/g;
 	FIELD p requireAlive Z
+	METHOD b isMet (Lcom/corrodinggames/rts/gameFramework/n/a;)Z
+	METHOD d create (Lcom/corrodinggames/rts/gameFramework/n/a;)Lcom/corrodinggames/rts/gameFramework/n/a/c;
+	METHOD e checkCount (Lcom/corrodinggames/rts/gameFramework/n/a;)Z

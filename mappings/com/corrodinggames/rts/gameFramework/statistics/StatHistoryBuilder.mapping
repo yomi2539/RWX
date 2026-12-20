@@ -1,1 +1,7 @@
 CLASS com/corrodinggames/rts/gameFramework/f/ab com/corrodinggames/rts/gameFramework/statistics/StatHistoryBuilder
+	FIELD a statType Lcom/corrodinggames/rts/gameFramework/bj;
+	FIELD b maxValue I
+	FIELD c minValue I
+	FIELD d maxTime I
+	FIELD e histories Ljava/util/ArrayList;
+	METHOD a buildHistories (Ljava/util/ArrayList;)V

@@ -1,1 +1,4 @@
 CLASS com/corrodinggames/rts/game/units/a/k com/corrodinggames/rts/game/units/actions/PingType
+	METHOD a getDescriptionSuffix ()Ljava/lang/String;
+	METHOD b getDisplayName ()Ljava/lang/String;
+	METHOD c getLocaleKey ()Ljava/lang/String;

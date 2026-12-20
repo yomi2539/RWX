@@ -6,3 +6,7 @@ CLASS com/corrodinggames/rts/gameFramework/a/a com/corrodinggames/rts/gameFramew
 	FIELD e SOUND_THREAD_SLEEP_MS I
 	FIELD f context Landroid/content/Context;
 	FIELD g soundPool Landroid/media/SoundPool;
+	METHOD a initialize (Landroid/content/Context;)V
+	METHOD a loadSound (I)Lcom/corrodinggames/rts/gameFramework/a/i;
+	METHOD a loadSound (Ljava/lang/String;Lcom/corrodinggames/rts/gameFramework/utility/j;Z)Lcom/corrodinggames/rts/gameFramework/a/i;
+	METHOD a start ()V

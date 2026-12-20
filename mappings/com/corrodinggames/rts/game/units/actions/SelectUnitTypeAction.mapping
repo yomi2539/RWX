@@ -1,1 +1,7 @@
 CLASS com/corrodinggames/rts/game/units/a/z com/corrodinggames/rts/game/units/actions/SelectUnitTypeAction
+	FIELD a unitType Lcom/corrodinggames/rts/game/units/as;
+	FIELD c selectedCount I
+	FIELD d hasOtherSelection Z
+	FIELD e selectedUnit Lcom/corrodinggames/rts/game/units/y;
+	FIELD f selectionChangeCounter I
+	METHOD K refreshSelectionCache ()V

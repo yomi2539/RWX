@@ -1,3 +1,13 @@
 CLASS com/corrodinggames/rts/gameFramework/c/a com/corrodinggames/rts/gameFramework/debug/DebugServer
+	FIELD a enabled Z
+	FIELD b createSocketOnStart Z
+	FIELD c periodicGcStress Z
+	FIELD d invalidateTileMapLayers Z
 	FIELD e updateTimer F
+	FIELD f skipFirstUpdate Z
 	FIELD h serverSocket Ljava/net/ServerSocket;
+	FIELD i running Z
+	METHOD a start ()V
+	METHOD b initialize ()V
+	METHOD a createDebugSocket (ILjava/lang/String;)V
+	METHOD a handleCommand (Ljava/lang/String;)Ljava/lang/String;

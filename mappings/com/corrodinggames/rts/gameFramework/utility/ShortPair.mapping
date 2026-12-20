@@ -1,3 +1,4 @@
 CLASS com/corrodinggames/rts/gameFramework/utility/ak com/corrodinggames/rts/gameFramework/utility/ShortPair
 	FIELD a x S
 	FIELD b y S
+	METHOD a set (SS)V

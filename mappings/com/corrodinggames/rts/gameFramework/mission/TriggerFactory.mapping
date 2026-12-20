@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/gameFramework/n/c com/corrodinggames/rts/gameFramework/mission/TriggerFactory
+	METHOD a loadTrigger (Lcom/corrodinggames/rts/gameFramework/n/f;Lcom/corrodinggames/rts/game/b/a;)Lcom/corrodinggames/rts/gameFramework/n/a;

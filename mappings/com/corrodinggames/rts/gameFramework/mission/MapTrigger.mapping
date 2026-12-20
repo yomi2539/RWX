@@ -1,15 +1,52 @@
 CLASS com/corrodinggames/rts/gameFramework/n/a com/corrodinggames/rts/gameFramework/mission/MapTrigger
+	FIELD A globalMessage Lcom/corrodinggames/rts/game/units/custom/bb;
+	FIELD B textPaint Landroid/graphics/Paint;
+	FIELD C hasArrowStyle Z
 	FIELD a name Ljava/lang/String;
 	FIELD b rawId Ljava/lang/String;
 	FIELD c uniqueId Ljava/lang/String;
+	FIELD d activationTriggers Lcom/corrodinggames/rts/gameFramework/n/b;
+	FIELD e deactivationTriggers Lcom/corrodinggames/rts/gameFramework/n/b;
+	FIELD f conditions Lcom/corrodinggames/rts/gameFramework/utility/m;
 	FIELD g triggerType Lcom/corrodinggames/rts/gameFramework/n/e;
 	FIELD h allToActivate Z
 	FIELD j isActive Z
 	FIELD k activationTime I
 	FIELD m hasCompleted Z
+	FIELD n warmupStartTime I
+	FIELD o repeatCount I
 	FIELD p repeatDelay I
+	FIELD q resetActivationAfter I
+	FIELD r delay I
+	FIELD s warmup I
 	FIELD t mapObject Lcom/corrodinggames/rts/game/b/a;
+	FIELD u pendingActivation Z
+	FIELD v unitSpawner Lcom/corrodinggames/rts/game/units/custom/bp;
 	FIELD w textOffsetX F
 	FIELD x textOffsetY F
 	FIELD y team Lcom/corrodinggames/rts/game/n;
 	FIELD z text Lcom/corrodinggames/rts/game/units/custom/bb;
+	METHOD a getTeam ()Lcom/corrodinggames/rts/game/n;
+	METHOD a containsUnit (Lcom/corrodinggames/rts/game/units/am;)Z
+	METHOD a addCondition (Lcom/corrodinggames/rts/gameFramework/n/a/a;)V
+	METHOD a markPropertyVisited (Ljava/lang/String;)V
+	METHOD a getFloat (Ljava/lang/String;F)F
+	METHOD a getInt (Ljava/lang/String;I)I
+	METHOD a getLocaleString (Ljava/lang/String;Lcom/corrodinggames/rts/game/units/custom/bb;)Lcom/corrodinggames/rts/game/units/custom/bb;
+	METHOD a errorWithCause (Ljava/lang/String;Ljava/lang/Exception;)Lcom/corrodinggames/rts/game/b/f;
+	METHOD a getPropertyOrDefault (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	METHOD a getBooleanWithFallback (Ljava/lang/String;Ljava/lang/String;Z)Z
+	METHOD a getBoolean (Ljava/lang/String;Z)Z
+	METHOD b getCenterX ()I
+	METHOD b isUnitEligible (Lcom/corrodinggames/rts/game/units/am;)Z
+	METHOD b getDescription (Ljava/lang/String;)Ljava/lang/String;
+	METHOD b getMilliseconds (Ljava/lang/String;I)I
+	METHOD c getCenterY ()I
+	METHOD c hasDescription (Ljava/lang/String;)Z
+	METHOD c getColor (Ljava/lang/String;I)I
+	METHOD d shouldActivate ()Z
+	METHOD d getInteger (Ljava/lang/String;)Ljava/lang/Integer;
+	METHOD e getBooleanOrNull (Ljava/lang/String;)Ljava/lang/Boolean;
+	METHOD f error (Ljava/lang/String;)Lcom/corrodinggames/rts/game/b/f;
+	METHOD g reportError (Ljava/lang/String;)V
+	METHOD h logDebug (Ljava/lang/String;)V

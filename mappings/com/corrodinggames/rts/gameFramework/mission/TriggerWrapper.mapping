@@ -1,2 +1,4 @@
 CLASS com/corrodinggames/rts/gameFramework/n/m com/corrodinggames/rts/gameFramework/mission/TriggerWrapper
 	FIELD a trigger Lcom/corrodinggames/rts/gameFramework/n/a;
+	METHOD a getResolvedText ()Ljava/lang/String;
+	METHOD b isActive ()Z

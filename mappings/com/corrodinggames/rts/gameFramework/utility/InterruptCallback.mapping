@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/gameFramework/utility/f com/corrodinggames/rts/gameFramework/utility/InterruptCallback
+	METHOD a onInterrupt (Ljava/lang/InterruptedException;)V

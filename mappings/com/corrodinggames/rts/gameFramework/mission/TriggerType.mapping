@@ -1,4 +1,6 @@
 CLASS com/corrodinggames/rts/gameFramework/n/e com/corrodinggames/rts/gameFramework/mission/TriggerType
+	METHOD a getTypeName ()Ljava/lang/String;
+	METHOD a fromTypeName (Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/n/e;
 	CLASS 1 AnonymousClass1
 	CLASS 10 AnonymousClass10
 	CLASS 11 AnonymousClass11

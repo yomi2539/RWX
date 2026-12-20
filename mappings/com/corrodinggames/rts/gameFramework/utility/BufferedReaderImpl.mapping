@@ -5,3 +5,8 @@ CLASS com/corrodinggames/rts/gameFramework/utility/l com/corrodinggames/rts/game
 	FIELD d nChars I
 	FIELD e markPos I
 	FIELD f readAheadLimit I
+	METHOD a checkBounds (III)V
+	METHOD b fillBuffer ()I
+	METHOD c isClosed ()Z
+	METHOD d ensureOpen ()V
+	METHOD a readLine ()Ljava/lang/String;
