@@ -5,25 +5,31 @@ import java.io.File;
 /* JADX INFO: renamed from: com.corrodinggames.rts.gameFramework.l.a */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/gameFramework/l/a.class */
 public class PlatformExtension {
-    static PlatformExtensionBackend a = new PlatformExtensionBackend();
+    /* JADX INFO: renamed from: a */
+    static PlatformExtensionBackend backend = new PlatformExtensionBackend();
 
-    public static String a() {
-        return a.a();
+    /* JADX INFO: renamed from: a */
+    public static String getOsVersion() {
+        return backend.getOsVersion();
     }
 
-    public static boolean b() {
-        return a.b();
+    /* JADX INFO: renamed from: b */
+    public static boolean isShareSupported() {
+        return backend.isShareSupported();
     }
 
-    public static void a(File file) {
-        a.a(file);
+    /* JADX INFO: renamed from: a */
+    public static void shareFile(File file) {
+        backend.shareFile(file);
     }
 
-    public static void a(FileSelectionCallback fileSelectionCallback) {
-        a.a(fileSelectionCallback);
+    /* JADX INFO: renamed from: a */
+    public static void pickFile(FileSelectionCallback fileSelectionCallback) {
+        backend.pickFile(fileSelectionCallback);
     }
 
-    public static float c() {
-        return a.c();
+    /* JADX INFO: renamed from: c */
+    public static float getTopInset() {
+        return backend.getTopInset();
     }
 }

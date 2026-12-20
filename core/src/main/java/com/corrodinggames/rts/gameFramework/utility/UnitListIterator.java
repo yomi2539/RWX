@@ -17,13 +17,14 @@ class UnitListIterator implements Iterator {
 
     /* JADX INFO: renamed from: d */
     private int expectedModCount;
-    final /* synthetic */ UnitList a;
+    /* JADX INFO: renamed from: a */
+    final /* synthetic */ UnitList list;
 
     UnitListIterator(UnitList unitList) {
-        this.a = unitList;
-        this.remaining = this.a.b;
+        this.list = unitList;
+        this.remaining = this.list.size;
         this.lastRetrieved = -1;
-        this.expectedModCount = UnitList.e(this.a);
+        this.expectedModCount = UnitList.getModCount(this.list);
     }
 
     @Override // java.util.Iterator
@@ -34,37 +35,37 @@ class UnitListIterator implements Iterator {
     @Override // java.util.Iterator
     /* JADX INFO: renamed from: a, reason: merged with bridge method [inline-methods] */
     public BaseUnit next() {
-        UnitList unitList = this.a;
+        UnitList unitList = this.list;
         int i = this.remaining;
-        if (UnitList.e(unitList) != this.expectedModCount) {
+        if (UnitList.getModCount(unitList) != this.expectedModCount) {
             throw new ConcurrentModificationException();
         }
         if (i == 0) {
             throw new NoSuchElementException();
         }
         this.remaining = i - 1;
-        BaseUnit[] baseUnitArr = unitList.c;
-        int i2 = unitList.b - i;
+        BaseUnit[] baseUnitArr = unitList.elements;
+        int i2 = unitList.size - i;
         this.lastRetrieved = i2;
         return baseUnitArr[i2];
     }
 
     @Override // java.util.Iterator
     public void remove() {
-        BaseUnit[] baseUnitArr = this.a.c;
+        BaseUnit[] baseUnitArr = this.list.elements;
         int i = this.lastRetrieved;
-        if (UnitList.e(this.a) != this.expectedModCount) {
+        if (UnitList.getModCount(this.list) != this.expectedModCount) {
             throw new ConcurrentModificationException();
         }
         if (i < 0) {
             throw new IllegalStateException();
         }
         System.arraycopy(baseUnitArr, i + 1, baseUnitArr, i, this.remaining);
-        UnitList unitList = this.a;
-        int i2 = unitList.b - 1;
-        unitList.b = i2;
+        UnitList unitList = this.list;
+        int i2 = unitList.size - 1;
+        unitList.size = i2;
         baseUnitArr[i2] = null;
         this.lastRetrieved = -1;
-        this.expectedModCount = UnitList.d(this.a);
+        this.expectedModCount = UnitList.incrementModCount(this.list);
     }
 }

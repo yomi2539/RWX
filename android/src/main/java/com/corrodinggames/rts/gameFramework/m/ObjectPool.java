@@ -23,7 +23,7 @@ public final class ObjectPool {
         if (this.b >= this.f759a.size) {
             this.f759a.add(new FloatHolder());
         }
-        FloatHolder floatHolder = (FloatHolder) this.f759a.a()[this.b];
+        FloatHolder floatHolder = (FloatHolder) this.f759a.getElements()[this.b];
         floatHolder.f760a = f;
         this.b++;
         return floatHolder;
@@ -33,7 +33,7 @@ public final class ObjectPool {
         if (this.b >= this.f759a.size) {
             this.f759a.add(new Rect());
         }
-        Rect rect2 = (Rect) this.f759a.a()[this.b];
+        Rect rect2 = (Rect) this.f759a.getElements()[this.b];
         rect2.top = rect.top;
         rect2.bottom = rect.bottom;
         rect2.left = rect.left;
@@ -46,7 +46,7 @@ public final class ObjectPool {
         if (this.b >= this.f759a.size) {
             this.f759a.add(new RectF());
         }
-        RectF rectF2 = (RectF) this.f759a.a()[this.b];
+        RectF rectF2 = (RectF) this.f759a.getElements()[this.b];
         rectF2.top = rectF.top;
         rectF2.bottom = rectF.bottom;
         rectF2.left = rectF.left;
@@ -62,7 +62,7 @@ public final class ObjectPool {
         if (this.b >= this.f759a.size) {
             this.f759a.add(new Paint());
         }
-        Paint paint2 = (Paint) this.f759a.a()[this.b];
+        Paint paint2 = (Paint) this.f759a.getElements()[this.b];
         paint2.set(paint);
         this.b++;
         return paint2;
@@ -75,7 +75,7 @@ public final class ObjectPool {
         if (this.b >= this.f759a.size) {
             this.f759a.add(new Matrix());
         }
-        Matrix matrix2 = (Matrix) this.f759a.a()[this.b];
+        Matrix matrix2 = (Matrix) this.f759a.getElements()[this.b];
         matrix2.set(matrix);
         this.b++;
         return matrix2;

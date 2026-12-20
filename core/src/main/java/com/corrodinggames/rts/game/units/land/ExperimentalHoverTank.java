@@ -116,7 +116,7 @@ public class ExperimentalHoverTank extends HoverLandUnit {
         super(z);
         this.bobPhase = 0.0f;
         this.j = new Rect();
-        this.paint = GameViewUtils.a();
+        this.paint = GameViewUtils.createRenderPaint();
         a(f[7], 1);
         this.radius = 30.0f;
         this.displayRadius = this.radius + 1.0f;
@@ -320,13 +320,13 @@ public class ExperimentalHoverTank extends HoverLandUnit {
         if (!super.c(f2)) {
             return false;
         }
-        GameViewUtils.a((OrderableUnit) this);
+        GameViewUtils.drawUnitEffects((OrderableUnit) this);
         if (!this.isDead) {
             float fClamp = 0.0f;
             if (this.chargedProjectile != null) {
                 fClamp = Utility.clamp(this.chargedProjectile.e(), 0.25f) * 3.0f;
             }
-            GameViewUtils.a(this, MammothTank.e, fClamp, 0);
+            GameViewUtils.drawUnitEffectTexture(this, MammothTank.e, fClamp, 0);
         }
         GameEngine gameEngine = GameEngine.getInstance();
         if (!this.isDead && this.shield > 0.0f && this.energy == 0.0f && (textureT = T()) != null) {
@@ -393,6 +393,6 @@ public class ExperimentalHoverTank extends HoverLandUnit {
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
     public void e(float f2) {
         super.e(f2);
-        GameViewUtils.a(this, m());
+        GameViewUtils.drawCircle(this, m());
     }
 }

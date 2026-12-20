@@ -9,7 +9,8 @@ import com.corrodinggames.rts.gameFramework.GameEngine;
 /* JADX INFO: renamed from: com.corrodinggames.rts.gameFramework.f.x */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/gameFramework/f/x.class */
 public class PlaceholderUnit extends DummyUnit {
-    StoredResources a;
+    /* JADX INFO: renamed from: a */
+    StoredResources customResources;
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b, reason: merged with bridge method [inline-methods] */
@@ -19,7 +20,7 @@ public class PlaceholderUnit extends DummyUnit {
 
     public PlaceholderUnit() {
         super(true);
-        this.a = new StoredResources();
+        this.customResources = new StoredResources();
         this.team = PlayerTeam.TEAM_ALL;
     }
 
@@ -45,10 +46,11 @@ public class PlaceholderUnit extends DummyUnit {
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: df */
     public StoredResources getCustomResources() {
-        return this.a;
+        return this.customResources;
     }
 
-    public void a(StoredResources storedResources) {
-        this.a = storedResources;
+    /* JADX INFO: renamed from: a */
+    public void setCustomResources(StoredResources storedResources) {
+        this.customResources = storedResources;
     }
 }

@@ -52,7 +52,7 @@ public final class DeferredGraphicsRenderer extends AbstractGraphicsRenderer {
 
     @Override // com.corrodinggames.rts.gameFramework.m.GraphicsRenderer
     public void a(Canvas canvas) {
-        Object[] objArr = this.j.a();
+        Object[] objArr = this.j.getElements();
         int i = this.k;
         try {
             // Hardware canvas throws on restore-without-save; game code can rarely record such a frame, so skip the excess restores instead of crashing.
@@ -131,7 +131,7 @@ public final class DeferredGraphicsRenderer extends AbstractGraphicsRenderer {
         if (this.k >= this.j.size) {
             this.j.add(new CanvasDrawCommand());
         }
-        CanvasDrawCommand canvasDrawCommand = (CanvasDrawCommand) this.j.a()[this.k];
+        CanvasDrawCommand canvasDrawCommand = (CanvasDrawCommand) this.j.getElements()[this.k];
         canvasDrawCommand.f761a = graphicsOperation;
         Object[] objArr = canvasDrawCommand.b;
         objArr[0] = obj;
@@ -147,7 +147,7 @@ public final class DeferredGraphicsRenderer extends AbstractGraphicsRenderer {
         if (this.k >= this.j.size) {
             this.j.add(new CanvasDrawCommand());
         }
-        CanvasDrawCommand canvasDrawCommand = (CanvasDrawCommand) this.j.a()[this.k];
+        CanvasDrawCommand canvasDrawCommand = (CanvasDrawCommand) this.j.getElements()[this.k];
         canvasDrawCommand.f761a = graphicsOperation;
         Object[] objArr = canvasDrawCommand.b;
         objArr[0] = obj;
@@ -161,7 +161,7 @@ public final class DeferredGraphicsRenderer extends AbstractGraphicsRenderer {
         if (this.k >= this.j.size) {
             this.j.add(new CanvasDrawCommand());
         }
-        CanvasDrawCommand canvasDrawCommand = (CanvasDrawCommand) this.j.a()[this.k];
+        CanvasDrawCommand canvasDrawCommand = (CanvasDrawCommand) this.j.getElements()[this.k];
         canvasDrawCommand.f761a = graphicsOperation;
         Object[] objArr = canvasDrawCommand.b;
         objArr[0] = obj;
@@ -174,7 +174,7 @@ public final class DeferredGraphicsRenderer extends AbstractGraphicsRenderer {
         if (this.k >= fastArrayList.size) {
             fastArrayList.add(new CanvasDrawCommand());
         }
-        CanvasDrawCommand canvasDrawCommand = (CanvasDrawCommand) fastArrayList.a()[this.k];
+        CanvasDrawCommand canvasDrawCommand = (CanvasDrawCommand) fastArrayList.getElements()[this.k];
         canvasDrawCommand.f761a = graphicsOperation;
         this.k++;
         return canvasDrawCommand;
@@ -393,7 +393,7 @@ public final class DeferredGraphicsRenderer extends AbstractGraphicsRenderer {
         if (this.k >= this.j.size) {
             this.j.add(new CanvasDrawCommand());
         }
-        CanvasDrawCommand canvasDrawCommand = (CanvasDrawCommand) this.j.a()[this.k];
+        CanvasDrawCommand canvasDrawCommand = (CanvasDrawCommand) this.j.getElements()[this.k];
         canvasDrawCommand.f761a = graphicsOperation;
         Object[] objArr = canvasDrawCommand.b;
         objArr[0] = fValueOf;

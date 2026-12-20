@@ -100,7 +100,7 @@ final class SendWorker implements Runnable {
                             bl = true;
                         } else {
                             object = this.scratchBufferHelper;
-                            ((ByteArrayBuilder) object).a();
+                            ((ByteArrayBuilder) object).reset();
                         }
                         boolean bl2 = au2.isUrgent;
                         DataOutputStream dataOutputStream = new DataOutputStream((OutputStream) object);
@@ -110,7 +110,7 @@ final class SendWorker implements Runnable {
                         dataOutputStream.flush();
                         dataOutputStream.close();
                         ReliableSocket h2 = (ReliableSocket) this.networkConnection.socket;
-                        h2.sendDataBytes(((ByteArrayBuilder) object).buffer, 0, ((ByteArrayBuilder) object).b(), bl2);
+                        h2.sendDataBytes(((ByteArrayBuilder) object).buffer, 0, ((ByteArrayBuilder) object).size(), bl2);
                         if (bl) {
                             ((ByteArrayBuilder) object).close();
                         }

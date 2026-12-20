@@ -56,7 +56,7 @@ public class FormationGroup {
     public void a() {
         UnitCommand currentWaypoint;
         this.units.clear();
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];
@@ -125,7 +125,7 @@ public class FormationGroup {
         FastArrayList fastArrayList2 = new FastArrayList(1);
         fastArrayList2.clear();
         int i = 0;
-        Object[] objArrA = fastArrayList.a();
+        Object[] objArrA = fastArrayList.getElements();
         int size = fastArrayList.size();
         for (int i2 = 0; i2 < size; i2++) {
             ((OrderableUnit) objArrA[i2]).isFormationMember = false;
@@ -213,7 +213,7 @@ public class FormationGroup {
                 orderableUnitA.formationSlotIndex = (short) (i2 + 1);
             }
             FastArrayList fastArrayList = new FastArrayList();
-            Object[] objArrA = this.units.a();
+            Object[] objArrA = this.units.getElements();
             int size = this.units.size();
             for (int i3 = 0; i3 < size; i3++) {
                 OrderableUnit orderableUnit4 = (OrderableUnit) objArrA[i3];

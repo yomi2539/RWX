@@ -19,7 +19,8 @@ public class AndroidMenuItem {
         return this.id;
     }
 
-    public AndroidMenuItem a(int i) {
+    /* JADX INFO: renamed from: a */
+    public AndroidMenuItem setItemId(int i) {
         this.id = i;
         return this;
     }

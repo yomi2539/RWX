@@ -7,14 +7,18 @@ import java.util.HashMap;
 /* JADX INFO: renamed from: com.corrodinggames.rts.gameFramework.a.h */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/gameFramework/a/h.class */
 public abstract class SoundFactory {
-    HashMap h = new HashMap();
+    /* JADX INFO: renamed from: h */
+    HashMap sounds = new HashMap();
 
-    public abstract Sound a(int i);
+    /* JADX INFO: renamed from: a */
+    public abstract Sound loadSound(int i);
 
-    public abstract Sound a(String str, AssetInputStream assetInputStream, boolean z);
+    /* JADX INFO: renamed from: a */
+    public abstract Sound loadSound(String str, AssetInputStream assetInputStream, boolean z);
 
     public abstract void initialize();
 
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void start() {
     }
 }

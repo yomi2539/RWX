@@ -62,7 +62,8 @@ public class AndroidSoundFactory extends SoundFactory {
     }
 
     @Override
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void start() {
         if (this.soundThread != null) {
             throw new RuntimeException("soundThread!=null");
         }
@@ -71,7 +72,8 @@ public class AndroidSoundFactory extends SoundFactory {
     }
 
     @Override
-    public Sound a(int resourceId) {
+    /* JADX INFO: renamed from: a */
+    public Sound loadSound(int resourceId) {
         String name = Utility.getFieldNameByValue(R.raw.class, resourceId);
         AndroidSound sound = new AndroidSound(this, name, this);
         sound.soundFactory = this;
@@ -81,7 +83,8 @@ public class AndroidSoundFactory extends SoundFactory {
     }
 
     @Override
-    public Sound a(String name, AssetInputStream assetInputStream, boolean registerByName) {
+    /* JADX INFO: renamed from: a */
+    public Sound loadSound(String name, AssetInputStream assetInputStream, boolean registerByName) {
         AndroidSoundFactory registrationFactory = registerByName ? this : null;
         AndroidSound sound = new AndroidSound(this, name, registrationFactory);
         sound.soundFactory = this;
@@ -111,7 +114,7 @@ public class AndroidSoundFactory extends SoundFactory {
         try {
             this.platformAudio.playSound(sound.backendId, Math.min(volume, 1.0f), pan, rate);
         } catch (RuntimeException e) {
-            GameEngine.log("Failed to play legacy sound: " + sound.e, e);
+            GameEngine.log("Failed to play legacy sound: " + sound.name, e);
         }
     }
 

@@ -162,7 +162,7 @@ public abstract class UnitReference extends LogicBoolean implements Cloneable {
     }
 
     public static UnitReference parseSingleUnitReferenceBlock(CustomUnitConfig customUnitConfig, String str) {
-        int iB = StringUtils.b(str);
+        int iB = StringUtils.getRawParenDepth(str);
         if (iB != 0) {
             if (iB > 0) {
                 throw new RuntimeException("Brackets unbalanced for: '" + str + "'. A '(' was not closed.");
@@ -172,7 +172,7 @@ public abstract class UnitReference extends LogicBoolean implements Cloneable {
             }
         }
         String strBreakOuterLayerBrackets = LogicBooleanLoader.breakOuterLayerBrackets(str.trim());
-        String[] strArrB = StringUtils.b(strBreakOuterLayerBrackets, ".", false);
+        String[] strArrB = StringUtils.splitOutsideBracketsToArray(strBreakOuterLayerBrackets, ".", false);
         ArrayList arrayList = new ArrayList();
         boolean z = false;
         for (String str2 : strArrB) {
@@ -363,7 +363,7 @@ public abstract class UnitReference extends LogicBoolean implements Cloneable {
             if (customUnit.C == null) {
                 return null;
             }
-            Object[] objArrA = customUnit.C.a();
+            Object[] objArrA = customUnit.C.getElements();
             for (int i = customUnit.C.size - 1; i >= 0; i--) {
                 OrderableUnit orderableUnit2 = (OrderableUnit) objArrA[i];
                 if (orderableUnit2 != null && (this.attachmentId == -1 || i == this.attachmentId)) {
@@ -707,7 +707,7 @@ public abstract class UnitReference extends LogicBoolean implements Cloneable {
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.UnitReference
         public BaseUnit getSingleRaw(OrderableUnit orderableUnit) {
-            BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+            BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
             int size = BaseUnit.bE.size();
             for (int i = 0; i < size; i++) {
                 BaseUnit baseUnit = baseUnitArrA[i];

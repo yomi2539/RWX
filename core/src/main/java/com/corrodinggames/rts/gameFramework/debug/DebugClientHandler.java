@@ -26,8 +26,8 @@ public class DebugClientHandler implements Runnable {
             try {
                 PrintWriter printWriter = new PrintWriter(this.socket.getOutputStream(), true);
                 BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(this.socket.getInputStream()));
-                while (this.b.i && (line = bufferedReader.readLine()) != null) {
-                    printWriter.print(DebugServer.a(line));
+                while (this.b.running && (line = bufferedReader.readLine()) != null) {
+                    printWriter.print(DebugServer.handleCommand(line));
                     printWriter.flush();
                 }
             } catch (IOException e) {

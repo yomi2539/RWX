@@ -13,20 +13,25 @@ import java.util.ArrayList;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.a.z */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/a/z.class */
 public class SelectUnitTypeAction extends AbstractUnitAction {
-    UnitType a;
+    /* JADX INFO: renamed from: a */
+    UnitType unitType;
     ArrayList b;
-    int c;
-    boolean d;
-    OrderableUnit e;
-    int f;
+    /* JADX INFO: renamed from: c */
+    int selectedCount;
+    /* JADX INFO: renamed from: d */
+    boolean hasOtherSelection;
+    /* JADX INFO: renamed from: e */
+    OrderableUnit selectedUnit;
+    /* JADX INFO: renamed from: f */
+    int selectionChangeCounter;
 
     public SelectUnitTypeAction(UnitType unitType) {
         super("s_" + unitType.v());
         this.b = new ArrayList();
-        this.c = 0;
-        this.e = null;
+        this.selectedCount = 0;
+        this.selectedUnit = null;
         this.sortOrder = -9999.0f;
-        this.a = unitType;
+        this.unitType = unitType;
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
@@ -44,7 +49,7 @@ public class SelectUnitTypeAction extends AbstractUnitAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: i */
     public UnitType getUnitType() {
-        return this.a;
+        return this.unitType;
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
@@ -77,7 +82,7 @@ public class SelectUnitTypeAction extends AbstractUnitAction {
             }
             boolean z2 = false;
             for (BaseUnit baseUnit2 : BaseUnit.bE) {
-                if (baseUnit2.isSelected && baseUnit2.r() != this.a) {
+                if (baseUnit2.isSelected && baseUnit2.r() != this.unitType) {
                     gameEngine.gameUI.deselectUnit(baseUnit2);
                     z2 = true;
                 }
@@ -88,7 +93,7 @@ public class SelectUnitTypeAction extends AbstractUnitAction {
             return true;
         }
         for (BaseUnit baseUnit3 : BaseUnit.bE) {
-            if (baseUnit3.isSelected && baseUnit3.r() == this.a) {
+            if (baseUnit3.isSelected && baseUnit3.r() == this.unitType) {
                 gameEngine.gameUI.deselectUnit(baseUnit3);
             }
         }
@@ -98,10 +103,10 @@ public class SelectUnitTypeAction extends AbstractUnitAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     public String d() {
         GameEngine.getInstance();
-        if (this.e instanceof EditorOrBuilder) {
+        if (this.selectedUnit instanceof EditorOrBuilder) {
             return "Editor";
         }
-        return VariableScope.nullOrMissingString + this.a.getUnitName() + " x" + this.c;
+        return VariableScope.nullOrMissingString + this.unitType.getUnitName() + " x" + this.selectedCount;
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
@@ -113,10 +118,10 @@ public class SelectUnitTypeAction extends AbstractUnitAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: w */
     public String getDisplayTextForUnitWithQueueCount(BaseUnit baseUnit) {
-        if (this.e instanceof EditorOrBuilder) {
+        if (this.selectedUnit instanceof EditorOrBuilder) {
             return "Editor";
         }
-        return this.a.getUnitName();
+        return this.unitType.getUnitName();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
@@ -147,38 +152,39 @@ public class SelectUnitTypeAction extends AbstractUnitAction {
     /* JADX INFO: renamed from: a */
     public String getDescription() {
         String str = VariableScope.nullOrMissingString;
-        if (this.e instanceof EditorOrBuilder) {
+        if (this.selectedUnit instanceof EditorOrBuilder) {
             return VariableScope.nullOrMissingString;
         }
-        if (this.d) {
+        if (this.hasOtherSelection) {
             str = "(Left click to exclusively select / Right click to unselect)\n";
         }
-        return str + this.a.f();
+        return str + this.unitType.f();
     }
 
-    public void K() {
+    /* JADX INFO: renamed from: K */
+    public void refreshSelectionCache() {
         GameEngine gameEngine = GameEngine.getInstance();
-        if (this.f == gameEngine.gameUI.selectionChangeCounter) {
+        if (this.selectionChangeCounter == gameEngine.gameUI.selectionChangeCounter) {
             return;
         }
-        this.f = gameEngine.gameUI.selectionChangeCounter;
-        this.c = 0;
-        this.d = false;
-        this.e = null;
-        BaseUnit[] baseUnitArrA = gameEngine.gameUI.selectedUnitsList.a();
+        this.selectionChangeCounter = gameEngine.gameUI.selectionChangeCounter;
+        this.selectedCount = 0;
+        this.hasOtherSelection = false;
+        this.selectedUnit = null;
+        BaseUnit[] baseUnitArrA = gameEngine.gameUI.selectedUnitsList.getElements();
         int size = gameEngine.gameUI.selectedUnitsList.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];
             if (baseUnit instanceof OrderableUnit) {
                 OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
                 if (orderableUnit.isSelected) {
-                    if (orderableUnit.r() == this.a) {
-                        this.c++;
-                        if (this.e == null) {
-                            this.e = orderableUnit;
+                    if (orderableUnit.r() == this.unitType) {
+                        this.selectedCount++;
+                        if (this.selectedUnit == null) {
+                            this.selectedUnit = orderableUnit;
                         }
                     } else {
-                        this.d = true;
+                        this.hasOtherSelection = true;
                     }
                 }
             }
@@ -188,7 +194,7 @@ public class SelectUnitTypeAction extends AbstractUnitAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: m_ */
     public float getSortOrder() {
-        return this.sortOrder - this.c;
+        return this.sortOrder - this.selectedCount;
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction

@@ -16,7 +16,8 @@ public class DebugDrawItem {
     /* JADX INFO: renamed from: c */
     boolean isExpired;
 
-    boolean d;
+    /* JADX INFO: renamed from: d */
+    boolean isWorldSpace;
 
     /* JADX INFO: renamed from: e */
     public float remainingTime;

@@ -291,7 +291,7 @@ object DamageRegistry : OwnedRegistry {
         if (projectile.targetUnit == null) return
         val length = length(directionX, directionY) ?: return
 
-        val units = BaseUnit.bE.a()
+        val units = BaseUnit.bE.getElements()
         val size = BaseUnit.bE.size
         for (index in 0 until size) {
             val target = units[index] ?: continue

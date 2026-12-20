@@ -62,35 +62,36 @@ public class UnitCountCondition extends TriggerCondition {
     /* JADX INFO: renamed from: p */
     boolean requireAlive;
 
-    public static UnitCountCondition d(MapTrigger mapTrigger) throws MapLoadException {
+    /* JADX INFO: renamed from: d */
+    public static UnitCountCondition create(MapTrigger mapTrigger) throws MapLoadException {
         UnitCountCondition unitCountCondition = new UnitCountCondition();
-        unitCountCondition.maxCount = mapTrigger.d("maxUnits");
+        unitCountCondition.maxCount = mapTrigger.getInteger("maxUnits");
         int i = 1;
         if (unitCountCondition.maxCount != null) {
             i = 0;
         }
-        unitCountCondition.minCount = Integer.valueOf(mapTrigger.a("minUnits", i));
-        unitCountCondition.teamFilter = mapTrigger.a();
+        unitCountCondition.minCount = Integer.valueOf(mapTrigger.getInt("minUnits", i));
+        unitCountCondition.teamFilter = mapTrigger.getTeam();
         UnitType unitTypeByName = null;
-        String strB = mapTrigger.b("unitType");
+        String strB = mapTrigger.getDescription("unitType");
         if (strB != null) {
             unitTypeByName = UnitTypeEnum.getUnitTypeByName(strB);
             if (unitTypeByName == null) {
-                mapTrigger.g("Cound not find unitType:" + strB);
+                mapTrigger.reportError("Cound not find unitType:" + strB);
             }
         }
         unitCountCondition.unitTypeFilter = unitTypeByName;
-        unitCountCondition.requireBuilding = mapTrigger.a("onlybuildings", "onlyBuildings", false);
-        unitCountCondition.requireUpgradedBuilding = mapTrigger.a("onlyMainBuildings", false);
-        unitCountCondition.requireAirUnit = mapTrigger.a("onlyOnResourcePool", false);
-        unitCountCondition.requireIdle = mapTrigger.a("onlyidle", "onlyIdle", false);
-        unitCountCondition.requiredUpgradeLevel = mapTrigger.a("onlyTechLevel", -1);
-        unitCountCondition.requireMobile = mapTrigger.a("onlyBuilders", false);
-        unitCountCondition.requireNoAttacking = mapTrigger.a("onlyEmptyQueue", false);
-        unitCountCondition.requireCanAttack = mapTrigger.a("onlyAttack", false);
-        unitCountCondition.requireAntiAir = mapTrigger.a("onlyAttackAir", false);
-        unitCountCondition.requireNotTransporting = mapTrigger.a("onlyIfEmpty", false);
-        String strB2 = mapTrigger.b("onlyWithTag");
+        unitCountCondition.requireBuilding = mapTrigger.getBooleanWithFallback("onlybuildings", "onlyBuildings", false);
+        unitCountCondition.requireUpgradedBuilding = mapTrigger.getBoolean("onlyMainBuildings", false);
+        unitCountCondition.requireAirUnit = mapTrigger.getBoolean("onlyOnResourcePool", false);
+        unitCountCondition.requireIdle = mapTrigger.getBooleanWithFallback("onlyidle", "onlyIdle", false);
+        unitCountCondition.requiredUpgradeLevel = mapTrigger.getInt("onlyTechLevel", -1);
+        unitCountCondition.requireMobile = mapTrigger.getBoolean("onlyBuilders", false);
+        unitCountCondition.requireNoAttacking = mapTrigger.getBoolean("onlyEmptyQueue", false);
+        unitCountCondition.requireCanAttack = mapTrigger.getBoolean("onlyAttack", false);
+        unitCountCondition.requireAntiAir = mapTrigger.getBoolean("onlyAttackAir", false);
+        unitCountCondition.requireNotTransporting = mapTrigger.getBoolean("onlyIfEmpty", false);
+        String strB2 = mapTrigger.getDescription("onlyWithTag");
         if (strB2 != null && !strB2.equals(VariableScope.nullOrMissingString)) {
             try {
                 unitCountCondition.requiredTag = AnimationTag.b(strB2);
@@ -98,22 +99,24 @@ public class UnitCountCondition extends TriggerCondition {
                 throw new MapLoadException(e.getMessage());
             }
         }
-        unitCountCondition.requireAlive = mapTrigger.a("includeIncomplete", false);
+        unitCountCondition.requireAlive = mapTrigger.getBoolean("includeIncomplete", false);
         return unitCountCondition;
     }
 
     @Override // com.corrodinggames.rts.gameFramework.mission.conditions.TriggerCondition
-    public boolean b(MapTrigger mapTrigger) {
-        return e(mapTrigger);
+    /* JADX INFO: renamed from: b */
+    public boolean isMet(MapTrigger mapTrigger) {
+        return checkCount(mapTrigger);
     }
 
-    public boolean e(MapTrigger mapTrigger) {
+    /* JADX INFO: renamed from: e */
+    public boolean checkCount(MapTrigger mapTrigger) {
         int i = 0;
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i2 = 0; i2 < size; i2++) {
             BaseUnit baseUnit = baseUnitArrA[i2];
-            if ((this.teamFilter == null || baseUnit.team == this.teamFilter) && (baseUnit instanceof OrderableUnit) && baseUnit.transportContainer == null && mapTrigger.a(baseUnit) && (this.unitTypeFilter == null || baseUnit.r() == this.unitTypeFilter)) {
+            if ((this.teamFilter == null || baseUnit.team == this.teamFilter) && (baseUnit instanceof OrderableUnit) && baseUnit.transportContainer == null && mapTrigger.containsUnit(baseUnit) && (this.unitTypeFilter == null || baseUnit.r() == this.unitTypeFilter)) {
                 OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
                 if ((this.requireAlive || baseUnit.isAlive()) && ((!this.requireCanAttack || baseUnit.canAttack()) && ((!this.requireAntiAir || (baseUnit.canAttack() && orderableUnit.canAttackFlyingUnits())) && ((!this.requireBuilding || baseUnit.bI()) && ((!this.requireUpgradedBuilding || (baseUnit.bI() && baseUnit.bJ())) && ((!this.requireAirUnit || baseUnit.r().p()) && ((!this.requireMobile || baseUnit.canMove()) && ((!this.requireIdle || orderableUnit.hasNoCurrentWaypoint()) && ((!this.requireNoAttacking || orderableUnit.a((AnimationTag) null) <= 0) && ((this.requiredUpgradeLevel == -1 || baseUnit.getUpgradeLevel() == this.requiredUpgradeLevel) && ((this.requiredTag == null || AnimationTag.a(this.requiredTag, baseUnit.getTags())) && (!this.requireNotTransporting || orderableUnit.getTransportedUnitCount() <= 0)))))))))))) {
                     i++;

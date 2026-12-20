@@ -1336,7 +1336,7 @@ public final class CustomUnitConfig implements UnitType {
                     for (PlayerTeam playerTeam2 : PlayerTeam.getTeams()) {
                         if (playerTeam2.getUnitCount(true, false) > 0) {
                             PointF pointF = new PointF();
-                            GameViewUtils.a(playerTeam2, pointF);
+                            GameViewUtils.findTeamSpawnPoint(playerTeam2, pointF);
                             BaseUnit baseUnitA4 = customUnitConfig.a();
                             baseUnitA4.setUnitTeam(playerTeam2);
                             gameEngine.tileMap.updateCursorTileIndexFromWorldPoint(pointF.x, pointF.y);

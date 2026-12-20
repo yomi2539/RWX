@@ -41,7 +41,7 @@ public class UnitSpawnList {
         if (customUnitConfig == null) {
             throw new ConfigParseException("meta required");
         }
-        Iterator it = StringUtils.a(str, ",", false).iterator();
+        Iterator it = StringUtils.splitOutsideBrackets(str, ",", false).iterator();
         while (it.hasNext()) {
             String strTrim = ((String) it.next()).trim();
             if (!VariableScope.nullOrMissingString.equals(strTrim)) {

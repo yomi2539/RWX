@@ -488,9 +488,9 @@ public class GameSaver {
                             if (gameEngine.missionEngine == null) {
                                 GameEngine.log("gameSaver", "making new mission engine on load, this shouldn't happen");
                                 gameEngine.missionEngine = new MissionEngine();
-                                gameEngine.missionEngine.a(false);
+                                gameEngine.missionEngine.loadMap(false);
                             }
-                            gameEngine.missionEngine.a(gameInputStream);
+                            gameEngine.missionEngine.read(gameInputStream);
                         }
                         if (i >= 19) {
                             gameInputStream.a("start of teams");
@@ -762,7 +762,7 @@ public class GameSaver {
                         GameEngine.log("gameSaver", "Checking for ID overlaps");
                         int i11 = 0;
                         if (1 != 0) {
-                            GameObject[] gameObjectArrA = GameObject.fastGameObjectList.a();
+                            GameObject[] gameObjectArrA = GameObject.fastGameObjectList.getElements();
                             int size = GameObject.fastGameObjectList.size();
                             for (int i12 = 0; i12 < size; i12++) {
                                 GameObject gameObject4 = gameObjectArrA[i12];

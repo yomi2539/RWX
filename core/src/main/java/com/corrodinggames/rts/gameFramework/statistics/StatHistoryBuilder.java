@@ -12,35 +12,41 @@ import java.util.Iterator;
 /* JADX INFO: renamed from: com.corrodinggames.rts.gameFramework.f.ab */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/gameFramework/f/ab.class */
 public class StatHistoryBuilder {
-    public StatisticType a;
-    public int b;
-    public int c;
-    public int d;
-    public ArrayList e = new ArrayList();
+    /* JADX INFO: renamed from: a */
+    public StatisticType statType;
+    /* JADX INFO: renamed from: b */
+    public int maxValue;
+    /* JADX INFO: renamed from: c */
+    public int minValue;
+    /* JADX INFO: renamed from: d */
+    public int maxTime;
+    /* JADX INFO: renamed from: e */
+    public ArrayList histories = new ArrayList();
 
     public StatHistoryBuilder(StatisticType statisticType, ArrayList arrayList) {
-        this.a = statisticType;
+        this.statType = statisticType;
         ArrayList arrayList2 = new ArrayList();
         Iterator it = arrayList.iterator();
         while (it.hasNext()) {
             IntLookupTable<Point2i> intLookupTableA = ((TeamHistoryChart) it.next()).teamHistory.a(statisticType);
             arrayList2.add(intLookupTableA);
             for (Point2i point2i : intLookupTableA) {
-                if (point2i.y > this.b) {
-                    this.b = point2i.y;
+                if (point2i.y > this.maxValue) {
+                    this.maxValue = point2i.y;
                 }
-                if (point2i.y < this.c) {
-                    this.c = point2i.y;
+                if (point2i.y < this.minValue) {
+                    this.minValue = point2i.y;
                 }
-                if (point2i.x > this.d) {
-                    this.d = point2i.x;
+                if (point2i.x > this.maxTime) {
+                    this.maxTime = point2i.x;
                 }
             }
         }
-        a(arrayList2);
+        buildHistories(arrayList2);
     }
 
-    private void a(ArrayList arrayList) {
+    /* JADX INFO: renamed from: a */
+    private void buildHistories(ArrayList arrayList) {
         boolean z;
         int size = arrayList.size();
         StatHistory statHistory = new StatHistory(size);
@@ -67,7 +73,7 @@ public class StatHistoryBuilder {
             z = z2;
             int i4 = Integer.MAX_VALUE;
             if (z2) {
-                this.e.add(statHistory);
+                this.histories.add(statHistory);
                 for (int i5 = 0; i5 < size; i5++) {
                     IntLookupTable intLookupTable2 = (IntLookupTable) arrayList.get(i5);
                     if (iArr[i5] < intLookupTable2.size()) {

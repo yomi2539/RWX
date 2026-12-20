@@ -24,7 +24,7 @@ class FastArrayListIterator implements Iterator {
         this.list = fastArrayList;
         this.remaining = this.list.size;
         this.lastPosition = -1;
-        this.expectedModCount = FastArrayList.e(this.list);
+        this.expectedModCount = FastArrayList.getModCount(this.list);
     }
 
     @Override // java.util.Iterator
@@ -36,7 +36,7 @@ class FastArrayListIterator implements Iterator {
     public Object next() {
         FastArrayList fastArrayList = this.list;
         int i = this.remaining;
-        if (FastArrayList.e(fastArrayList) != this.expectedModCount) {
+        if (FastArrayList.getModCount(fastArrayList) != this.expectedModCount) {
             throw new ConcurrentModificationException();
         }
         if (i == 0) {
@@ -53,7 +53,7 @@ class FastArrayListIterator implements Iterator {
     public void remove() {
         Object[] objArr = this.list.elements;
         int i = this.lastPosition;
-        if (FastArrayList.e(this.list) != this.expectedModCount) {
+        if (FastArrayList.getModCount(this.list) != this.expectedModCount) {
             throw new ConcurrentModificationException();
         }
         if (i < 0) {
@@ -65,6 +65,6 @@ class FastArrayListIterator implements Iterator {
         fastArrayList.size = i2;
         objArr[i2] = null;
         this.lastPosition = -1;
-        this.expectedModCount = FastArrayList.d(this.list);
+        this.expectedModCount = FastArrayList.incrementModCount(this.list);
     }
 }

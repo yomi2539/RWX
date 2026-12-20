@@ -17,7 +17,8 @@ public class ANRException extends Error {
         return this;
     }
 
-    static ANRException a(String str, boolean z) {
+    /* JADX INFO: renamed from: a */
+    static ANRException create(String str, boolean z) {
         final Thread threadE = b();
         // from class: com.corrodinggames.rts.gameFramework.utility.a.1
 // java.util.Comparator
@@ -44,16 +45,17 @@ public class ANRException extends Error {
         }
         CachedThrowable cachedThrowable = null;
         for (Map.Entry entry2 : treeMap.entrySet()) {
-            CachedStackTrace cachedStackTrace = new CachedStackTrace(a((Thread) entry2.getKey()), (StackTraceElement[]) entry2.getValue());
+            CachedStackTrace cachedStackTrace = new CachedStackTrace(describeThread((Thread) entry2.getKey()), (StackTraceElement[]) entry2.getValue());
             cachedStackTrace.getClass();
             cachedThrowable = new CachedThrowable(cachedStackTrace, cachedThrowable);
         }
         return new ANRException(cachedThrowable);
     }
 
-    static ANRException a() {
+    /* JADX INFO: renamed from: a */
+    static ANRException create() {
         Thread threadE = b();
-        CachedStackTrace cachedStackTrace = new CachedStackTrace(a(threadE), threadE.getStackTrace());
+        CachedStackTrace cachedStackTrace = new CachedStackTrace(describeThread(threadE), threadE.getStackTrace());
         cachedStackTrace.getClass();
         return new ANRException(new CachedThrowable(cachedStackTrace, null));
     }
@@ -67,7 +69,8 @@ public class ANRException extends Error {
         return Thread.currentThread();
     }
 
-    private static String a(Thread thread) {
+    /* JADX INFO: renamed from: a */
+    private static String describeThread(Thread thread) {
         return thread.getName() + " (state = " + thread.getState() + ")";
     }
 }

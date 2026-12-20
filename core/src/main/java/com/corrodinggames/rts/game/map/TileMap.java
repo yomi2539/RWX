@@ -1175,7 +1175,7 @@ public final class TileMap {
                 GameEngine.logColored("Map type: " + str);
             }
             gameEngine.missionEngine = new MissionEngine();
-            gameEngine.missionEngine.a(z);
+            gameEngine.missionEngine.loadMap(z);
             if (description != null && !VariableScope.nullOrMissingString.equals(description)) {
                 if (!description.equalsIgnoreCase("none")) {
                     z2 = true;
@@ -1386,7 +1386,7 @@ public final class TileMap {
             }
             boolean z2 = true;
             boolean z3 = playerTeam.isTeamVictory;
-            if (!gameEngine.isInNetworkOrReplay() && (missionEngine = gameEngine.missionEngine) != null && !missionEngine.a() && !missionEngine.b()) {
+            if (!gameEngine.isInNetworkOrReplay() && (missionEngine = gameEngine.missionEngine) != null && !missionEngine.isSkirmish() && !missionEngine.shareFogWithAllies()) {
                 z2 = false;
             }
             if (!z2) {
@@ -1608,7 +1608,7 @@ public final class TileMap {
             this.fogMaintenanceElapsedSeconds += f;
             if (this.fogMaintenanceElapsedSeconds > 260.0f) {
                 this.fogMaintenanceElapsedSeconds = 0.0f;
-                GameObject[] gameObjectArrA = BaseUnit.fastGameObjectList.a();
+                GameObject[] gameObjectArrA = BaseUnit.fastGameObjectList.getElements();
                 int size = GameObject.fastGameObjectList.size();
                 boolean z = false;
                 for (int i = 0; i < PlayerTeam.TEAM_NEUTRAL; i++) {

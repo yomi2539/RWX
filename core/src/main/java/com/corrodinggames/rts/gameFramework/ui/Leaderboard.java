@@ -71,9 +71,9 @@ public class Leaderboard {
         int i3 = ((int) (gameEngine.screenWidth - gameEngine.sidebarWidth)) - 6;
         int i4 = (int) (20.0f * gameEngine.screenScale);
         for (GameObjectComparator gameObjectComparator : comparators) {
-            LeaderboardRow leaderboardRow = new LeaderboardRow(teamStats.getFormattedValue(gameObjectComparator), this.titlePaint, " " + gameObjectComparator.b(), gameObjectComparator.a() ? this.titlePaint : this.textPaint);
-            leaderboardRow.color = gameObjectComparator.c();
-            leaderboardRow.teamId = gameObjectComparator.d();
+            LeaderboardRow leaderboardRow = new LeaderboardRow(teamStats.getFormattedValue(gameObjectComparator), this.titlePaint, " " + gameObjectComparator.getName(), gameObjectComparator.isGroupHeader() ? this.titlePaint : this.textPaint);
+            leaderboardRow.color = gameObjectComparator.getColor();
+            leaderboardRow.teamId = gameObjectComparator.getLabelColor();
             arrayList.add(leaderboardRow);
         }
         float fB = gameEngine.renderGraphicsEngine.b(str, this.textPaint);

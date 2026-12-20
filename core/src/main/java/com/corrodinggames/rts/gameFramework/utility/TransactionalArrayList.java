@@ -19,20 +19,23 @@ public final class TransactionalArrayList<T> extends AbstractList<T> implements 
     /* JADX INFO: renamed from: d */
     transient Object[] elements = EmptyArrays.EMPTY_OBJECT;
 
-    static /* synthetic */ int e(TransactionalArrayList transactionalArrayList) {
+    /* JADX INFO: renamed from: e */
+    static /* synthetic */ int getModCount(TransactionalArrayList transactionalArrayList) {
         return transactionalArrayList.modCount;
     }
 
-    static /* synthetic */ int d(TransactionalArrayList transactionalArrayList) {
+    /* JADX INFO: renamed from: d */
+    static /* synthetic */ int incrementModCount(TransactionalArrayList transactionalArrayList) {
         int i = transactionalArrayList.modCount + 1;
         transactionalArrayList.modCount = i;
         return i;
     }
 
-    public void a(Object obj) {
+    /* JADX INFO: renamed from: a */
+    public void queueAdd(Object obj) {
         ListOperationEntry listOperationEntry;
         if (this.completedOperations.size != 0) {
-            listOperationEntry = (ListOperationEntry) this.completedOperations.b();
+            listOperationEntry = (ListOperationEntry) this.completedOperations.removeLastElement();
         } else {
             listOperationEntry = new ListOperationEntry();
         }
@@ -41,10 +44,11 @@ public final class TransactionalArrayList<T> extends AbstractList<T> implements 
         this.pendingOperations.add(listOperationEntry);
     }
 
-    public void b(Object obj) {
+    /* JADX INFO: renamed from: b */
+    public void queueRemove(Object obj) {
         ListOperationEntry listOperationEntry;
         if (this.completedOperations.size != 0) {
-            listOperationEntry = (ListOperationEntry) this.completedOperations.b();
+            listOperationEntry = (ListOperationEntry) this.completedOperations.removeLastElement();
         } else {
             listOperationEntry = new ListOperationEntry();
         }
@@ -53,7 +57,8 @@ public final class TransactionalArrayList<T> extends AbstractList<T> implements 
         this.pendingOperations.add(listOperationEntry);
     }
 
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void commit() {
         this.modCount++;
         if (this.pendingOperations.size != 0) {
             for (ListOperationEntry listOperationEntry : this.pendingOperations) {
@@ -77,7 +82,8 @@ public final class TransactionalArrayList<T> extends AbstractList<T> implements 
         }
     }
 
-    public Object[] b() {
+    /* JADX INFO: renamed from: b */
+    public Object[] getElements() {
         return this.elements;
     }
 
@@ -102,12 +108,12 @@ public final class TransactionalArrayList<T> extends AbstractList<T> implements 
         Object[] objArr = this.elements;
         int i2 = this.size;
         if (i > i2 || i < 0) {
-            a(i, i2);
+            indexOutOfBounds(i, i2);
         }
         if (i2 < objArr.length) {
             System.arraycopy(objArr, i, objArr, i + 1, i2 - i);
         } else {
-            Object[] objArr2 = new Object[a(i2)];
+            Object[] objArr2 = new Object[newCapacity(i2)];
             System.arraycopy(objArr, 0, objArr2, 0, i);
             System.arraycopy(objArr, i, objArr2, i + 1, i2 - i);
             objArr = objArr2;
@@ -118,7 +124,8 @@ public final class TransactionalArrayList<T> extends AbstractList<T> implements 
         this.modCount++;
     }
 
-    private static int a(int i) {
+    /* JADX INFO: renamed from: a */
+    private static int newCapacity(int i) {
         return i + (i < 6 ? 12 : i >> 1);
     }
 
@@ -133,7 +140,7 @@ public final class TransactionalArrayList<T> extends AbstractList<T> implements 
         int i = this.size;
         int i2 = i + length;
         if (i2 > objArr.length) {
-            Object[] objArr2 = new Object[a(i2 - 1)];
+            Object[] objArr2 = new Object[newCapacity(i2 - 1)];
             System.arraycopy(objArr, 0, objArr2, 0, i);
             objArr = objArr2;
             this.elements = objArr2;
@@ -148,7 +155,7 @@ public final class TransactionalArrayList<T> extends AbstractList<T> implements 
     public boolean addAll(int i, Collection collection) {
         int i2 = this.size;
         if (i > i2 || i < 0) {
-            a(i, i2);
+            indexOutOfBounds(i, i2);
         }
         Object[] array = collection.toArray();
         int length = array.length;
@@ -160,7 +167,7 @@ public final class TransactionalArrayList<T> extends AbstractList<T> implements 
         if (i3 <= objArr.length) {
             System.arraycopy(objArr, i, objArr, i + length, i2 - i);
         } else {
-            Object[] objArr2 = new Object[a(i3 - 1)];
+            Object[] objArr2 = new Object[newCapacity(i3 - 1)];
             System.arraycopy(objArr, 0, objArr2, 0, i);
             System.arraycopy(objArr, i, objArr2, i + length, i2 - i);
             objArr = objArr2;
@@ -172,7 +179,8 @@ public final class TransactionalArrayList<T> extends AbstractList<T> implements 
         return true;
     }
 
-    static IndexOutOfBoundsException a(int i, int i2) {
+    /* JADX INFO: renamed from: a */
+    static IndexOutOfBoundsException indexOutOfBounds(int i, int i2) {
         throw new IndexOutOfBoundsException("Invalid index " + i + ", size is " + i2);
     }
 
@@ -199,7 +207,7 @@ public final class TransactionalArrayList<T> extends AbstractList<T> implements 
     @Override // java.util.AbstractList, java.util.List
     public T get(int i) {
         if (i >= this.size) {
-            a(i, this.size);
+            indexOutOfBounds(i, this.size);
         }
         return (T) this.elements[i];
     }
@@ -278,7 +286,7 @@ public final class TransactionalArrayList<T> extends AbstractList<T> implements 
         Object[] objArr = this.elements;
         int i2 = this.size;
         if (i >= i2) {
-            a(i, i2);
+            indexOutOfBounds(i, i2);
         }
         Object obj = objArr[i];
         int i3 = i2 - 1;
@@ -346,7 +354,7 @@ public final class TransactionalArrayList<T> extends AbstractList<T> implements 
     public Object set(int i, Object obj) {
         Object[] objArr = this.elements;
         if (i >= this.size) {
-            a(i, this.size);
+            indexOutOfBounds(i, this.size);
         }
         Object obj2 = objArr[i];
         objArr[i] = obj;

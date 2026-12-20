@@ -30,7 +30,7 @@ public abstract class LogicNumberFunction extends LogicBoolean.LogicNumberOnly {
                 validateNumberOfArguments(0);
                 return;
             }
-            ArrayList arrayListA = StringUtils.a(str, ",", false);
+            ArrayList arrayListA = StringUtils.splitOutsideBrackets(str, ",", false);
             validateNumberOfArguments(arrayListA.size());
             this.value = LogicBooleanLoader.parseNumberBlock(customUnitConfig, (String) arrayListA.get(0));
             if (this.value == null) {

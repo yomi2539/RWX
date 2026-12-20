@@ -210,7 +210,7 @@ public class TankUnit extends LandUnit {
         if (!super.c(f)) {
             return false;
         }
-        GameViewUtils.a((OrderableUnit) this);
+        GameViewUtils.drawUnitEffects((OrderableUnit) this);
         if (!this.isDead) {
         }
         return true;

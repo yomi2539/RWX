@@ -42,14 +42,15 @@ public class BufferedReaderImpl extends Reader {
     @Override // java.io.Reader, java.io.Closeable, java.lang.AutoCloseable
     public void close() throws IOException {
         synchronized (this.lock) {
-            if (!c()) {
+            if (!isClosed()) {
                 this.in.close();
                 this.buffer = null;
             }
         }
     }
 
-    private int b() throws IOException {
+    /* JADX INFO: renamed from: b */
+    private int fillBuffer() throws IOException {
         if (this.markPos == -1 || this.nextChar - this.markPos >= this.readAheadLimit) {
             int i = this.in.read(this.buffer, 0, this.buffer.length);
             if (i > 0) {
@@ -80,7 +81,8 @@ public class BufferedReaderImpl extends Reader {
         return i2;
     }
 
-    private boolean c() {
+    /* JADX INFO: renamed from: c */
+    private boolean isClosed() {
         return this.buffer == null;
     }
 
@@ -90,14 +92,15 @@ public class BufferedReaderImpl extends Reader {
             throw new IllegalArgumentException();
         }
         synchronized (this.lock) {
-            d();
+            ensureOpen();
             this.readAheadLimit = i;
             this.markPos = this.nextChar;
         }
     }
 
-    private void d() throws IOException {
-        if (c()) {
+    /* JADX INFO: renamed from: d */
+    private void ensureOpen() throws IOException {
+        if (isClosed()) {
             throw new IOException("BufferedReader is closed");
         }
     }
@@ -110,8 +113,8 @@ public class BufferedReaderImpl extends Reader {
     @Override // java.io.Reader
     public int read() throws IOException {
         synchronized (this.lock) {
-            d();
-            if (this.nextChar < this.nChars || b() != -1) {
+            ensureOpen();
+            if (this.nextChar < this.nChars || fillBuffer() != -1) {
                 char[] cArr = this.buffer;
                 int i = this.nextChar;
                 this.nextChar = i + 1;
@@ -121,7 +124,8 @@ public class BufferedReaderImpl extends Reader {
         }
     }
 
-    public static void a(int i, int i2, int i3) {
+    /* JADX INFO: renamed from: a */
+    public static void checkBounds(int i, int i2, int i3) {
         if ((i2 | i3) < 0 || i2 > i || i - i2 < i3) {
             throw new IndexOutOfBoundsException();
         }
@@ -131,8 +135,8 @@ public class BufferedReaderImpl extends Reader {
     public int read(char[] cArr, int i, int i2) throws IOException {
         int i3;
         synchronized (this.lock) {
-            d();
-            a(cArr.length, i, i2);
+            ensureOpen();
+            checkBounds(cArr.length, i, i2);
             int i4 = i2;
             while (true) {
                 if (i4 <= 0) {
@@ -155,7 +159,7 @@ public class BufferedReaderImpl extends Reader {
                         i4 -= i7;
                         this.markPos = -1;
                     }
-                } else if (b() == -1) {
+                } else if (fillBuffer() == -1) {
                     break;
                 }
             }
@@ -165,10 +169,11 @@ public class BufferedReaderImpl extends Reader {
         return i3;
     }
 
-    public String a() throws IOException {
+    /* JADX INFO: renamed from: a */
+    public String readLine() throws IOException {
         synchronized (this.lock) {
-            d();
-            if (this.nextChar == this.nChars && b() == -1) {
+            ensureOpen();
+            if (this.nextChar == this.nChars && fillBuffer() == -1) {
                 return null;
             }
             for (int i = this.nextChar; i < this.nChars; i++) {
@@ -182,7 +187,7 @@ public class BufferedReaderImpl extends Reader {
                     if (c == '\r') {
                         String str2 = new String(this.buffer, this.nextChar, i - this.nextChar);
                         this.nextChar = i + 1;
-                        if ((this.nextChar < this.nChars || b() != -1) && this.buffer[this.nextChar] == '\n') {
+                        if ((this.nextChar < this.nChars || fillBuffer() != -1) && this.buffer[this.nextChar] == '\n') {
                             this.nextChar++;
                         }
                         return str2;
@@ -197,7 +202,7 @@ public class BufferedReaderImpl extends Reader {
                 if (c2 == '\n') {
                     return sb.toString();
                 }
-                if (b() == -1) {
+                if (fillBuffer() == -1) {
                     return (sb.length() > 0 || c2 != 0) ? sb.toString() : null;
                 }
                 for (int i2 = this.nextChar; i2 < this.nChars; i2++) {
@@ -238,7 +243,7 @@ public class BufferedReaderImpl extends Reader {
     public boolean ready() throws IOException {
         boolean z;
         synchronized (this.lock) {
-            d();
+            ensureOpen();
             z = this.nChars - this.nextChar > 0 || this.in.ready();
         }
         return z;
@@ -247,7 +252,7 @@ public class BufferedReaderImpl extends Reader {
     @Override // java.io.Reader
     public void reset() throws IOException {
         synchronized (this.lock) {
-            d();
+            ensureOpen();
             if (this.markPos == -1) {
                 throw new IOException("Invalid mark");
             }
@@ -261,7 +266,7 @@ public class BufferedReaderImpl extends Reader {
             throw new IllegalArgumentException("byteCount < 0: " + j);
         }
         synchronized (this.lock) {
-            d();
+            ensureOpen();
             if (j < 1) {
                 return 0L;
             }
@@ -272,7 +277,7 @@ public class BufferedReaderImpl extends Reader {
             long j2 = this.nChars - this.nextChar;
             this.nextChar = this.nChars;
             while (j2 < j) {
-                if (b() == -1) {
+                if (fillBuffer() == -1) {
                     return j2;
                 }
                 if (this.nChars - this.nextChar >= j - j2) {

@@ -114,7 +114,7 @@ public class BuildPreview {
 
     public BuildPreview() {
         activePreviews.add(this);
-        activePreviews.a();
+        activePreviews.commit();
     }
 
     static {
@@ -138,12 +138,12 @@ public class BuildPreview {
         while (it.hasNext()) {
             ((BuildPreview) it.next()).update(f);
         }
-        activePreviews.a();
+        activePreviews.commit();
     }
 
     /* JADX INFO: renamed from: b */
     public static void drawAll(float f) {
-        Object[] objArrB = activePreviews.b();
+        Object[] objArrB = activePreviews.getElements();
         int size = activePreviews.size();
         for (int i = 0; i < size; i++) {
             ((BuildPreview) objArrB[i]).draw(f);
@@ -255,7 +255,7 @@ public class BuildPreview {
         }
         if (z) {
             this.isDead = true;
-            activePreviews.b(this);
+            activePreviews.queueRemove(this);
         }
     }
 

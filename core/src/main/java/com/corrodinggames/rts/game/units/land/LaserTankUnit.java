@@ -191,7 +191,7 @@ public class LaserTankUnit extends LandUnit {
             return false;
         }
         GameEngine gameEngine = GameEngine.getInstance();
-        GameViewUtils.a((OrderableUnit) this);
+        GameViewUtils.drawUnitEffects((OrderableUnit) this);
         if (!this.isDead) {
             float fE = this.movementLevels[0].speed / e(0);
             if (fE != 0.0f) {

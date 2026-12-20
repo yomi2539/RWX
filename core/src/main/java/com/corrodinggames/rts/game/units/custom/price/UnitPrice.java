@@ -44,7 +44,7 @@ public class UnitPrice extends PriceCondition implements Comparable<UnitPrice> {
         }
         int i = this.b;
         int i2 = this.k.b.size;
-        Object[] objArrA = this.k.b.a();
+        Object[] objArrA = this.k.b.getElements();
         for (int i3 = 0; i3 < i2; i3++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i3];
             if (storedResourceEntry.b > 0.0d) {

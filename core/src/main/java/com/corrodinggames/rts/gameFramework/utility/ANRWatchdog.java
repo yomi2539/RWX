@@ -5,15 +5,17 @@ import com.corrodinggames.rts.game.units.custom.logicBooleans.VariableScope;
 /* JADX INFO: renamed from: com.corrodinggames.rts.gameFramework.utility.d */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/gameFramework/utility/d.class */
 public class ANRWatchdog extends Thread {
-    private static final ANRCallback a = new ANRCallback() { // from class: com.corrodinggames.rts.gameFramework.utility.d.1
+    /* JADX INFO: renamed from: a */
+    private static final ANRCallback defaultAnrCallback = new ANRCallback() { // from class: com.corrodinggames.rts.gameFramework.utility.d.1
         @Override // com.corrodinggames.rts.gameFramework.utility.ANRCallback
-        public void a(ANRException aNRException) {
+        public void onANR(ANRException aNRException) {
             throw aNRException;
         }
     };
-    private static final InterruptCallback b = new InterruptCallback() { // from class: com.corrodinggames.rts.gameFramework.utility.d.2
+    /* JADX INFO: renamed from: b */
+    private static final InterruptCallback defaultInterruptCallback = new InterruptCallback() { // from class: com.corrodinggames.rts.gameFramework.utility.d.2
         @Override // com.corrodinggames.rts.gameFramework.utility.InterruptCallback
-        public void a(InterruptedException interruptedException) {
+        public void onInterrupt(InterruptedException interruptedException) {
             Log.c("ANRWatchdog", "Interrupted: " + interruptedException.getMessage());
         }
     };
@@ -26,9 +28,12 @@ public class ANRWatchdog extends Thread {
     /* JADX INFO: renamed from: f */
     private final int intervalMs;
 
-    private String g;
-    private boolean h;
-    private boolean i;
+    /* JADX INFO: renamed from: g */
+    private String threadNamePrefix;
+    /* JADX INFO: renamed from: h */
+    private boolean includeEmptyStacks;
+    /* JADX INFO: renamed from: i */
+    private boolean reportWhenDebuggerConnected;
 
     /* JADX INFO: renamed from: j */
     private volatile int tickCount;
@@ -38,18 +43,19 @@ public class ANRWatchdog extends Thread {
     }
 
     public ANRWatchdog(int i) {
-        this.anrCallback = a;
-        this.interruptCallback = b;
-        this.g = VariableScope.nullOrMissingString;
-        this.h = false;
-        this.i = false;
+        this.anrCallback = defaultAnrCallback;
+        this.interruptCallback = defaultInterruptCallback;
+        this.threadNamePrefix = VariableScope.nullOrMissingString;
+        this.includeEmptyStacks = false;
+        this.reportWhenDebuggerConnected = false;
         this.tickCount = 0;
         this.intervalMs = i;
     }
 
-    public ANRWatchdog a(ANRCallback aNRCallback) {
+    /* JADX INFO: renamed from: a */
+    public ANRWatchdog setAnrCallback(ANRCallback aNRCallback) {
         if (aNRCallback == null) {
-            this.anrCallback = a;
+            this.anrCallback = defaultAnrCallback;
         } else {
             this.anrCallback = aNRCallback;
         }
@@ -64,7 +70,7 @@ public class ANRWatchdog extends Thread {
                 Thread.sleep(this.intervalMs);
                 this.tickCount = (this.tickCount + 1) % Integer.MAX_VALUE;
             } catch (InterruptedException e) {
-                this.interruptCallback.a(e);
+                this.interruptCallback.onInterrupt(e);
                 return;
             }
         }

@@ -30,7 +30,7 @@ public class RwmodFileLoader extends IFileLoader {
         if (zipHelperD == null) {
             return false;
         }
-        return zipHelperD.c(getPathInZip(str));
+        return zipHelperD.containsEntryIgnoreCase(getPathInZip(str));
     }
 
     @Override // com.corrodinggames.rts.gameFramework.utility.IFileLoader
@@ -56,7 +56,7 @@ public class RwmodFileLoader extends IFileLoader {
         if (zipHelperD == null) {
             return false;
         }
-        return zipHelperD.d(getPathInZip(str));
+        return zipHelperD.isDirectory(getPathInZip(str));
     }
 
     @Override // com.corrodinggames.rts.gameFramework.utility.IFileLoader
@@ -73,7 +73,7 @@ public class RwmodFileLoader extends IFileLoader {
         if (zipHelperD == null) {
             return null;
         }
-        return zipHelperD.e(getPathInZip(str));
+        return zipHelperD.listDir(getPathInZip(str));
     }
 
     @Override // com.corrodinggames.rts.gameFramework.utility.IFileLoader
@@ -83,7 +83,7 @@ public class RwmodFileLoader extends IFileLoader {
         if (zipHelperD == null) {
             return -1L;
         }
-        return zipHelperD.h(getPathInZip(str));
+        return zipHelperD.getEntrySize(getPathInZip(str));
     }
 
     @Override // com.corrodinggames.rts.gameFramework.utility.IFileLoader
@@ -93,7 +93,7 @@ public class RwmodFileLoader extends IFileLoader {
         if (zipHelperD == null) {
             return null;
         }
-        return zipHelperD.i(getPathInZip(str));
+        return zipHelperD.openAssetInputStream(getPathInZip(str));
     }
 
     @Override // com.corrodinggames.rts.gameFramework.utility.IFileLoader
@@ -192,7 +192,7 @@ public class RwmodFileLoader extends IFileLoader {
                 java.nio.file.Path path = java.nio.file.Paths.get(FileHelper.convertAbstractPath(key)).toAbsolutePath().normalize();
                 if (targets.contains(path)) {
                     ZipHelper helper = (ZipHelper) zipFileCache.remove(key);
-                    if (helper != null) helper.a();
+                    if (helper != null) helper.close();
                 }
             }
         }
@@ -213,7 +213,7 @@ public class RwmodFileLoader extends IFileLoader {
                             e.printStackTrace();
                         }
                         GameEngine.log("Running delayed close of zip: " + strJ);
-                        zipHelper.a();
+                        zipHelper.close();
                     }
                 }).start();
             }

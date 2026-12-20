@@ -18,14 +18,16 @@ public class CircularDeque extends AbstractCollection implements Serializable, C
 
     /* JADX INFO: renamed from: d */
     transient int tail;
-    static final /* synthetic */ boolean a;
+    /* JADX INFO: renamed from: a */
+    static final /* synthetic */ boolean assertionsDisabled;
 
     static {
-        a = !CircularDeque.class.desiredAssertionStatus();
+        assertionsDisabled = !CircularDeque.class.desiredAssertionStatus();
     }
 
-    private void c() {
-        if (!a && this.head != this.tail) {
+    /* JADX INFO: renamed from: c */
+    private void doubleCapacity() {
+        if (!assertionsDisabled && this.head != this.tail) {
             throw new AssertionError();
         }
         int i = this.head;
@@ -43,7 +45,8 @@ public class CircularDeque extends AbstractCollection implements Serializable, C
         this.tail = length;
     }
 
-    private Object[] a(Object[] objArr) {
+    /* JADX INFO: renamed from: a */
+    private Object[] copyElementsTo(Object[] objArr) {
         if (this.head < this.tail) {
             System.arraycopy(this.elements, this.head, objArr, 0, size());
         } else if (this.head > this.tail) {
@@ -54,7 +57,8 @@ public class CircularDeque extends AbstractCollection implements Serializable, C
         return objArr;
     }
 
-    public void a(Object obj) {
+    /* JADX INFO: renamed from: a */
+    public void addLast(Object obj) {
         if (obj == null) {
             throw new NullPointerException();
         }
@@ -62,11 +66,12 @@ public class CircularDeque extends AbstractCollection implements Serializable, C
         int length = (this.tail + 1) & (this.elements.length - 1);
         this.tail = length;
         if (length == this.head) {
-            c();
+            doubleCapacity();
         }
     }
 
-    public Object a() {
+    /* JADX INFO: renamed from: a */
+    public Object pollFirst() {
         int i = this.head;
         Object obj = this.elements[i];
         if (obj == null) {
@@ -77,7 +82,8 @@ public class CircularDeque extends AbstractCollection implements Serializable, C
         return obj;
     }
 
-    public boolean b(Object obj) {
+    /* JADX INFO: renamed from: b */
+    public boolean removeElement(Object obj) {
         if (obj == null) {
             return false;
         }
@@ -88,7 +94,7 @@ public class CircularDeque extends AbstractCollection implements Serializable, C
             Object obj2 = this.elements[i2];
             if (obj2 != null) {
                 if (obj.equals(obj2)) {
-                    a(i2);
+                    removeAt(i2);
                     return true;
                 }
                 i = (i2 + 1) & length;
@@ -100,25 +106,27 @@ public class CircularDeque extends AbstractCollection implements Serializable, C
 
     @Override // java.util.AbstractCollection, java.util.Collection
     public boolean add(Object obj) {
-        a(obj);
+        addLast(obj);
         return true;
     }
 
-    private void d() {
-        if (!a && this.elements[this.tail] != null) {
+    /* JADX INFO: renamed from: d */
+    private void checkInvariants() {
+        if (!assertionsDisabled && this.elements[this.tail] != null) {
             throw new AssertionError();
         }
-        if (!a && (this.head != this.tail ? this.elements[this.head] == null || this.elements[(this.tail - 1) & (this.elements.length - 1)] == null : this.elements[this.head] != null)) {
+        if (!assertionsDisabled && (this.head != this.tail ? this.elements[this.head] == null || this.elements[(this.tail - 1) & (this.elements.length - 1)] == null : this.elements[this.head] != null)) {
             throw new AssertionError();
         }
-        if (!a && this.elements[(this.head - 1) & (this.elements.length - 1)] != null) {
+        if (!assertionsDisabled && this.elements[(this.head - 1) & (this.elements.length - 1)] != null) {
             throw new AssertionError();
         }
     }
 
     /* JADX INFO: Access modifiers changed from: private */
-    public boolean a(int i) {
-        d();
+    /* JADX INFO: renamed from: a */
+    public boolean removeAt(int i) {
+        checkInvariants();
         Object[] objArr = this.elements;
         int length = objArr.length - 1;
         int i2 = this.head;
@@ -190,7 +198,7 @@ public class CircularDeque extends AbstractCollection implements Serializable, C
 
     @Override // java.util.AbstractCollection, java.util.Collection
     public boolean remove(Object obj) {
-        return b(obj);
+        return removeElement(obj);
     }
 
     @Override // java.util.AbstractCollection, java.util.Collection
@@ -211,7 +219,7 @@ public class CircularDeque extends AbstractCollection implements Serializable, C
 
     @Override // java.util.AbstractCollection, java.util.Collection
     public Object[] toArray() {
-        return a(new Object[size()]);
+        return copyElementsTo(new Object[size()]);
     }
 
     @Override // java.util.AbstractCollection, java.util.Collection
@@ -220,7 +228,7 @@ public class CircularDeque extends AbstractCollection implements Serializable, C
         if (objArr.length < size) {
             objArr = (Object[]) Array.newInstance(objArr.getClass().getComponentType(), size);
         }
-        a(objArr);
+        copyElementsTo(objArr);
         if (objArr.length > size) {
             objArr[size] = null;
         }

@@ -14,10 +14,11 @@ public class ShortPair {
     }
 
     public ShortPair(short s, short s2) {
-        a(s, s2);
+        set(s, s2);
     }
 
-    public void a(short s, short s2) {
+    /* JADX INFO: renamed from: a */
+    public void set(short s, short s2) {
         this.x = s;
         this.y = s2;
     }

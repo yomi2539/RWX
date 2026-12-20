@@ -356,7 +356,7 @@ public class FactoryQueueManager {
         int i = 0;
         int i2 = this.c.size;
         if (i2 != 0) {
-            Object[] objArrA = this.c.a();
+            Object[] objArrA = this.c.getElements();
             for (int i3 = 0; i3 < i2; i3++) {
                 Projectile projectile = (Projectile) objArrA[i3];
                 if (projectile.f && projectile.unitType == unitType) {

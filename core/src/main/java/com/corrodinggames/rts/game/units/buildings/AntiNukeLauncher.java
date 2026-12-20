@@ -283,7 +283,7 @@ public class AntiNukeLauncher extends FactoryWithQueue {
 
     /* JADX INFO: renamed from: a */
     public boolean isProjectileAlreadyTargeted(Projectile projectile) {
-        Object[] objArrA = Projectile.a.a();
+        Object[] objArrA = Projectile.a.getElements();
         int i = Projectile.a.size;
         for (int i2 = 0; i2 < i; i2++) {
             Projectile projectile2 = (Projectile) objArrA[i2];
@@ -436,7 +436,7 @@ public class AntiNukeLauncher extends FactoryWithQueue {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     public void cb() {
-        GameViewUtils.a((BaseUnit) this, 990.0f, false, true);
+        GameViewUtils.drawCircleWithAltPaint((BaseUnit) this, 990.0f, false, true);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject

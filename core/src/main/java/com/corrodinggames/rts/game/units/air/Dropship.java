@@ -237,20 +237,20 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
                     float fFastSin = this.posY + (Utility.fastSin(this.rotationSpeed) * (-9.0f));
                     float fFastCos2 = fFastCos + (Utility.fastCos(this.rotationSpeed + 90.0f) * (z ? -7 : 7)) + (Utility.fastSin(this.rotationSpeed + 90.0f) * (z ? -7 : 7));
                     BaseUnit baseUnit = (BaseUnit) this.transportedUnits.remove(this.transportedUnits.size() - 1);
-                    if (!GameViewUtils.a(baseUnit, fFastCos2, fFastSin)) {
+                    if (!GameViewUtils.isPositionBlockedForUnit(baseUnit, fFastCos2, fFastSin)) {
                         fFastCos2 += 10.0f;
                     }
-                    if (!GameViewUtils.a(baseUnit, fFastCos2, fFastSin)) {
+                    if (!GameViewUtils.isPositionBlockedForUnit(baseUnit, fFastCos2, fFastSin)) {
                         fFastCos2 -= 20.0f;
                     }
-                    if (!GameViewUtils.a(baseUnit, fFastCos2, fFastSin)) {
+                    if (!GameViewUtils.isPositionBlockedForUnit(baseUnit, fFastCos2, fFastSin)) {
                         fFastCos2 -= 10.0f;
                         fFastSin += 10.0f;
                     }
-                    if (!GameViewUtils.a(baseUnit, fFastCos2, fFastSin)) {
+                    if (!GameViewUtils.isPositionBlockedForUnit(baseUnit, fFastCos2, fFastSin)) {
                         fFastSin -= 20.0f;
                     }
-                    if (!GameViewUtils.a(baseUnit, fFastCos2, fFastSin)) {
+                    if (!GameViewUtils.isPositionBlockedForUnit(baseUnit, fFastCos2, fFastSin)) {
                         this.transportedUnits.add(baseUnit);
                     } else {
                         baseUnit.transportContainer = null;
@@ -422,7 +422,7 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
         if (this.team != baseUnit.team && !z) {
             return false;
         }
-        return GameViewUtils.a(baseUnit, true, true);
+        return GameViewUtils.canTransport(baseUnit, true, true);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit

@@ -131,7 +131,7 @@ public class CacheManager {
         String[] strArrB;
         String str4 = str2 + ".data";
         String stringFromCache = readStringFromCache(str, str2 + ".meta");
-        if (stringFromCache != null && (strArrB = StringUtils.b(stringFromCache, ":")) != null) {
+        if (stringFromCache != null && (strArrB = StringUtils.splitAtFirst(stringFromCache, ":")) != null) {
             Long longOrNull = Utility.parseLongOrNull(strArrB[0]);
             long fileSize = FileHelper.getLastModified(str2);
             String str5 = strArrB[1];
@@ -193,7 +193,7 @@ public class CacheManager {
             }
             String streamToString = Utility.readStreamToString(cachedInputStreamOpenAssetCachedInternal.inputStream);
             cachedInputStreamOpenAssetCachedInternal.close();
-            return StringUtils.e(streamToString);
+            return StringUtils.splitByComma(streamToString);
         }
         String[] strArrListFiles = FileHelper.listFiles(str2);
         if (strArrListFiles != null) {
@@ -208,7 +208,7 @@ public class CacheManager {
                 }
                 return strArrListFiles;
             }
-            saveToCache(str, str4, StringUtils.a(strArrListFiles));
+            saveToCache(str, str4, StringUtils.joinEscaped(strArrListFiles));
         } else {
             if (DEBUG) {
                 GameEngine.log("listDirCached: Null");

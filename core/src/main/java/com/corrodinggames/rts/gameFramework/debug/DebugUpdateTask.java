@@ -14,11 +14,11 @@ class DebugUpdateTask implements Runnable {
     @Override // java.lang.Runnable
     public void run() {
         GameEngine gameEngine = GameEngine.getInstance();
-        if (this.a.f) {
-            this.a.f = false;
+        if (this.a.skipFirstUpdate) {
+            this.a.skipFirstUpdate = false;
             return;
         }
-        if (DebugServer.c) {
+        if (DebugServer.periodicGcStress) {
             if (gameEngine.tileMap == null) {
                 return;
             }
@@ -33,7 +33,7 @@ class DebugUpdateTask implements Runnable {
                 gameEngine.musicManager.skipToNextTrack();
             }
         }
-        if (DebugServer.d && gameEngine.tileMap != null) {
+        if (DebugServer.invalidateTileMapLayers && gameEngine.tileMap != null) {
             gameEngine.tileMap.invalidateAllLayerCells();
         }
     }

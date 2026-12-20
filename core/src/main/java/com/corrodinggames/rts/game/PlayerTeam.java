@@ -575,7 +575,7 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
             teamInstances = new PlayerTeam[fastArrayList.size];
         }
         int i2 = fastArrayList.size;
-        Object[] objArrA = fastArrayList.a();
+        Object[] objArrA = fastArrayList.getElements();
         for (int i3 = 0; i3 < i2; i3++) {
             teamInstances[i3] = (PlayerTeam) objArrA[i3];
         }
@@ -759,7 +759,7 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
                 latestSurrenderVoteTime = playerTeam.surrenderVoteTimeMillis;
             }
         }
-        if (latestSurrenderVoteTime >= 0 && GameViewUtils.a(latestSurrenderVoteTime, 120000)) {
+        if (latestSurrenderVoteTime >= 0 && GameViewUtils.hasElapsed(latestSurrenderVoteTime, 120000)) {
             for (PlayerTeam playerTeam : teamColorArray) {
                 if (playerTeam != null && playerTeam.teamColorId == teamColorId) {
                     playerTeam.surrenderVoteTimeMillis = -9999;
@@ -935,7 +935,7 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         GameEngine gameEngine = GameEngine.getInstance();
         TeamUnitStats teamUnitStats = new TeamUnitStats();
         teamUnitStats.a = gameEngine.currentUnitCap;
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];
@@ -1587,7 +1587,7 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
             boolean z3 = false;
             boolean z4 = gameEngine.networkEngine.roomSettings.sharedControl;
             boolean z5 = false;
-            BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+            BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
             int size = BaseUnit.bE.size();
             for (int i = 0; i < size; i++) {
                 BaseUnit baseUnit = baseUnitArrA[i];
@@ -1730,13 +1730,13 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
                             if (baseUnit.team == playerTeam && !baseUnit.u()) {
                                 boolean z = false;
                                 int i3 = 1;
-                                if (GameViewUtils.a(playerTeam.teamVictoryCleanupStartTimeMillis, 10000)) {
+                                if (GameViewUtils.hasElapsed(playerTeam.teamVictoryCleanupStartTimeMillis, 10000)) {
                                     z = true;
                                     i3 = 50;
-                                } else if (GameViewUtils.a(playerTeam.teamVictoryCleanupStartTimeMillis, 6000)) {
+                                } else if (GameViewUtils.hasElapsed(playerTeam.teamVictoryCleanupStartTimeMillis, 6000)) {
                                     z = Utility.getDeterministicRandomInt(baseUnit, 0, 100) > 90;
                                     i3 = 20;
-                                } else if (GameViewUtils.a(playerTeam.teamVictoryCleanupStartTimeMillis, 2000)) {
+                                } else if (GameViewUtils.hasElapsed(playerTeam.teamVictoryCleanupStartTimeMillis, 2000)) {
                                     z = Utility.getDeterministicRandomInt(baseUnit, 0, 100) > 98;
                                     i3 = 2;
                                 }
@@ -1900,7 +1900,7 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
     public void debugLogUnitCountsByType() {
         GameEngine.log("debugUnitCountByType for team:" + this.teamId);
         FastArrayList<UnitTypeCount> fastArrayList = new FastArrayList();
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];

@@ -96,7 +96,7 @@ public final class UnitSpatialIndex {
                     float f9 = baseUnit.posY;
                     float f10 = baseUnit.radius;
                     if (f4 - f10 <= f8 && f8 <= f5 + f10 && f6 - f10 <= f9 && f9 <= f7 + f10) {
-                        unitList.b(baseUnit);
+                        unitList.addFast(baseUnit);
                     }
                 }
             }
@@ -125,7 +125,7 @@ public final class UnitSpatialIndex {
                     float f9 = baseUnit.posY;
                     float f10 = baseUnit.radius;
                     if (f4 - f10 <= f8 && f8 <= f5 + f10 && f6 - f10 <= f9 && f9 <= f7 + f10) {
-                        unitList.b(baseUnit);
+                        unitList.addFast(baseUnit);
                     }
                 }
             }
@@ -282,7 +282,7 @@ public final class UnitSpatialIndex {
     public void a() {
         float f = this.c;
         float f2 = this.d;
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];

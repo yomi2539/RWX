@@ -17,15 +17,18 @@ public enum PingType {
     sad,
     retreat;
 
-    public String a() {
-        return " - " + b();
+    /* JADX INFO: renamed from: a */
+    public String getDescriptionSuffix() {
+        return " - " + getDisplayName();
     }
 
-    public String b() {
-        return Locale.get(c(), new Object[0]);
+    /* JADX INFO: renamed from: b */
+    public String getDisplayName() {
+        return Locale.get(getLocaleKey(), new Object[0]);
     }
 
-    public String c() {
+    /* JADX INFO: renamed from: c */
+    public String getLocaleKey() {
         return "menus.ingame.ping.type." + name();
     }
 }

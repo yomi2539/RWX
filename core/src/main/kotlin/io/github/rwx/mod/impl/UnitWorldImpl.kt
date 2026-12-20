@@ -89,7 +89,7 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
 
     override fun states(includeDestroyed: Boolean): List<UnitRuntimeState> {
         val liveUnits = BaseUnit.bE
-        val units = liveUnits.a()
+        val units = liveUnits.getElements()
         return buildList(liveUnits.size) {
             for (index in liveUnits.indices) {
                 val unit = units[index] ?: continue
@@ -101,7 +101,7 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
     override fun states(query: UnitQuery): List<UnitRuntimeState> {
         val radiusSquared = query.radius?.let { it * it }
         val liveUnits = BaseUnit.bE
-        val units = liveUnits.a()
+        val units = liveUnits.getElements()
         return buildList {
             for (index in liveUnits.indices) {
                 val unit = units[index] ?: continue
@@ -121,7 +121,7 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
 
     override fun selectedStates(): List<UnitRuntimeState> {
         val selectedUnits = GameEngine.getInstance().gameUI?.selectedUnitsList ?: return emptyList()
-        val units = selectedUnits.a()
+        val units = selectedUnits.getElements()
         return buildList(selectedUnits.size) {
             for (index in selectedUnits.indices) {
                 val unit = units[index] ?: continue
@@ -131,7 +131,7 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
     }
 
     override fun presence(query: UnitQuery): List<UnitPresence> {
-        val units = BaseUnit.bE.a()
+        val units = BaseUnit.bE.getElements()
         val count = BaseUnit.bE.size
         val radiusSquared = query.radius?.let { it * it }
         return buildList {
@@ -165,7 +165,7 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
 
     override fun teleport(instanceId: Long, destination: WorldPosition): Boolean {
         val liveUnits = BaseUnit.bE
-        val units = liveUnits.a()
+        val units = liveUnits.getElements()
         for (index in 0 until liveUnits.size) {
             val unit = units[index] ?: continue
             if (unit.objectId != instanceId || unit.isDestroyed) continue
@@ -213,7 +213,7 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
 
     private fun findLiveUnit(instanceId: Long): BaseUnit? {
         val liveUnits = BaseUnit.bE
-        val units = liveUnits.a()
+        val units = liveUnits.getElements()
         for (index in 0 until liveUnits.size) {
             val unit = units[index] ?: continue
             if (unit.objectId == instanceId && !unit.isDestroyed) return unit

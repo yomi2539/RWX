@@ -208,10 +208,10 @@ public class EffectTemplate {
         if (!this.createWhenZoomedOut && !gameEngine.shouldDrawHighDetailEffects) {
             return null;
         }
-        if (!this.createWhenOverLiquid && GameViewUtils.d(f, f2)) {
+        if (!this.createWhenOverLiquid && GameViewUtils.isOverLiquid(f, f2)) {
             return null;
         }
-        if (!this.createWhenOverLand && !GameViewUtils.d(f, f2)) {
+        if (!this.createWhenOverLand && !GameViewUtils.isOverLiquid(f, f2)) {
             return null;
         }
         if (this.createWhenOffscreen) {

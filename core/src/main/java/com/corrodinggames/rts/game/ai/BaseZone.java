@@ -265,7 +265,7 @@ public class BaseZone extends AIStrategyNode {
     public void updateUnitsInZone() {
         this.unitTypesInZone.clear();
         this.unitsInZone.clear();
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];
@@ -292,11 +292,11 @@ public class BaseZone extends AIStrategyNode {
         if ((GameEngine.getInstance().isDemo && !unitType.isAvailableInDemo()) || unitType.w()) {
             return false;
         }
-        Object[] objArrA = this.unitTypesInZone.a();
+        Object[] objArrA = this.unitTypesInZone.getElements();
         int size = this.unitTypesInZone.size();
         for (int i = 0; i < size; i++) {
             UnitType unitType2 = (UnitType) objArrA[i];
-            BaseUnit[] baseUnitArrA = this.unitsInZone.a();
+            BaseUnit[] baseUnitArrA = this.unitsInZone.getElements();
             int i2 = 0;
             int size2 = this.unitsInZone.size();
             while (true) {
@@ -479,7 +479,7 @@ public class BaseZone extends AIStrategyNode {
     public int countUnitsOfType(UnitType unitType) {
         int i = 0;
         UnitList unitList = this.unitsInZone;
-        BaseUnit[] baseUnitArrA = unitList.a();
+        BaseUnit[] baseUnitArrA = unitList.getElements();
         int size = unitList.size();
         for (int i2 = 0; i2 < size; i2++) {
             BaseUnit baseUnit = baseUnitArrA[i2];
@@ -494,7 +494,7 @@ public class BaseZone extends AIStrategyNode {
     public int countIdleCombatUnits() {
         int i = 0;
         UnitList unitList = this.unitsInZone;
-        BaseUnit[] baseUnitArrA = unitList.a();
+        BaseUnit[] baseUnitArrA = unitList.getElements();
         int size = unitList.size();
         for (int i2 = 0; i2 < size; i2++) {
             BaseUnit baseUnit = baseUnitArrA[i2];
@@ -521,7 +521,7 @@ public class BaseZone extends AIStrategyNode {
     /* JADX INFO: renamed from: g */
     public BaseUnit getClosestEnemyUnit() {
         float f = this.radius + 120.0f;
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];
@@ -541,7 +541,7 @@ public class BaseZone extends AIStrategyNode {
     public int countEnemyUnitsInRange(float f) {
         int i = 0;
         float f2 = this.radius + f;
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i2 = 0; i2 < size; i2++) {
             BaseUnit baseUnit = baseUnitArrA[i2];
@@ -558,7 +558,7 @@ public class BaseZone extends AIStrategyNode {
         BaseUnit closestEnemyUnit = getClosestEnemyUnit();
         if (closestEnemyUnit != null) {
             Command commandNewCommandForTeam = gameEngine.commandController.newCommandForTeam(this.aiController);
-            BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+            BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
             int size = BaseUnit.bE.size();
             for (int i = 0; i < size; i++) {
                 BaseUnit baseUnit = baseUnitArrA[i];
@@ -650,7 +650,7 @@ public class BaseZone extends AIStrategyNode {
         if (unitType != null && ((gameEngine.isDemo && !unitType.isAvailableInDemo()) || unitType.w())) {
             return null;
         }
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];
@@ -696,7 +696,7 @@ public class BaseZone extends AIStrategyNode {
             float var4 = Float.MAX_VALUE;
             OrderableUnit var5 = null;
             GameEngine var6 = GameEngine.getInstance();
-            BaseUnit[] var7 = this.unitsInZone.a();
+            BaseUnit[] var7 = this.unitsInZone.getElements();
             int var8 = 0;
 
             for (int var9 = this.unitsInZone.size(); var8 < var9; var8++) {
@@ -764,7 +764,7 @@ public class BaseZone extends AIStrategyNode {
             return false;
         }
         if (unitType == UnitTypeEnum.seaFactory) {
-            int iC = GameViewUtils.c(pointFE.x, pointFE.y, UnitMovementType.WATER);
+            int iC = GameViewUtils.getGroupSize(pointFE.x, pointFE.y, UnitMovementType.WATER);
             this.aiController.getClass();
             if (iC < 3000) {
                 return false;
@@ -799,7 +799,7 @@ public class BaseZone extends AIStrategyNode {
 
     /* JADX INFO: renamed from: z */
     private boolean hasUnitWithHighPriorityAction() {
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];
@@ -813,7 +813,7 @@ public class BaseZone extends AIStrategyNode {
     /* JADX INFO: renamed from: a */
     public boolean hasUnitWithAnimationTag(AnimationSet animationSet) {
         AnimationSet unitCombatAnimation;
-        BaseUnit[] baseUnitArrA = this.unitsInZone.a();
+        BaseUnit[] baseUnitArrA = this.unitsInZone.getElements();
         int size = this.unitsInZone.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];
@@ -837,7 +837,7 @@ public class BaseZone extends AIStrategyNode {
      */
     /* JADX INFO: renamed from: a */
     private OrderableUnit findFactoryForUnitType(UnitType unitType, boolean z, boolean z2) {
-        BaseUnit[] baseUnitArrA = this.unitsInZone.a();
+        BaseUnit[] baseUnitArrA = this.unitsInZone.getElements();
         int size = this.unitsInZone.size();
         for (int i = 0; i < size; i++) {
             BaseUnit fireUnit = baseUnitArrA[i];
@@ -932,7 +932,7 @@ public class BaseZone extends AIStrategyNode {
         BaseZone baseZoneL = findNearestSupportZone();
         if (baseZoneL != null && baseZoneL.getNumberOfCombatUnits() > 1 && (orderableUnitX = baseZoneL.findIdleCombatUnit()) != null) {
             PointF pointFW = getRandomPointInside();
-            if (GameViewUtils.a(orderableUnitX, pointFW.x, pointFW.y)) {
+            if (GameViewUtils.isPositionBlockedForUnit(orderableUnitX, pointFW.x, pointFW.y)) {
                 boolean zIsPathPossibleForUnit = this.aiController.isPathPossibleForUnit(orderableUnitX, pointFW.x, pointFW.y);
                 if (zIsPathPossibleForUnit || this.aiController.activeTransporterGroupCount != 0) {
                     Command commandNewCommandForTeam = gameEngine.commandController.newCommandForTeam(this.aiController);
@@ -971,7 +971,7 @@ public class BaseZone extends AIStrategyNode {
 
     /* JADX INFO: renamed from: A */
     private BaseUnit findRepairTarget() {
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];
@@ -1008,7 +1008,7 @@ public class BaseZone extends AIStrategyNode {
                 int var3 = 0;
                 int var4 = 0;
                 boolean var5 = var2.whenUsingAsHarvester_includeOtherHarvesterCounts;
-                BaseUnit[] var6 = BaseUnit.bE.a();
+                BaseUnit[] var6 = BaseUnit.bE.getElements();
                 int var7 = 0;
 
                 for (int var8 = BaseUnit.bE.size(); var7 < var8; var7++) {
@@ -1052,7 +1052,7 @@ public class BaseZone extends AIStrategyNode {
         UnitCommand currentWaypoint;
         BaseUnit targetUnit;
         if (this.buildingsInZone.size() != 0 && this.lastBuiltCustomUnit2 != null) {
-            BaseUnit[] baseUnitArrA = this.unitsInZone.a();
+            BaseUnit[] baseUnitArrA = this.unitsInZone.getElements();
             int size = this.unitsInZone.size();
             for (int i = 0; i < size; i++) {
                 BaseUnit baseUnit = baseUnitArrA[i];
@@ -1222,7 +1222,7 @@ public class BaseZone extends AIStrategyNode {
                 this.buildingsInZone.add(baseUnit);
             }
         }
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i = 0; i < size; i++) {
             BaseUnit fireUnit = baseUnitArrA[i];

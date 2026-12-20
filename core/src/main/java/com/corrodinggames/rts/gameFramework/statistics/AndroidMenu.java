@@ -6,12 +6,13 @@ import java.util.List;
 /* JADX INFO: renamed from: com.corrodinggames.rts.gameFramework.f.v */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/gameFramework/f/v.class */
 public class AndroidMenu {
-    public List<AndroidMenuItem> a = new ArrayList<AndroidMenuItem>();
+    /* JADX INFO: renamed from: a */
+    public List<AndroidMenuItem> menuItems = new ArrayList<AndroidMenuItem>();
 
     public AndroidMenuItem add(CharSequence charSequence) {
         AndroidMenuItem androidMenuItem = new AndroidMenuItem();
         androidMenuItem.setTitle(charSequence);
-        this.a.add(androidMenuItem);
+        this.menuItems.add(androidMenuItem);
         return androidMenuItem;
     }
 
@@ -22,8 +23,8 @@ public class AndroidMenu {
     public AndroidMenuItem add(int i, int i2, int i3, CharSequence charSequence) {
         AndroidMenuItem androidMenuItem = new AndroidMenuItem();
         androidMenuItem.setTitle(charSequence);
-        androidMenuItem.a(i2);
-        this.a.add(androidMenuItem);
+        androidMenuItem.setItemId(i2);
+        this.menuItems.add(androidMenuItem);
         return androidMenuItem;
     }
 
@@ -32,14 +33,14 @@ public class AndroidMenu {
     }
 
     public void clear() {
-        this.a.clear();
+        this.menuItems.clear();
     }
 
     public AndroidMenuItem getItem(int i) {
-        return this.a.get(i);
+        return this.menuItems.get(i);
     }
 
     public int size() {
-        return this.a.size();
+        return this.menuItems.size();
     }
 }

@@ -16,17 +16,24 @@ public class DebugServer implements Runnable {
     public static float updateTimer;
     /* JADX INFO: renamed from: h */
     public ServerSocket serverSocket;
-    public static boolean a = false;
-    public static boolean b = false;
-    public static boolean c = false;
-    public static boolean d = false;
+    /* JADX INFO: renamed from: a */
+    public static boolean enabled = false;
+    /* JADX INFO: renamed from: b */
+    public static boolean createSocketOnStart = false;
+    /* JADX INFO: renamed from: c */
+    public static boolean periodicGcStress = false;
+    /* JADX INFO: renamed from: d */
+    public static boolean invalidateTileMapLayers = false;
     public static boolean g = true;
     static ArrayList j = new ArrayList();
-    boolean f = true;
-    public boolean i = true;
+    /* JADX INFO: renamed from: f */
+    boolean skipFirstUpdate = true;
+    /* JADX INFO: renamed from: i */
+    public boolean running = true;
 
-    public static void a() {
-        if (!a) {
+    /* JADX INFO: renamed from: a */
+    public static void start() {
+        if (!enabled) {
             return;
         }
         GameEngine.log("-----");
@@ -36,17 +43,19 @@ public class DebugServer implements Runnable {
         GameEngine.log("-----");
         GameEngine.isDebugServerActive = true;
         GameEngine.getInstance().refreshVersionName();
-        new DebugServer().b();
+        new DebugServer().initialize();
     }
 
-    public void b() {
-        if (b) {
-            a(5677, VariableScope.nullOrMissingString);
+    /* JADX INFO: renamed from: b */
+    public void initialize() {
+        if (createSocketOnStart) {
+            createDebugSocket(5677, VariableScope.nullOrMissingString);
         }
         GameEngine.getInstance().recurringGameThreadTasks.a(new DebugUpdateTask(this));
     }
 
-    public void a(int i, String str) {
+    /* JADX INFO: renamed from: a */
+    public void createDebugSocket(int i, String str) {
         try {
             g = true;
             GameEngine.isAutomatedTestMode = true;
@@ -70,7 +79,7 @@ public class DebugServer implements Runnable {
 
     @Override // java.lang.Runnable
     public void run() {
-        while (this.i) {
+        while (this.running) {
             try {
                 Socket socketAccept = this.serverSocket.accept();
                 try {
@@ -87,7 +96,8 @@ public class DebugServer implements Runnable {
         }
     }
 
-    public static String a(String str) {
+    /* JADX INFO: renamed from: a */
+    public static String handleCommand(String str) {
         int iIndexOf = str.indexOf(" ");
         if (iIndexOf == -1) {
             iIndexOf = str.length();

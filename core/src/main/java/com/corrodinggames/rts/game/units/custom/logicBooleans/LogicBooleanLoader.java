@@ -48,7 +48,7 @@ public class LogicBooleanLoader {
         String str2;
         int iB;
         ArrayList<String> arrayListA;
-        int iA = StringUtils.a(str);
+        int iA = StringUtils.getParenDepth(str);
         if (iA != 0) {
             if (iA > 0) {
                 throw new RuntimeException("Brackets unbalanced for: '" + str + "'. A '(' was not closed.");
@@ -83,7 +83,7 @@ public class LogicBooleanLoader {
                     z4 = true;
                 }
                 if (str3.equals("<>")) {
-                    int iA2 = StringUtils.a(strBreakOuterLayerBrackets, 0, strArr);
+                    int iA2 = StringUtils.indexOfAny(strBreakOuterLayerBrackets, 0, strArr);
                     arrayListA = new ArrayList<>();
                     arrayListA.add(strBreakOuterLayerBrackets.substring(0, iA2));
                     int length2 = iA2 + 2;
@@ -97,9 +97,9 @@ public class LogicBooleanLoader {
                     arrayListA.add(strBreakOuterLayerBrackets.substring(iA2 + strSubstring.length()));
                     str3 = strSubstring;
                 } else if (z4) {
-                    arrayListA = StringUtils.a(strBreakOuterLayerBrackets, str3, z3, true);
+                    arrayListA = StringUtils.splitOutsideParens(strBreakOuterLayerBrackets, str3, z3, true);
                 } else {
-                    arrayListA = StringUtils.a(strBreakOuterLayerBrackets, str3, z3, false);
+                    arrayListA = StringUtils.splitOutsideParens(strBreakOuterLayerBrackets, str3, z3, false);
                 }
                 if (arrayListA.size() == 1) {
                     continue;
@@ -183,7 +183,7 @@ public class LogicBooleanLoader {
             if (strTrim.startsWith("+")) {
                 strTrim = strTrim.substring(1).trim();
             }
-            String strC = StringUtils.c(strTrim);
+            String strC = StringUtils.stripLeadingSigns(strTrim);
             if (Utility.isNumeric(strC)) {
                 if (z) {
                     throw new RuntimeException("Expected a boolean type here, not number: " + strC);
@@ -204,7 +204,7 @@ public class LogicBooleanLoader {
             strBreakOuterLayerBrackets = strBreakOuterLayerBrackets.substring("self.".length());
             z6 = true;
         }
-        String[] strArrB = StringUtils.b(strBreakOuterLayerBrackets, ".", false);
+        String[] strArrB = StringUtils.splitOutsideBracketsToArray(strBreakOuterLayerBrackets, ".", false);
         FastArrayList fastArrayList = new FastArrayList();
         LogicBoolean logicBoolean = null;
         String str7 = null;
@@ -218,9 +218,9 @@ public class LogicBooleanLoader {
             } else {
                 str2 = strArrB[i4];
             }
-            if (Utility.containsChar(str2, '[') && (iB = StringUtils.b(str2, "[", 0)) != -1) {
+            if (Utility.containsChar(str2, '[') && (iB = StringUtils.indexOfOutsideBrackets(str2, "[", 0)) != -1) {
                 if (iB == 0) {
-                    int iB2 = StringUtils.b(str2, "]", 0);
+                    int iB2 = StringUtils.indexOfOutsideBrackets(str2, "]", 0);
                     if (iB2 == -1 || iB >= iB2) {
                         throw new RuntimeException("Unexpected use of square brankets:'" + str2 + "'");
                     }
@@ -328,8 +328,8 @@ public class LogicBooleanLoader {
         if (str != null && !VariableScope.nullOrMissingString.equals(str)) {
             int i = 0;
             boolean z = false;
-            for (String str3 : StringUtils.a(str, ",", false)) {
-                int iA = StringUtils.a(str3, "=");
+            for (String str3 : StringUtils.splitOutsideBrackets(str, ",", false)) {
+                int iA = StringUtils.indexOfOutsideParens(str3, "=");
                 if (iA > 0) {
                     strSubstring = str3.substring(0, iA);
                     strSubstring2 = str3.substring(iA + 1);
@@ -624,7 +624,7 @@ public class LogicBooleanLoader {
 
     public static String breakOuterLayerBrackets(String str) {
         if (str.startsWith("(") && str.endsWith(")")) {
-            int iA = StringUtils.a(str, 0);
+            int iA = StringUtils.findMatchingParen(str, 0);
             if (iA == -1) {
                 throw new RuntimeException("Brackets unbalanced. Starting '(' in '" + str + "' was not closed.");
             }
@@ -795,7 +795,7 @@ public class LogicBooleanLoader {
                     validateNumberOfArguments(0);
                     return;
                 }
-                ArrayList arrayListA = StringUtils.a(str, ",", false);
+                ArrayList arrayListA = StringUtils.splitOutsideBrackets(str, ",", false);
                 validateNumberOfArguments(arrayListA.size());
                 this.index = LogicBooleanLoader.parseNumberBlock(customUnitConfig, (String) arrayListA.get(0));
                 if (this.index == null) {
@@ -947,7 +947,7 @@ public class LogicBooleanLoader {
                     validateNumberOfArguments(0);
                     return;
                 }
-                ArrayList arrayListA = StringUtils.a(str, ",", false);
+                ArrayList arrayListA = StringUtils.splitOutsideBrackets(str, ",", false);
                 validateNumberOfArguments(arrayListA.size());
                 this.value = LogicBooleanLoader.parseBooleanBlock(customUnitConfig, (String) arrayListA.get(0), false);
                 if (this.value == null) {

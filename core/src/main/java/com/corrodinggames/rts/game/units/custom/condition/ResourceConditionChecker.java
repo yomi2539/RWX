@@ -19,7 +19,7 @@ public class ResourceConditionChecker {
 
     public void a(StoredResources storedResources, BaseUnit baseUnit, double d) {
         int i = storedResources.b.size;
-        Object[] objArrA = storedResources.b.a();
+        Object[] objArrA = storedResources.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             if (storedResourceEntry.a.a(baseUnit) < storedResourceEntry.b * d) {
@@ -39,7 +39,7 @@ public class ResourceConditionChecker {
 
     public boolean a(StoredResources storedResources) {
         int i = storedResources.b.size;
-        Object[] objArrA = storedResources.b.a();
+        Object[] objArrA = storedResources.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             if (this.a.contains(((StoredResourceEntry) objArrA[i2]).a)) {
                 return true;

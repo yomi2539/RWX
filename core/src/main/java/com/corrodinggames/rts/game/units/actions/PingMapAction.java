@@ -14,8 +14,10 @@ public class PingMapAction extends AbstractUnitAction {
 
     /* JADX INFO: renamed from: a */
     public PingType pingType;
-    static ArrayList<AbstractUnitAction> b = new ArrayList();
-    static Rect c;
+    /* JADX INFO: renamed from: b */
+    static ArrayList<AbstractUnitAction> allPingActions = new ArrayList();
+    /* JADX INFO: renamed from: c */
+    static Rect tempIconRect;
 
     public PingMapAction() {
         this(PingType.normal);
@@ -64,17 +66,18 @@ public class PingMapAction extends AbstractUnitAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: a */
     public String getDescription() {
-        return "Ping Map" + this.pingType.a();
+        return "Ping Map" + this.pingType.getDescriptionSuffix();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: b */
     public String getDisplayName() {
-        return this.pingType.b();
+        return this.pingType.getDisplayName();
     }
 
-    public String K() {
-        return this.pingType.c();
+    /* JADX INFO: renamed from: K */
+    public String getPingLocaleKey() {
+        return this.pingType.getLocaleKey();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
@@ -91,13 +94,14 @@ public class PingMapAction extends AbstractUnitAction {
 
     static {
         for (PingType pingType : PingType.values()) {
-            b.add(new PingMapAction(pingType));
+            allPingActions.add(new PingMapAction(pingType));
         }
-        c = new Rect();
+        tempIconRect = new Rect();
     }
 
-    public static PingMapAction a(ActionId actionId) {
-        for (AbstractUnitAction abstractUnitAction : b) {
+    /* JADX INFO: renamed from: a */
+    public static PingMapAction findByActionId(ActionId actionId) {
+        for (AbstractUnitAction abstractUnitAction : allPingActions) {
             if (abstractUnitAction.matchesActionId(actionId)) {
                 return (PingMapAction) abstractUnitAction;
             }
@@ -108,7 +112,7 @@ public class PingMapAction extends AbstractUnitAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: q */
     public ArrayList getCandidateActionList(BaseUnit baseUnit) {
-        return b;
+        return allPingActions;
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
@@ -121,7 +125,7 @@ public class PingMapAction extends AbstractUnitAction {
     /* JADX INFO: renamed from: v */
     public Rect getIconRect() {
         int iOrdinal = 7 + this.pingType.ordinal();
-        c.a(29 * iOrdinal, 0, (29 * iOrdinal) + 28, 28);
-        return c;
+        tempIconRect.a(29 * iOrdinal, 0, (29 * iOrdinal) + 28, 28);
+        return tempIconRect;
     }
 }

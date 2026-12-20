@@ -106,7 +106,7 @@ private class EngineUnitCommandBackend(
     }
 
     private fun findUnit(instanceId: Long): BaseUnit? {
-        val units = BaseUnit.bE.a()
+        val units = BaseUnit.bE.getElements()
         for (index in BaseUnit.bE.indices) {
             val unit = units[index] ?: continue
             if (unit.objectId == instanceId) return unit

@@ -57,8 +57,8 @@ public class FormationEngine extends Serializable {
             float f2 = -1.0f;
             PointF pointF = null;
             int i3 = -1;
-            Object[] objArrA = fastArrayList2.a();
-            Object[] objArrA2 = fastArrayList.a();
+            Object[] objArrA = fastArrayList2.getElements();
+            Object[] objArrA2 = fastArrayList.getElements();
             int size = fastArrayList.size();
             for (int i4 = 0; i4 < size; i4++) {
                 OrderableUnit orderableUnit3 = (OrderableUnit) objArrA2[i4];

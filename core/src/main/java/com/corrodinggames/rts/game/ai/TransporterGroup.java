@@ -290,19 +290,19 @@ public class TransporterGroup extends AIUnitGroupBase {
                     fRandomFloatInRange += Utility.randomFloatInRange(-300.0f, 300.0f);
                     fRandomFloatInRange2 += Utility.randomFloatInRange(-300.0f, 300.0f);
                 }
-                if (GameViewUtils.a(fRandomFloatInRange, fRandomFloatInRange2, UnitMovementType.LAND)) {
+                if (GameViewUtils.isTileBlockedForMovement(fRandomFloatInRange, fRandomFloatInRange2, UnitMovementType.LAND)) {
                     fRandomFloatInRange += Utility.randomFloatInRange(-100.0f, 100.0f);
                     fRandomFloatInRange2 += Utility.randomFloatInRange(-100.0f, 100.0f);
                 }
-                if (GameViewUtils.a(fRandomFloatInRange, fRandomFloatInRange2, UnitMovementType.LAND)) {
+                if (GameViewUtils.isTileBlockedForMovement(fRandomFloatInRange, fRandomFloatInRange2, UnitMovementType.LAND)) {
                     fRandomFloatInRange += Utility.randomFloatInRange(-200.0f, 200.0f);
                     fRandomFloatInRange2 += Utility.randomFloatInRange(-200.0f, 200.0f);
                 }
-                if (GameViewUtils.a(fRandomFloatInRange, fRandomFloatInRange2, UnitMovementType.LAND)) {
+                if (GameViewUtils.isTileBlockedForMovement(fRandomFloatInRange, fRandomFloatInRange2, UnitMovementType.LAND)) {
                     fRandomFloatInRange += Utility.randomFloatInRange(-200.0f, 200.0f);
                     fRandomFloatInRange2 += Utility.randomFloatInRange(-200.0f, 200.0f);
                 }
-                if (GameViewUtils.a(fRandomFloatInRange, fRandomFloatInRange2, UnitMovementType.LAND)) {
+                if (GameViewUtils.isTileBlockedForMovement(fRandomFloatInRange, fRandomFloatInRange2, UnitMovementType.LAND)) {
                     this.commandTimer = 30.0f;
                 } else {
                     this.waitPosX = fRandomFloatInRange;

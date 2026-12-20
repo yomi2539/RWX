@@ -610,6 +610,6 @@ public class AmphibiousJet extends AirUnit {
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
     public void e(float f2) {
         super.e(f2);
-        GameViewUtils.a(this, m());
+        GameViewUtils.drawCircle(this, m());
     }
 }

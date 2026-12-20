@@ -48,7 +48,7 @@ public class ProjectileInterceptorHook extends CustomUnitRenderHook {
         float f3 = turretConfig.interceptProjectilesAndOverHeight;
         Projectile projectile = null;
         AnimationSet animationSet = turretConfig.interceptProjectilesWithTags;
-        Object[] objArrA = Projectile.a.a();
+        Object[] objArrA = Projectile.a.getElements();
         int i = Projectile.a.size;
         for (int i2 = 0; i2 < i; i2++) {
             Projectile projectile2 = (Projectile) objArrA[i2];
@@ -65,7 +65,7 @@ public class ProjectileInterceptorHook extends CustomUnitRenderHook {
     }
 
     public static boolean a(Projectile projectile) {
-        Object[] objArrA = Projectile.a.a();
+        Object[] objArrA = Projectile.a.getElements();
         int i = Projectile.a.size;
         for (int i2 = 0; i2 < i; i2++) {
             Projectile projectile2 = (Projectile) objArrA[i2];

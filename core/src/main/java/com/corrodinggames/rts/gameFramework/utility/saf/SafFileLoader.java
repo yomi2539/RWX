@@ -12,25 +12,31 @@ import java.util.ArrayList;
 
 /* Core fallback for Android Storage Access Framework paths. */
 public class SafFileLoader extends IFileLoader {
-    public static void h(String str) {
+    /* JADX INFO: renamed from: h */
+    public static void log(String str) {
         GameEngine.log("Saf: " + str);
     }
 
-    public static void i(String str) {
+    /* JADX INFO: renamed from: i */
+    public static void logDebug(String str) {
     }
 
-    public static void j(String str) {
+    /* JADX INFO: renamed from: j */
+    public static void logWarning(String str) {
         GameEngine.log("Saf: " + str);
     }
 
-    public static void k(String str) {
+    /* JADX INFO: renamed from: k */
+    public static void logDebugWarning(String str) {
     }
 
-    public static boolean l(String str) {
+    /* JADX INFO: renamed from: l */
+    public static boolean isSafLinkPath(String str) {
         return str.contains(".[saflink]/") || str.contains(".[saflink]\\") || str.endsWith(".[saflink]");
     }
 
-    public static String m(String str) {
+    /* JADX INFO: renamed from: m */
+    public static String extractSafLink(String str) {
         int iIndexOf = str.indexOf(".[saflink]/");
         int iIndexOf2 = str.indexOf(".[saflink]\\");
         if (iIndexOf2 != -1 && (iIndexOf2 < iIndexOf || iIndexOf == -1)) {
@@ -45,8 +51,9 @@ public class SafFileLoader extends IFileLoader {
         return str.substring(0, iIndexOf + ".[saflink]".length());
     }
 
-    public static String n(String str) {
-        String strSubstring = str.substring(m(str).length());
+    /* JADX INFO: renamed from: n */
+    public static String toRelativePath(String str) {
+        String strSubstring = str.substring(extractSafLink(str).length());
         if (strSubstring.startsWith("/") || strSubstring.startsWith("\\")) {
             strSubstring = strSubstring.substring(1);
         }
@@ -70,7 +77,7 @@ public class SafFileLoader extends IFileLoader {
                 }
             }
             if (i != 0) {
-                j("getPathInZip: Backtracking attempt out of zip: " + strSubstring);
+                logWarning("getPathInZip: Backtracking attempt out of zip: " + strSubstring);
             }
             strSubstring = Utility.joinStrings("/", arrayList);
         }

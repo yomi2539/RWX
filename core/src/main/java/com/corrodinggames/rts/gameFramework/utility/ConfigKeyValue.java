@@ -27,11 +27,13 @@ public final class ConfigKeyValue {
         return this.value.equals(configKeyValue.value) && this.key.equals(configKeyValue.key);
     }
 
-    public String a() {
+    /* JADX INFO: renamed from: a */
+    public String getKey() {
         return this.key;
     }
 
-    public String b() {
+    /* JADX INFO: renamed from: b */
+    public String getValue() {
         return this.value;
     }
 }

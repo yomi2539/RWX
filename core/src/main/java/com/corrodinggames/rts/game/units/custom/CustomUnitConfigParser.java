@@ -2424,8 +2424,8 @@ public class CustomUnitConfigParser {
                 recordLoadPhaseTime(jA, LoadPhase.unitParsePartC);
                 iniFile.checkForUnusedKeys();
                 for (ConfigKeyValue configKeyValue : iniFile.duplicateKeys) {
-                    if (configKeyValue.a() != null && (configKeyValue.a().startsWith("hiddenAction_") || configKeyValue.a().startsWith("canBuild_"))) {
-                        throw new RuntimeException("Error [" + configKeyValue.a() + "]" + configKeyValue.b() + " has been repeated");
+                    if (configKeyValue.getKey() != null && (configKeyValue.getKey().startsWith("hiddenAction_") || configKeyValue.getKey().startsWith("canBuild_"))) {
+                        throw new RuntimeException("Error [" + configKeyValue.getKey() + "]" + configKeyValue.getValue() + " has been repeated");
                     }
                     String str21 = "Repeated key " + configKeyValue;
                     customUnitConfig.logWarningToMod(str21);
@@ -3406,12 +3406,12 @@ public class CustomUnitConfigParser {
             return null;
         }
         ArrayList arrayList = new ArrayList();
-        for (Object o : StringUtils.a(str3, ",", false)) {
+        for (Object o : StringUtils.splitOutsideBrackets(str3, ",", false)) {
             String strTrim = ((String) o).trim();
             if (!VariableScope.nullOrMissingString.equals(strTrim)) {
                 String strTrim2 = null;
                 if (strTrim.contains("(") && strTrim.contains(")")) {
-                    String[] strArrB = StringUtils.b(strTrim, "(");
+                    String[] strArrB = StringUtils.splitAtFirst(strTrim, "(");
                     if (strArrB == null) {
                         throw new ConfigParseException("[" + str + "]" + str2 + ": Unexpected format for '" + strTrim + "' of " + str3);
                     }
@@ -3424,9 +3424,9 @@ public class CustomUnitConfigParser {
                     if (!strTrim2.endsWith(")")) {
                         throw new ConfigParseException("[" + str + "]" + str2 + ": Expected ')' in '" + strTrim + "' of " + str3);
                     }
-                    for (String str4 : StringUtils.a(strTrim2.substring(0, strTrim2.length() - 1), ",", false, false)) {
+                    for (String str4 : StringUtils.splitOutsideParens(strTrim2.substring(0, strTrim2.length() - 1), ",", false, false)) {
                         if (!str4.trim().equals(VariableScope.nullOrMissingString)) {
-                            String[] strArrB2 = StringUtils.b(str4, "=");
+                            String[] strArrB2 = StringUtils.splitAtFirst(str4, "=");
                             if (strArrB2 == null) {
                                 throw new RuntimeException("[" + str + "]" + str2 + ": Unexpected key format for '" + strTrim + "' of " + str3);
                             }

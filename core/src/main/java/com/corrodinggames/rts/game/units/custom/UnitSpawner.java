@@ -47,13 +47,13 @@ public class UnitSpawner {
         if (str == null || VariableScope.nullOrMissingString.equals(str) || "NONE".equalsIgnoreCase(str)) {
             return unitSpawner;
         }
-        Iterator it = StringUtils.a(str, ",", false).iterator();
+        Iterator it = StringUtils.splitOutsideBrackets(str, ",", false).iterator();
         while (it.hasNext()) {
             String strTrim = ((String) it.next()).trim();
             if (!VariableScope.nullOrMissingString.equals(strTrim)) {
                 String strTrim2 = null;
                 if (strTrim.contains("(") && strTrim.contains(")")) {
-                    String[] strArrB = StringUtils.b(strTrim, "(");
+                    String[] strArrB = StringUtils.splitAtFirst(strTrim, "(");
                     if (strArrB == null) {
                         throw new ConfigParseException("[" + str2 + "]" + str3 + " UnitList: Unexpected format for '" + strTrim + "' of " + str);
                     }
@@ -84,9 +84,9 @@ public class UnitSpawner {
                     if (!strTrim2.endsWith(")")) {
                         throw new ConfigParseException("[" + str2 + "]" + str3 + " UnitList: Expected ')' in '" + strTrim + "' of " + str);
                     }
-                    for (String str5 : StringUtils.a(strTrim2.substring(0, strTrim2.length() - 1), ",", false, false)) {
+                    for (String str5 : StringUtils.splitOutsideParens(strTrim2.substring(0, strTrim2.length() - 1), ",", false, false)) {
                         if (!str5.trim().equals(VariableScope.nullOrMissingString)) {
-                            String[] strArrB2 = StringUtils.b(str5, "=");
+                            String[] strArrB2 = StringUtils.splitAtFirst(str5, "=");
                             if (strArrB2 == null) {
                                 throw new RuntimeException("[" + str2 + "]" + str3 + " UnitList: Unexpected key format for '" + strTrim + "' of " + str);
                             }
@@ -394,7 +394,7 @@ public class UnitSpawner {
                                                 }
 
                                                 BaseUnit var37 = (BaseUnit) var27.transportedUnits.remove(var29);
-                                                GameViewUtils.a(var37, var27);
+                                                GameViewUtils.clearTransport(var37, var27);
                                                 var27.unloadTransportedUnit(var37);
                                                 var37.posX = var35.posX;
                                                 var37.posY = var35.posY;

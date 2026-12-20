@@ -26,28 +26,32 @@ public class WrapperUnitAction extends AbstractUnitAction {
 
     /* JADX INFO: renamed from: c */
     public ActionFilter actionFilter;
-    static UnitList d;
-    static final UnitList e = new UnitList();
+    /* JADX INFO: renamed from: d */
+    static UnitList savedSelectedUnitsCache;
+    /* JADX INFO: renamed from: e */
+    static final UnitList tempSelectedUnitList = new UnitList();
 
-    private void K() {
+    /* JADX INFO: renamed from: K */
+    private void saveSelectedUnits() {
         GameEngine gameEngine = GameEngine.getInstance();
-        if (d != null) {
+        if (savedSelectedUnitsCache != null) {
             throw new RuntimeException("savedSelectedUnitsCache!=null");
         }
-        d = gameEngine.gameUI.selectedUnitsList;
-        e.clear();
-        e.add(this.unit);
-        gameEngine.gameUI.selectedUnitsList = e;
+        savedSelectedUnitsCache = gameEngine.gameUI.selectedUnitsList;
+        tempSelectedUnitList.clear();
+        tempSelectedUnitList.add(this.unit);
+        gameEngine.gameUI.selectedUnitsList = tempSelectedUnitList;
     }
 
-    private void L() {
+    /* JADX INFO: renamed from: L */
+    private void restoreSelectedUnits() {
         GameEngine gameEngine = GameEngine.getInstance();
-        if (d == null) {
+        if (savedSelectedUnitsCache == null) {
             throw new RuntimeException("savedSelectedUnitsCache==null");
         }
-        gameEngine.gameUI.selectedUnitsList = d;
-        d = null;
-        e.clear();
+        gameEngine.gameUI.selectedUnitsList = savedSelectedUnitsCache;
+        savedSelectedUnitsCache = null;
+        tempSelectedUnitList.clear();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
@@ -170,9 +174,9 @@ public class WrapperUnitAction extends AbstractUnitAction {
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     public String d() {
-        K();
+        saveSelectedUnits();
         String strD = this.wrappedAction.d();
-        L();
+        restoreSelectedUnits();
         return strD;
     }
 
@@ -185,17 +189,17 @@ public class WrapperUnitAction extends AbstractUnitAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: a */
     public void renderDisplayText(BaseUnit baseUnit, TextRenderQueue textRenderQueue, Paint paint, Paint paint2) {
-        K();
+        saveSelectedUnits();
         this.wrappedAction.renderDisplayText(this.unit, textRenderQueue, paint, paint2);
-        L();
+        restoreSelectedUnits();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: a */
     public void onPurchase(BaseUnit baseUnit, TextRenderQueue textRenderQueue) {
-        K();
+        saveSelectedUnits();
         this.wrappedAction.onPurchase(this.unit, textRenderQueue);
-        L();
+        restoreSelectedUnits();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
@@ -450,7 +454,8 @@ public class WrapperUnitAction extends AbstractUnitAction {
         return this.wrappedAction.shouldShowUnitProgressBar(this.unit);
     }
 
-    public boolean a(WrapperUnitAction wrapperUnitAction) {
+    /* JADX INFO: renamed from: a */
+    public boolean matches(WrapperUnitAction wrapperUnitAction) {
         return this.wrappedAction == wrapperUnitAction.wrappedAction && this.unit == wrapperUnitAction.unit && getActionId() == wrapperUnitAction.getActionId() && this.actionFilter == wrapperUnitAction.actionFilter;
     }
 }

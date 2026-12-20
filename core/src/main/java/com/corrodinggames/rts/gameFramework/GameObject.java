@@ -96,7 +96,7 @@ public abstract class GameObject extends Serializable {
             if (this.objectId == 0) {
                 throw new RuntimeException("Adding object with id:0 class:" + getClass().getSimpleName());
             }
-            a.a(this);
+            a.queueAdd(this);
             fastGameObjectList.add(this);
             return;
         }
@@ -113,7 +113,7 @@ public abstract class GameObject extends Serializable {
     /* JADX INFO: renamed from: a */
     public void remove() {
         if (this.objectId != 0) {
-            a.b(this);
+            a.queueRemove(this);
             fastGameObjectList.remove(this);
         }
         this.isDestroyed = true;
@@ -123,7 +123,7 @@ public abstract class GameObject extends Serializable {
         if (j == -1) {
             return null;
         }
-        GameObject[] gameObjectArrA = fastGameObjectList.a();
+        GameObject[] gameObjectArrA = fastGameObjectList.getElements();
         int size = fastGameObjectList.size();
         for (int i = 0; i < size; i++) {
             GameObject gameObject = gameObjectArrA[i];
@@ -152,12 +152,12 @@ public abstract class GameObject extends Serializable {
     }
 
     public static TransactionalArrayList<GameObject> dK() {
-        a.a();
+        a.commit();
         return a;
     }
 
     public static void dL() {
-        a.a();
+        a.commit();
         BaseUnit.bG();
     }
 }

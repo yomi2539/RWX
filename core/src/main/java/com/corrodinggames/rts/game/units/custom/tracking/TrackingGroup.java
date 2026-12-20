@@ -15,7 +15,7 @@ public class TrackingGroup {
 
     public TrackingData a(BaseUnit baseUnit) {
         int i = this.b.size;
-        Object[] objArrA = this.b.a();
+        Object[] objArrA = this.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             TrackingData trackingData = (TrackingData) objArrA[i2];
             if (trackingData.a == baseUnit) {

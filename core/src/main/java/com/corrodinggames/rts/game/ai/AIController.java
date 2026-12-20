@@ -323,8 +323,8 @@ public final class AIController extends PlayerTeam {
         if (unitMovementType == UnitMovementType.AIR || unitMovementType == UnitMovementType.NONE) {
             return true;
         }
-        short sB = GameViewUtils.b(f, f2, unitMovementType);
-        short sB2 = GameViewUtils.b(f3, f4, unitMovementType);
+        short sB = GameViewUtils.getIsolatedGroupId(f, f2, unitMovementType);
+        short sB2 = GameViewUtils.getIsolatedGroupId(f3, f4, unitMovementType);
         if (sB == -3 || sB2 == -3) {
             String strName = "null";
             if (unitMovementType != null) {
@@ -958,7 +958,7 @@ public final class AIController extends PlayerTeam {
             return false;
         }
         PointF nearestTileToPosition = getNearestTileToPosition(pointF.x, pointF.y);
-        if ((nearestTileToPosition != null && Utility.distanceSq(pointF.x, pointF.y, nearestTileToPosition.x, nearestTileToPosition.y) < 160000.0f) || GameViewUtils.d(pointF.x, pointF.y) || GameViewUtils.d(pointF.x + 60.0f, pointF.y) || GameViewUtils.d(pointF.x, pointF.y + 60.0f) || GameViewUtils.d(pointF.x - 60.0f, pointF.y) || GameViewUtils.d(pointF.x, pointF.y + 60.0f)) {
+        if ((nearestTileToPosition != null && Utility.distanceSq(pointF.x, pointF.y, nearestTileToPosition.x, nearestTileToPosition.y) < 160000.0f) || GameViewUtils.isOverLiquid(pointF.x, pointF.y) || GameViewUtils.isOverLiquid(pointF.x + 60.0f, pointF.y) || GameViewUtils.isOverLiquid(pointF.x, pointF.y + 60.0f) || GameViewUtils.isOverLiquid(pointF.x - 60.0f, pointF.y) || GameViewUtils.isOverLiquid(pointF.x, pointF.y + 60.0f)) {
             return false;
         }
         return true;
@@ -1009,7 +1009,7 @@ public final class AIController extends PlayerTeam {
         if (zJ) {
             z = false;
         }
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];
@@ -1093,7 +1093,7 @@ public final class AIController extends PlayerTeam {
             return;
         }
         GameEngine gameEngine = GameEngine.getInstance();
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];
@@ -1254,7 +1254,7 @@ public final class AIController extends PlayerTeam {
             this.difficultyLevel = getTeamColorId();
             if (this.enableAirForce && gameEngine.gameTimeMillis > 3000) {
                 this.enableAirForce = false;
-                BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+                BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
                 int i = 0;
                 int size = BaseUnit.bE.size();
                 while (true) {
@@ -1481,7 +1481,7 @@ public final class AIController extends PlayerTeam {
             ((AIBehavior) it.next()).updateCore(secondsToMilliseconds(f), this);
         }
         int i = 0;
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i2 = 0; i2 < size; i2++) {
             BaseUnit baseUnit = baseUnitArrA[i2];
@@ -1586,7 +1586,7 @@ public final class AIController extends PlayerTeam {
         this.buildingCount = 0;
         this.unitProductionTimer = 0;
         this.unitCount = 0;
-        BaseUnit[] baseUnitArrA2 = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA2 = BaseUnit.bE.getElements();
         int size2 = BaseUnit.bE.size();
         for (int i5 = 0; i5 < size2; i5++) {
             BaseUnit baseUnit3 = baseUnitArrA2[i5];
@@ -1963,7 +1963,7 @@ public final class AIController extends PlayerTeam {
                 }
             }
         }
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i5 = 0; i5 < size; i5++) {
             BaseUnit baseUnit5 = baseUnitArrA[i5];
@@ -2116,7 +2116,7 @@ public final class AIController extends PlayerTeam {
     public BaseUnit getRandomIdleUnit() {
         BaseUnit baseUnit = null;
         int i = 0;
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i2 = 0; i2 < size; i2++) {
             BaseUnit baseUnit2 = baseUnitArrA[i2];
@@ -2147,7 +2147,7 @@ public final class AIController extends PlayerTeam {
     public BaseUnit getRandomEnemyUnit() {
         BaseUnit baseUnit = null;
         int i = 0;
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i2 = 0; i2 < size; i2++) {
             BaseUnit baseUnit2 = baseUnitArrA[i2];
@@ -2178,7 +2178,7 @@ public final class AIController extends PlayerTeam {
     public PointF getRandomEligibleUnitPosition() {
         BaseUnit baseUnit = null;
         int i = 0;
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i2 = 0; i2 < size; i2++) {
             BaseUnit baseUnit2 = baseUnitArrA[i2];
@@ -2210,7 +2210,7 @@ public final class AIController extends PlayerTeam {
 
     /* JADX INFO: renamed from: a */
     public static BaseUnit findEnemyUnitInRange(PlayerTeam playerTeam, float f, float f2, float f3) {
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];
@@ -2224,7 +2224,7 @@ public final class AIController extends PlayerTeam {
     /* JADX INFO: renamed from: a */
     public static int countEnemyUnitsInRangeWithFilter(PlayerTeam playerTeam, float f, float f2, float f3, boolean z) {
         int i = 0;
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i2 = 0; i2 < size; i2++) {
             BaseUnit baseUnit = baseUnitArrA[i2];
@@ -2238,7 +2238,7 @@ public final class AIController extends PlayerTeam {
     /* JADX INFO: renamed from: b */
     public static int countEnemyUnitsInRange(PlayerTeam playerTeam, float f, float f2, float f3) {
         int i = 0;
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i2 = 0; i2 < size; i2++) {
             BaseUnit baseUnit = baseUnitArrA[i2];
@@ -2265,7 +2265,7 @@ public final class AIController extends PlayerTeam {
         GameEngine gameEngine = GameEngine.getInstance();
         bI.clear();
         gameEngine.unitSpatialIndex.a(this, f, f2, i, bI);
-        BaseUnit[] baseUnitArrA = bI.a();
+        BaseUnit[] baseUnitArrA = bI.getElements();
         int size = bI.size();
         for (int i3 = 0; i3 < size; i3++) {
             BaseUnit baseUnit = baseUnitArrA[i3];
@@ -2279,7 +2279,7 @@ public final class AIController extends PlayerTeam {
     /* JADX INFO: renamed from: au */
     public int countAllUnits() {
         int i = 0;
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i2 = 0; i2 < size; i2++) {
             BaseUnit baseUnit = baseUnitArrA[i2];

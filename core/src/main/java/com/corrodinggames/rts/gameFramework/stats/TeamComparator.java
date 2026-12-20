@@ -15,12 +15,14 @@ public class TeamComparator extends GameObjectComparator {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.stats.GameObjectComparator
-    public boolean a() {
+    /* JADX INFO: renamed from: a */
+    public boolean isGroupHeader() {
         return false;
     }
 
     @Override // com.corrodinggames.rts.gameFramework.stats.GameObjectComparator
-    public String b() {
+    /* JADX INFO: renamed from: b */
+    public String getName() {
         if (this.team.teamName == null) {
             return VariableScope.nullOrMissingString;
         }
@@ -28,17 +30,20 @@ public class TeamComparator extends GameObjectComparator {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.stats.GameObjectComparator
-    public int c() {
+    /* JADX INFO: renamed from: c */
+    public int getColor() {
         return this.team.getTeamColorArgb();
     }
 
     @Override // com.corrodinggames.rts.gameFramework.stats.GameObjectComparator
-    public int d() {
+    /* JADX INFO: renamed from: d */
+    public int getLabelColor() {
         return -1;
     }
 
     @Override // com.corrodinggames.rts.gameFramework.stats.GameObjectComparator
-    public int a(StatType statType) {
+    /* JADX INFO: renamed from: a */
+    public int getStatValue(StatType statType) {
         return statType.calculate(this.team);
     }
 }

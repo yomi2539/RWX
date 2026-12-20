@@ -273,7 +273,7 @@ public final class PathCostMap {
         CircularDeque circularDeque = new CircularDeque();
         circularDeque.add(new ShortPair(s, s2));
         while (!circularDeque.isEmpty()) {
-            ShortPair shortPair = (ShortPair) circularDeque.a();
+            ShortPair shortPair = (ShortPair) circularDeque.pollFirst();
             short s4 = shortPair.x;
             short s5 = shortPair.y;
             if (tileMap.isInBounds((int) s4, (int) s5)) {
@@ -408,7 +408,7 @@ public final class PathCostMap {
             return;
         }
         TileMap tileMap = this.q.tileMap;
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];
@@ -442,7 +442,7 @@ public final class PathCostMap {
         final TileMap q = this.q.tileMap;
         final int halfTileWorldSizeX = q.halfTileWorldSizeX;
         final int halfTileWorldSizeY = q.halfTileWorldSizeY;
-        final BaseUnit[] a = BaseUnit.bE.a();
+        final BaseUnit[] a = BaseUnit.bE.getElements();
         for (int i = 0; i < BaseUnit.bE.size(); ++i) {
             final BaseUnit baseUnit = a[i];
             if (baseUnit.isAlive && !baseUnit.bI() && !baseUnit.isMoving && !(baseUnit instanceof Tree) && !baseUnit.isDead && !baseUnit.i() && baseUnit.transportContainer == null && !baseUnit.Q()) {

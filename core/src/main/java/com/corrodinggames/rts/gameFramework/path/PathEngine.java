@@ -437,7 +437,7 @@ public final class PathEngine {
         if (d) {
             boolean z = true;
             GameEngine gameEngine = GameEngine.getInstance();
-            if (gameEngine.gameUI.selectedUnitsList.b > 0) {
+            if (gameEngine.gameUI.selectedUnitsList.size > 0) {
                 BaseUnit baseUnitA = gameEngine.gameUI.selectedUnitsList.get(0);
                 if (baseUnitA instanceof OrderableUnit) {
                     OrderableUnit orderableUnit = (OrderableUnit) baseUnitA;

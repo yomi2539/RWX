@@ -1080,7 +1080,7 @@ public class Projectile extends PositionedObject {
             }
             if (this.isAreaDamage) {
                 float f35 = this.explosionSearchRadius + 50.0f;
-                BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+                BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
                 int size = BaseUnit.bE.size();
                 for (int i = 0; i < size; i++) {
                     BaseUnit baseUnit2 = baseUnitArrA[i];
@@ -1174,7 +1174,7 @@ public class Projectile extends PositionedObject {
                     for (int i2 = 0; i2 < projectileTemplate.unloadUpToXUnitsFromSource; i2++) {
                         if (customUnit.transportedUnits != null && customUnit.transportedUnits.size() > 0) {
                             BaseUnit baseUnit3 = (BaseUnit) customUnit.transportedUnits.remove(customUnit.transportedUnits.size() - 1);
-                            GameViewUtils.a(baseUnit3, customUnit);
+                            GameViewUtils.clearTransport(baseUnit3, customUnit);
                             baseUnit3.posX = this.hitX;
                             baseUnit3.posY = this.hitY;
                             baseUnit3.rotationSpeed = this.angle;
@@ -1455,7 +1455,7 @@ public class Projectile extends PositionedObject {
                                     effectEmitterA.duration = 980 + (i8 * 800);
                                 }
                             }
-                            if (!GameViewUtils.d(this.hitX, this.hitY)) {
+                            if (!GameViewUtils.isOverLiquid(this.hitX, this.hitY)) {
                                 ScorchMark.a(this.hitX, this.hitY, ExplosionType.nuke);
                             }
                             if (GameEngine.isFancyWaterSupported()) {
@@ -1543,7 +1543,7 @@ public class Projectile extends PositionedObject {
         GameEngine gameEngine = GameEngine.getInstance();
         bi.clear();
         gameEngine.unitSpatialIndex.b(this.hitX, this.hitY, f4, bi);
-        BaseUnit[] baseUnitArrA = bi.a();
+        BaseUnit[] baseUnitArrA = bi.getElements();
         int size = bi.size();
         for (int i = 0; i < size; i++) {
             b(baseUnitArrA[i], f2, f3);
@@ -1794,16 +1794,16 @@ public class Projectile extends PositionedObject {
                 i4 = 20;
             }
             if (projectileTemplate.C != null) {
-                GameViewUtils.a(projectileTemplate.C, f6, f7, 0.0f, this.renderAngle, this.renderScale, bc, projectileTemplate.C.p, projectileTemplate.C.q, 0);
+                GameViewUtils.drawTextureQuad(projectileTemplate.C, f6, f7, 0.0f, this.renderAngle, this.renderScale, bc, projectileTemplate.C.p, projectileTemplate.C.q, 0);
             } else if (this.frameIndex != -1 && this.renderShadow) {
-                GameViewUtils.a(texture, f6, f7, 0.0f, this.renderAngle, this.renderScale, bc, i3, i4, this.frameIndex);
+                GameViewUtils.drawTextureQuad(texture, f6, f7, 0.0f, this.renderAngle, this.renderScale, bc, i3, i4, this.frameIndex);
             }
             if (projectileTemplate.B != null) {
                 texture = projectileTemplate.B;
                 i3 = projectileTemplate.B.p;
                 i4 = projectileTemplate.B.q;
             }
-            GameViewUtils.a(texture, f6, f7, this.posZ, this.renderAngle, this.renderScale, f(), i3, i4, this.textureFrame);
+            GameViewUtils.drawTextureQuad(texture, f6, f7, this.posZ, this.renderAngle, this.renderScale, f(), i3, i4, this.textureFrame);
             return true;
         }
         bb.b(this.color);

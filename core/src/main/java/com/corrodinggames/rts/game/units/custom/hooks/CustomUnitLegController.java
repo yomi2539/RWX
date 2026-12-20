@@ -291,7 +291,7 @@ public class CustomUnitLegController extends CustomUnitRenderHook {
                             legInstance3.d = f11;
                             float f14 = customUnit.posX + legInstance3.b;
                             float f15 = customUnit.posY + legInstance3.c;
-                            legInstance3.l = GameViewUtils.c(f14, f15);
+                            legInstance3.l = GameViewUtils.isOverWater(f14, f15);
                             if (legConfig2.I && !legInstance3.j) {
                                 legInstance3.j = true;
                                 if (legInstance3.l) {

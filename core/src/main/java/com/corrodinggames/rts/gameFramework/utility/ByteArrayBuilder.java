@@ -30,7 +30,8 @@ public class ByteArrayBuilder extends OutputStream {
         super.close();
     }
 
-    private void a(int i) {
+    /* JADX INFO: renamed from: a */
+    private void ensureCapacity(int i) {
         if (this.size + i <= this.buffer.length) {
             return;
         }
@@ -39,11 +40,13 @@ public class ByteArrayBuilder extends OutputStream {
         this.buffer = bArr;
     }
 
-    public synchronized void a() {
+    /* JADX INFO: renamed from: a */
+    public synchronized void reset() {
         this.size = 0;
     }
 
-    public int b() {
+    /* JADX INFO: renamed from: b */
+    public int size() {
         return this.size;
     }
 
@@ -51,7 +54,8 @@ public class ByteArrayBuilder extends OutputStream {
         return new String(this.buffer, 0, this.size);
     }
 
-    public static void a(int i, int i2, int i3) {
+    /* JADX INFO: renamed from: a */
+    public static void checkBounds(int i, int i2, int i3) {
         if ((i2 | i3) < 0 || i2 > i || i - i2 < i3) {
             throw new ArrayIndexOutOfBoundsException();
         }
@@ -59,11 +63,11 @@ public class ByteArrayBuilder extends OutputStream {
 
     @Override // java.io.OutputStream
     public synchronized void write(byte[] bArr, int i, int i2) {
-        a(bArr.length, i, i2);
+        checkBounds(bArr.length, i, i2);
         if (i2 == 0) {
             return;
         }
-        a(i2);
+        ensureCapacity(i2);
         System.arraycopy(bArr, i, this.buffer, this.size, i2);
         this.size += i2;
     }
@@ -71,7 +75,7 @@ public class ByteArrayBuilder extends OutputStream {
     @Override // java.io.OutputStream
     public synchronized void write(int i) {
         if (this.size == this.buffer.length) {
-            a(1);
+            ensureCapacity(1);
         }
         byte[] bArr = this.buffer;
         int i2 = this.size;

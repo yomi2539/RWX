@@ -374,7 +374,7 @@ public class GameInterfaceRenderer extends Serializable {
             float f3 = this.gameEngine.screenScale * 0.7f;
             int i = (int) (50.0f * f3);
             int i2 = (int) this.gameEngine.halfScreenHeight;
-            float fC = PlatformExtension.c();
+            float fC = PlatformExtension.getTopInset();
             if (fC > 20.0f) {
                 i = (int) (i + (fC - 20.0f));
             }
@@ -835,7 +835,7 @@ public class GameInterfaceRenderer extends Serializable {
     /* JADX INFO: renamed from: d */
     public ArrayList getSelectedUnitTypes() {
         this.unitList2.clear();
-        BaseUnit[] baseUnitArrA = this.gameUI.selectedUnitsList.a();
+        BaseUnit[] baseUnitArrA = this.gameUI.selectedUnitsList.getElements();
         int size = this.gameUI.selectedUnitsList.size();
         for (int i = 0; i < size; i++) {
             UnitType unitTypeR = baseUnitArrA[i].r();
@@ -927,7 +927,7 @@ public class GameInterfaceRenderer extends Serializable {
                     if (abstractUnitAction2 instanceof WrapperUnitAction) {
                         WrapperUnitAction wrapperUnitAction = (WrapperUnitAction) abstractUnitAction2;
                         for (WrapperUnitAction wrapperUnitAction2 : this.gameObjectList) {
-                            if (wrapperUnitAction2.a(wrapperUnitAction)) {
+                            if (wrapperUnitAction2.matches(wrapperUnitAction)) {
                                 fastArrayListE.set(i3, wrapperUnitAction2);
                             }
                         }
@@ -946,7 +946,7 @@ public class GameInterfaceRenderer extends Serializable {
             Iterator it2 = arrayListD.iterator();
             while (it2.hasNext()) {
                 SelectUnitTypeAction selectUnitTypeActionD = ((UnitType) it2.next()).d();
-                selectUnitTypeActionD.K();
+                selectUnitTypeActionD.refreshSelectionCache();
                 this.unitList3.add(selectUnitTypeActionD);
             }
             Collections.sort(this.unitList3);
@@ -976,7 +976,7 @@ public class GameInterfaceRenderer extends Serializable {
     BaseUnit getHighestUpgradeUnitInSelection() {
         BaseUnit baseUnit = null;
         if (this.gameUI.selectedUnitCount > 0) {
-            BaseUnit[] baseUnitArrA = this.gameUI.selectedUnitsList.a();
+            BaseUnit[] baseUnitArrA = this.gameUI.selectedUnitsList.getElements();
             int i = 0;
             int size = this.gameUI.selectedUnitsList.size();
             while (true) {
@@ -1030,7 +1030,7 @@ public class GameInterfaceRenderer extends Serializable {
     /* JADX INFO: renamed from: g */
     ArrayList getSelectedOrderableUnits() {
         this.unitList4.clear();
-        BaseUnit[] baseUnitArrA = this.gameUI.selectedUnitsList.a();
+        BaseUnit[] baseUnitArrA = this.gameUI.selectedUnitsList.getElements();
         int size = this.gameUI.selectedUnitsList.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];
@@ -1070,13 +1070,13 @@ public class GameInterfaceRenderer extends Serializable {
         if (abstractUnitAction instanceof FilteredUnitAction) {
             filteredUnitAction = (FilteredUnitAction) abstractUnitAction;
         }
-        if (filteredUnitAction != null && filteredUnitAction.d == GameUI.globalSelectionCounter) {
-            return filteredUnitAction.e;
+        if (filteredUnitAction != null && filteredUnitAction.cachedSelectionCounter == GameUI.globalSelectionCounter) {
+            return filteredUnitAction.cachedIsAvailable;
         }
         boolean zB = isActionAvailableForSelection(abstractUnitAction, arrayList);
         if (filteredUnitAction != null) {
-            filteredUnitAction.d = GameUI.globalSelectionCounter;
-            filteredUnitAction.e = zB;
+            filteredUnitAction.cachedSelectionCounter = GameUI.globalSelectionCounter;
+            filteredUnitAction.cachedIsAvailable = zB;
         }
         return zB;
     }
@@ -1636,8 +1636,8 @@ public class GameInterfaceRenderer extends Serializable {
                                 final int n29 = 120;
                                 final int n30 = Utility.packArgb(200, 0, 0, 150);
                                 final int j = Utility.packArgb(120, 0, 0, 230);
-                                final Paint a5 = GameViewUtils.a(n30, Paint.Style.FILL);
-                                final Paint a6 = GameViewUtils.a(j, Paint.Style.STROKE);
+                                final Paint a5 = GameViewUtils.getCachedPaint(n30, Paint.Style.FILL);
+                                final Paint a6 = GameViewUtils.getCachedPaint(j, Paint.Style.STROKE);
                                 final int n31 = 3;
                                 final int n32 = (int) (this.selectionRectF.b() / 3.0f) - 3;
                                 final int n33 = 0;
@@ -1650,8 +1650,8 @@ public class GameInterfaceRenderer extends Serializable {
                                 final int n29 = 120;
                                 final int n30 = Utility.packArgb(200, 0, 150, 0);
                                 final int j = Utility.packArgb(120, 0, 230, 0);
-                                final Paint a7 = GameViewUtils.a(n30, Paint.Style.FILL);
-                                final Paint a8 = GameViewUtils.a(j, Paint.Style.STROKE);
+                                final Paint a7 = GameViewUtils.getCachedPaint(n30, Paint.Style.FILL);
+                                final Paint a8 = GameViewUtils.getCachedPaint(j, Paint.Style.STROKE);
                                 final int n31 = 3;
                                 final int n32 = (int) (this.selectionRectF.b() / 3.0f) - 3;
                                 final int n33 = 0;
@@ -2018,7 +2018,7 @@ public class GameInterfaceRenderer extends Serializable {
             boolean z2 = false;
             this.keyBindingActionMap.clear();
             BaseUnit baseUnit = null;
-            BaseUnit[] baseUnitArrA = this.gameUI.selectedUnitsList.a();
+            BaseUnit[] baseUnitArrA = this.gameUI.selectedUnitsList.getElements();
             int size = this.gameUI.selectedUnitsList.size();
             for (int i2 = 0; i2 < size; i2++) {
                 BaseUnit baseUnit2 = baseUnitArrA[i2];
@@ -2156,7 +2156,7 @@ public class GameInterfaceRenderer extends Serializable {
             if (popupQueueAction.K() < 1.0f) {
                 GameEngine gameEngine = GameEngine.getInstance();
                 float f = -1.0f;
-                BaseUnit[] baseUnitArrA = gameEngine.gameUI.selectedUnitsList.a();
+                BaseUnit[] baseUnitArrA = gameEngine.gameUI.selectedUnitsList.getElements();
                 int size = gameEngine.gameUI.selectedUnitsList.size();
                 for (int i = 0; i < size; i++) {
                     float unitAIPathfindMemory = baseUnitArrA[i].getNanoFactorySpeed();

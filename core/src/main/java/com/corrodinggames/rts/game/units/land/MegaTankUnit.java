@@ -169,7 +169,7 @@ public class MegaTankUnit extends LandUnit {
         if (!super.c(f)) {
             return false;
         }
-        GameViewUtils.a((OrderableUnit) this);
+        GameViewUtils.drawUnitEffects((OrderableUnit) this);
         return true;
     }
 

@@ -43,8 +43,8 @@ public class DynamicResourcePrice extends PriceCondition {
         String strTrim;
         String strSubstring;
         DynamicResourcePrice dynamicResourcePrice = new DynamicResourcePrice();
-        for (String str2 : StringUtils.a(str, ",", "|", false)) {
-            int iA = StringUtils.a(str2, "=", ":");
+        for (String str2 : StringUtils.splitByEitherOutsideParens(str, ",", "|", false)) {
+            int iA = StringUtils.indexOfEither(str2, "=", ":");
             if (iA == -1) {
                 if (!z) {
                     throw new ConfigParseException("Unknown price format:" + str);
@@ -94,7 +94,7 @@ public class DynamicResourcePrice extends PriceCondition {
         }
         OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
         int i = this.a.size;
-        Object[] objArrA = this.a.a();
+        Object[] objArrA = this.a.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             ResourceConditionEntry resourceConditionEntry = (ResourceConditionEntry) objArrA[i2];
             if (resourceConditionEntry.c != null) {
@@ -120,7 +120,7 @@ public class DynamicResourcePrice extends PriceCondition {
         }
         OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
         int i = this.a.size;
-        Object[] objArrA = this.a.a();
+        Object[] objArrA = this.a.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             ResourceConditionEntry resourceConditionEntry = (ResourceConditionEntry) objArrA[i2];
             if (resourceConditionEntry.c != null) {
@@ -148,7 +148,7 @@ public class DynamicResourcePrice extends PriceCondition {
         }
         OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
         int i = this.a.size;
-        Object[] objArrA = this.a.a();
+        Object[] objArrA = this.a.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             ResourceConditionEntry resourceConditionEntry = (ResourceConditionEntry) objArrA[i2];
             if (resourceConditionEntry.c != null) {
@@ -170,7 +170,7 @@ public class DynamicResourcePrice extends PriceCondition {
         }
         OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
         int i = this.a.size;
-        Object[] objArrA = this.a.a();
+        Object[] objArrA = this.a.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             ResourceConditionEntry resourceConditionEntry = (ResourceConditionEntry) objArrA[i2];
             if (resourceConditionEntry.c != null) {
