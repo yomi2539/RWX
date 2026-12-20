@@ -138,43 +138,43 @@ public class SoundEngine {
 
     /* JADX INFO: renamed from: a */
     public void loadSounds(Context context) {
-        soundFactory.a(context);
-        attackSound = soundFactory.a(R.raw.attack);
+        soundFactory.initialize(context);
+        attackSound = soundFactory.loadSound(R.raw.attack);
         attackSound.volume = 0.2f;
-        attack2Sound = soundFactory.a(R.raw.attack2);
-        moveSound = soundFactory.a(R.raw.move);
-        clickSound = soundFactory.a(R.raw.click);
-        clickAddSound = soundFactory.a(R.raw.click_add);
-        clickRemoveSound = soundFactory.a(R.raw.click_remove);
-        warningSound = soundFactory.a(R.raw.warning);
-        messageSound = soundFactory.a(R.raw.message);
-        missileFireSound = soundFactory.a(R.raw.missile_fire);
-        missileHitSound = soundFactory.a(R.raw.missile_hit);
-        unitExplodeSound = soundFactory.a(R.raw.unit_explode);
-        buildingExplodeSound = soundFactory.a(R.raw.buiding_explode);
-        tankFiringSound = soundFactory.a(R.raw.tank_firing);
-        cannonFiringSound = soundFactory.a(R.raw.cannon_firing);
-        gunFireSound = soundFactory.a(R.raw.gun_fire);
-        lightingBurstSound = soundFactory.a(R.raw.lighting_burst);
-        plasmaFireSound = soundFactory.a(R.raw.plasma_fire);
-        plasmaFire2Sound = soundFactory.a(R.raw.plasma_fire2);
-        gunFire3Sound = soundFactory.a(R.raw.firing3);
-        gunFire4Sound = soundFactory.a(R.raw.firing4);
-        largeGunFire1Sound = soundFactory.a(R.raw.large_gun_fire1);
-        largeGunFire2Sound = soundFactory.a(R.raw.large_gun_fire2);
-        bugDieSound = soundFactory.a(R.raw.bug_die);
-        bugAttackSound = soundFactory.a(R.raw.bug_attack);
-        interfaceErrorSound = soundFactory.a(R.raw.interface_error);
-        nukeExplodeSound = soundFactory.a(R.raw.nuke_explode);
-        nukeLaunchSound = soundFactory.a(R.raw.nuke_launch);
-        laserDeflectSound = soundFactory.a(R.raw.laser_deflect);
-        laserDeflect2Sound = soundFactory.a(R.raw.laser_deflect2);
-        soundFactory.a();
+        attack2Sound = soundFactory.loadSound(R.raw.attack2);
+        moveSound = soundFactory.loadSound(R.raw.move);
+        clickSound = soundFactory.loadSound(R.raw.click);
+        clickAddSound = soundFactory.loadSound(R.raw.click_add);
+        clickRemoveSound = soundFactory.loadSound(R.raw.click_remove);
+        warningSound = soundFactory.loadSound(R.raw.warning);
+        messageSound = soundFactory.loadSound(R.raw.message);
+        missileFireSound = soundFactory.loadSound(R.raw.missile_fire);
+        missileHitSound = soundFactory.loadSound(R.raw.missile_hit);
+        unitExplodeSound = soundFactory.loadSound(R.raw.unit_explode);
+        buildingExplodeSound = soundFactory.loadSound(R.raw.buiding_explode);
+        tankFiringSound = soundFactory.loadSound(R.raw.tank_firing);
+        cannonFiringSound = soundFactory.loadSound(R.raw.cannon_firing);
+        gunFireSound = soundFactory.loadSound(R.raw.gun_fire);
+        lightingBurstSound = soundFactory.loadSound(R.raw.lighting_burst);
+        plasmaFireSound = soundFactory.loadSound(R.raw.plasma_fire);
+        plasmaFire2Sound = soundFactory.loadSound(R.raw.plasma_fire2);
+        gunFire3Sound = soundFactory.loadSound(R.raw.firing3);
+        gunFire4Sound = soundFactory.loadSound(R.raw.firing4);
+        largeGunFire1Sound = soundFactory.loadSound(R.raw.large_gun_fire1);
+        largeGunFire2Sound = soundFactory.loadSound(R.raw.large_gun_fire2);
+        bugDieSound = soundFactory.loadSound(R.raw.bug_die);
+        bugAttackSound = soundFactory.loadSound(R.raw.bug_attack);
+        interfaceErrorSound = soundFactory.loadSound(R.raw.interface_error);
+        nukeExplodeSound = soundFactory.loadSound(R.raw.nuke_explode);
+        nukeLaunchSound = soundFactory.loadSound(R.raw.nuke_launch);
+        laserDeflectSound = soundFactory.loadSound(R.raw.laser_deflect);
+        laserDeflect2Sound = soundFactory.loadSound(R.raw.laser_deflect2);
+        soundFactory.start();
     }
 
     /* JADX INFO: renamed from: a */
     public Sound getSound(String str) {
-        Sound sound = (Sound) soundFactory.h.get(str);
+        Sound sound = (Sound) soundFactory.sounds.get(str);
         if (sound == null) {
             throw new RuntimeException("Could not find sound:" + str);
         }
@@ -191,7 +191,7 @@ public class SoundEngine {
         if (gameEngine.isStopped) {
             f2 /= 20.0f;
         }
-        sound.a(f2, f2, 1, 0, 1.0f);
+        sound.play(f2, f2, 1, 0, 1.0f);
     }
 
     /* JADX INFO: renamed from: c */
@@ -205,7 +205,7 @@ public class SoundEngine {
             if (!trackSound(sound, f2)) {
                 return;
             }
-            sound.a(f2, f2, 1, 0, 1.0f);
+            sound.play(f2, f2, 1, 0, 1.0f);
         }
     }
 
@@ -248,14 +248,14 @@ public class SoundEngine {
             if (!trackSound(sound, f8)) {
                 return;
             }
-            sound.a(f8, f8, 1, 0, f2);
+            sound.play(f8, f8, 1, 0, f2);
         }
     }
 
     /* JADX INFO: renamed from: a */
     public Sound loadSound(String str, AssetInputStream assetInputStream, boolean z) {
         try {
-            return soundFactory.a(str, assetInputStream, z);
+            return soundFactory.loadSound(str, assetInputStream, z);
         } catch (OutOfMemoryError e) {
             GameEngine.reportOOM(AssetType.gameSound, e);
             return NullSound.b();

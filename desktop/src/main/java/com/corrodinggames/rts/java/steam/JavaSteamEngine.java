@@ -38,7 +38,8 @@ public class JavaSteamEngine extends DisabledSteamEngine {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.steam.DisabledSteamEngine
-    public void b() {
+    /* JADX INFO: renamed from: b */
+    public void init() {
         if (this.k) {
             GameEngine.log("SteamEngine - init already called");
             return;
@@ -48,7 +49,7 @@ public class JavaSteamEngine extends DisabledSteamEngine {
         try {
             if (!SteamAPI.init()) {
                 GameEngine.logColored("steamAPI init failed");
-                d();
+                disableSteam();
                 return;
             }
             this.m = ByteBuffer.allocateDirect(100000);
@@ -69,12 +70,13 @@ public class JavaSteamEngine extends DisabledSteamEngine {
             }
         } catch (SteamException e2) {
             e2.printStackTrace();
-            d();
+            disableSteam();
         }
     }
 
     @Override // com.corrodinggames.rts.gameFramework.steam.DisabledSteamEngine
-    public void a(float f) {
+    /* JADX INFO: renamed from: a */
+    public void update(float f) {
         SteamAPI.runCallbacks();
         if (this.h != null) {
             if (GameEngine.pendingSteamLobbyId != null) {
@@ -125,7 +127,8 @@ public class JavaSteamEngine extends DisabledSteamEngine {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.steam.DisabledSteamEngine
-    public void d() {
+    /* JADX INFO: renamed from: d */
+    public void disableSteam() {
         GameEngine.logColored("JavaSteamEngine: disableSteam");
         GameEngine gameEngine = GameEngine.getInstance();
         if (gameEngine != null) {
@@ -137,12 +140,14 @@ public class JavaSteamEngine extends DisabledSteamEngine {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.steam.DisabledSteamEngine
-    public String c() {
+    /* JADX INFO: renamed from: c */
+    public String getPersonaName() {
         return this.c.getPersonaName();
     }
 
     @Override // com.corrodinggames.rts.gameFramework.steam.DisabledSteamEngine
-    public boolean f() {
+    /* JADX INFO: renamed from: f */
+    public boolean isSteamDisabled() {
         return false;
     }
 
@@ -155,7 +160,8 @@ public class JavaSteamEngine extends DisabledSteamEngine {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.steam.DisabledSteamEngine
-    public void i() {
+    /* JADX INFO: renamed from: i */
+    public void createLobby() {
         a("createLobby");
         if (this.n != null) {
             b("createLobby: activeLobby!=null");
@@ -220,7 +226,7 @@ public class JavaSteamEngine extends DisabledSteamEngine {
                         JavaSteamEngine.this.n = steamID;
                         JavaSteamEngine.this.p = JavaSteamEngine.this.d.getLobbyOwner(JavaSteamEngine.this.n);
                         String strPadLeft = gameEngine.settingsEngine.lastNetworkPlayerName;
-                        String strC = DisabledSteamEngine.a().c();
+                        String strC = DisabledSteamEngine.getInstance().getPersonaName();
                         if (strC != null && strPadLeft == null) {
                             strPadLeft = Utility.truncateToLength(strC.replace(" ", "_"), 20);
                         }
@@ -248,7 +254,8 @@ public class JavaSteamEngine extends DisabledSteamEngine {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.steam.DisabledSteamEngine
-    public void j() {
+    /* JADX INFO: renamed from: j */
+    public void stopLobby() {
         a("stopLobby");
         if (this.n == null) {
             b("stopLobby: activeLobby==null");
@@ -266,7 +273,8 @@ public class JavaSteamEngine extends DisabledSteamEngine {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.steam.DisabledSteamEngine
-    public void g() {
+    /* JADX INFO: renamed from: g */
+    public void showInviteDialog() {
         if (this.n == null) {
         }
         if (this.n == null) {
@@ -277,7 +285,8 @@ public class JavaSteamEngine extends DisabledSteamEngine {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.steam.DisabledSteamEngine
-    public void k() {
+    /* JADX INFO: renamed from: k */
+    public void updateWorkshopSubscriptions() {
         try {
             this.g.c();
         } catch (IOException ex) {
@@ -286,7 +295,8 @@ public class JavaSteamEngine extends DisabledSteamEngine {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.steam.DisabledSteamEngine
-    public void l() {
+    /* JADX INFO: renamed from: l */
+    public void loadWorkshopMods() {
         try {
             this.g.d();
         } catch (IOException ex) {
@@ -295,22 +305,26 @@ public class JavaSteamEngine extends DisabledSteamEngine {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.steam.DisabledSteamEngine
-    public void m() {
+    /* JADX INFO: renamed from: m */
+    public void showWorkshop() {
         n().b();
     }
 
     @Override // com.corrodinggames.rts.gameFramework.steam.DisabledSteamEngine
-    public void a(ModInfo modInfo) {
+    /* JADX INFO: renamed from: a */
+    public void showWorkshopMod(ModInfo modInfo) {
         n().c(modInfo);
     }
 
     @Override // com.corrodinggames.rts.gameFramework.steam.DisabledSteamEngine
-    public void b(ModInfo modInfo) {
+    /* JADX INFO: renamed from: b */
+    public void publishWorkshopMod(ModInfo modInfo) {
         n().b(modInfo);
     }
 
     @Override // com.corrodinggames.rts.gameFramework.steam.DisabledSteamEngine
-    public void a(ModInfo modInfo, boolean z, String str) {
+    /* JADX INFO: renamed from: a */
+    public void uploadWorkshopMod(ModInfo modInfo, boolean z, String str) {
         n().a(modInfo, z, str);
     }
 }

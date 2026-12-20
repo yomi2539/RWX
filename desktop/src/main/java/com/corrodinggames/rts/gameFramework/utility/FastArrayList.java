@@ -14,11 +14,13 @@ public final class FastArrayList<T> extends AbstractList<T> implements Serializa
     /* JADX INFO: renamed from: b */
     transient Object[] elements;
 
-    static /* synthetic */ int e(FastArrayList fastArrayList) {
+    /* JADX INFO: renamed from: e */
+    static /* synthetic */ int getModCount(FastArrayList fastArrayList) {
         return fastArrayList.modCount;
     }
 
-    static /* synthetic */ int d(FastArrayList fastArrayList) {
+    /* JADX INFO: renamed from: d */
+    static /* synthetic */ int incrementModCount(FastArrayList fastArrayList) {
         int i = fastArrayList.modCount + 1;
         fastArrayList.modCount = i;
         return i;
@@ -35,7 +37,8 @@ public final class FastArrayList<T> extends AbstractList<T> implements Serializa
         this.elements = EmptyArrays.EMPTY_OBJECT;
     }
 
-    public Object[] a() {
+    /* JADX INFO: renamed from: a */
+    public Object[] getElements() {
         return this.elements;
     }
 
@@ -71,12 +74,12 @@ public final class FastArrayList<T> extends AbstractList<T> implements Serializa
         Object[] objArr = this.elements;
         int i2 = this.size;
         if (i > i2 || i < 0) {
-            a(i, i2);
+            indexOutOfBounds(i, i2);
         }
         if (i2 < objArr.length) {
             System.arraycopy(objArr, i, objArr, i + 1, i2 - i);
         } else {
-            Object[] objArr2 = new Object[b(i2)];
+            Object[] objArr2 = new Object[newCapacity(i2)];
             System.arraycopy(objArr, 0, objArr2, 0, i);
             System.arraycopy(objArr, i, objArr2, i + 1, i2 - i);
             objArr = objArr2;
@@ -87,7 +90,8 @@ public final class FastArrayList<T> extends AbstractList<T> implements Serializa
         this.modCount++;
     }
 
-    private static int b(int i) {
+    /* JADX INFO: renamed from: b */
+    private static int newCapacity(int i) {
         return i + (i < 6 ? 12 : i >> 1);
     }
 
@@ -102,7 +106,7 @@ public final class FastArrayList<T> extends AbstractList<T> implements Serializa
         int i = this.size;
         int i2 = i + length;
         if (i2 > objArr.length) {
-            Object[] objArr2 = new Object[b(i2 - 1)];
+            Object[] objArr2 = new Object[newCapacity(i2 - 1)];
             System.arraycopy(objArr, 0, objArr2, 0, i);
             objArr = objArr2;
             this.elements = objArr2;
@@ -117,7 +121,7 @@ public final class FastArrayList<T> extends AbstractList<T> implements Serializa
     public boolean addAll(int i, Collection collection) {
         int i2 = this.size;
         if (i > i2 || i < 0) {
-            a(i, i2);
+            indexOutOfBounds(i, i2);
         }
         Object[] array = collection.toArray();
         int length = array.length;
@@ -129,7 +133,7 @@ public final class FastArrayList<T> extends AbstractList<T> implements Serializa
         if (i3 <= objArr.length) {
             System.arraycopy(objArr, i, objArr, i + length, i2 - i);
         } else {
-            Object[] objArr2 = new Object[b(i3 - 1)];
+            Object[] objArr2 = new Object[newCapacity(i3 - 1)];
             System.arraycopy(objArr, 0, objArr2, 0, i);
             System.arraycopy(objArr, i, objArr2, i + length, i2 - i);
             objArr = objArr2;
@@ -141,7 +145,8 @@ public final class FastArrayList<T> extends AbstractList<T> implements Serializa
         return true;
     }
 
-    static IndexOutOfBoundsException a(int i, int i2) {
+    /* JADX INFO: renamed from: a */
+    static IndexOutOfBoundsException indexOutOfBounds(int i, int i2) {
         throw new IndexOutOfBoundsException("Invalid index " + i + ", size is " + i2);
     }
 
@@ -167,12 +172,13 @@ public final class FastArrayList<T> extends AbstractList<T> implements Serializa
     @Override // java.util.AbstractList, java.util.List
     public T get(int i) {
         if (i >= this.size) {
-            a(i, this.size);
+            indexOutOfBounds(i, this.size);
         }
         return (T) this.elements[i];
     }
 
-    public final Object a(int i) {
+    /* JADX INFO: renamed from: a */
+    public final Object getUnchecked(int i) {
         return this.elements[i];
     }
 
@@ -250,7 +256,7 @@ public final class FastArrayList<T> extends AbstractList<T> implements Serializa
         Object[] objArr = this.elements;
         int i2 = this.size;
         if (i >= i2) {
-            a(i, i2);
+            indexOutOfBounds(i, i2);
         }
         Object obj = objArr[i];
         int i3 = i2 - 1;
@@ -261,12 +267,13 @@ public final class FastArrayList<T> extends AbstractList<T> implements Serializa
         return (T) obj;
     }
 
-    public Object b() {
+    /* JADX INFO: renamed from: b */
+    public Object removeLastElement() {
         Object[] objArr = this.elements;
         int i = this.size;
         int i2 = i - 1;
         if (i == 0) {
-            a(i2, i);
+            indexOutOfBounds(i2, i);
         }
         Object obj = objArr[i2];
         int i3 = i - 1;
@@ -276,7 +283,8 @@ public final class FastArrayList<T> extends AbstractList<T> implements Serializa
         return obj;
     }
 
-    public Object c() {
+    /* JADX INFO: renamed from: c */
+    public Object popLast() {
         Object[] objArr = this.elements;
         int i = this.size;
         Object obj = objArr[i - 1];
@@ -343,7 +351,7 @@ public final class FastArrayList<T> extends AbstractList<T> implements Serializa
     public Object set(int i, Object obj) {
         Object[] objArr = this.elements;
         if (i >= this.size) {
-            a(i, this.size);
+            indexOutOfBounds(i, this.size);
         }
         Object obj2 = objArr[i];
         objArr[i] = obj;

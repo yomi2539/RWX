@@ -37,7 +37,7 @@ public class UnitListIterator implements Iterable<BaseUnit>, Iterator<BaseUnit> 
     }
 
     public void a(UnitList unitList) {
-        this.elements = unitList.a();
-        this.remaining = unitList.b;
+        this.elements = unitList.getElements();
+        this.remaining = unitList.size;
     }
 }

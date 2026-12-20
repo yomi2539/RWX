@@ -34,7 +34,7 @@ public class AnimationTrackingManager {
     }
 
     public void a(CustomUnitConfig customUnitConfig) {
-        Object[] objArrA = this.d.a();
+        Object[] objArrA = this.d.getElements();
         for (int i = this.d.size - 1; i >= 0; i--) {
             TrackingGroup trackingGroup = (TrackingGroup) objArrA[i];
             AnimationTrackingEntry animationTrackingEntryA = customUnitConfig.a(trackingGroup.a.g);
@@ -51,7 +51,7 @@ public class AnimationTrackingManager {
 
     public TrackingGroup a(AnimationTrackingEntry animationTrackingEntry, boolean z) {
         int i = this.d.size;
-        Object[] objArrA = this.d.a();
+        Object[] objArrA = this.d.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             TrackingGroup trackingGroup = (TrackingGroup) objArrA[i2];
             if (trackingGroup.a == animationTrackingEntry) {
@@ -80,12 +80,12 @@ public class AnimationTrackingManager {
         if (i == 0) {
             return;
         }
-        Object[] objArrA = this.d.a();
+        Object[] objArrA = this.d.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             TrackingGroup trackingGroup = (TrackingGroup) objArrA[i2];
             AnimationTrackingEntry animationTrackingEntry = trackingGroup.a;
             int i3 = trackingGroup.b.size;
-            Object[] objArrA2 = trackingGroup.b.a();
+            Object[] objArrA2 = trackingGroup.b.getElements();
             for (int i4 = i3 - 1; i4 >= 0; i4--) {
                 TrackingData trackingData = (TrackingData) objArrA2[i4];
                 if (trackingData.c) {
@@ -132,7 +132,7 @@ public class AnimationTrackingManager {
         gameOutputStream.writeByte(0);
         short size = (short) this.d.size();
         gameOutputStream.writeShort(size);
-        Object[] objArrA = this.d.a();
+        Object[] objArrA = this.d.getElements();
         for (int i = 0; i < size; i++) {
             TrackingGroup trackingGroup = (TrackingGroup) objArrA[i];
             gameOutputStream.writeAnimationTag(trackingGroup.a.g);

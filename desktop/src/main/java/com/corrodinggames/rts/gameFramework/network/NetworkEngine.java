@@ -1837,7 +1837,7 @@ public final class NetworkEngine {
             }
         }
         q(str);
-        DisabledSteamEngine.a().j();
+        DisabledSteamEngine.getInstance().stopLobby();
         synchronized (this.queuedDisconnectLock) {
             this.networkGameActive = false;
             this.isServer = false;
@@ -3444,7 +3444,7 @@ public final class NetworkEngine {
         ensureKeepAliveTimerStarted(z);
         MultiplayerBattleroomActivity.updateUI();
         this.networkPort = gameEngine.settingsEngine.networkPort;
-        DisabledSteamEngine.a().i();
+        DisabledSteamEngine.getInstance().createLobby();
         this.connectionAcceptor1 = new ConnectionAcceptor(this);
         try {
             this.connectionAcceptor1.startSocket(false);

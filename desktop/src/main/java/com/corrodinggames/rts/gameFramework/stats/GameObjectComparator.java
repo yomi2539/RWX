@@ -7,26 +7,31 @@ public abstract class GameObjectComparator implements Comparable<GameObjectCompa
     /* JADX INFO: renamed from: a */
     public int cachedStat;
 
-    public abstract String b();
+    /* JADX INFO: renamed from: b */
+    public abstract String getName();
 
-    public abstract boolean a();
+    /* JADX INFO: renamed from: a */
+    public abstract boolean isGroupHeader();
 
-    public abstract int c();
+    /* JADX INFO: renamed from: c */
+    public abstract int getColor();
 
-    public abstract int d();
+    /* JADX INFO: renamed from: d */
+    public abstract int getLabelColor();
 
-    public abstract int a(StatType statType);
+    /* JADX INFO: renamed from: a */
+    public abstract int getStatValue(StatType statType);
 
     /* JADX INFO: renamed from: b */
     public void updateCachedStat(StatType statType) {
-        this.cachedStat = a(statType);
+        this.cachedStat = getStatValue(statType);
     }
 
     @Override // java.lang.Comparable
     /* JADX INFO: renamed from: a, reason: merged with bridge method [inline-methods] */
     public int compareTo(GameObjectComparator gameObjectComparator) {
         if (this.cachedStat == gameObjectComparator.cachedStat) {
-            return b().compareTo(gameObjectComparator.b());
+            return getName().compareTo(gameObjectComparator.getName());
         }
         return gameObjectComparator.cachedStat - this.cachedStat;
     }

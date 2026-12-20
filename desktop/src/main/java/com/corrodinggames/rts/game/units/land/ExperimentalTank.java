@@ -289,7 +289,7 @@ public class ExperimentalTank extends LandUnit {
         if (!super.c(f)) {
             return false;
         }
-        GameViewUtils.a((OrderableUnit) this);
+        GameViewUtils.drawUnitEffects((OrderableUnit) this);
         return true;
     }
 
@@ -344,7 +344,7 @@ public class ExperimentalTank extends LandUnit {
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
     public void e(float f) {
         super.e(f);
-        GameViewUtils.a(this, m());
+        GameViewUtils.drawCircle(this, m());
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit

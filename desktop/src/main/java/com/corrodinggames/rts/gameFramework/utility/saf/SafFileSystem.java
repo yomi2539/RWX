@@ -19,119 +19,134 @@ import java.util.Locale;
 /* JADX INFO: renamed from: com.corrodinggames.rts.gameFramework.utility.a.b */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/gameFramework/utility/a/b.class */
 class SafFileSystem {
-    Uri a;
-    Uri b;
-    String c;
-    boolean d;
-    SafFile e;
-    boolean f = false;
-    int g = 1;
+    /* JADX INFO: renamed from: a */
+    Uri treeUri;
+    /* JADX INFO: renamed from: b */
+    Uri rootDocumentUri;
+    /* JADX INFO: renamed from: c */
+    String readablePath;
+    /* JADX INFO: renamed from: d */
+    boolean writable;
+    /* JADX INFO: renamed from: e */
+    SafFile root;
+    /* JADX INFO: renamed from: f */
+    boolean closed = false;
+    /* JADX INFO: renamed from: g */
+    int generation = 1;
 
     public SafFileSystem(Uri uri, boolean z) {
-        this.a = uri;
-        this.b = SafFileLoader.a.buildDocumentUriUsingTree(uri);
-        this.c = SafFileLoader.a.getReadablePath(c(), uri);
-        this.d = z;
-        SafFileLoader.h("== new SafLink write:" + z + " ==");
-        SafFileLoader.h("root:" + this.a);
-        SafFileLoader.h("rootDocument:" + this.b);
-        SafFileLoader.h("shownUrl:" + this.c);
-        this.e = new SafFile(this, VariableScope.nullOrMissingString, this.b, true);
+        this.treeUri = uri;
+        this.rootDocumentUri = SafFileLoader.safInterface.buildDocumentUriUsingTree(uri);
+        this.readablePath = SafFileLoader.safInterface.getReadablePath(getContext(), uri);
+        this.writable = z;
+        SafFileLoader.log("== new SafLink write:" + z + " ==");
+        SafFileLoader.log("root:" + this.treeUri);
+        SafFileLoader.log("rootDocument:" + this.rootDocumentUri);
+        SafFileLoader.log("shownUrl:" + this.readablePath);
+        this.root = new SafFile(this, VariableScope.nullOrMissingString, this.rootDocumentUri, true);
     }
 
-    public void a() {
-        this.f = true;
-        this.g++;
+    /* JADX INFO: renamed from: a */
+    public void close() {
+        this.closed = true;
+        this.generation++;
     }
 
-    public void b() throws IOException {
-        SafFileLoader.h("== testRoot ==");
-        SafFileLoader.a.listWithDetails(c(), this.b);
+    /* JADX INFO: renamed from: b */
+    public void testRoot() throws IOException {
+        SafFileLoader.log("== testRoot ==");
+        SafFileLoader.safInterface.listWithDetails(getContext(), this.rootDocumentUri);
     }
 
-    public Context c() {
+    /* JADX INFO: renamed from: c */
+    public Context getContext() {
         return AppFrameworkUtils.getContext();
     }
 
-    public boolean a(String str) {
+    /* JADX INFO: renamed from: a */
+    public boolean exists(String str) {
         boolean z = false;
         if ("mod-info.txt".equals(str)) {
             z = true;
         }
         if (z) {
-            return SafFileLoader.a.exists(c(), f(str));
+            return SafFileLoader.safInterface.exists(getContext(), getUri(str));
         }
-        if (k(str) == null) {
+        if (findFile(str) == null) {
             return false;
         }
         return true;
     }
 
-    public AssetInputStream b(String str) {
+    /* JADX INFO: renamed from: b */
+    public AssetInputStream openAssetInputStream(String str) {
         Uri uriF;
         boolean z = false;
         if ("mod-info.txt".equals(str)) {
             z = true;
         }
         if (!z) {
-            SafFile safFileK = k(str);
+            SafFile safFileK = findFile(str);
             if (safFileK == null) {
                 return null;
             }
-            uriF = safFileK.b;
+            uriF = safFileK.uri;
         } else {
-            uriF = f(str);
+            uriF = getUri(str);
         }
         if (uriF == null) {
             return null;
         }
         try {
-            InputStream inputStream = SafFileLoader.a.read(c(), uriF);
+            InputStream inputStream = SafFileLoader.safInterface.read(getContext(), uriF);
             if (inputStream == null) {
                 return null;
             }
-            return new AssetInputStream(inputStream, this.a + "/" + str);
+            return new AssetInputStream(inputStream, this.treeUri + "/" + str);
         } catch (FileNotFoundException e) {
-            SafFileLoader.j("openAssetSteam: " + e.getMessage() + " (file: " + str + ")");
+            SafFileLoader.logWarning("openAssetSteam: " + e.getMessage() + " (file: " + str + ")");
             return null;
         } catch (IllegalArgumentException e2) {
-            SafFileLoader.j("openAssetSteam: " + e2.getMessage() + " (file: " + str + ")");
+            SafFileLoader.logWarning("openAssetSteam: " + e2.getMessage() + " (file: " + str + ")");
             return null;
         }
     }
 
-    public long c(String str) throws IOException {
-        Uri uriF = f(str);
+    /* JADX INFO: renamed from: c */
+    public long getLastModified(String str) throws IOException {
+        Uri uriF = getUri(str);
         if (uriF == null) {
-            SafFileLoader.h("getLastModified file missing: " + str);
+            SafFileLoader.log("getLastModified file missing: " + str);
             return 0L;
         }
-        return SafFileLoader.a.getLastModified(c(), uriF);
+        return SafFileLoader.safInterface.getLastModified(getContext(), uriF);
     }
 
-    public long d(String str) {
-        Uri uriF = f(str);
+    /* JADX INFO: renamed from: d */
+    public long getSize(String str) {
+        Uri uriF = getUri(str);
         if (uriF == null) {
-            SafFileLoader.h("getEntrySize file missing: " + str);
+            SafFileLoader.log("getEntrySize file missing: " + str);
             return -1L;
         }
-        return SafFileLoader.a.getFileSize(c(), uriF);
+        return SafFileLoader.safInterface.getFileSize(getContext(), uriF);
     }
 
-    public OutputStream a(String str, boolean z) {
-        SafFileLoader.i("writableOutputSteam:" + str);
-        Uri uriF = f(str);
+    /* JADX INFO: renamed from: a */
+    public OutputStream openOutputStream(String str, boolean z) {
+        SafFileLoader.logDebug("writableOutputSteam:" + str);
+        Uri uriF = getUri(str);
         if (uriF == null) {
             String name = new File(str).getName();
-            Uri uriI = i(str);
-            SafFileLoader.i("writableOutputSteam creating: " + name + " in " + uriI);
+            Uri uriI = getParentUri(str);
+            SafFileLoader.logDebug("writableOutputSteam creating: " + name + " in " + uriI);
             if (uriI == null) {
-                SafFileLoader.j("writableOutputSteam: Parent folder not found for: " + str);
+                SafFileLoader.logWarning("writableOutputSteam: Parent folder not found for: " + str);
                 return null;
             }
             try {
-                uriF = SafFileLoader.a.createFile(c(), uriI, VariableScope.nullOrMissingString, name);
-                SafFileLoader.i("newFileUri: " + uriF);
+                uriF = SafFileLoader.safInterface.createFile(getContext(), uriI, VariableScope.nullOrMissingString, name);
+                SafFileLoader.logDebug("newFileUri: " + uriF);
             } catch (FileNotFoundException e) {
                 e.printStackTrace();
                 return null;
@@ -142,8 +157,8 @@ class SafFileSystem {
             str2 = "wa";
         }
         try {
-            OutputStream outputStreamWrite = SafFileLoader.a.write(c(), uriF, str2);
-            a();
+            OutputStream outputStreamWrite = SafFileLoader.safInterface.write(getContext(), uriF, str2);
+            close();
             return outputStreamWrite;
         } catch (FileNotFoundException e2) {
             e2.printStackTrace();
@@ -151,22 +166,23 @@ class SafFileSystem {
         }
     }
 
-    public boolean e(String str) {
-        if (!this.d) {
-            SafFileLoader.j("deleteFile: Not open as writable");
+    /* JADX INFO: renamed from: e */
+    public boolean delete(String str) {
+        if (!this.writable) {
+            SafFileLoader.logWarning("deleteFile: Not open as writable");
             return false;
         }
-        Uri uriF = f(str);
+        Uri uriF = getUri(str);
         if (uriF == null) {
-            SafFileLoader.j("deleteFile: fileUri==null for:" + str);
+            SafFileLoader.logWarning("deleteFile: fileUri==null for:" + str);
             return false;
         }
-        if (SafFileLoader.a.isDirectory(c(), uriF)) {
+        if (SafFileLoader.safInterface.isDirectory(getContext(), uriF)) {
             throw new RuntimeException("Attempted to delete folder at: " + str + " url:" + uriF);
         }
         try {
-            boolean zDeleteFile = SafFileLoader.a.deleteFile(c(), uriF);
-            a();
+            boolean zDeleteFile = SafFileLoader.safInterface.deleteFile(getContext(), uriF);
+            close();
             return zDeleteFile;
         } catch (IOException e) {
             e.printStackTrace();
@@ -177,21 +193,22 @@ class SafFileSystem {
         }
     }
 
-    public boolean a(String str, String str2) {
-        if (!this.d) {
-            SafFileLoader.j("renameFile: Not open as writable");
+    /* JADX INFO: renamed from: a */
+    public boolean rename(String str, String str2) {
+        if (!this.writable) {
+            SafFileLoader.logWarning("renameFile: Not open as writable");
             return false;
         }
-        Uri uriF = f(str);
+        Uri uriF = getUri(str);
         if (uriF == null) {
-            SafFileLoader.j("renameFile: fileUri==null for:" + str);
+            SafFileLoader.logWarning("renameFile: fileUri==null for:" + str);
             return false;
         }
         String fileNameWithoutExtension = Utility.getFileName(str2);
-        SafFileLoader.i("Rename: " + uriF + " to " + fileNameWithoutExtension);
+        SafFileLoader.logDebug("Rename: " + uriF + " to " + fileNameWithoutExtension);
         try {
-            Uri uriRenameFile = SafFileLoader.a.renameFile(c(), uriF, fileNameWithoutExtension);
-            a();
+            Uri uriRenameFile = SafFileLoader.safInterface.renameFile(getContext(), uriF, fileNameWithoutExtension);
+            close();
             return uriRenameFile != null;
         } catch (IOException e) {
             e.printStackTrace();
@@ -199,20 +216,22 @@ class SafFileSystem {
         }
     }
 
-    public Uri f(String str) {
-        SafFile safFileK = k(str);
+    /* JADX INFO: renamed from: f */
+    public Uri getUri(String str) {
+        SafFile safFileK = findFile(str);
         if (safFileK == null) {
             return null;
         }
-        return safFileK.b;
+        return safFileK.uri;
     }
 
-    public String[] g(String str) throws IOException {
-        SafFile safFileK = k(str);
-        if (safFileK == null || !safFileK.c) {
+    /* JADX INFO: renamed from: g */
+    public String[] listDir(String str) throws IOException {
+        SafFile safFileK = findFile(str);
+        if (safFileK == null || !safFileK.isDirectory) {
             return null;
         }
-        HashMap mapA = safFileK.a();
+        HashMap mapA = safFileK.getChildrenMap();
         ArrayList arrayList = new ArrayList();
         Iterator it = mapA.keySet().iterator();
         while (it.hasNext()) {
@@ -221,60 +240,65 @@ class SafFileSystem {
         return (String[]) arrayList.toArray(new String[0]);
     }
 
-    public boolean h(String str) {
+    /* JADX INFO: renamed from: h */
+    public boolean isDirectory(String str) {
         if (str.equals("/") || str.equals(VariableScope.nullOrMissingString)) {
             return true;
         }
-        SafFile safFileK = k(str);
+        SafFile safFileK = findFile(str);
         if (safFileK == null) {
             return false;
         }
-        return safFileK.c;
+        return safFileK.isDirectory;
     }
 
-    public Uri i(String str) {
+    /* JADX INFO: renamed from: i */
+    public Uri getParentUri(String str) {
         String parent = new File(str).getParent();
         if (parent == null) {
             parent = VariableScope.nullOrMissingString;
         }
-        Uri uriF = f(parent);
+        Uri uriF = getUri(parent);
         if (uriF == null) {
-            SafFileLoader.j("createDirectory: Parent folder: " + parent + " not found");
+            SafFileLoader.logWarning("createDirectory: Parent folder: " + parent + " not found");
         }
         return uriF;
     }
 
-    public boolean j(String str) throws FileNotFoundException {
+    /* JADX INFO: renamed from: j */
+    public boolean createDirectory(String str) throws FileNotFoundException {
         String name = new File(str).getName();
-        Uri uriI = i(str);
+        Uri uriI = getParentUri(str);
         if (uriI == null) {
             return false;
         }
-        Uri uriCreateDirectory = SafFileLoader.a.createDirectory(c(), uriI, name);
-        a();
+        Uri uriCreateDirectory = SafFileLoader.safInterface.createDirectory(getContext(), uriI, name);
+        close();
         return uriCreateDirectory != null;
     }
 
-    private SafFile k(String str) {
-        return l(str);
+    /* JADX INFO: renamed from: k */
+    private SafFile findFile(String str) {
+        return resolveFile(str);
     }
 
-    private SafFile l(String str) {
+    /* JADX INFO: renamed from: l */
+    private SafFile resolveFile(String str) {
         String[] strArrSplit = str.split("[\\\\/]");
-        SafFile safFile = this.e;
+        SafFile safFile = this.root;
         for (String str2 : strArrSplit) {
             if (!str2.trim().equals(VariableScope.nullOrMissingString)) {
                 try {
-                    SafFile safFile2 = (SafFile) safFile.a().get(str2);
+                    SafFile safFile2 = (SafFile) safFile.getChildrenMap().get(str2);
                     if (safFile2 != null) {
                         safFile = safFile2;
                     } else {
-                        SafFile safFile3 = (SafFile) safFile.e.get(str2.toLowerCase(Locale.ROOT));
+                        SafFile safFile3 = (SafFile) safFile.childrenLowerCase.get(str2.toLowerCase(Locale.ROOT));
                         if (safFile3 != null) {
                             safFile = safFile3;
                         } else {
-                            SafFileLoader.i("child null for: " + str);
-                            SafFileLoader.i("element: " + str2);
+                            SafFileLoader.logDebug("child null for: " + str);
+                            SafFileLoader.logDebug("element: " + str2);
                             return null;
                         }
                     }

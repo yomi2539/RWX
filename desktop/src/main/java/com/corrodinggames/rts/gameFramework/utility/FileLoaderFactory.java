@@ -29,7 +29,7 @@ public class FileLoaderFactory {
         if (RwmodFileLoader.isRwmodPath(str)) {
             return modFileLoader;
         }
-        if (isZipFSEnabled() && SafFileLoader.l(str)) {
+        if (isZipFSEnabled() && SafFileLoader.isSafLinkPath(str)) {
             if (zipFileLoader == null) {
                 synchronized (zipFileLoaderLock) {
                     if (zipFileLoader == null) {
@@ -44,7 +44,7 @@ public class FileLoaderFactory {
 
     /* JADX INFO: renamed from: b */
     public static IFileLoader getZipFileLoaderForPath(String str) {
-        if (isZipFSEnabled() && SafFileLoader.l(str)) {
+        if (isZipFSEnabled() && SafFileLoader.isSafLinkPath(str)) {
             if (zipFileLoader == null) {
                 synchronized (zipFileLoaderLock) {
                     if (zipFileLoader == null) {

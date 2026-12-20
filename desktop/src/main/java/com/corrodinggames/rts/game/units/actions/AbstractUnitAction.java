@@ -335,7 +335,7 @@ public abstract class AbstractUnitAction implements Comparable<AbstractUnitActio
         String costForUnit = null;
         GameEngine gameEngine = GameEngine.getInstance();
         int i = 0;
-        BaseUnit[] baseUnitArrA = gameEngine.gameUI.selectedUnitsList.a();
+        BaseUnit[] baseUnitArrA = gameEngine.gameUI.selectedUnitsList.getElements();
         int size = gameEngine.gameUI.selectedUnitsList.size();
         for (int i2 = 0; i2 < size; i2++) {
             BaseUnit baseUnit = baseUnitArrA[i2];

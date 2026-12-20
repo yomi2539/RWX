@@ -16,12 +16,13 @@ class CircularDequeIterator implements Iterator {
 
     /* JADX INFO: renamed from: d */
     private int lastRetrieved;
-    final /* synthetic */ CircularDeque a;
+    /* JADX INFO: renamed from: a */
+    final /* synthetic */ CircularDeque deque;
 
     CircularDequeIterator(CircularDeque circularDeque) {
-        this.a = circularDeque;
-        this.cursor = this.a.head;
-        this.end = this.a.tail;
+        this.deque = circularDeque;
+        this.cursor = this.deque.head;
+        this.end = this.deque.tail;
         this.lastRetrieved = -1;
     }
 
@@ -33,12 +34,12 @@ class CircularDequeIterator implements Iterator {
     @Override // java.util.Iterator
     public Object next() {
         if (this.cursor != this.end) {
-            Object obj = this.a.elements[this.cursor];
-            if (this.a.tail != this.end || obj == null) {
+            Object obj = this.deque.elements[this.cursor];
+            if (this.deque.tail != this.end || obj == null) {
                 throw new ConcurrentModificationException();
             }
             this.lastRetrieved = this.cursor;
-            this.cursor = (this.cursor + 1) & (this.a.elements.length - 1);
+            this.cursor = (this.cursor + 1) & (this.deque.elements.length - 1);
             return obj;
         }
         throw new NoSuchElementException();
@@ -47,9 +48,9 @@ class CircularDequeIterator implements Iterator {
     @Override // java.util.Iterator
     public void remove() {
         if (this.lastRetrieved >= 0) {
-            if (this.a.a(this.lastRetrieved)) {
-                this.cursor = (this.cursor - 1) & (this.a.elements.length - 1);
-                this.end = this.a.tail;
+            if (this.deque.removeAt(this.lastRetrieved)) {
+                this.cursor = (this.cursor - 1) & (this.deque.elements.length - 1);
+                this.end = this.deque.tail;
             }
             this.lastRetrieved = -1;
             return;

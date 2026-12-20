@@ -114,23 +114,23 @@ public class UtilityTests extends Test {
                 assertKeyValueEquals("(A,A)=('1,1')", "BB=((2,2))");
                 assertKeyValueEquals("(A,A)=('1,,1')", "BB=((2,2))");
                 GameEngine.log("splitWithEscaping");
-                assertStringArrayEquals(StringUtils.b("hello world", ' '), "hello", "world");
-                assertStringArrayEquals(StringUtils.b("hello world", 'X'), "hello world");
-                assertStringArrayEquals(StringUtils.b("hello,world", ','), "hello", "world");
-                assertStringArrayEquals(StringUtils.b("he\\,llo,world", ','), "he,llo", "world");
+                assertStringArrayEquals(StringUtils.splitEscaped("hello world", ' '), "hello", "world");
+                assertStringArrayEquals(StringUtils.splitEscaped("hello world", 'X'), "hello world");
+                assertStringArrayEquals(StringUtils.splitEscaped("hello,world", ','), "hello", "world");
+                assertStringArrayEquals(StringUtils.splitEscaped("he\\,llo,world", ','), "he,llo", "world");
                 assertStringArrayEquals(VariableScope.nullOrMissingString.split(" "), VariableScope.nullOrMissingString);
-                assertStringArrayEquals(StringUtils.b(VariableScope.nullOrMissingString, ' '), VariableScope.nullOrMissingString);
-                assertStringArrayEquals(StringUtils.b("hello\\\\,World", ','), "hello\\", "World");
-                assertStringArrayEquals(StringUtils.b("Hello\\A,world", ','), "HelloA", "world");
-                assertStringArrayEquals(StringUtils.b("h\\ello\\,world", ','), "hello,world");
-                assertStringArrayEquals(StringUtils.b("h\\ello\\,w,orld", ','), "hello,w", "orld");
-                assertStringArrayEquals(StringUtils.b("h\\ello\\,w,orld", ','), "hello,w", "orld");
-                Assert.assertEquals(StringUtils.a(new String[]{"Hello"}), "Hello");
-                Assert.assertEquals(StringUtils.a(new String[]{"Hello", "World"}), "Hello,World");
-                Assert.assertEquals(StringUtils.a(new String[]{"Hel,lo", "World"}), "Hel\\,lo,World");
-                Assert.assertEquals(StringUtils.a(new String[]{"Hel,lo,", "Wor,ld"}), "Hel\\,lo\\,,Wor\\,ld");
-                Assert.assertEquals(StringUtils.a(new String[]{"Hel\\,lo,", "Wor,ld"}), "Hel\\\\\\,lo\\,,Wor\\,ld");
-                Assert.assertEquals(StringUtils.a(new String[]{"H\\el\\,lo,", "Wor,ld"}), "H\\\\el\\\\\\,lo\\,,Wor\\,ld");
+                assertStringArrayEquals(StringUtils.splitEscaped(VariableScope.nullOrMissingString, ' '), VariableScope.nullOrMissingString);
+                assertStringArrayEquals(StringUtils.splitEscaped("hello\\\\,World", ','), "hello\\", "World");
+                assertStringArrayEquals(StringUtils.splitEscaped("Hello\\A,world", ','), "HelloA", "world");
+                assertStringArrayEquals(StringUtils.splitEscaped("h\\ello\\,world", ','), "hello,world");
+                assertStringArrayEquals(StringUtils.splitEscaped("h\\ello\\,w,orld", ','), "hello,w", "orld");
+                assertStringArrayEquals(StringUtils.splitEscaped("h\\ello\\,w,orld", ','), "hello,w", "orld");
+                Assert.assertEquals(StringUtils.joinEscaped(new String[]{"Hello"}), "Hello");
+                Assert.assertEquals(StringUtils.joinEscaped(new String[]{"Hello", "World"}), "Hello,World");
+                Assert.assertEquals(StringUtils.joinEscaped(new String[]{"Hel,lo", "World"}), "Hel\\,lo,World");
+                Assert.assertEquals(StringUtils.joinEscaped(new String[]{"Hel,lo,", "Wor,ld"}), "Hel\\,lo\\,,Wor\\,ld");
+                Assert.assertEquals(StringUtils.joinEscaped(new String[]{"Hel\\,lo,", "Wor,ld"}), "Hel\\\\\\,lo\\,,Wor\\,ld");
+                Assert.assertEquals(StringUtils.joinEscaped(new String[]{"H\\el\\,lo,", "Wor,ld"}), "H\\\\el\\\\\\,lo\\,,Wor\\,ld");
                 GameEngine.log("FileLoaderBackend");
                 CustomPathFileLoader customPathFileLoader = new CustomPathFileLoader("/tmp/rustedWarfareTests/", "test1");
                 customPathFileLoader.TAG = "fileLoader1: ";
@@ -276,7 +276,7 @@ public class UtilityTests extends Test {
 
     /* JADX INFO: renamed from: a */
     public void assertKeyValueEquals(String str, String str2) {
-        ArrayList arrayListA = StringUtils.a(str + "," + str2, ",", false, false);
+        ArrayList arrayListA = StringUtils.splitOutsideParens(str + "," + str2, ",", false, false);
         Assert.assertEquals((String) arrayListA.get(0), str);
         Assert.assertEquals((String) arrayListA.get(1), str2);
     }

@@ -20,7 +20,7 @@ public class LagHidingManager {
 
     /* JADX INFO: renamed from: a */
     public static UnitSnapshot getSnapshotByUnitId(long j) {
-        Object[] objArrA = snapshots.a();
+        Object[] objArrA = snapshots.getElements();
         for (int i = snapshots.size - 1; i >= 0; i--) {
             UnitSnapshot unitSnapshot = (UnitSnapshot) objArrA[i];
             if (unitSnapshot.unitId == j) {
@@ -80,9 +80,9 @@ public class LagHidingManager {
             placeholderUnit.ammo = unitSnapshotA.ammo;
             placeholderUnit.unitFlags = unitSnapshotA.unitFlags;
             StoredResources unitAICombatRange = placeholderUnit.getCustomResources();
-            placeholderUnit.a(unitSnapshotA.resources);
+            placeholderUnit.setCustomResources(unitSnapshotA.resources);
             boolean zB = unitPrice.b(placeholderUnit);
-            placeholderUnit.a(unitAICombatRange);
+            placeholderUnit.setCustomResources(unitAICombatRange);
             return zB;
         }
         return unitPrice.b(baseUnit);

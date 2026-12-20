@@ -373,7 +373,7 @@ public class GameLogic extends GameEngine {
             this.safeModeReason = "failing to write preferences data";
             this.isSafeMode = true;
         }
-        DebugServer.a();
+        DebugServer.start();
         this.screenScale = getScreenScale();
         GameEngine.log("densityScale(): " + this.screenScale);
         long jA2 = PerformanceProfiler.a();
@@ -1078,7 +1078,7 @@ public class GameLogic extends GameEngine {
         this.performanceProfiler.a(ProfilerSection.total);
         this.networkEngine.b(float1);
         this.activeGameView = this.pendingGameView;
-        if (this.activeGameView.isPaused()) {
+        if (this.activeGameView.isActive()) {
             this.performanceProfiler.a(ProfilerSection.update);
 
             while (this.gameThreadRunnableQueue.peek() != null) {
@@ -1366,7 +1366,7 @@ public class GameLogic extends GameEngine {
                 this.soundEngine.clearPlayingSounds(float1);
                 this.musicManager.update(float1);
                 this.inputController.b();
-                DisabledSteamEngine.a().a(float1);
+                DisabledSteamEngine.getInstance().update(float1);
                 this.performanceProfiler.b(ProfilerSection.update);
                 this.performanceProfiler.a(ProfilerSection.draw);
                 if (!this.shouldSkipNextDraw) {
@@ -1527,7 +1527,7 @@ public class GameLogic extends GameEngine {
         }
         BaseUnit.getGlobalUnitList();
         TransactionalArrayList transactionalArrayListDK = GameObject.dK();
-        Object[] objArrB = transactionalArrayListDK.b();
+        Object[] objArrB = transactionalArrayListDK.getElements();
         int size = transactionalArrayListDK.size();
         boolean zAy = isInNetworkOrReplay();
         for (int i = 0; i < size; i++) {
@@ -1581,9 +1581,9 @@ public class GameLogic extends GameEngine {
         BuildPreview.updateAll(f);
         this.effectManager.update(f);
         this.cloudRenderer.update(f);
-        GameViewUtils.a(f);
+        GameViewUtils.updateDebugDrawItems(f);
         if (this.missionEngine != null) {
-            this.missionEngine.c(f);
+            this.missionEngine.update(f);
         }
         this.performanceProfiler.a(ProfilerSection.update_groupcontroller);
         this.formationEngine.a(f);
@@ -1781,10 +1781,10 @@ public class GameLogic extends GameEngine {
     public void drawGame(com.corrodinggames.rts.gameFramework.graphics.GraphicsInterface l, float float2) {
         if (this.hasLoadedLevel) {
             this.performanceProfiler.a(ProfilerSection.update_game_shouldDraw);
-            this.renderListBuffer.b();
+            this.renderListBuffer.clearFast();
             this.selectedWaypointDrawCount = 0;
             boolean var3 = false;
-            GameObject[] var4 = BaseUnit.fastGameObjectList.a();
+            GameObject[] var4 = BaseUnit.fastGameObjectList.getElements();
             int var5 = GameObject.fastGameObjectList.size();
 
             for (int var6 = 0; var6 < var5; var6++) {
@@ -1866,7 +1866,7 @@ public class GameLogic extends GameEngine {
             boolean var13 = this.shouldDrawUnitIcons();
             this.pathfindingEngine.c(float2);
             this.performanceProfiler.b(ProfilerSection.draw_setup);
-            GameObject[] var14 = this.renderList.a();
+            GameObject[] var14 = this.renderList.getElements();
             int var15 = this.renderList.size();
             this.shouldDrawHighDetailEffects = true;
             this.shouldDrawMediumDetailEffects = true;
@@ -1981,7 +1981,7 @@ public class GameLogic extends GameEngine {
             }
 
             this.handleFloat(float2);
-            GameViewUtils.b(float2);
+            GameViewUtils.renderDebugDrawItems(float2);
             this.unitSpatialIndex.c(float2);
             this.performanceProfiler.a(ProfilerSection.draw_end);
             this.renderGraphicsEngine.j();
@@ -1994,7 +1994,7 @@ public class GameLogic extends GameEngine {
     public void drawUI(GraphicsInterface graphicsInterface, float f) {
         this.gameUI.processTouchInput(f);
         if (this.missionEngine != null) {
-            this.missionEngine.b(f);
+            this.missionEngine.drawHud(f);
         }
         this.minimap.draw(f);
         if (this.settingsEngine.showFps && this.pauseTransition == 0.0f) {

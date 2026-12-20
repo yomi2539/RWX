@@ -241,7 +241,7 @@ public class ScriptEngine {
             System.out.println("ScriptEngine:HandleEvent:" + str);
         }
         try {
-            for (String str2 : StringUtils.a(str, ';')) {
+            for (String str2 : StringUtils.splitOutsideQuotes(str, ';')) {
                 processArg(str2);
             }
         } catch (Exception e) {
@@ -388,7 +388,7 @@ public class ScriptEngine {
         if (strGroup2.equals(VariableScope.nullOrMissingString)) {
             strArrA = new String[0];
         } else {
-            strArrA = StringUtils.a(strGroup2, ',');
+            strArrA = StringUtils.splitOutsideQuotes(strGroup2, ',');
         }
         Object[] objArr = new Object[strArrA.length];
         for (int i = 0; i < objArr.length; i++) {

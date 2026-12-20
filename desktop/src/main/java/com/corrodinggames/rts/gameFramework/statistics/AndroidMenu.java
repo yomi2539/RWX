@@ -11,13 +11,14 @@ import java.util.ArrayList;
 /* JADX INFO: renamed from: com.corrodinggames.rts.gameFramework.f.v */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/gameFramework/f/v.class */
 public class AndroidMenu implements Menu {
-    public ArrayList a = new ArrayList();
+    /* JADX INFO: renamed from: a */
+    public ArrayList menuItems = new ArrayList();
 
     @Override // android.view.Menu
     public MenuItem add(CharSequence charSequence) {
         AndroidMenuItem androidMenuItem = new AndroidMenuItem();
         androidMenuItem.setTitle(charSequence);
-        this.a.add(androidMenuItem);
+        this.menuItems.add(androidMenuItem);
         return androidMenuItem;
     }
 
@@ -30,8 +31,8 @@ public class AndroidMenu implements Menu {
     public MenuItem add(int i, int i2, int i3, CharSequence charSequence) {
         AndroidMenuItem androidMenuItem = new AndroidMenuItem();
         androidMenuItem.setTitle(charSequence);
-        androidMenuItem.a(i2);
-        this.a.add(androidMenuItem);
+        androidMenuItem.setItemId(i2);
+        this.menuItems.add(androidMenuItem);
         return androidMenuItem;
     }
 
@@ -67,12 +68,12 @@ public class AndroidMenu implements Menu {
 
     @Override // android.view.Menu
     public void clear() {
-        this.a.clear();
+        this.menuItems.clear();
     }
 
     @Override // android.view.Menu
     public MenuItem getItem(int i) {
-        return (MenuItem) this.a.get(i);
+        return (MenuItem) this.menuItems.get(i);
     }
 
     @Override // android.view.Menu
@@ -137,6 +138,6 @@ public class AndroidMenu implements Menu {
 
     @Override // android.view.Menu
     public int size() {
-        return this.a.size();
+        return this.menuItems.size();
     }
 }

@@ -302,11 +302,11 @@ public abstract class GameMainManager {
             ButtonAction buttonAction = new ButtonAction(this.c.confirmButtonLabel != null ? this.c.confirmButtonLabel : "Join", new Runnable() { // from class: com.corrodinggames.librocket.a.2.1
                 @Override // java.lang.Runnable
                 public void run() {
-                    if (AnonymousClass2.this.a.a) {
+                    if (AnonymousClass2.this.a.value) {
                         GameEngine.logColored("AskPasswordCallBack already called");
                         return;
                     }
-                    AnonymousClass2.this.a.a = true;
+                    AnonymousClass2.this.a.value = true;
                     String popupText = root.getPopupText();
                     root.closeAlertOnly();
                     AnonymousClass2.this.c.submitPassword(popupText);
@@ -316,11 +316,11 @@ public abstract class GameMainManager {
             Runnable runnable = new Runnable() { // from class: com.corrodinggames.librocket.a.2.2
                 @Override // java.lang.Runnable
                 public void run() {
-                    if (AnonymousClass2.this.a.a) {
+                    if (AnonymousClass2.this.a.value) {
                         GameEngine.logColored("AskPasswordCallBack already called");
                         return;
                     }
-                    AnonymousClass2.this.a.a = true;
+                    AnonymousClass2.this.a.value = true;
                     root.closeAlertOnly();
                     AnonymousClass2.this.c.cancelPasswordEntry();
                 }

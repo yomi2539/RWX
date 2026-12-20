@@ -8,7 +8,8 @@ import android.view.*;
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/gameFramework/f/w.class */
 public class AndroidMenuItem implements MenuItem {
     CharSequence title;
-    Drawable b;
+    /* JADX INFO: renamed from: b */
+    Drawable icon;
     int id;
 
     @Override // android.view.MenuItem
@@ -24,7 +25,7 @@ public class AndroidMenuItem implements MenuItem {
 
     @Override // android.view.MenuItem
     public MenuItem setIcon(Drawable drawable) {
-        this.b = drawable;
+        this.icon = drawable;
         return this;
     }
 
@@ -35,7 +36,7 @@ public class AndroidMenuItem implements MenuItem {
 
     @Override // android.view.MenuItem
     public Drawable getIcon() {
-        return this.b;
+        return this.icon;
     }
 
     @Override // android.view.MenuItem
@@ -43,7 +44,8 @@ public class AndroidMenuItem implements MenuItem {
         return this.id;
     }
 
-    public MenuItem a(int i) {
+    /* JADX INFO: renamed from: a */
+    public MenuItem setItemId(int i) {
         this.id = i;
         return this;
     }

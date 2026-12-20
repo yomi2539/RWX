@@ -15,7 +15,8 @@ public final class Vector3D {
     /* JADX INFO: renamed from: c */
     public float z;
 
-    public void a(PointF pointF) {
+    /* JADX INFO: renamed from: a */
+    public void setFromPoint(PointF pointF) {
         this.x = pointF.x;
         this.y = pointF.y;
         this.z = 0.0f;

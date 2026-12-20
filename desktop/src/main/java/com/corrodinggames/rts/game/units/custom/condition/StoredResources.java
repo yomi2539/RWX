@@ -33,7 +33,7 @@ public final class StoredResources {
             return true;
         }
         int i = this.b.size;
-        Object[] objArrA = this.b.a();
+        Object[] objArrA = this.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             if (((StoredResourceEntry) objArrA[i2]).b != 0.0d) {
                 return false;
@@ -44,7 +44,7 @@ public final class StoredResources {
 
     public double a(Resource resource) {
         int i = this.b.size;
-        Object[] objArrA = this.b.a();
+        Object[] objArrA = this.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             if (storedResourceEntry.a == resource) {
@@ -56,7 +56,7 @@ public final class StoredResources {
 
     public double b(Resource resource) {
         int i = this.b.size;
-        Object[] objArrA = this.b.a();
+        Object[] objArrA = this.b.getElements();
         int i2 = 0;
         for (int i3 = 0; i3 < i; i3++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i3];
@@ -80,7 +80,7 @@ public final class StoredResources {
             throw new RuntimeException("StoredResources are locked");
         }
         int i = this.b.size;
-        Object[] objArrA = this.b.a();
+        Object[] objArrA = this.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             if (storedResourceEntry.a == resource) {
@@ -98,7 +98,7 @@ public final class StoredResources {
             throw new RuntimeException("StoredResources are locked");
         }
         int i = this.b.size;
-        Object[] objArrA = this.b.a();
+        Object[] objArrA = this.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             ((StoredResourceEntry) objArrA[i2]).b *= d;
         }
@@ -113,7 +113,7 @@ public final class StoredResources {
         }
         FastArrayList fastArrayList = this.b;
         int i = fastArrayList.size;
-        Object[] objArrA = fastArrayList.a();
+        Object[] objArrA = fastArrayList.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             if (storedResourceEntry.a == resource) {
@@ -135,7 +135,7 @@ public final class StoredResources {
         }
         FastArrayList fastArrayList = this.b;
         int i = fastArrayList.size;
-        Object[] objArrA = fastArrayList.a();
+        Object[] objArrA = fastArrayList.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             if (storedResourceEntry.a == resource) {
@@ -179,7 +179,7 @@ public final class StoredResources {
             throw new RuntimeException("StoredResources are locked");
         }
         int i = storedResources.b.size;
-        Object[] objArrA = storedResources.b.a();
+        Object[] objArrA = storedResources.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             b(storedResourceEntry.a, storedResourceEntry.b);
@@ -191,7 +191,7 @@ public final class StoredResources {
             throw new RuntimeException("StoredResources are locked");
         }
         int i = storedResources.b.size;
-        Object[] objArrA = storedResources.b.a();
+        Object[] objArrA = storedResources.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             if (storedResourceEntry.b >= d && storedResourceEntry.b <= d2) {
@@ -205,7 +205,7 @@ public final class StoredResources {
             throw new RuntimeException("StoredResources are locked");
         }
         int i = storedResources.b.size;
-        Object[] objArrA = storedResources.b.a();
+        Object[] objArrA = storedResources.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             b(storedResourceEntry.a, storedResourceEntry.b * d);
@@ -217,7 +217,7 @@ public final class StoredResources {
             throw new RuntimeException("StoredResources are locked");
         }
         int i = storedResources.b.size;
-        Object[] objArrA = storedResources.b.a();
+        Object[] objArrA = storedResources.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             d(storedResourceEntry.a, storedResourceEntry.b);
@@ -229,7 +229,7 @@ public final class StoredResources {
             throw new RuntimeException("StoredResources are locked");
         }
         int i = storedResources.b.size;
-        Object[] objArrA = storedResources.b.a();
+        Object[] objArrA = storedResources.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             if (storedResourceEntry.b >= d && storedResourceEntry.b <= d2) {
@@ -268,7 +268,7 @@ public final class StoredResources {
         double dA;
         int iMin = 9999;
         int i = storedResources.b.size;
-        Object[] objArrA = storedResources.b.a();
+        Object[] objArrA = storedResources.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             if (storedResourceEntry.b > 0.0d) {
@@ -286,7 +286,7 @@ public final class StoredResources {
     public static boolean b(StoredResources storedResources, BaseUnit baseUnit) {
         double dA;
         int i = storedResources.b.size;
-        Object[] objArrA = storedResources.b.a();
+        Object[] objArrA = storedResources.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             if (storedResourceEntry.a.t) {
@@ -304,7 +304,7 @@ public final class StoredResources {
     public static boolean a(StoredResources storedResources, BaseUnit baseUnit, double d) {
         double dA;
         int i = storedResources.b.size;
-        Object[] objArrA = storedResources.b.a();
+        Object[] objArrA = storedResources.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             if (storedResourceEntry.a.t) {
@@ -321,7 +321,7 @@ public final class StoredResources {
 
     public static void c(StoredResources storedResources, BaseUnit baseUnit) {
         int i = storedResources.b.size;
-        Object[] objArrA = storedResources.b.a();
+        Object[] objArrA = storedResources.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             if (storedResourceEntry.a.t) {
@@ -334,7 +334,7 @@ public final class StoredResources {
 
     public static void b(StoredResources storedResources, BaseUnit baseUnit, double d) {
         int i = storedResources.b.size;
-        Object[] objArrA = storedResources.b.a();
+        Object[] objArrA = storedResources.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             if (storedResourceEntry.a.t) {
@@ -347,7 +347,7 @@ public final class StoredResources {
 
     public static void d(StoredResources storedResources, BaseUnit baseUnit) {
         int i = storedResources.b.size;
-        Object[] objArrA = storedResources.b.a();
+        Object[] objArrA = storedResources.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             if (storedResourceEntry.a.t) {
@@ -360,7 +360,7 @@ public final class StoredResources {
 
     public static void c(StoredResources storedResources, BaseUnit baseUnit, double d) {
         int i = storedResources.b.size;
-        Object[] objArrA = storedResources.b.a();
+        Object[] objArrA = storedResources.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             if (storedResourceEntry.a.t) {
@@ -374,7 +374,7 @@ public final class StoredResources {
     public static boolean a(StoredResources storedResources, BaseUnit baseUnit, BaseUnit baseUnit2) {
         boolean z = false;
         int i = storedResources.b.size;
-        Object[] objArrA = storedResources.b.a();
+        Object[] objArrA = storedResources.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             Resource resource = storedResourceEntry.a;
@@ -418,7 +418,7 @@ public final class StoredResources {
             str = " | ";
         }
         int i4 = 0;
-        Object[] objArrA = this.b.a();
+        Object[] objArrA = this.b.getElements();
         for (int i5 = 0; i5 < i3; i5++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i5];
             if ((storedResourceEntry.b > 0.0d || z4) && i4 < i) {
@@ -463,7 +463,7 @@ public final class StoredResources {
         gameOutputStream.writeByte(0);
         gameOutputStream.writeShort((short) this.b.size);
         int i = this.b.size;
-        Object[] objArrA = this.b.a();
+        Object[] objArrA = this.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             gameOutputStream.writeStringUTF(storedResourceEntry.a.b);
@@ -492,7 +492,7 @@ public final class StoredResources {
     public int d() {
         int i = 0;
         int i2 = this.b.size;
-        Object[] objArrA = this.b.a();
+        Object[] objArrA = this.b.getElements();
         for (int i3 = 0; i3 < i2; i3++) {
             if (((StoredResourceEntry) objArrA[i3]).b != 0.0d) {
                 i++;
@@ -506,7 +506,7 @@ public final class StoredResources {
             return false;
         }
         int i = this.b.size;
-        Object[] objArrA = this.b.a();
+        Object[] objArrA = this.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             if (!Utility.b(storedResourceEntry.b, storedResources.a(storedResourceEntry.a))) {
@@ -518,7 +518,7 @@ public final class StoredResources {
 
     public boolean f(StoredResources storedResources) {
         int i = this.b.size;
-        Object[] objArrA = this.b.a();
+        Object[] objArrA = this.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             if (storedResourceEntry.b > 0.0d && storedResources.b(storedResourceEntry.a) > 0.0d) {
@@ -532,7 +532,7 @@ public final class StoredResources {
         double dA;
         StoredResources storedResources = new StoredResources();
         int i = this.b.size;
-        Object[] objArrA = this.b.a();
+        Object[] objArrA = this.b.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             if (storedResourceEntry.a.t) {
@@ -555,7 +555,7 @@ public final class StoredResources {
         String str2 = null;
         int i2 = 0;
         int i3 = this.b.size;
-        Object[] objArrA = this.b.a();
+        Object[] objArrA = this.b.getElements();
         for (int i4 = 0; i4 < i3; i4++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i4];
             if (z || !storedResourceEntry.a.a()) {
@@ -592,7 +592,7 @@ public final class StoredResources {
     public void c(Resource resource) {
         FastArrayList fastArrayList = this.b;
         int i = fastArrayList.size;
-        Object[] objArrA = fastArrayList.a();
+        Object[] objArrA = fastArrayList.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             if (((StoredResourceEntry) objArrA[i2]).a == resource) {
                 return;

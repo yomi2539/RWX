@@ -13,47 +13,53 @@ import com.corrodinggames.rts.gameFramework.ui.TextRenderQueue;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.a.h */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/a/h.class */
 public class FilteredUnitAction extends AbstractUnitAction {
-    AbstractUnitAction a;
-    ActionFilter b;
-    boolean c;
-    public int d;
-    public boolean e;
-    public final int f;
+    /* JADX INFO: renamed from: a */
+    AbstractUnitAction wrappedAction;
+    /* JADX INFO: renamed from: b */
+    ActionFilter actionFilter;
+    /* JADX INFO: renamed from: c */
+    boolean useWrappedChecks;
+    /* JADX INFO: renamed from: d */
+    public int cachedSelectionCounter;
+    /* JADX INFO: renamed from: e */
+    public boolean cachedIsAvailable;
+    /* JADX INFO: renamed from: f */
+    public final int modHighlightColor;
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: m_ */
     public float getSortOrder() {
-        return this.a.getSortOrder();
+        return this.wrappedAction.getSortOrder();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction, java.lang.Comparable
     /* JADX INFO: renamed from: a */
     public int compareTo(AbstractUnitAction abstractUnitAction) {
-        return this.a.compareTo(abstractUnitAction);
+        return this.wrappedAction.compareTo(abstractUnitAction);
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: b */
     public String getDisplayName() {
-        return this.a.getDisplayName();
+        return this.wrappedAction.getDisplayName();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: d */
     public String getDisplayName(BaseUnit baseUnit) {
-        return this.a.getDisplayName(baseUnit);
+        return this.wrappedAction.getDisplayName(baseUnit);
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: a */
     public String getDescription() {
-        return this.a.getDescription();
+        return this.wrappedAction.getDescription();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: e */
     public String getDescriptionForUnit(BaseUnit baseUnit) {
-        return this.a.getDescriptionForUnit(baseUnit);
+        return this.wrappedAction.getDescriptionForUnit(baseUnit);
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
@@ -65,20 +71,20 @@ public class FilteredUnitAction extends AbstractUnitAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: b */
     public int getActiveCount(BaseUnit baseUnit, boolean z) {
-        return this.a.getActiveCount(baseUnit, z);
+        return this.wrappedAction.getActiveCount(baseUnit, z);
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: n_ */
     public boolean isQueuable() {
-        return this.a.isQueuable();
+        return this.wrappedAction.isQueuable();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: a */
     public boolean canAfford(BaseUnit baseUnit, boolean z) {
-        if (this.c) {
-            return this.a.canAfford(baseUnit, z);
+        if (this.useWrappedChecks) {
+            return this.wrappedAction.canAfford(baseUnit, z);
         }
         return true;
     }
@@ -86,19 +92,19 @@ public class FilteredUnitAction extends AbstractUnitAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: t */
     public int getQueueSize() {
-        return this.a.getQueueSize();
+        return this.wrappedAction.getQueueSize();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: f */
     public void onConfirmed(BaseUnit baseUnit) {
-        this.a.onConfirmed(baseUnit);
+        this.wrappedAction.onConfirmed(baseUnit);
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     public boolean equals(Object obj) {
         if (obj instanceof FilteredUnitAction) {
-            return this.a.equals(((FilteredUnitAction) obj).a);
+            return this.wrappedAction.equals(((FilteredUnitAction) obj).wrappedAction);
         }
         return false;
     }
@@ -106,78 +112,78 @@ public class FilteredUnitAction extends AbstractUnitAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: g */
     public boolean isNotAvailable(BaseUnit baseUnit) {
-        return this.a.isNotAvailable(baseUnit);
+        return this.wrappedAction.isNotAvailable(baseUnit);
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     public boolean b(BaseUnit baseUnit) {
-        if (!this.b.isAvailable(this, baseUnit)) {
+        if (!this.actionFilter.isAvailable(this, baseUnit)) {
             return false;
         }
-        return this.a.b(baseUnit);
+        return this.wrappedAction.b(baseUnit);
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: u */
     public boolean isGuiBlinking() {
-        return this.a.isGuiBlinking();
+        return this.wrappedAction.isGuiBlinking();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: h */
     public boolean alwaysShowsTooltip() {
-        return this.a.alwaysShowsTooltip();
+        return this.wrappedAction.alwaysShowsTooltip();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: i */
     public UnitType getUnitType() {
-        return this.a.getUnitType();
+        return this.wrappedAction.getUnitType();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: g */
     public boolean isHighPriority() {
-        return this.a.isHighPriority();
+        return this.wrappedAction.isHighPriority();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     public ActionType getActionType() {
-        return this.a.getActionType();
+        return this.wrappedAction.getActionType();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: f */
     public ActionDisplayType getActionDisplayType() {
-        return this.a.getActionDisplayType();
+        return this.wrappedAction.getActionDisplayType();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     public String d() {
-        return this.a.d();
+        return this.wrappedAction.d();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: h_ */
     public boolean shouldShowDisplayText() {
-        return this.a.shouldShowDisplayText();
+        return this.wrappedAction.shouldShowDisplayText();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: a */
     public void renderDisplayText(BaseUnit baseUnit, TextRenderQueue textRenderQueue, Paint paint, Paint paint2) {
-        this.a.renderDisplayText(baseUnit, textRenderQueue, paint, paint2);
+        this.wrappedAction.renderDisplayText(baseUnit, textRenderQueue, paint, paint2);
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: a */
     public void onPurchase(BaseUnit baseUnit, TextRenderQueue textRenderQueue) {
-        this.a.onPurchase(baseUnit, textRenderQueue);
-        UnitType unitType = this.a.getUnitType();
+        this.wrappedAction.onPurchase(baseUnit, textRenderQueue);
+        UnitType unitType = this.wrappedAction.getUnitType();
         if (unitType != null && (unitType instanceof CustomUnitConfig)) {
             CustomUnitConfig customUnitConfig = (CustomUnitConfig) unitType;
             if (customUnitConfig.modInfo != null) {
-                textRenderQueue.addColoredTextWithHighlightPaint("\n(mod: " + Utility.truncateToLength(customUnitConfig.modInfo.getDisplayTitle(), 30) + ")", this.f, true);
+                textRenderQueue.addColoredTextWithHighlightPaint("\n(mod: " + Utility.truncateToLength(customUnitConfig.modInfo.getDisplayTitle(), 30) + ")", this.modHighlightColor, true);
             }
         }
     }
@@ -185,33 +191,33 @@ public class FilteredUnitAction extends AbstractUnitAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: j */
     public Texture getIconTexture() {
-        return this.a.getIconTexture();
+        return this.wrappedAction.getIconTexture();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: h */
     public Texture getExtraIconTexture(BaseUnit baseUnit) {
-        return this.a.getExtraIconTexture(baseUnit);
+        return this.wrappedAction.getExtraIconTexture(baseUnit);
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: v */
     public Rect getIconRect() {
-        return this.a.getIconRect();
+        return this.wrappedAction.getIconRect();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: i */
     public BaseUnit getUnitShownInUI(BaseUnit baseUnit) {
-        return this.a.getUnitShownInUI(baseUnit);
+        return this.wrappedAction.getUnitShownInUI(baseUnit);
     }
 
     public int hashCode() {
-        return this.a.hashCode();
+        return this.wrappedAction.hashCode();
     }
 
     public String toString() {
-        return this.a.toString();
+        return this.wrappedAction.toString();
     }
 
     public FilteredUnitAction(AbstractUnitAction abstractUnitAction, ActionFilter actionFilter) {
@@ -220,18 +226,18 @@ public class FilteredUnitAction extends AbstractUnitAction {
 
     public FilteredUnitAction(AbstractUnitAction abstractUnitAction, ActionFilter actionFilter, boolean z) {
         super(abstractUnitAction.getActionId());
-        this.b = ActionFilter.emptyActionFilter;
-        this.d = 0;
-        this.f = Color.a(255, 50, 50, 50);
-        this.a = abstractUnitAction;
-        this.b = actionFilter;
-        setActionId(this.a.getActionId());
-        this.sortOrder = this.a.sortOrder;
-        this.c = z;
+        this.actionFilter = ActionFilter.emptyActionFilter;
+        this.cachedSelectionCounter = 0;
+        this.modHighlightColor = Color.a(255, 50, 50, 50);
+        this.wrappedAction = abstractUnitAction;
+        this.actionFilter = actionFilter;
+        setActionId(this.wrappedAction.getActionId());
+        this.sortOrder = this.wrappedAction.sortOrder;
+        this.useWrappedChecks = z;
     }
 
     public AbstractUnitAction q_() {
-        return this.a;
+        return this.wrappedAction;
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
@@ -243,11 +249,11 @@ public class FilteredUnitAction extends AbstractUnitAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: s */
     public boolean isWaitingForTarget() {
-        if (!this.b.isAvailable(this, null)) {
+        if (!this.actionFilter.isAvailable(this, null)) {
             return false;
         }
-        if (this.c) {
-            return this.a.isWaitingForTarget();
+        if (this.useWrappedChecks) {
+            return this.wrappedAction.isWaitingForTarget();
         }
         return true;
     }
@@ -255,18 +261,18 @@ public class FilteredUnitAction extends AbstractUnitAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: y */
     public UnitType getAttachedUnitType() {
-        return this.a.getAttachedUnitType();
+        return this.wrappedAction.getAttachedUnitType();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: c */
     public boolean onClicked(BaseUnit baseUnit, boolean z) {
-        return this.a.onClicked(baseUnit, z);
+        return this.wrappedAction.onClicked(baseUnit, z);
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: a */
     public boolean isTargetingGround(BaseUnit baseUnit) {
-        return this.a.isTargetingGround(baseUnit);
+        return this.wrappedAction.isTargetingGround(baseUnit);
     }
 }

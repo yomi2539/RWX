@@ -666,7 +666,7 @@ public class SettingsEngine {
             Uri uri = Uri.parse(str);
             boolean z2 = false;
             String str4 = null;
-            String strA = SafFileLoader.a(uri, true);
+            String strA = SafFileLoader.createSafLink(uri, true);
             GameEngine.log("safVirualPathBase: " + strA);
             if (strA == null) {
                 GameEngine.log("createSAFLink failed for uri: " + uri);

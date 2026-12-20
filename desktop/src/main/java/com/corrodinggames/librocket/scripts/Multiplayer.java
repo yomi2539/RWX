@@ -635,7 +635,7 @@ public class Multiplayer extends ScriptContext {
         GameEngine.log("mp.loadUsername()");
         String str_getRandomDefaultPlayerName = GameEngine.getInstance().settingsEngine.lastNetworkPlayerName;
         Element activeElementById = this.libRocket.getActiveElementById("username");
-        String strC = DisabledSteamEngine.a().c();
+        String strC = DisabledSteamEngine.getInstance().getPersonaName();
         GameEngine.log("steamName:" + strC);
         if (strC != null && str_getRandomDefaultPlayerName == null) {
             str_getRandomDefaultPlayerName = strC;
@@ -765,7 +765,7 @@ public class Multiplayer extends ScriptContext {
     }
 
     public void showSteamInviteDialog() {
-        DisabledSteamEngine.a().g();
+        DisabledSteamEngine.getInstance().showInviteDialog();
     }
 
     public void setMapFromPopup(String str) {
@@ -854,7 +854,7 @@ public class Multiplayer extends ScriptContext {
             if (z2 && gameEngine.networkEngine.a(i, playerTeam)) {
                 z3 = true;
             }
-            String strD = StringUtils.d(PlayerTeam.j(i));
+            String strD = StringUtils.capitalize(PlayerTeam.j(i));
             int i2 = i;
             int i3 = i;
             if (z3) {

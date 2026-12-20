@@ -7,7 +7,8 @@ import java.util.Locale;
 /* JADX INFO: renamed from: com.corrodinggames.rts.gameFramework.utility.al */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/gameFramework/utility/al.class */
 public class StringUtils {
-    public static ArrayList<String> a(String string1, String string2, String string3, boolean boolean4) {
+    /* JADX INFO: renamed from: a */
+    public static ArrayList<String> splitByEitherOutsideParens(String string1, String string2, String string3, boolean boolean4) {
         int var4 = 0;
         StringBuffer var5 = new StringBuffer();
         ArrayList var6 = new ArrayList();
@@ -28,7 +29,7 @@ public class StringUtils {
             if (var4 == 0) {
                 if (var7 == var13
                         && (var9 == 1 || string1.indexOf(string2, var12) == var12)
-                        && (!boolean4 || !b(string1, var12 - 1) && !b(string1, var12 + string2.length()))) {
+                        && (!boolean4 || !isWordChar(string1, var12 - 1) && !isWordChar(string1, var12 + string2.length()))) {
                     var6.add(var5.toString());
                     var5 = new StringBuffer();
                     var12 += string2.length() - 1;
@@ -37,7 +38,7 @@ public class StringUtils {
 
                 if (var8 == var13
                         && (var10 == 1 || string1.indexOf(string3, var12) == var12)
-                        && (!boolean4 || !b(string1, var12 - 1) && !b(string1, var12 + string3.length()))) {
+                        && (!boolean4 || !isWordChar(string1, var12 - 1) && !isWordChar(string1, var12 + string3.length()))) {
                     var6.add(var5.toString());
                     var5 = new StringBuffer();
                     var12 += string3.length() - 1;
@@ -52,7 +53,8 @@ public class StringUtils {
         return var6;
     }
 
-    public static ArrayList<String> a(String string1, String string2, boolean boolean3, boolean boolean4) {
+    /* JADX INFO: renamed from: a */
+    public static ArrayList<String> splitOutsideParens(String string1, String string2, boolean boolean3, boolean boolean4) {
         int var4 = 0;
         StringBuffer var5 = new StringBuffer();
         ArrayList var6 = new ArrayList();
@@ -109,7 +111,7 @@ public class StringUtils {
                 if (var4 == 0
                         && var7 == var18
                         && (var8 == 1 || var16.indexOf(string2, var17) == var17)
-                        && (!boolean3 || !b(string1, var17 - 1) && !b(string1, var17 + string2.length()))
+                        && (!boolean3 || !isWordChar(string1, var17 - 1) && !isWordChar(string1, var17 + string2.length()))
                         && (!var13 || var14 != '*' && var14 != '/' && var14 != '+')) {
                     var6.add(var5.toString());
                     var5.setLength(0);
@@ -125,7 +127,8 @@ public class StringUtils {
         return var6;
     }
 
-    public static ArrayList<String> a(String string1, String string2, boolean boolean3) {
+    /* JADX INFO: renamed from: a */
+    public static ArrayList<String> splitOutsideBrackets(String string1, String string2, boolean boolean3) {
         int var3 = 0;
         char[] var4 = new char[5];
         StringBuffer var5 = new StringBuffer();
@@ -172,7 +175,7 @@ public class StringUtils {
                     var17 = true;
                 }
 
-                if (var17 && (!boolean3 || !b(string1, var10 - 1) && !b(string1, var10 + string2.length()))) {
+                if (var17 && (!boolean3 || !isWordChar(string1, var10 - 1) && !isWordChar(string1, var10 + string2.length()))) {
                     var6.add(var5.toString());
                     var5 = new StringBuffer();
                     var10 += string2.length() - 1;
@@ -187,14 +190,16 @@ public class StringUtils {
         return var6;
     }
 
-    public static String[] b(String str, String str2, boolean z) {
+    /* JADX INFO: renamed from: b */
+    public static String[] splitOutsideBracketsToArray(String str, String str2, boolean z) {
         if (!str.contains(str2)) {
             return new String[]{str};
         }
-        return (String[]) a(str, str2, z).toArray(new String[0]);
+        return (String[]) splitOutsideBrackets(str, str2, z).toArray(new String[0]);
     }
 
-    public static int a(String str, int i) {
+    /* JADX INFO: renamed from: a */
+    public static int findMatchingParen(String str, int i) {
         if (str.charAt(i) != '(') {
             GameEngine.logColored("getBracketEnd: Did not start on a bracket");
             return -1;
@@ -217,7 +222,8 @@ public class StringUtils {
         return -1;
     }
 
-    public static int a(String str) {
+    /* JADX INFO: renamed from: a */
+    public static int getParenDepth(String str) {
         int i = 0;
         boolean z = false;
         boolean z2 = false;
@@ -247,7 +253,8 @@ public class StringUtils {
         return i;
     }
 
-    public static int b(String str) {
+    /* JADX INFO: renamed from: b */
+    public static int getRawParenDepth(String str) {
         int i = 0;
         for (int i2 = 0; i2 < str.length(); i2++) {
             char cCharAt = str.charAt(i2);
@@ -260,7 +267,8 @@ public class StringUtils {
         return i;
     }
 
-    public static String[] a(String str, char c) {
+    /* JADX INFO: renamed from: a */
+    public static String[] splitOutsideQuotes(String str, char c) {
         ArrayList arrayList = new ArrayList();
         boolean z = false;
         boolean z2 = false;
@@ -295,7 +303,8 @@ public class StringUtils {
     }
 
 
-    public static String[] b(String string, char character) {
+    /* JADX INFO: renamed from: b */
+    public static String[] splitEscaped(String string, char character) {
         ArrayList<String> var2 = new ArrayList();
         boolean var3 = false;
         StringBuilder var4 = new StringBuilder();
@@ -330,7 +339,8 @@ public class StringUtils {
 
         return var2.toArray(new String[0]);
     }
-    public static String a(String[] strArr) {
+    /* JADX INFO: renamed from: a */
+    public static String joinEscaped(String[] strArr) {
         StringBuilder stringBuffer = new StringBuilder();
         boolean z = true;
         int length = strArr.length;
@@ -352,11 +362,13 @@ public class StringUtils {
         return stringBuffer.toString();
     }
 
-    public static int a(String str, String str2) {
-        return a(str, str2, 0);
+    /* JADX INFO: renamed from: a */
+    public static int indexOfOutsideParens(String str, String str2) {
+        return indexOfOutsideParens(str, str2, 0);
     }
 
-    public static int a(String str, String str2, int i) {
+    /* JADX INFO: renamed from: a */
+    public static int indexOfOutsideParens(String str, String str2, int i) {
         int i2 = 0;
         char cCharAt = str2.charAt(0);
         int length = str2.length();
@@ -374,7 +386,8 @@ public class StringUtils {
         return -1;
     }
 
-    public static int b(String str, String str2, int i) {
+    /* JADX INFO: renamed from: b */
+    public static int indexOfOutsideBrackets(String str, String str2, int i) {
         int i2 = 0;
         char[] cArr = new char[5];
         boolean z = false;
@@ -431,7 +444,8 @@ public class StringUtils {
         return -1;
     }
 
-    public static boolean b(String str, int i) {
+    /* JADX INFO: renamed from: b */
+    public static boolean isWordChar(String str, int i) {
         if (i < 0 || i >= str.length()) {
             return false;
         }
@@ -439,7 +453,8 @@ public class StringUtils {
         return Character.isLetter(cCharAt) || Character.isDigit(cCharAt);
     }
 
-    public static int a(String str, String str2, String str3) {
+    /* JADX INFO: renamed from: a */
+    public static int indexOfEither(String str, String str2, String str3) {
         int iIndexOf = str.indexOf(str2);
         int iIndexOf2 = str.indexOf(str3);
         if (iIndexOf == -1) {
@@ -451,10 +466,11 @@ public class StringUtils {
         return iIndexOf;
     }
 
-    public static int a(String str, int i, String[] strArr) {
+    /* JADX INFO: renamed from: a */
+    public static int indexOfAny(String str, int i, String[] strArr) {
         int i2 = -1;
         for (String str2 : strArr) {
-            int iA = a(str, str2, i);
+            int iA = indexOfOutsideParens(str, str2, i);
             if (iA != -1 && (i2 > iA || i2 == -1)) {
                 i2 = iA;
             }
@@ -462,7 +478,8 @@ public class StringUtils {
         return i2;
     }
 
-    public static String c(String str) {
+    /* JADX INFO: renamed from: c */
+    public static String stripLeadingSigns(String str) {
         boolean z = false;
         for (int i = 0; i < str.length(); i++) {
             char cCharAt = str.charAt(i);
@@ -481,7 +498,8 @@ public class StringUtils {
         return str;
     }
 
-    public static String[] b(String str, String str2) {
+    /* JADX INFO: renamed from: b */
+    public static String[] splitAtFirst(String str, String str2) {
         int iIndexOf = str.indexOf(str2);
         if (iIndexOf == -1) {
             return null;
@@ -489,15 +507,17 @@ public class StringUtils {
         return new String[]{str.substring(0, iIndexOf), str.substring(iIndexOf + str2.length())};
     }
 
-    public static String[] c(String str, String str2) {
-        int iB = b(str, str2, 0);
+    /* JADX INFO: renamed from: c */
+    public static String[] splitAtFirstOutsideBrackets(String str, String str2) {
+        int iB = indexOfOutsideBrackets(str, str2, 0);
         if (iB == -1) {
             return null;
         }
         return new String[]{str.substring(0, iB), str.substring(iB + str2.length())};
     }
 
-    public static final String d(String str) {
+    /* JADX INFO: renamed from: d */
+    public static final String capitalize(String str) {
         if (str == null) {
             return null;
         }
@@ -507,7 +527,8 @@ public class StringUtils {
         return str.substring(0, 1).toUpperCase(Locale.ROOT) + str.substring(1).toLowerCase(Locale.ROOT);
     }
 
-    public static String[] e(String str) {
-        return b(str, ',');
+    /* JADX INFO: renamed from: e */
+    public static String[] splitByComma(String str) {
+        return splitEscaped(str, ',');
     }
 }

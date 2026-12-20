@@ -20,7 +20,7 @@ public final class GraphicsObjectPool {
         if (this.b >= this.a.size) {
             this.a.add(new Rect());
         }
-        Rect rect2 = (Rect) this.a.a(this.b);
+        Rect rect2 = (Rect) this.a.getUnchecked(this.b);
         rect2.b = rect.b;
         rect2.d = rect.d;
         rect2.a = rect.a;
@@ -33,7 +33,7 @@ public final class GraphicsObjectPool {
         if (this.b >= this.a.size) {
             this.a.add(new RectF());
         }
-        RectF rectF2 = (RectF) this.a.a(this.b);
+        RectF rectF2 = (RectF) this.a.getUnchecked(this.b);
         rectF2.b = rectF.b;
         rectF2.d = rectF.d;
         rectF2.a = rectF.a;
@@ -49,7 +49,7 @@ public final class GraphicsObjectPool {
         if (this.b >= this.a.size) {
             this.a.add(new Paint());
         }
-        Paint paint2 = (Paint) this.a.a(this.b);
+        Paint paint2 = (Paint) this.a.getUnchecked(this.b);
         paint2.a(paint);
         this.b++;
         return paint2;

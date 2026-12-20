@@ -13,15 +13,18 @@ public class TriggerGroup {
     /* JADX INFO: renamed from: b */
     boolean requireAll;
 
-    public void a(MapTrigger mapTrigger) {
+    /* JADX INFO: renamed from: a */
+    public void addTrigger(MapTrigger mapTrigger) {
         this.triggers.add(mapTrigger);
     }
 
-    public boolean a() {
+    /* JADX INFO: renamed from: a */
+    public boolean hasTriggers() {
         return this.triggers.size > 0;
     }
 
-    public boolean b() {
+    /* JADX INFO: renamed from: b */
+    public boolean isSatisfied() {
         boolean z = false;
         boolean z2 = true;
         Iterator it = this.triggers.iterator();

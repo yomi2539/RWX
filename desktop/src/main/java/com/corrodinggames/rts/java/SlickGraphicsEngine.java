@@ -1541,7 +1541,7 @@ public final class SlickGraphicsEngine implements GraphicsEngine {
         if (this.transformPool.size == 0) {
             graphicsTransform = new GraphicsTransform();
         } else {
-            graphicsTransform = (GraphicsTransform) this.transformPool.c();
+            graphicsTransform = (GraphicsTransform) this.transformPool.popLast();
         }
         this.currentTransform.a(graphicsTransform);
         this.currentTransform = graphicsTransform;
@@ -1552,7 +1552,7 @@ public final class SlickGraphicsEngine implements GraphicsEngine {
             throw new RuntimeException("tranform stack is empty");
         }
         this.transformPool.add(this.currentTransform);
-        this.currentTransform = (GraphicsTransform) this.transformStack.c();
+        this.currentTransform = (GraphicsTransform) this.transformStack.popLast();
         b(false);
     }
 

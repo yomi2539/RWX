@@ -24,27 +24,32 @@ public class TeamObjectComparator extends GameObjectComparator {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.stats.GameObjectComparator
-    public boolean a() {
+    /* JADX INFO: renamed from: a */
+    public boolean isGroupHeader() {
         return true;
     }
 
     @Override // com.corrodinggames.rts.gameFramework.stats.GameObjectComparator
-    public String b() {
+    /* JADX INFO: renamed from: b */
+    public String getName() {
         return this.name;
     }
 
     @Override // com.corrodinggames.rts.gameFramework.stats.GameObjectComparator
-    public int c() {
+    /* JADX INFO: renamed from: c */
+    public int getColor() {
         return PlayerTeam.i(this.teamColorId);
     }
 
     @Override // com.corrodinggames.rts.gameFramework.stats.GameObjectComparator
-    public int d() {
+    /* JADX INFO: renamed from: d */
+    public int getLabelColor() {
         return PlayerTeam.i(this.teamColorId);
     }
 
     @Override // com.corrodinggames.rts.gameFramework.stats.GameObjectComparator
-    public int a(StatType statType) {
+    /* JADX INFO: renamed from: a */
+    public int getStatValue(StatType statType) {
         int iCalculate = 0;
         Iterator it = this.teams.iterator();
         while (it.hasNext()) {

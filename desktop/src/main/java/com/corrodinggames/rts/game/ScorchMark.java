@@ -32,7 +32,7 @@ public class ScorchMark extends GameObject {
     int frame;
     static final Rect h = new Rect();
     static final Rect i = new Rect();
-    static final Paint j = GameViewUtils.b();
+    static final Paint j = GameViewUtils.createBasicPaint();
     static Texture k = null;
     static Texture l = null;
     static Texture m = null;
@@ -115,7 +115,7 @@ public class ScorchMark extends GameObject {
         if (explosionType == ExplosionType.nuke) {
             i4 = 45;
         }
-        GameObject[] gameObjectArrA = GameObject.fastGameObjectList.a();
+        GameObject[] gameObjectArrA = GameObject.fastGameObjectList.getElements();
         int size = GameObject.fastGameObjectList.size();
         for (int i5 = 0; i5 < size; i5++) {
             GameObject gameObject = gameObjectArrA[i5];

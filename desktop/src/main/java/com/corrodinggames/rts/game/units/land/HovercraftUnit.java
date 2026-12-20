@@ -190,20 +190,20 @@ public class HovercraftUnit extends HoverLandUnit implements TransportUnitInterf
         float fFastSin = baseUnit.posY + (Utility.fastSin(baseUnit.rotationSpeed + f2) * f5) + (Utility.fastCos(baseUnit.rotationSpeed + f2) * f4);
         float fFastCos2 = fFastCos + (Utility.fastCos(baseUnit.rotationSpeed + 90.0f) * (z ? -f : f));
         float fFastSin2 = fFastSin + (Utility.fastSin(baseUnit.rotationSpeed + 90.0f) * (z ? -f : f));
-        if (!GameViewUtils.a(baseUnit2, fFastCos2, fFastSin2)) {
+        if (!GameViewUtils.isPositionBlockedForUnit(baseUnit2, fFastCos2, fFastSin2)) {
             fFastCos2 += 10.0f;
         }
-        if (!GameViewUtils.a(baseUnit2, fFastCos2, fFastSin2)) {
+        if (!GameViewUtils.isPositionBlockedForUnit(baseUnit2, fFastCos2, fFastSin2)) {
             fFastCos2 -= 20.0f;
         }
-        if (!GameViewUtils.a(baseUnit2, fFastCos2, fFastSin2)) {
+        if (!GameViewUtils.isPositionBlockedForUnit(baseUnit2, fFastCos2, fFastSin2)) {
             fFastCos2 -= 10.0f;
             fFastSin2 += 10.0f;
         }
-        if (!GameViewUtils.a(baseUnit2, fFastCos2, fFastSin2)) {
+        if (!GameViewUtils.isPositionBlockedForUnit(baseUnit2, fFastCos2, fFastSin2)) {
             fFastSin2 -= 20.0f;
         }
-        if (!GameViewUtils.a(baseUnit2, fFastCos2, fFastSin2)) {
+        if (!GameViewUtils.isPositionBlockedForUnit(baseUnit2, fFastCos2, fFastSin2)) {
             return false;
         }
         baseUnit2.transportContainer = null;
@@ -385,7 +385,7 @@ public class HovercraftUnit extends HoverLandUnit implements TransportUnitInterf
         if (this.team != baseUnit.team && !z) {
             return false;
         }
-        return GameViewUtils.a(baseUnit, true, true);
+        return GameViewUtils.canTransport(baseUnit, true, true);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit

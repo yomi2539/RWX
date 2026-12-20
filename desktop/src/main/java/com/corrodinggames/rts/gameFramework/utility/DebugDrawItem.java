@@ -9,7 +9,8 @@ public class DebugDrawItem {
     public Paint paint;
     public float remainingTime;
     public String text;
-    boolean d;
+    /* JADX INFO: renamed from: d */
+    boolean isWorldSpace;
     RectF rect;
     boolean isExpired;
 }

@@ -49,7 +49,8 @@ public class AndroidSoundFactory extends SoundFactory {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.audio.SoundFactory
-    public void a(Context context) {
+    /* JADX INFO: renamed from: a */
+    public void initialize(Context context) {
         if (this.context != null) {
             GameEngine.log("AndroidSoundFactory:setContext context already set");
         } else {
@@ -59,7 +60,8 @@ public class AndroidSoundFactory extends SoundFactory {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.audio.SoundFactory
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void start() {
         if (this.soundThread != null) {
             throw new RuntimeException("soundThread!=null");
         }
@@ -68,7 +70,8 @@ public class AndroidSoundFactory extends SoundFactory {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.audio.SoundFactory
-    public Sound a(int i) {
+    /* JADX INFO: renamed from: a */
+    public Sound loadSound(int i) {
         AndroidSound androidSound = new AndroidSound(this, Utility.getFieldNameByValue(R.raw.class, i), this);
         androidSound.soundFactory = this;
         androidSound.soundId = this.soundPool.load(this.context, i, 1);
@@ -77,7 +80,8 @@ public class AndroidSoundFactory extends SoundFactory {
 
     /* JADX WARN: Finally extract failed */
     @Override // com.corrodinggames.rts.gameFramework.audio.SoundFactory
-    public Sound a(String str, AssetInputStream assetInputStream, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public Sound loadSound(String str, AssetInputStream assetInputStream, boolean z) {
         int iLoad;
         AndroidSoundFactory androidSoundFactory = this;
         if (!z) {

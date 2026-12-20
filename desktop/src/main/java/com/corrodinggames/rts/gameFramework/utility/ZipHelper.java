@@ -22,7 +22,8 @@ import java.util.zip.ZipFile;
 /* JADX INFO: renamed from: com.corrodinggames.rts.gameFramework.utility.ah */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/gameFramework/utility/ah.class */
 public class ZipHelper {
-    String a = VariableScope.nullOrMissingString;
+    /* JADX INFO: renamed from: a */
+    String entryPrefix = VariableScope.nullOrMissingString;
     /* JADX INFO: renamed from: b */
     String zipPath;
 
@@ -31,7 +32,8 @@ public class ZipHelper {
 
     /* JADX INFO: renamed from: d */
     String[] entries;
-    boolean e;
+    /* JADX INFO: renamed from: e */
+    boolean closed;
 
     public ZipHelper(String str, String str2) throws IOException {
         this.zipPath = str;
@@ -47,13 +49,13 @@ public class ZipHelper {
             if (assetInputStreamOpenAssetInputStream == null) {
                 throw new IOException("Failed to open file of zip: " + str2);
             }
-            this.zipFile = a(assetInputStreamOpenAssetInputStream, (Charset) null);
+            this.zipFile = openZipFromStream(assetInputStreamOpenAssetInputStream, (Charset) null);
             GameEngine.log("Streamed zip open took:" + PerformanceProfiler.a(PerformanceProfiler.a(jA)));
         } else {
             this.zipFile = new ZipFile(str2);
         }
         try {
-            b();
+            buildEntryCache();
         } catch (IllegalArgumentException e) {
             RwmodFileLoader.logZipMessage("Failed to open source zip with unicode encoding, attempting with ISO-8859-1");
             Charset charsetForName = Charset.forName("ISO-8859-1");
@@ -64,12 +66,12 @@ public class ZipHelper {
                         throw new IOException("Failed to open source zip with mapper: " + str2);
                     }
                     long jA2 = PerformanceProfiler.a();
-                    this.zipFile = a(zipFileLoaderForPath.openAssetInputStream(str2, true), charsetForName);
+                    this.zipFile = openZipFromStream(zipFileLoaderForPath.openAssetInputStream(str2, true), charsetForName);
                     GameEngine.log("Streamed zip open took:" + PerformanceProfiler.a(PerformanceProfiler.a(jA2)));
                 } else {
-                    this.zipFile = a(str2, charsetForName);
+                    this.zipFile = openZipWithCharset(str2, charsetForName);
                 }
-                b();
+                buildEntryCache();
             } catch (RuntimeException e2) {
                 e.printStackTrace();
                 throw new IOException("Failed to open source zip with unicode and ISO-8859-1 encoding", e2);
@@ -77,9 +79,10 @@ public class ZipHelper {
         }
     }
 
-    public void a() {
-        if (!this.e) {
-            this.e = true;
+    /* JADX INFO: renamed from: a */
+    public void close() {
+        if (!this.closed) {
+            this.closed = true;
             if (this.zipFile != null) {
                 try {
                     this.zipFile.close();
@@ -90,7 +93,8 @@ public class ZipHelper {
         }
     }
 
-    public static ZipFile a(InputStream inputStream, Charset charset) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public static ZipFile openZipFromStream(InputStream inputStream, Charset charset) throws IOException {
         File fileCreateTempFileInContext = FileHelper.createTempFileInContext(AppFrameworkUtils.getContext(), "safMod", "zip");
         try {
             FileOutputStream fileOutputStream = new FileOutputStream(fileCreateTempFileInContext);
@@ -102,7 +106,7 @@ public class ZipHelper {
                 fileCreateTempFileInContext.delete();
                 return zipFile;
             }
-            ZipFile zipFileA = a(fileCreateTempFileInContext.getAbsolutePath(), charset);
+            ZipFile zipFileA = openZipWithCharset(fileCreateTempFileInContext.getAbsolutePath(), charset);
             fileCreateTempFileInContext.delete();
             return zipFileA;
         } catch (Throwable th) {
@@ -111,7 +115,8 @@ public class ZipHelper {
         }
     }
 
-    public static ZipFile a(String str, Charset charset) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public static ZipFile openZipWithCharset(String str, Charset charset) throws IOException {
         Constructor declaredConstructor = null;
         try {
             declaredConstructor = ZipFile.class.getDeclaredConstructor(String.class, Charset.class);
@@ -136,7 +141,8 @@ public class ZipHelper {
         }
     }
 
-    public void b() {
+    /* JADX INFO: renamed from: b */
+    public void buildEntryCache() {
         long jA = PerformanceProfiler.a();
         ArrayList arrayList = new ArrayList();
         Enumeration<? extends ZipEntry> enumerationEntries = this.zipFile.entries();
@@ -148,13 +154,13 @@ public class ZipHelper {
             arrayList.add(name);
         }
         this.entries = (String[]) arrayList.toArray(new String[0]);
-        this.a = VariableScope.nullOrMissingString;
-        String[] strArrE = e(VariableScope.nullOrMissingString);
-        if (strArrE.length == 1 && d(strArrE[0])) {
-            this.a = strArrE[0] + "/";
+        this.entryPrefix = VariableScope.nullOrMissingString;
+        String[] strArrE = listDir(VariableScope.nullOrMissingString);
+        if (strArrE.length == 1 && isDirectory(strArrE[0])) {
+            this.entryPrefix = strArrE[0] + "/";
             for (int i = 0; i < this.entries.length; i++) {
-                if (this.entries[i].startsWith(this.a)) {
-                    this.entries[i] = this.entries[i].substring(this.a.length());
+                if (this.entries[i].startsWith(this.entryPrefix)) {
+                    this.entries[i] = this.entries[i].substring(this.entryPrefix.length());
                 }
             }
         }
@@ -164,11 +170,13 @@ public class ZipHelper {
         }
     }
 
-    public void a(String str) {
+    /* JADX INFO: renamed from: a */
+    public void log(String str) {
         GameEngine.log("Zip: " + str);
     }
 
-    public boolean b(String str) {
+    /* JADX INFO: renamed from: b */
+    public boolean containsEntry(String str) {
         for (String str2 : this.entries) {
             if (str2.equals(str)) {
                 return true;
@@ -177,7 +185,8 @@ public class ZipHelper {
         return false;
     }
 
-    public boolean c(String str) {
+    /* JADX INFO: renamed from: c */
+    public boolean containsEntryIgnoreCase(String str) {
         for (String str2 : this.entries) {
             if (str2.equals(str)) {
                 return true;
@@ -191,7 +200,8 @@ public class ZipHelper {
         return false;
     }
 
-    public boolean d(String str) {
+    /* JADX INFO: renamed from: d */
+    public boolean isDirectory(String str) {
         if (!str.endsWith("/")) {
             str = str + "/";
         }
@@ -206,7 +216,8 @@ public class ZipHelper {
         return false;
     }
 
-    public String[] e(String str) {
+    /* JADX INFO: renamed from: e */
+    public String[] listDir(String str) {
         if (str.equals(VariableScope.nullOrMissingString) || str.equals("/") || str.equals("\\")) {
             str = VariableScope.nullOrMissingString;
         } else if (!str.endsWith("/")) {
@@ -231,9 +242,10 @@ public class ZipHelper {
         return (String[]) arrayList.toArray(new String[0]);
     }
 
-    public ZipEntry f(String str) {
+    /* JADX INFO: renamed from: f */
+    public ZipEntry getEntry(String str) {
         ZipEntry zipEntryNextElement = null;
-        String str2 = this.a + str;
+        String str2 = this.entryPrefix + str;
         ZipEntry entry = null;
         IllegalArgumentException illegalArgumentException = null;
         try {
@@ -241,7 +253,7 @@ public class ZipHelper {
         } catch (IllegalArgumentException e) {
             illegalArgumentException = e;
         }
-        if (entry == null && b(str) && !d(str)) {
+        if (entry == null && containsEntry(str) && !isDirectory(str)) {
             Enumeration<? extends ZipEntry> enumerationEntries = this.zipFile.entries();
             while (enumerationEntries.hasMoreElements()) {
                 try {
@@ -253,7 +265,7 @@ public class ZipHelper {
                     return zipEntryNextElement;
                 }
             }
-            a("getEntry: Still did not find file after workaround");
+            log("getEntry: Still did not find file after workaround");
         }
         if (illegalArgumentException != null) {
             throw new RuntimeException("Failed to decode data in zip: " + str + " (Check zip encoding, utf-8 is recommended)", illegalArgumentException);
@@ -261,7 +273,8 @@ public class ZipHelper {
         return entry;
     }
 
-    public String g(String str) {
+    /* JADX INFO: renamed from: g */
+    public String resolveEntryName(String str) {
         String str2 = str;
         if (!str2.endsWith("/")) {
             str2 = str2 + "/";
@@ -289,19 +302,21 @@ public class ZipHelper {
         return str;
     }
 
-    public long h(String str) {
-        ZipEntry zipEntryF = f(str);
+    /* JADX INFO: renamed from: h */
+    public long getEntrySize(String str) {
+        ZipEntry zipEntryF = getEntry(str);
         if (zipEntryF == null) {
-            a("getEntrySize: File not found: " + str);
+            log("getEntrySize: File not found: " + str);
             return -1L;
         }
         return zipEntryF.getSize();
     }
 
-    public AssetInputStream i(String str) {
-        ZipEntry zipEntryF = f(str);
+    /* JADX INFO: renamed from: i */
+    public AssetInputStream openAssetInputStream(String str) {
+        ZipEntry zipEntryF = getEntry(str);
         if (zipEntryF == null) {
-            zipEntryF = f(g(str));
+            zipEntryF = getEntry(resolveEntryName(str));
         }
         if (zipEntryF == null) {
             return null;

@@ -34,7 +34,8 @@ public class OpenALSoundFactory extends SoundFactory {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.audio.SoundFactory
-    public void a(Context context) {
+    /* JADX INFO: renamed from: a */
+    public void initialize(Context context) {
         if (this.e != null) {
             GameEngine.log("SlickSoundFactory:setContext context already set");
         } else {
@@ -43,7 +44,8 @@ public class OpenALSoundFactory extends SoundFactory {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.audio.SoundFactory
-    public Sound a(int i) {
+    /* JADX INFO: renamed from: a */
+    public Sound loadSound(int i) {
         OpenALSound openALSound = new OpenALSound(this, Utility.getResourcePath(i), this);
         String number = Utility.getResourcePath(i);
         if (number == null) {
@@ -56,7 +58,8 @@ public class OpenALSoundFactory extends SoundFactory {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.audio.SoundFactory
-    public Sound a(String str, AssetInputStream assetInputStream, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public Sound loadSound(String str, AssetInputStream assetInputStream, boolean z) {
         OpenALSoundFactory openALSoundFactory = this;
         if (!z) {
             openALSoundFactory = null;
@@ -74,7 +77,8 @@ public class OpenALSoundFactory extends SoundFactory {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.audio.SoundFactory
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void start() {
         if (this.d != null) {
             throw new RuntimeException("startThreads: soundThread!=null");
         }

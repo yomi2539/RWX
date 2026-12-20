@@ -86,7 +86,7 @@ public class ModManager {
             int iIntValue = 1000;
             int iIntValue2 = 1000;
             if (strCleanVersionString.contains("p")) {
-                String[] strArrB = StringUtils.b(strCleanVersionString, "p");
+                String[] strArrB = StringUtils.splitAtFirst(strCleanVersionString, "p");
                 try {
                     iIntValue = Integer.valueOf(strArrB[1]).intValue();
                     strCleanVersionString = strArrB[0];
@@ -95,7 +95,7 @@ public class ModManager {
                 }
             }
             if (strCleanVersionString2.contains("p")) {
-                String[] strArrB2 = StringUtils.b(strCleanVersionString2, "p");
+                String[] strArrB2 = StringUtils.splitAtFirst(strCleanVersionString2, "p");
                 try {
                     iIntValue2 = Integer.valueOf(strArrB2[1]).intValue();
                     strCleanVersionString2 = strArrB2[0];
@@ -412,9 +412,9 @@ public class ModManager {
             for (ModInfo modInfo : this.mods) {
                 modInfo.found = modInfo.isCoreMod;
             }
-            DisabledSteamEngine disabledSteamEngineA = DisabledSteamEngine.a();
+            DisabledSteamEngine disabledSteamEngineA = DisabledSteamEngine.getInstance();
             if (disabledSteamEngineA != null) {
-                disabledSteamEngineA.l();
+                disabledSteamEngineA.loadWorkshopMods();
             } else {
                 GameEngine.log("getAllModList: SteamEngine==null");
             }

@@ -380,7 +380,7 @@ public class LogicBooleanGameFunctions {
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean
         public boolean read(OrderableUnit orderableUnit) {
             boolean z = false;
-            if (GameViewUtils.a(orderableUnit.posX, orderableUnit.posY)) {
+            if (GameViewUtils.isInMap(orderableUnit.posX, orderableUnit.posY)) {
                 z = true;
             }
             return z;
@@ -473,7 +473,7 @@ public class LogicBooleanGameFunctions {
         public boolean read(OrderableUnit orderableUnit) {
             boolean z = false;
             GameEngine.getInstance();
-            if (!GameViewUtils.a(orderableUnit.posX, orderableUnit.posY, this.movementType)) {
+            if (!GameViewUtils.isTileBlockedForMovement(orderableUnit.posX, orderableUnit.posY, this.movementType)) {
                 z = true;
             }
             return z;
@@ -541,7 +541,7 @@ public class LogicBooleanGameFunctions {
                 transportedUnitCount = 0;
                 FastArrayList transportedUnitList = orderableUnit.getTransportedUnitList();
                 if (transportedUnitList != null) {
-                    Object[] objArrA = transportedUnitList.a();
+                    Object[] objArrA = transportedUnitList.getElements();
                     for (int i = transportedUnitList.size - 1; i >= 0; i--) {
                         OrderableUnit orderableUnit2 = (OrderableUnit) objArrA[i];
                         if (orderableUnit2 != null && (this.slot == -1 || i == this.slot)) {
@@ -793,7 +793,7 @@ public class LogicBooleanGameFunctions {
             FastArrayList transportedUnitList;
             boolean z = false;
             if (this.includesTag != null && (transportedUnitList = orderableUnit.getTransportedUnitList()) != null) {
-                Object[] objArrA = transportedUnitList.a();
+                Object[] objArrA = transportedUnitList.getElements();
                 for (int i = 0; i < transportedUnitList.size; i++) {
                     AnimationSet unitCombatAnimation = ((BaseUnit) objArrA[i]).getTags();
                     if (unitCombatAnimation != null && AnimationTag.a(this.includesTag, unitCombatAnimation)) {
@@ -2033,7 +2033,7 @@ public class LogicBooleanGameFunctions {
                 return 0.0f;
             }
             int i = 0;
-            Object[] objArrA = customUnit.C.a();
+            Object[] objArrA = customUnit.C.getElements();
             for (int i2 = customUnit.C.size - 1; i2 >= 0; i2--) {
                 OrderableUnit orderableUnit2 = (OrderableUnit) objArrA[i2];
                 if (orderableUnit2 != null && (this.attachmentId == -1 || i2 == this.attachmentId)) {

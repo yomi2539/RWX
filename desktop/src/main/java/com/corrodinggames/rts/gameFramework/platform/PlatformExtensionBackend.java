@@ -6,23 +6,28 @@ import java.io.File;
 /* JADX INFO: renamed from: com.corrodinggames.rts.gameFramework.l.c */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/gameFramework/l/c.class */
 public class PlatformExtensionBackend {
-    public String a() {
+    /* JADX INFO: renamed from: a */
+    public String getOsVersion() {
         return null;
     }
 
-    public boolean b() {
+    /* JADX INFO: renamed from: b */
+    public boolean isShareSupported() {
         return true;
     }
 
-    public void a(File file) {
+    /* JADX INFO: renamed from: a */
+    public void shareFile(File file) {
         GameEngine.log("PlatformExtensionBackend:shareFile");
         GameEngine.log("abstract shareFile:" + file.getPath());
     }
 
-    public void a(FileSelectionCallback fileSelectionCallback) {
+    /* JADX INFO: renamed from: a */
+    public void pickFile(FileSelectionCallback fileSelectionCallback) {
     }
 
-    public float c() {
+    /* JADX INFO: renamed from: c */
+    public float getTopInset() {
         return 0.0f;
     }
 }

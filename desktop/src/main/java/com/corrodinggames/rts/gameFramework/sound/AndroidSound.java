@@ -27,7 +27,8 @@ public class AndroidSound extends Sound {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.audio.Sound
-    public void a(float f, float f2, int i, int i2, float f3) {
+    /* JADX INFO: renamed from: a */
+    public void play(float f, float f2, int i, int i2, float f3) {
         SoundRequest soundRequest = (SoundRequest) this.parentFactory.soundPlaybackList.get();
         if (soundRequest == null) {
             return;

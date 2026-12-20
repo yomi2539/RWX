@@ -75,7 +75,7 @@ public class NukeBehavior extends UnitAIBehavior {
     @Override // com.corrodinggames.rts.game.ai.behaviors.AIBehavior
     /* JADX INFO: renamed from: b */
     public void updateCore(float f, AIController aIController) {
-        BaseUnit[] baseUnitArrA = this.managedUnits.a();
+        BaseUnit[] baseUnitArrA = this.managedUnits.getElements();
         int size = this.managedUnits.size();
         for (int i = 0; i < size; i++) {
             OrderableUnit orderableUnit = (OrderableUnit) baseUnitArrA[i];

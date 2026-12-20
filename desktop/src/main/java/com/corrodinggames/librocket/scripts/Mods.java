@@ -28,9 +28,9 @@ public class Mods extends ScriptContext {
     }
 
     public DisabledSteamEngine getSteam() {
-        DisabledSteamEngine disabledSteamEngineA = DisabledSteamEngine.a();
-        if (!disabledSteamEngineA.e()) {
-            disabledSteamEngineA.h();
+        DisabledSteamEngine disabledSteamEngineA = DisabledSteamEngine.getInstance();
+        if (!disabledSteamEngineA.isSteamAvailable()) {
+            disabledSteamEngineA.alertNotEnabled();
             return null;
         }
         return disabledSteamEngineA;
@@ -42,7 +42,7 @@ public class Mods extends ScriptContext {
         if (steam == null) {
             return;
         }
-        steam.m();
+        steam.showWorkshop();
     }
 
     public void uploadModAsk(String str) {
@@ -72,9 +72,9 @@ public class Mods extends ScriptContext {
             return;
         }
         if (modByUuid.steamId == 0) {
-            steam.b(modByUuid);
+            steam.publishWorkshopMod(modByUuid);
         } else {
-            steam.a(modByUuid, false, "Changes.");
+            steam.uploadWorkshopMod(modByUuid, false, "Changes.");
         }
     }
 
@@ -88,7 +88,7 @@ public class Mods extends ScriptContext {
         if (steam == null) {
             return;
         }
-        steam.a(modByUuid);
+        steam.showWorkshopMod(modByUuid);
     }
 
     public void deleteModPopup(String str) {
@@ -188,9 +188,9 @@ public class Mods extends ScriptContext {
         this.checkWorkshopSkip++;
         if (this.checkWorkshopSkip > 100) {
             this.checkWorkshopSkip = 0;
-            DisabledSteamEngine disabledSteamEngineA = DisabledSteamEngine.a();
+            DisabledSteamEngine disabledSteamEngineA = DisabledSteamEngine.getInstance();
             if (disabledSteamEngineA != null) {
-                disabledSteamEngineA.k();
+                disabledSteamEngineA.updateWorkshopSubscriptions();
             }
         }
     }

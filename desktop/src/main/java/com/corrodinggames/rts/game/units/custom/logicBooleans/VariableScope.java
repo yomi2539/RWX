@@ -1421,8 +1421,8 @@ public class VariableScope {
         public void addWriterElements(String str, WriterFactory writerFactory) throws ConfigParseException {
             String str2;
             String str3;
-            for (String str4 : StringUtils.a(str, ",", false, false)) {
-                String[] strArrC = StringUtils.c(str4, "=");
+            for (String str4 : StringUtils.splitOutsideParens(str, ",", false, false)) {
+                String[] strArrC = StringUtils.splitAtFirstOutsideBrackets(str4, "=");
                 if (strArrC == null) {
                     str2 = str4;
                     str3 = null;
@@ -1433,7 +1433,7 @@ public class VariableScope {
                 String strSubstring = null;
                 if (Utility.containsSubstring(str2, "[")) {
                     int iIndexOf = str2.indexOf(91);
-                    int iB = StringUtils.b(str2, "]", iIndexOf);
+                    int iB = StringUtils.indexOfOutsideBrackets(str2, "]", iIndexOf);
                     if (iIndexOf == -1 || iB == -1) {
                         throw new ConfigParseException("Unexpected array[] format for: " + str2);
                     }

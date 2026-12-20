@@ -17,32 +17,41 @@ import java.util.Iterator;
 /* JADX INFO: renamed from: com.corrodinggames.rts.gameFramework.utility.a.a */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/gameFramework/utility/a/a.class */
 public class SafFileLoader extends IFileLoader {
-    static AndroidSAF a = AndroidSAF.getInstance();
-    static HashMap b = new HashMap();
-    public static int c = 1;
+    /* JADX INFO: renamed from: a */
+    static AndroidSAF safInterface = AndroidSAF.getInstance();
+    /* JADX INFO: renamed from: b */
+    static HashMap openFileSystems = new HashMap();
+    /* JADX INFO: renamed from: c */
+    public static int nextLinkId = 1;
 
-    public static void h(String str) {
+    /* JADX INFO: renamed from: h */
+    public static void log(String str) {
         GameEngine.log("Saf: " + str);
     }
 
-    public static void i(String str) {
+    /* JADX INFO: renamed from: i */
+    public static void logDebug(String str) {
     }
 
-    public static void j(String str) {
+    /* JADX INFO: renamed from: j */
+    public static void logWarning(String str) {
         GameEngine.log("Saf: " + str);
     }
 
-    public static void k(String str) {
+    /* JADX INFO: renamed from: k */
+    public static void logDebugWarning(String str) {
     }
 
-    public static boolean l(String str) {
+    /* JADX INFO: renamed from: l */
+    public static boolean isSafLinkPath(String str) {
         if (str.contains(".[saflink]/") || str.contains(".[saflink]\\") || str.endsWith(".[saflink]")) {
             return true;
         }
         return false;
     }
 
-    public static String m(String str) {
+    /* JADX INFO: renamed from: m */
+    public static String extractSafLink(String str) {
         int iIndexOf = str.indexOf(".[saflink]/");
         int iIndexOf2 = str.indexOf(".[saflink]\\");
         if (iIndexOf2 != -1 && (iIndexOf2 < iIndexOf || iIndexOf == -1)) {
@@ -57,10 +66,11 @@ public class SafFileLoader extends IFileLoader {
         return str.substring(0, iIndexOf + ".[saflink]".length());
     }
 
-    public static SafFileSystem d(String str, boolean z) {
-        String strM = m(str);
-        synchronized (b) {
-            SafFileSystem safFileSystem = (SafFileSystem) b.get(strM);
+    /* JADX INFO: renamed from: d */
+    public static SafFileSystem getFileSystem(String str, boolean z) {
+        String strM = extractSafLink(str);
+        synchronized (openFileSystems) {
+            SafFileSystem safFileSystem = (SafFileSystem) openFileSystems.get(strM);
             if (safFileSystem == null) {
                 FileHelper.setLastError("Folder link no longer open");
                 return null;
@@ -72,37 +82,39 @@ public class SafFileLoader extends IFileLoader {
     @Override // com.corrodinggames.rts.gameFramework.utility.IFileLoader
     /* JADX INFO: renamed from: a */
     public void closeAll() {
-        synchronized (b) {
-            Iterator it = b.values().iterator();
+        synchronized (openFileSystems) {
+            Iterator it = openFileSystems.values().iterator();
             while (it.hasNext()) {
-                ((SafFileSystem) it.next()).a();
+                ((SafFileSystem) it.next()).close();
             }
         }
     }
 
-    public static String a(Uri uri, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public static String createSafLink(Uri uri, boolean z) {
         GameEngine.log("createSAFLink: " + uri);
-        synchronized (b) {
-            String str = "/saf-virtual/" + c + ".[saflink]";
-            c++;
-            if (a(uri, z, str) == null) {
+        synchronized (openFileSystems) {
+            String str = "/saf-virtual/" + nextLinkId + ".[saflink]";
+            nextLinkId++;
+            if (registerSafLink(uri, z, str) == null) {
                 return null;
             }
             return str;
         }
     }
 
-    public static SafFileSystem a(Uri uri, boolean z, String str) {
+    /* JADX INFO: renamed from: a */
+    public static SafFileSystem registerSafLink(Uri uri, boolean z, String str) {
         SafFileSystem safFileSystem;
         GameEngine.log("createSAFLink: " + uri + " to " + str);
-        synchronized (b) {
-            if (((SafFileSystem) b.get(str)) != null) {
+        synchronized (openFileSystems) {
+            if (((SafFileSystem) openFileSystems.get(str)) != null) {
                 GameEngine.logColored("createSAFLink: Already open");
             }
             safFileSystem = new SafFileSystem(uri, z);
             try {
-                safFileSystem.b();
-                b.put(str, safFileSystem);
+                safFileSystem.testRoot();
+                openFileSystems.put(str, safFileSystem);
             } catch (IOException e) {
                 e.printStackTrace();
                 FileHelper.setLastError("Failed to list files: " + e.getMessage());
@@ -112,8 +124,9 @@ public class SafFileLoader extends IFileLoader {
         return safFileSystem;
     }
 
-    public static String n(String str) {
-        String strSubstring = str.substring(m(str).length());
+    /* JADX INFO: renamed from: n */
+    public static String toRelativePath(String str) {
+        String strSubstring = str.substring(extractSafLink(str).length());
         if (strSubstring.startsWith("/") || strSubstring.startsWith("\\")) {
             strSubstring = strSubstring.substring(1);
         }
@@ -137,7 +150,7 @@ public class SafFileLoader extends IFileLoader {
                 }
             }
             if (i != 0) {
-                j("getPathInZip: Backtracking attempt out of zip: " + strSubstring);
+                logWarning("getPathInZip: Backtracking attempt out of zip: " + strSubstring);
             }
             strSubstring = Utility.joinStrings("/", arrayList);
         }
@@ -150,15 +163,15 @@ public class SafFileLoader extends IFileLoader {
         if (str.endsWith(".[saflink]") || str.endsWith(".[saflink]/") || str.endsWith(".[saflink]\\")) {
             return true;
         }
-        SafFileSystem safFileSystemD = d(str, true);
+        SafFileSystem safFileSystemD = getFileSystem(str, true);
         if (safFileSystemD == null) {
-            h("fileExists failed to open for: " + str);
+            log("fileExists failed to open for: " + str);
             return false;
         }
         try {
-            return safFileSystemD.a(n(str));
+            return safFileSystemD.exists(toRelativePath(str));
         } catch (Exception e) {
-            i("fileExists failed for: " + str);
+            logDebug("fileExists failed for: " + str);
             return false;
         }
     }
@@ -169,12 +182,12 @@ public class SafFileLoader extends IFileLoader {
         if (str.endsWith(".[saflink]") || str.endsWith(".[saflink]/") || str.endsWith(".[saflink]\\")) {
             return str;
         }
-        SafFileSystem safFileSystemD = d(str, true);
+        SafFileSystem safFileSystemD = getFileSystem(str, true);
         if (safFileSystemD == null) {
-            j("convertAbstractPathForDebug failed for: " + str);
+            logWarning("convertAbstractPathForDebug failed for: " + str);
             return str;
         }
-        return safFileSystemD.c + "/" + n(str);
+        return safFileSystemD.readablePath + "/" + toRelativePath(str);
     }
 
     @Override // com.corrodinggames.rts.gameFramework.utility.IFileLoader
@@ -183,14 +196,14 @@ public class SafFileLoader extends IFileLoader {
         if (str.endsWith(".[saflink]") || str.endsWith(".[saflink]/") || str.endsWith(".[saflink]\\")) {
             return true;
         }
-        SafFileSystem safFileSystemD = d(str, true);
+        SafFileSystem safFileSystemD = getFileSystem(str, true);
         if (safFileSystemD == null) {
             return false;
         }
         try {
-            return safFileSystemD.h(n(str));
+            return safFileSystemD.isDirectory(toRelativePath(str));
         } catch (Exception e) {
-            i("isDirectory failed for: " + str);
+            logDebug("isDirectory failed for: " + str);
             return false;
         }
     }
@@ -199,16 +212,16 @@ public class SafFileLoader extends IFileLoader {
     /* JADX INFO: renamed from: e */
     public boolean createDirectory(String str) {
         if (str.endsWith(".[saflink]") || str.endsWith(".[saflink]/") || str.endsWith(".[saflink]\\")) {
-            i("createDirectory on root path: " + str);
+            logDebug("createDirectory on root path: " + str);
             return false;
         }
-        SafFileSystem safFileSystemD = d(str, true);
+        SafFileSystem safFileSystemD = getFileSystem(str, true);
         if (safFileSystemD == null) {
-            j("createDirectory failed for: " + str);
+            logWarning("createDirectory failed for: " + str);
             return false;
         }
         try {
-            return safFileSystemD.j(n(str));
+            return safFileSystemD.createDirectory(toRelativePath(str));
         } catch (FileNotFoundException e) {
             e.printStackTrace();
             return false;
@@ -221,12 +234,12 @@ public class SafFileLoader extends IFileLoader {
     @Override // com.corrodinggames.rts.gameFramework.utility.IFileLoader
     /* JADX INFO: renamed from: b */
     public String[] listDir(String str) {
-        SafFileSystem safFileSystemD = d(str, true);
+        SafFileSystem safFileSystemD = getFileSystem(str, true);
         if (safFileSystemD == null) {
             return null;
         }
         try {
-            return safFileSystemD.g(n(str));
+            return safFileSystemD.listDir(toRelativePath(str));
         } catch (IOException e) {
             e.printStackTrace();
             FileHelper.setLastError("Failed to open saf, " + e.getMessage());
@@ -237,32 +250,32 @@ public class SafFileLoader extends IFileLoader {
     @Override // com.corrodinggames.rts.gameFramework.utility.IFileLoader
     /* JADX INFO: renamed from: a */
     public long getSize(String str, boolean z) {
-        SafFileSystem safFileSystemD = d(str, z);
+        SafFileSystem safFileSystemD = getFileSystem(str, z);
         if (safFileSystemD == null) {
-            j("saf==null: for '" + str + "'");
+            logWarning("saf==null: for '" + str + "'");
             return -1L;
         }
-        return safFileSystemD.d(n(str));
+        return safFileSystemD.getSize(toRelativePath(str));
     }
 
     @Override // com.corrodinggames.rts.gameFramework.utility.IFileLoader
     /* JADX INFO: renamed from: b */
     public AssetInputStream openAssetInputStream(String str, boolean z) {
-        SafFileSystem safFileSystemD = d(str, z);
+        SafFileSystem safFileSystemD = getFileSystem(str, z);
         if (safFileSystemD == null) {
-            j("openAssetSteam: saf==null: for '" + str + "'");
+            logWarning("openAssetSteam: saf==null: for '" + str + "'");
             return null;
         }
-        String strN = n(str);
+        String strN = toRelativePath(str);
         try {
-            AssetInputStream assetInputStreamB = safFileSystemD.b(strN);
+            AssetInputStream assetInputStreamB = safFileSystemD.openAssetInputStream(strN);
             if (assetInputStreamB == null) {
-                k("openAssetSteam: Failed to find: '" + strN + "' in: '" + str + "'");
+                logDebugWarning("openAssetSteam: Failed to find: '" + strN + "' in: '" + str + "'");
             }
             return assetInputStreamB;
         } catch (Exception e) {
             e.printStackTrace();
-            j("Error opening: '" + strN + "' in: '" + str + "'");
+            logWarning("Error opening: '" + strN + "' in: '" + str + "'");
             return null;
         }
     }
@@ -270,13 +283,13 @@ public class SafFileLoader extends IFileLoader {
     @Override // com.corrodinggames.rts.gameFramework.utility.IFileLoader
     /* JADX INFO: renamed from: g */
     public long getLastModified(String str) {
-        SafFileSystem safFileSystemD = d(str, true);
+        SafFileSystem safFileSystemD = getFileSystem(str, true);
         if (safFileSystemD == null) {
-            h("saf==null: for '" + str + "'");
+            log("saf==null: for '" + str + "'");
             return 0L;
         }
         try {
-            return safFileSystemD.c(n(str));
+            return safFileSystemD.getLastModified(toRelativePath(str));
         } catch (IOException e) {
             e.printStackTrace();
             return 0L;
@@ -286,14 +299,14 @@ public class SafFileLoader extends IFileLoader {
     @Override // com.corrodinggames.rts.gameFramework.utility.IFileLoader
     /* JADX INFO: renamed from: c */
     public OutputStream openOutputStream(String str, boolean z) {
-        SafFileSystem safFileSystemD = d(str, true);
+        SafFileSystem safFileSystemD = getFileSystem(str, true);
         if (safFileSystemD == null) {
             return null;
         }
-        String strN = n(str);
-        OutputStream outputStreamA = safFileSystemD.a(strN, z);
+        String strN = toRelativePath(str);
+        OutputStream outputStreamA = safFileSystemD.openOutputStream(strN, z);
         if (outputStreamA == null) {
-            j("Failed to find: '" + strN + "' in: '" + str + "'");
+            logWarning("Failed to find: '" + strN + "' in: '" + str + "'");
         }
         return outputStreamA;
     }
@@ -301,26 +314,26 @@ public class SafFileLoader extends IFileLoader {
     @Override // com.corrodinggames.rts.gameFramework.utility.IFileLoader
     /* JADX INFO: renamed from: a */
     public boolean rename(String str, String str2) {
-        h("Rename: " + str + " to " + str2);
-        SafFileSystem safFileSystemD = d(str, true);
+        log("Rename: " + str + " to " + str2);
+        SafFileSystem safFileSystemD = getFileSystem(str, true);
         if (safFileSystemD == null) {
             return false;
         }
-        String strN = n(str);
-        String strN2 = n(str2);
-        i("Relative path: " + strN + " to " + strN2);
-        return safFileSystemD.a(strN, strN2);
+        String strN = toRelativePath(str);
+        String strN2 = toRelativePath(str2);
+        logDebug("Relative path: " + strN + " to " + strN2);
+        return safFileSystemD.rename(strN, strN2);
     }
 
     @Override // com.corrodinggames.rts.gameFramework.utility.IFileLoader
     /* JADX INFO: renamed from: c */
     public boolean delete(String str) {
-        h("deleteFile: " + str);
-        SafFileSystem safFileSystemD = d(str, true);
+        log("deleteFile: " + str);
+        SafFileSystem safFileSystemD = getFileSystem(str, true);
         if (safFileSystemD == null) {
-            j("saf==null: for deleteFile: '" + str + "'");
+            logWarning("saf==null: for deleteFile: '" + str + "'");
             return false;
         }
-        return safFileSystemD.e(n(str));
+        return safFileSystemD.delete(toRelativePath(str));
     }
 }

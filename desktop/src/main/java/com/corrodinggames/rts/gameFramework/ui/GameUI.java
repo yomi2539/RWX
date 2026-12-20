@@ -1187,8 +1187,8 @@ public final class GameUI extends Serializable {
                 showMediumPriorityMessage("AI debug view: " + AIController.unitCountsUpdated);
             }
             if (gameEngine.isGameStarted && gameEngine.isDebugTempMode && inputController.ad.a()) {
-                MissionEngine.a = !MissionEngine.a;
-                showMediumPriorityMessage("Map debug: " + MissionEngine.a);
+                MissionEngine.mapDebug = !MissionEngine.mapDebug;
+                showMediumPriorityMessage("Map debug: " + MissionEngine.mapDebug);
             }
             if (gameEngine.isSinglePlayerGame() || gameEngine.replayEngine.j()) {
                 if (gameEngine.isGameStarted) {
@@ -3230,7 +3230,7 @@ public final class GameUI extends Serializable {
         createCommandForSelectedUnits().setActionTarget(pingMapAction.getActionId(), new PointF(f, f2), (BaseUnit) null);
         if (this.lastUpdateTime == 0 || this.lastUpdateTime + 15000 < System.currentTimeMillis()) {
             this.lastUpdateTime = System.currentTimeMillis();
-            gameEngine.networkEngine.l("MAP PING - [i:" + pingMapAction.K() + "]");
+            gameEngine.networkEngine.l("MAP PING - [i:" + pingMapAction.getPingLocaleKey() + "]");
         }
     }
 
@@ -3950,7 +3950,7 @@ public final class GameUI extends Serializable {
             orderableUnit.a(0.0f, false);
             float fM = orderableUnit.m();
             if (fM > 30.0f) {
-                GameViewUtils.a((BaseUnit) orderableUnit, fM, true, true);
+                GameViewUtils.drawCircleWithAltPaint((BaseUnit) orderableUnit, fM, true, true);
             }
             orderableUnit.cb();
             if (!z2) {

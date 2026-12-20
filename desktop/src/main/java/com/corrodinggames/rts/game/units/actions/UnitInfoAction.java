@@ -58,9 +58,10 @@ public class UnitInfoAction extends AbstractUnitAction {
         return false;
     }
 
-    public OrderableUnit K() {
+    /* JADX INFO: renamed from: K */
+    public OrderableUnit getSelectedUnit() {
         GameEngine gameEngine = GameEngine.getInstance();
-        BaseUnit[] baseUnitArrA = gameEngine.gameUI.selectedUnitsList.a();
+        BaseUnit[] baseUnitArrA = gameEngine.gameUI.selectedUnitsList.getElements();
         int size = gameEngine.gameUI.selectedUnitsList.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];
@@ -74,9 +75,10 @@ public class UnitInfoAction extends AbstractUnitAction {
         return null;
     }
 
-    public boolean L() {
+    /* JADX INFO: renamed from: L */
+    public boolean isSelectedUnitControllable() {
         GameEngine gameEngine = GameEngine.getInstance();
-        OrderableUnit orderableUnitK = K();
+        OrderableUnit orderableUnitK = getSelectedUnit();
         if (orderableUnitK != null) {
             return (orderableUnitK instanceof EditorOrBuilder) || gameEngine.playerTeam == orderableUnitK.team;
         }
@@ -87,7 +89,7 @@ public class UnitInfoAction extends AbstractUnitAction {
     public String d() {
         String strA = "UnitInfo";
         GameEngine gameEngine = GameEngine.getInstance();
-        OrderableUnit orderableUnitK = K();
+        OrderableUnit orderableUnitK = getSelectedUnit();
         if (orderableUnitK != null) {
             if (orderableUnitK instanceof EditorOrBuilder) {
                 return "Editor";
@@ -128,7 +130,7 @@ public class UnitInfoAction extends AbstractUnitAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: s */
     public boolean isWaitingForTarget() {
-        if (!this.showInfo || !L()) {
+        if (!this.showInfo || !isSelectedUnitControllable()) {
             return true;
         }
         return false;
@@ -153,7 +155,7 @@ public class UnitInfoAction extends AbstractUnitAction {
     /* JADX INFO: renamed from: a */
     public String getDescription() {
         OrderableUnit orderableUnitK;
-        if (!this.showInfo && (orderableUnitK = K()) != null) {
+        if (!this.showInfo && (orderableUnitK = getSelectedUnit()) != null) {
             String strA = GameInterfaceRenderer.clearMessageIfSame(orderableUnitK, false, true, false);
             if (0 != 0) {
                 DebugGameOutputStream debugGameOutputStream = new DebugGameOutputStream();

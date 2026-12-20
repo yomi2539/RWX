@@ -405,7 +405,7 @@ public abstract class BaseUnit extends SizedObject {
         if (!z) {
             this.isHighlighted = true;
             bE.add(this);
-            a.a(this);
+            a.queueAdd(this);
         }
         this.timeAliveStamp = GameEngine.getInstance().gameTimeMillis;
         this.unitType = r();
@@ -552,12 +552,12 @@ public abstract class BaseUnit extends SizedObject {
 
     /* JADX INFO: renamed from: bF */
     public static TransactionalArrayList<BaseUnit> getGlobalUnitList() {
-        a.a();
+        a.commit();
         return a;
     }
 
     public static void bG() {
-        a.a();
+        a.commit();
     }
 
     /* JADX INFO: renamed from: bH */
@@ -908,7 +908,7 @@ public abstract class BaseUnit extends SizedObject {
         PlayerTeam.a(this);
         if (this.isHighlighted) {
             bE.remove(this);
-            a.b(this);
+            a.queueRemove(this);
         }
         GameEngine.getInstance().gameUI.deselectUnit(this);
         super.remove();
@@ -1113,8 +1113,8 @@ public abstract class BaseUnit extends SizedObject {
                         iLongToIntArray = Utility.packArgb(200, 0, 150, 0);
                         iLongToIntArray2 = Utility.packArgb(120, 0, SlickToAndroidKeycodes.AndroidCodes.KEYCODE_TV_DATA_SERVICE, 0);
                     }
-                    Paint paintA = GameViewUtils.a(iLongToIntArray, Paint.Style.FILL);
-                    Paint paintA2 = GameViewUtils.a(iLongToIntArray2, Paint.Style.STROKE);
+                    Paint paintA = GameViewUtils.getCachedPaint(iLongToIntArray, Paint.Style.FILL);
+                    Paint paintA2 = GameViewUtils.getCachedPaint(iLongToIntArray2, Paint.Style.STROKE);
                     int i2 = 4;
                     if (z3) {
                         i2 = 1;
@@ -1132,7 +1132,7 @@ public abstract class BaseUnit extends SizedObject {
                         if (f9 >= 1.0f) {
                             f9 = 1.0f;
                         }
-                        Paint paintA3 = GameViewUtils.a(Utility.packArgb(100, SlickToAndroidKeycodes.AndroidCodes.KEYCODE_TV_RADIO_SERVICE, 208, 26), Paint.Style.FILL);
+                        Paint paintA3 = GameViewUtils.getCachedPaint(Utility.packArgb(100, SlickToAndroidKeycodes.AndroidCodes.KEYCODE_TV_RADIO_SERVICE, 208, 26), Paint.Style.FILL);
                         dr.a((f4 - f3) + (f7 * fX), f5 + f6, (f4 - f3) + (f7 * f9), f5 + f6 + i2);
                         gameEngine.renderGraphicsEngine.a(dr, paintA3);
                     }
@@ -1151,9 +1151,9 @@ public abstract class BaseUnit extends SizedObject {
                     float f14 = f11 + ((i3 - 1) * f12);
                     dr.a(f14, f5 + f6 + 3.0f, f14 + f13, f5 + f6 + 3.0f + 3.0f);
                     if (transportedUnitsWeight >= i3) {
-                        gameEngine.renderGraphicsEngine.a(dr, GameViewUtils.a(SlickToAndroidKeycodes.AndroidCodes.KEYCODE_TV_SATELLITE_SERVICE, 0, 0, 255, Paint.Style.FILL));
+                        gameEngine.renderGraphicsEngine.a(dr, GameViewUtils.getPaintArgb(SlickToAndroidKeycodes.AndroidCodes.KEYCODE_TV_SATELLITE_SERVICE, 0, 0, 255, Paint.Style.FILL));
                     }
-                    gameEngine.renderGraphicsEngine.a(dr, GameViewUtils.a(110, 0, 0, 210, Paint.Style.STROKE));
+                    gameEngine.renderGraphicsEngine.a(dr, GameViewUtils.getPaintArgb(110, 0, 0, 210, Paint.Style.STROKE));
                 }
                 f8 = 3.0f + 5.0f;
             }
@@ -1167,23 +1167,23 @@ public abstract class BaseUnit extends SizedObject {
             } else {
                 iLongToIntArray3 = Utility.packArgb(200, 23, 179, 207);
             }
-            gameEngine.renderGraphicsEngine.a(dr, GameViewUtils.a(iLongToIntArray3, Paint.Style.FILL));
+            gameEngine.renderGraphicsEngine.a(dr, GameViewUtils.getCachedPaint(iLongToIntArray3, Paint.Style.FILL));
             dr.a(f4 - f3, f5 + f6 + i4 + f8, (f4 - f3) + f7, f5 + f6 + i4 + 2 + f8);
             if (zIsUnitAtPositionX) {
                 iLongToIntArray4 = Utility.packArgb(105, 123, SlickToAndroidKeycodes.AndroidCodes.KEYCODE_AVR_INPUT, SlickToAndroidKeycodes.AndroidCodes.KEYCODE_BUTTON_6);
             } else {
                 iLongToIntArray4 = Utility.packArgb(120, 45, 211, SlickToAndroidKeycodes.AndroidCodes.KEYCODE_TV_NETWORK);
             }
-            gameEngine.renderGraphicsEngine.a(dr, GameViewUtils.a(iLongToIntArray4, Paint.Style.STROKE));
+            gameEngine.renderGraphicsEngine.a(dr, GameViewUtils.getCachedPaint(iLongToIntArray4, Paint.Style.STROKE));
             f8 += 2;
             i = 4;
         }
         if (bV() >= 0.0f) {
             int i5 = i + 1;
             dr.a(f4 - f3, f5 + f6 + i5 + f8, (f4 - f3) + (f7 * bV()), f5 + f6 + i5 + i + f8);
-            gameEngine.renderGraphicsEngine.a(dr, GameViewUtils.a(200, 0, 0, 150, Paint.Style.FILL));
+            gameEngine.renderGraphicsEngine.a(dr, GameViewUtils.getPaintArgb(200, 0, 0, 150, Paint.Style.FILL));
             dr.a(f4 - f3, f5 + f6 + i5 + f8, (f4 - f3) + f7, f5 + f6 + i5 + i + f8);
-            gameEngine.renderGraphicsEngine.a(dr, GameViewUtils.a(120, 0, 0, SlickToAndroidKeycodes.AndroidCodes.KEYCODE_TV_DATA_SERVICE, Paint.Style.STROKE));
+            gameEngine.renderGraphicsEngine.a(dr, GameViewUtils.getPaintArgb(120, 0, 0, SlickToAndroidKeycodes.AndroidCodes.KEYCODE_TV_DATA_SERVICE, Paint.Style.STROKE));
             float f15 = f8 + i;
         }
         if (f2 < 1.0f) {
@@ -1206,7 +1206,7 @@ public abstract class BaseUnit extends SizedObject {
                 }
                 drawRallyPoint();
             }
-            if (GameViewUtils.a(this)) {
+            if (GameViewUtils.isSingleSelected(this)) {
                 cb();
             }
         }
@@ -2083,17 +2083,17 @@ public abstract class BaseUnit extends SizedObject {
 
     /* JADX INFO: renamed from: cI */
     public boolean isOverCliff() {
-        return GameViewUtils.b(this.posX, this.posY);
+        return GameViewUtils.isOverCliff(this.posX, this.posY);
     }
 
     /* JADX INFO: renamed from: cJ */
     public boolean isOverWater() {
-        return GameViewUtils.c(this.posX, this.posY);
+        return GameViewUtils.isOverWater(this.posX, this.posY);
     }
 
     /* JADX INFO: renamed from: cK */
     public boolean isOverLiquid() {
-        return GameViewUtils.d(this.posX, this.posY);
+        return GameViewUtils.isOverLiquid(this.posX, this.posY);
     }
 
     public int bw() {
@@ -2216,7 +2216,7 @@ public abstract class BaseUnit extends SizedObject {
         UnitCommand currentWaypoint;
         int i = 0;
         PlayerTeam playerTeam = orderableUnit.team;
-        BaseUnit[] baseUnitArrA = bE.a();
+        BaseUnit[] baseUnitArrA = bE.getElements();
         int size = bE.size();
         for (int i2 = 0; i2 < size; i2++) {
             BaseUnit baseUnit = baseUnitArrA[i2];
@@ -2231,7 +2231,7 @@ public abstract class BaseUnit extends SizedObject {
         UnitCommand currentWaypoint;
         int i = 0;
         PlayerTeam playerTeam = orderableUnit.team;
-        BaseUnit[] baseUnitArrA = bE.a();
+        BaseUnit[] baseUnitArrA = bE.getElements();
         int size = bE.size();
         for (int i2 = 0; i2 < size; i2++) {
             BaseUnit baseUnit = baseUnitArrA[i2];

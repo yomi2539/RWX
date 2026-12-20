@@ -7,14 +7,16 @@ public class TriggerWrapper {
     /* JADX INFO: renamed from: a */
     MapTrigger trigger;
 
-    public String a() {
+    /* JADX INFO: renamed from: a */
+    public String getResolvedText() {
         if (this.trigger.text == null) {
             return "<null>";
         }
         return this.trigger.text.resolveText();
     }
 
-    public boolean b() {
+    /* JADX INFO: renamed from: b */
+    public boolean isActive() {
         return this.trigger.isActive;
     }
 }

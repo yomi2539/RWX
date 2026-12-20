@@ -65,7 +65,7 @@ public class AttackModeAction extends AbstractUnitAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: b */
     public String getDisplayName() {
-        AttackMode attackModeQ = q();
+        AttackMode attackModeQ = getCurrentAttackMode();
         if (attackModeQ != null) {
             return attackModeQ.name();
         }
@@ -81,7 +81,7 @@ public class AttackModeAction extends AbstractUnitAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     public void c(BaseUnit baseUnit) {
         GameEngine gameEngine = GameEngine.getInstance();
-        AttackMode attackModeA = a(r());
+        AttackMode attackModeA = toggleAttackMode(resolveAttackMode());
         Command commandCreateCommandForTeam = gameEngine.commandController.createCommandForTeam(baseUnit.team);
         for (BaseUnit baseUnit2 : BaseUnit.bE) {
             if (baseUnit2 instanceof OrderableUnit) {
@@ -96,7 +96,8 @@ public class AttackModeAction extends AbstractUnitAction {
         this.attackMode = attackModeA;
     }
 
-    public AttackMode a(AttackMode attackMode) {
+    /* JADX INFO: renamed from: a */
+    public AttackMode toggleAttackMode(AttackMode attackMode) {
         if (attackMode == AttackMode.onlyInRange) {
             return AttackMode.guardArea;
         }
@@ -106,15 +107,17 @@ public class AttackModeAction extends AbstractUnitAction {
         return AttackMode.onlyInRange;
     }
 
-    public AttackMode q() {
+    /* JADX INFO: renamed from: q */
+    public AttackMode getCurrentAttackMode() {
         GameEngine gameEngine = GameEngine.getInstance();
-        AttackMode attackModeR = r();
+        AttackMode attackModeR = resolveAttackMode();
         this.selectionChangeCounter = gameEngine.gameUI.selectionChangeCounter;
         this.attackMode = attackModeR;
         return attackModeR;
     }
 
-    public AttackMode r() {
+    /* JADX INFO: renamed from: r */
+    public AttackMode resolveAttackMode() {
         if (this.selectionChangeCounter == GameEngine.getInstance().gameUI.selectionChangeCounter && this.attackMode != null) {
             return this.attackMode;
         }

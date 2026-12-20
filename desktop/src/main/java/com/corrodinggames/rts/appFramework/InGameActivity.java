@@ -74,7 +74,7 @@ public class InGameActivity extends TaskQueueActivity {
         if (gameEngine.isNetworkConnected()) {
             menu.add(0, 13, 0, Locale.get("menus.ingame.chat", new Object[0])).setIcon(R.drawable.ic_menu_send);
             menu.add(0, 14, 0, Locale.get("menus.ingame.players", new Object[0])).setIcon(R.drawable.ic_menu_sort_by_size);
-            if (gameEngine.networkEngine.isServer && DisabledSteamEngine.a().e()) {
+            if (gameEngine.networkEngine.isServer && DisabledSteamEngine.getInstance().isSteamAvailable()) {
                 menu.add(0, 17, 0, Locale.get("menus.ingame.steam_reinvite", new Object[0])).setIcon(R.drawable.ic_menu_send);
             }
             boolean z = false;

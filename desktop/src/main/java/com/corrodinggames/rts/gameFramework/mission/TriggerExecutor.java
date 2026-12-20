@@ -18,63 +18,64 @@ import java.util.Iterator;
 /* JADX INFO: renamed from: com.corrodinggames.rts.gameFramework.n.d */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/gameFramework/n/d.class */
 public class TriggerExecutor {
-    public static void a(final MissionEngine f, final MapTrigger a) throws MapLoadException {
+    /* JADX INFO: renamed from: a */
+    public static void execute(final MissionEngine f, final MapTrigger a) throws MapLoadException {
         final GameEngine instance = GameEngine.getInstance();
         boolean b = false;
         if (!a.isActive) {
             b = true;
         }
-        f.a(a);
+        f.logTriggerActivated(a);
         a.i = true;
         a.isActive = true;
         a.activationTime = instance.gameTimeMillis;
         boolean b2 = false;
-        if (a.A != null) {
-            final Message addMessage = instance.gameUI.messageManager.addMessage(null, a.A.resolveText());
+        if (a.globalMessage != null) {
+            final Message addMessage = instance.gameUI.messageManager.addMessage(null, a.globalMessage.resolveText());
             if (addMessage != null) {
                 final String s = "globalMessage_delayPerChar";
-                final String b3 = a.b(s);
+                final String b3 = a.getDescription(s);
                 if (b3 != null) {
                     if (b3.equals("slow")) {
                         addMessage.delayPerCharMs = 18;
                     }
                     else {
-                        final int n = a.b(s, -1);
+                        final int n = a.getMilliseconds(s, -1);
                         if (n != -1) {
                             addMessage.delayPerCharMs = n;
                         }
                     }
                 }
-                final int n = a.c("globalMessage_textColor", -1);
+                final int n = a.getColor("globalMessage_textColor", -1);
                 if (n != -1) {
                     addMessage.textColor = n;
                 }
             }
             b2 = true;
         }
-        final String b4 = a.b("debugMessage");
+        final String b4 = a.getDescription("debugMessage");
         if (b4 != null) {
-            a.h("Debug: " + b4);
+            a.logDebug("Debug: " + b4);
             if (instance.isGameStarted && instance.isDebugTempMode) {
                 NetworkEngine.a((String)null, "Debug: " + b4);
             }
             b2 = true;
         }
-        if (a.a("showOnMap", false)) {
-            instance.minimap.addEffect(a.b(), a.c(), MinimapEffectType.message);
+        if (a.getBoolean("showOnMap", false)) {
+            instance.minimap.addEffect(a.getCenterX(), a.getCenterY(), MinimapEffectType.message);
             b2 = true;
         }
-        if (a.f.size > 0) {
-            final Iterator iterator = a.f.iterator();
+        if (a.conditions.size > 0) {
+            final Iterator iterator = a.conditions.iterator();
             while (iterator.hasNext()) {
-                if (((TriggerCondition)iterator.next()).c(a)) {
+                if (((TriggerCondition)iterator.next()).onActivate(a)) {
                     b2 = true;
                 }
             }
         }
         if (a.triggerType == TriggerType.objective) {
             if (b) {
-                a.h("objective met");
+                a.logDebug("objective met");
             }
             b2 = true;
         }
@@ -92,58 +93,58 @@ public class TriggerExecutor {
         }
         if (a.triggerType == TriggerType.moveCamera) {
             b2 = true;
-            final float n2 = (float)a.b();
-            final float n3 = (float)a.c();
+            final float n2 = (float)a.getCenterX();
+            final float n3 = (float)a.getCenterY();
             instance.centerViewpoint(n2, n3);
         }
         if (a.triggerType == TriggerType.event_unitAdd) {
-            final float n2 = (float)a.b();
-            final float n3 = (float)a.c();
+            final float n2 = (float)a.getCenterX();
+            final float n3 = (float)a.getCenterY();
             final float float3 = 0.0f;
             final float float4 = 0.0f;
-            final PlayerTeam a2 = a.a();
+            final PlayerTeam a2 = a.getTeam();
             final BaseUnit am = null;
             final boolean boolean6 = false;
             final FastArrayList m = null;
             final boolean boolean7 = false;
             if (a2 == null) {
-                a.g("No team set, cannot spawn");
+                a.reportError("No team set, cannot spawn");
             }
-            else if (a.v != null) {
-                a.v.a(n2, n3, float3, float4, a2, boolean6, am, m, boolean7);
+            else if (a.unitSpawner != null) {
+                a.unitSpawner.a(n2, n3, float3, float4, a2, boolean6, am, m, boolean7);
             }
             else {
-                a.g("No valid unit list to spawn");
+                a.reportError("No valid unit list to spawn");
             }
             b2 = true;
         }
         if (a.triggerType == TriggerType.event_changeCredits) {
-            final PlayerTeam a3 = a.a();
+            final PlayerTeam a3 = a.getTeam();
             if (a3 == null) {
-                a.g("Team not set for changeCredits");
+                a.reportError("Team not set for changeCredits");
                 return;
             }
-            final Integer d = a.d("set");
+            final Integer d = a.getInteger("set");
             if (d != null) {
                 a3.credits = d;
             }
-            final Integer d2 = a.d("add");
+            final Integer d2 = a.getInteger("add");
             if (d2 != null) {
                 a3.d((float)d2);
             }
             b2 = true;
         }
         else if (a.triggerType == TriggerType.event_teamTags) {
-            final PlayerTeam a4 = a.a();
+            final PlayerTeam a4 = a.getTeam();
             if (a4 == null) {
-                a.g("Team not set for event_teamTags");
+                a.reportError("Team not set for event_teamTags");
                 return;
             }
-            final String a5 = a.a("addTeamTags", (String)null);
+            final String a5 = a.getPropertyOrDefault("addTeamTags", (String)null);
             if (a5 != null) {
                 a4.b(AnimationTag.a(a5));
             }
-            final String a6 = a.a("removeTeamTags", (String)null);
+            final String a6 = a.getPropertyOrDefault("removeTeamTags", (String)null);
             if (a6 != null) {
                 a4.c(AnimationTag.a(a6));
             }
@@ -154,7 +155,7 @@ public class TriggerExecutor {
                 if (a.triggerType == TriggerType.event_unitRemove) {
                     final FastArrayList<BaseUnit> list = new FastArrayList();
                     for (final BaseUnit object : BaseUnit.bE) {
-                        if (object instanceof OrderableUnit && a.a(object) && a.b(object)) {
+                        if (object instanceof OrderableUnit && a.containsUnit(object) && a.isUnitEligible(object)) {
                             list.add(object);
                         }
                     }
@@ -169,40 +170,40 @@ public class TriggerExecutor {
                     b2 = true;
                 }
                 if (!b2) {
-                    a.h("Trigger activated with no effect");
+                    a.logDebug("Trigger activated with no effect");
                 }
                 return;
             }
-            final String b5 = a.b("target");
+            final String b5 = a.getDescription("target");
             if (b5 == null) {
-                MissionEngine.i("Move trigger has no target id:" + a.name);
+                MissionEngine.reportScriptError("Move trigger has no target id:" + a.name);
                 return;
             }
-            final PointF f2 = f.f(b5);
+            final PointF f2 = f.findPoint(b5);
             if (f2 == null) {
-                MissionEngine.i("Move trigger: Cannot find target for:" + a.name + " target:" + b5);
+                MissionEngine.reportScriptError("Move trigger: Cannot find target for:" + a.name + " target:" + b5);
                 return;
             }
-            final PlayerTeam a7 = a.a();
+            final PlayerTeam a7 = a.getTeam();
             if (a7 == null) {
-                MissionEngine.i("Team not set map trigger:" + a.name);
+                MissionEngine.reportScriptError("Team not set map trigger:" + a.name);
                 return;
             }
             int n4 = 0;
             final Command commandForTeam = instance.commandController.createCommandForTeam(a7);
             for (final BaseUnit baseUnit2 : BaseUnit.bE) {
-                if (baseUnit2.team == a7 && baseUnit2 instanceof OrderableUnit && a.a(baseUnit2) && a.b(baseUnit2)) {
+                if (baseUnit2.team == a7 && baseUnit2 instanceof OrderableUnit && a.containsUnit(baseUnit2) && a.isUnitEligible(baseUnit2)) {
                     commandForTeam.addUnitToCommand((OrderableUnit)baseUnit2);
                     ++n4;
                 }
             }
             commandForTeam.setMoveTarget(f2.x, f2.y);
             if (b) {
-                f.b("firstActivation: move at:" + instance.gameTimeMillis + " for teamId:" + a7.teamId + " to targetId:" + b5 + " (#units:" + n4 + ")");
+                f.logTrigger("firstActivation: move at:" + instance.gameTimeMillis + " for teamId:" + a7.teamId + " to targetId:" + b5 + " (#units:" + n4 + ")");
             }
-            if (a.b("unload") != null) {
+            if (a.getDescription("unload") != null) {
                 for (final BaseUnit baseUnit3 : BaseUnit.bE) {
-                    if (baseUnit3.team == a7 && baseUnit3 instanceof OrderableUnit && a.a(baseUnit3) && a.b(baseUnit3) && baseUnit3.canTransportUnits()) {
+                    if (baseUnit3.team == a7 && baseUnit3 instanceof OrderableUnit && a.containsUnit(baseUnit3) && a.isUnitEligible(baseUnit3) && baseUnit3.canTransportUnits()) {
                         final OrderableUnit targetUnit = (OrderableUnit)baseUnit3;
                         final Command commandForTeam2 = instance.commandController.createCommandForTeam(a7);
                         commandForTeam2.isQueued = true;

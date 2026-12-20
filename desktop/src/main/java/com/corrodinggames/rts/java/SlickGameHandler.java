@@ -721,7 +721,7 @@ public class SlickGameHandler extends BasicGame {
             this.e.musicManager.update(f2);
         }
         a(graphics, f3);
-        DisabledSteamEngine.a().a(0.0f);
+        DisabledSteamEngine.getInstance().update(0.0f);
         this.b.p.scriptEngine.update(f2);
         if (!this.b.p.isGuiVisible()) {
             this.b.p.a(graphics);

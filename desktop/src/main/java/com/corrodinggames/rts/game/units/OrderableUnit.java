@@ -390,9 +390,9 @@ public abstract class OrderableUnit extends UnitBase {
         overlayFilterGreen = new PorterDuffColorFilter(Color.a(70, 255, 70), PorterDuff.Mode.MULTIPLY);
         overlayFilterRed = new PorterDuffColorFilter(Color.a(255, 40, 40), PorterDuff.Mode.MULTIPLY);
         overlayFilterBlue = new PorterDuffColorFilter(Color.a(120, 120, 255), PorterDuff.Mode.MULTIPLY);
-        overlayPaint1 = GameViewUtils.b();
-        overlayPaint2 = GameViewUtils.b();
-        overlayPaint3 = GameViewUtils.b();
+        overlayPaint1 = GameViewUtils.createBasicPaint();
+        overlayPaint2 = GameViewUtils.createBasicPaint();
+        overlayPaint3 = GameViewUtils.createBasicPaint();
         tempPointF1 = new PointF();
         bf = new Vector3D();
         tempPointF2 = new PointF();
@@ -487,7 +487,7 @@ public abstract class OrderableUnit extends UnitBase {
         gameEngine.performanceProfiler.a(ProfilerSection.update_do_all_collisions);
         int i = gameEngine.gameTimeMillis;
         UnitList unitList = aM;
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i2 = 0; i2 < size; i2++) {
             baseUnitArrA[i2].bR();
@@ -512,8 +512,8 @@ public abstract class OrderableUnit extends UnitBase {
                     orderableUnit.nearbyCollisionSize = (byte) 0;
                     unitList.clear();
                     gameEngine.unitSpatialIndex.b(orderableUnit.posX, orderableUnit.posY, f2, unitList);
-                    BaseUnit[] baseUnitArrA2 = unitList.a();
-                    int i4 = unitList.b;
+                    BaseUnit[] baseUnitArrA2 = unitList.getElements();
+                    int i4 = unitList.size;
                     for (int i5 = 0; i5 < i4; i5++) {
                         orderableUnit.resolveSoftCollisionWithUnit(baseUnitArrA2[i5], f, true);
                     }
@@ -1849,7 +1849,7 @@ public abstract class OrderableUnit extends UnitBase {
                     unitStateTracker.isReset = false;
                 }
             }
-            boolean z3 = !GameViewUtils.a(this.lastAttackTick, 200);
+            boolean z3 = !GameViewUtils.hasElapsed(this.lastAttackTick, 200);
             if (f2 > 800000.0f) {
                 z = true;
             } else {
@@ -3890,7 +3890,7 @@ public abstract class OrderableUnit extends UnitBase {
             return;
         }
         UnitCommand nextWaypoint = getNextWaypoint();
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];
@@ -3925,7 +3925,7 @@ public abstract class OrderableUnit extends UnitBase {
         if (this.transportedUnitCount == 0) {
             return;
         }
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];
@@ -4769,7 +4769,7 @@ public abstract class OrderableUnit extends UnitBase {
     }
 
     public Vector3D D(int i) {
-        bf.a(E(i));
+        bf.setFromPoint(E(i));
         return bf;
     }
 
@@ -4783,7 +4783,7 @@ public abstract class OrderableUnit extends UnitBase {
     }
 
     public Vector3D F(int i) {
-        bi.a(G(i));
+        bi.setFromPoint(G(i));
         bi.z = 0.0f;
         return bi;
     }
@@ -5085,7 +5085,7 @@ public abstract class OrderableUnit extends UnitBase {
         float f3 = this.posX + f;
         float f4 = this.posY - f;
         float f5 = this.posY + f;
-        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
         int size = BaseUnit.bE.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit2 = baseUnitArrA[i];

@@ -857,7 +857,7 @@ public class Root extends ScriptContext {
         if (!gameEngine.isModifierKey(i)) {
             currentPopup.setMetadata("lastKeyPressed", Integer.valueOf(i));
             currentPopup.setMetadata("lastKeyModifiersPressed", Integer.valueOf(modifiers));
-            String str2 = str + SlickToAndroidKeycodes.a(i);
+            String str2 = str + SlickToAndroidKeycodes.getKeyName(i);
             keyBindingPopup_apply(false);
             return;
         }
@@ -1450,12 +1450,12 @@ public class Root extends ScriptContext {
     public void loadGameEdit(final String str) {
         final GameEngine gameEngine = GameEngine.getInstance();
         ButtonAction buttonAction = null;
-        if (PlatformExtension.b()) {
+        if (PlatformExtension.isShareSupported()) {
             buttonAction = new ButtonAction("Share", new Runnable() { // from class: com.corrodinggames.librocket.scripts.Root.7
                 @Override // java.lang.Runnable
                 public void run() {
                     Root.this.closePopup();
-                    PlatformExtension.a(gameEngine.gameSaver.getSaveFilePath(str, false));
+                    PlatformExtension.shareFile(gameEngine.gameSaver.getSaveFilePath(str, false));
                 }
             });
         }
@@ -1480,12 +1480,12 @@ public class Root extends ScriptContext {
     public void loadReplayEdit(final String str) {
         final GameEngine gameEngine = GameEngine.getInstance();
         ButtonAction buttonAction = null;
-        if (PlatformExtension.b()) {
+        if (PlatformExtension.isShareSupported()) {
             buttonAction = new ButtonAction("Share", new Runnable() { // from class: com.corrodinggames.librocket.scripts.Root.9
                 @Override // java.lang.Runnable
                 public void run() {
                     Root.this.closePopup();
-                    PlatformExtension.a(gameEngine.replayEngine.a(str, false));
+                    PlatformExtension.shareFile(gameEngine.replayEngine.a(str, false));
                 }
             });
         }
@@ -2117,7 +2117,7 @@ public class Root extends ScriptContext {
             fileWriter.append((CharSequence) stringBuffer.toString());
             fileWriter.flush();
             fileWriter.close();
-            PlatformExtension.a(file);
+            PlatformExtension.shareFile(file);
             file.deleteOnExit();
         } catch (Exception e) {
             e.printStackTrace();
@@ -2138,7 +2138,7 @@ public class Root extends ScriptContext {
     }
 
     public void importFilePopup() {
-        PlatformExtension.a(new FileSelectionCallback() { // from class: com.corrodinggames.librocket.scripts.Root.11
+        PlatformExtension.pickFile(new FileSelectionCallback() { // from class: com.corrodinggames.librocket.scripts.Root.11
             @Override // com.corrodinggames.rts.gameFramework.platform.FileSelectionCallback
             public void onFileSelected() {
                 GameEngine.log("importFilePopup: onFileSelected");

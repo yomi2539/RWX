@@ -184,7 +184,7 @@ public final class Effect {
 
     /* JADX INFO: renamed from: a */
     public static GamePaint getFreshTexture() {
-        return GameViewUtils.b();
+        return GameViewUtils.createBasicPaint();
     }
 
     /* JADX INFO: renamed from: a */

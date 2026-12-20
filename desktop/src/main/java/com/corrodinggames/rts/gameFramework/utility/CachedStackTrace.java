@@ -8,10 +8,11 @@ class CachedStackTrace implements Serializable {
 
     /* JADX INFO: renamed from: a */
     final String stackTrace;
-    final StackTraceElement[] b;
+    /* JADX INFO: renamed from: b */
+    final StackTraceElement[] stackTraceElements;
 
     CachedStackTrace(String str, StackTraceElement[] stackTraceElementArr) {
         this.stackTrace = str;
-        this.b = stackTraceElementArr;
+        this.stackTraceElements = stackTraceElementArr;
     }
 }

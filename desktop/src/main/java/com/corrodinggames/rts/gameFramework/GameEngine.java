@@ -908,7 +908,7 @@ public abstract class GameEngine {
             return "PC";
         }
         if (isIOSVersion) {
-            String strA = PlatformExtension.a();
+            String strA = PlatformExtension.getOsVersion();
             if (strA != null) {
                 return "IOS - " + strA;
             }
@@ -1774,9 +1774,9 @@ public abstract class GameEngine {
             return;
         }
         anrWatchdog = new ANRWatchdog(4000);
-        anrWatchdog.a(new ANRCallback() { // from class: com.corrodinggames.rts.gameFramework.l.4
+        anrWatchdog.setAnrCallback(new ANRCallback() { // from class: com.corrodinggames.rts.gameFramework.l.4
             @Override // com.corrodinggames.rts.gameFramework.utility.ANRCallback
-            public void a(ANRException aNRException) {
+            public void onANR(ANRException aNRException) {
                 if (GameEngine.hasDetectedANR) {
                     GameEngine.logColored("activeANRWatchDog: ANR already detected");
                 }

@@ -9,39 +9,48 @@ public class DisabledSteamEngine {
     /* JADX INFO: renamed from: a */
     public static DisabledSteamEngine instance = new DisabledSteamEngine();
 
-    public static DisabledSteamEngine a() {
+    /* JADX INFO: renamed from: a */
+    public static DisabledSteamEngine getInstance() {
         return instance;
     }
 
-    public void b() {
+    /* JADX INFO: renamed from: b */
+    public void init() {
         GameEngine.log("SteamEngine - blank init");
     }
 
-    public void a(float f) {
+    /* JADX INFO: renamed from: a */
+    public void update(float f) {
     }
 
-    public String c() {
+    /* JADX INFO: renamed from: c */
+    public String getPersonaName() {
         return null;
     }
 
-    public void d() {
+    /* JADX INFO: renamed from: d */
+    public void disableSteam() {
         GameEngine.log("SteamEngine - disableSteam - already disabled");
     }
 
-    public boolean e() {
-        return !f();
+    /* JADX INFO: renamed from: e */
+    public boolean isSteamAvailable() {
+        return !isSteamDisabled();
     }
 
-    public boolean f() {
+    /* JADX INFO: renamed from: f */
+    public boolean isSteamDisabled() {
         return true;
     }
 
-    public void g() {
+    /* JADX INFO: renamed from: g */
+    public void showInviteDialog() {
         GameEngine.log("disabledSteam - showInviteDialog");
         GameEngine.getInstance().alert("steam API not connected");
     }
 
-    public void h() {
+    /* JADX INFO: renamed from: h */
+    public void alertNotEnabled() {
         GameEngine.log("Steam: alertNotEnabled");
         GameEngine gameEngine = GameEngine.getInstance();
         if (gameEngine != null) {
@@ -49,32 +58,40 @@ public class DisabledSteamEngine {
         }
     }
 
-    public void i() {
+    /* JADX INFO: renamed from: i */
+    public void createLobby() {
     }
 
-    public void j() {
+    /* JADX INFO: renamed from: j */
+    public void stopLobby() {
     }
 
-    public void k() {
+    /* JADX INFO: renamed from: k */
+    public void updateWorkshopSubscriptions() {
     }
 
-    public void l() {
+    /* JADX INFO: renamed from: l */
+    public void loadWorkshopMods() {
         GameEngine.log("disabledSteam - loadWorkshopMods");
     }
 
-    public void m() {
+    /* JADX INFO: renamed from: m */
+    public void showWorkshop() {
         GameEngine.log("disabledSteam - showWorkshop");
     }
 
-    public void a(ModInfo modInfo) {
+    /* JADX INFO: renamed from: a */
+    public void showWorkshopMod(ModInfo modInfo) {
         GameEngine.log("disabledSteam - showWorkshopMod");
     }
 
-    public void b(ModInfo modInfo) {
+    /* JADX INFO: renamed from: b */
+    public void publishWorkshopMod(ModInfo modInfo) {
         GameEngine.log("disabledSteam - publishWorkshopMod");
     }
 
-    public void a(ModInfo modInfo, boolean z, String str) {
+    /* JADX INFO: renamed from: a */
+    public void uploadWorkshopMod(ModInfo modInfo, boolean z, String str) {
         GameEngine.log("disabledSteam - uploadWorkshopMod");
     }
 }

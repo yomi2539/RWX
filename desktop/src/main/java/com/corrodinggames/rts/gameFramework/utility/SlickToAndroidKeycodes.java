@@ -922,7 +922,8 @@ public class SlickToAndroidKeycodes {
         return num.intValue();
     }
 
-    public static String a(int i) {
+    /* JADX INFO: renamed from: a */
+    public static String getKeyName(int i) {
         String str = (String) androidKeyCodeToNameMap.get(Integer.valueOf(i));
         if (str == null) {
             return "unknown";

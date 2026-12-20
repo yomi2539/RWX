@@ -16,7 +16,7 @@ public final class AirUnitEffectManager {
             return;
         }
         int i = GameEngine.getInstance().gameTimeMillis;
-        Object[] objArrA = fastArrayList.a();
+        Object[] objArrA = fastArrayList.getElements();
         for (int i2 = fastArrayList.size - 1; i2 >= 0; i2--) {
             AirUnitEffect airUnitEffect = (AirUnitEffect) objArrA[i2];
             if (airUnitEffect.effectId <= i) {
@@ -51,7 +51,7 @@ public final class AirUnitEffectManager {
             return;
         }
         gameOutputStream.startBlock("s");
-        Object[] objArrA = fastArrayList.a();
+        Object[] objArrA = fastArrayList.getElements();
         for (int i = 0; i < fastArrayList.size; i++) {
             AirUnitEffect airUnitEffect = (AirUnitEffect) objArrA[i];
             gameOutputStream.writeEnumOrdinal(airUnitEffect.b());

@@ -677,7 +677,7 @@ public class Command {
                     orderableUnit7.a(abstractUnitActionA, this.stopCurrentAction, this.targetPoint, this.targetUnit);
                 }
             }
-            PingMapAction pingMapActionA = PingMapAction.a(this.actionId);
+            PingMapAction pingMapActionA = PingMapAction.findByActionId(this.actionId);
             if (pingMapActionA != null) {
                 if (gameEngine.playerTeam != null && this.team != null) {
                     if (this.team.d(gameEngine.playerTeam)) {

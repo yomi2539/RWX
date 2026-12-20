@@ -158,7 +158,7 @@ public class MultiplayerBattleroomActivity extends TaskQueueActivity {
         for (PlayerTeam playerTeam : PlayerTeam.getTeams()) {
             int i = 0;
             int i2 = 0;
-            BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+            BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
             int size = BaseUnit.bE.size();
             for (int i3 = 0; i3 < size; i3++) {
                 BaseUnit baseUnit = baseUnitArrA[i3];

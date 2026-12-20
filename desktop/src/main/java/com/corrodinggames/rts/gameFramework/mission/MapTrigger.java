@@ -40,7 +40,8 @@ public class MapTrigger {
     public int repeatDelay;
         /* JADX INFO: renamed from: t */
     public MapObject mapObject;
-    public UnitSpawner v;
+    /* JADX INFO: renamed from: v */
+    public UnitSpawner unitSpawner;
         /* JADX INFO: renamed from: w */
     public float textOffsetX;
         /* JADX INFO: renamed from: x */
@@ -49,54 +50,73 @@ public class MapTrigger {
     public PlayerTeam team;
         /* JADX INFO: renamed from: z */
     public LocaleString text;
-    public LocaleString A;
-    public Paint B;
-    public boolean C;
-    public TriggerGroup d = new TriggerGroup();
-    public TriggerGroup e = new TriggerGroup();
-    public FastArrayList<TriggerCondition> f = new FastArrayList();
-    public int n = -1;
-    public int o = Integer.MAX_VALUE;
-    public int q = -1;
-    public int r = -1;
-    public int s = -1;
-    public boolean u = false;
+    /* JADX INFO: renamed from: A */
+    public LocaleString globalMessage;
+    /* JADX INFO: renamed from: B */
+    public Paint textPaint;
+    /* JADX INFO: renamed from: C */
+    public boolean hasArrowStyle;
+    /* JADX INFO: renamed from: d */
+    public TriggerGroup activationTriggers = new TriggerGroup();
+    /* JADX INFO: renamed from: e */
+    public TriggerGroup deactivationTriggers = new TriggerGroup();
+    /* JADX INFO: renamed from: f */
+    public FastArrayList<TriggerCondition> conditions = new FastArrayList();
+    /* JADX INFO: renamed from: n */
+    public int warmupStartTime = -1;
+    /* JADX INFO: renamed from: o */
+    public int repeatCount = Integer.MAX_VALUE;
+    /* JADX INFO: renamed from: q */
+    public int resetActivationAfter = -1;
+    /* JADX INFO: renamed from: r */
+    public int delay = -1;
+    /* JADX INFO: renamed from: s */
+    public int warmup = -1;
+    /* JADX INFO: renamed from: u */
+    public boolean pendingActivation = false;
 
-    public void a(TriggerCondition triggerCondition) {
-        this.f.add(triggerCondition);
+    /* JADX INFO: renamed from: a */
+    public void addCondition(TriggerCondition triggerCondition) {
+        this.conditions.add(triggerCondition);
     }
 
-    public void a(String str) {
+    /* JADX INFO: renamed from: a */
+    public void markPropertyVisited(String str) {
         this.mapObject.getDescription(str);
     }
 
-    public String b(String str) {
+    /* JADX INFO: renamed from: b */
+    public String getDescription(String str) {
         return this.mapObject.getDescription(str);
     }
 
-    public String a(String str, String str2) {
+    /* JADX INFO: renamed from: a */
+    public String getPropertyOrDefault(String str, String str2) {
         return this.mapObject.getPropertyOrDefault(str, str2);
     }
 
-    public boolean c(String str) {
+    /* JADX INFO: renamed from: c */
+    public boolean hasDescription(String str) {
         return this.mapObject.getDescription(str) != null;
     }
 
-    public int a(String str, int i) throws MapLoadException {
-        String strA = a(str, (String) null);
+    /* JADX INFO: renamed from: a */
+    public int getInt(String str, int i) throws MapLoadException {
+        String strA = getPropertyOrDefault(str, (String) null);
         if (strA == null) {
             return i;
         }
         try {
             return Integer.parseInt(strA);
         } catch (NumberFormatException e) {
-            throw f(str + ": Unexpected integer value:'" + strA + "'");
+            throw error(str + ": Unexpected integer value:'" + strA + "'");
         }
     }
 
-    public int b(String str, int i) throws MapLoadException {
+    /* JADX INFO: renamed from: b */
+    public int getMilliseconds(String str, int i) throws MapLoadException {
         double d;
-        String strB = b(str);
+        String strB = getDescription(str);
         if (strB == null) {
             return i;
         }
@@ -113,36 +133,39 @@ public class MapTrigger {
             return (int) (Double.parseDouble(strB) * d);
         } catch (NumberFormatException e) {
             e.printStackTrace();
-            throw f(str + ": Unexpected time:'" + strB + "'");
+            throw error(str + ": Unexpected time:'" + strB + "'");
         }
     }
 
-    public float a(String str, float f) throws MapLoadException {
-        String strA = a(str, (String) null);
+    /* JADX INFO: renamed from: a */
+    public float getFloat(String str, float f) throws MapLoadException {
+        String strA = getPropertyOrDefault(str, (String) null);
         if (strA == null) {
             return f;
         }
         try {
             return Float.parseFloat(strA);
         } catch (NumberFormatException e) {
-            throw f(str + ": Unexpected float value:'" + strA + "'");
+            throw error(str + ": Unexpected float value:'" + strA + "'");
         }
     }
 
-    public Integer d(String str) throws MapLoadException {
-        String strA = a(str, (String) null);
+    /* JADX INFO: renamed from: d */
+    public Integer getInteger(String str) throws MapLoadException {
+        String strA = getPropertyOrDefault(str, (String) null);
         if (strA == null) {
             return null;
         }
         try {
             return Integer.valueOf(Integer.parseInt(strA));
         } catch (NumberFormatException e) {
-            throw f(str + ": Unexpected integer value:'" + strA + "'");
+            throw error(str + ": Unexpected integer value:'" + strA + "'");
         }
     }
 
-    public Boolean e(String str) throws MapLoadException {
-        String strA = a(str, (String) null);
+    /* JADX INFO: renamed from: e */
+    public Boolean getBooleanOrNull(String str) throws MapLoadException {
+        String strA = getPropertyOrDefault(str, (String) null);
         if (strA == null) {
             return null;
         }
@@ -152,23 +175,25 @@ public class MapTrigger {
         if (strA.equalsIgnoreCase("false")) {
             return false;
         }
-        throw f(str + ": Unexpected boolean value:'" + strA + "'");
+        throw error(str + ": Unexpected boolean value:'" + strA + "'");
     }
 
-    public boolean a(String str, String str2, boolean z) throws MapLoadException {
-        Boolean boolE = e(str);
+    /* JADX INFO: renamed from: a */
+    public boolean getBooleanWithFallback(String str, String str2, boolean z) throws MapLoadException {
+        Boolean boolE = getBooleanOrNull(str);
         if (boolE != null) {
             return boolE.booleanValue();
         }
-        Boolean boolE2 = e(str2);
+        Boolean boolE2 = getBooleanOrNull(str2);
         if (boolE2 != null) {
             return boolE2.booleanValue();
         }
         return z;
     }
 
-    public boolean a(String str, boolean z) throws MapLoadException {
-        String strA = a(str, (String) null);
+    /* JADX INFO: renamed from: a */
+    public boolean getBoolean(String str, boolean z) throws MapLoadException {
+        String strA = getPropertyOrDefault(str, (String) null);
         if (strA == null) {
             return z;
         }
@@ -178,37 +203,42 @@ public class MapTrigger {
         if (strA.equalsIgnoreCase("false")) {
             return false;
         }
-        throw f(str + ": Unexpected boolean value:'" + strA + "'");
+        throw error(str + ": Unexpected boolean value:'" + strA + "'");
     }
 
-    public int c(String str, int i) throws MapLoadException {
-        String strB = b(str);
+    /* JADX INFO: renamed from: c */
+    public int getColor(String str, int i) throws MapLoadException {
+        String strB = getDescription(str);
         if (strB == null) {
             return i;
         }
         if (strB.equals(VariableScope.nullOrMissingString)) {
-            throw f(str + ": Unknown color:" + strB);
+            throw error(str + ": Unknown color:" + strB);
         }
         try {
             return Color.a(strB);
         } catch (IllegalArgumentException e) {
-            throw f(str + ": Unknown color:" + strB);
+            throw error(str + ": Unknown color:" + strB);
         }
     }
 
-    public LocaleString a(String str, LocaleString localeString) {
+    /* JADX INFO: renamed from: a */
+    public LocaleString getLocaleString(String str, LocaleString localeString) {
         return this.mapObject.createLocaleStringFromProperty(str, localeString);
     }
 
-    public boolean a(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public boolean containsUnit(BaseUnit baseUnit) {
         return this.mapObject.containsUnitPosition(baseUnit);
     }
 
-    public MapLoadException f(String str) {
-        return a(str, (Exception) null);
+    /* JADX INFO: renamed from: f */
+    public MapLoadException error(String str) {
+        return errorWithCause(str, (Exception) null);
     }
 
-    public MapLoadException a(String str, Exception exc) {
+    /* JADX INFO: renamed from: a */
+    public MapLoadException errorWithCause(String str, Exception exc) {
         String str2 = "MapTrigger-Error (" + this.name + " id:" + this.rawId + "): " + str;
         NetworkEngine.reportDesync(str2);
         if (exc == null) {
@@ -217,62 +247,69 @@ public class MapTrigger {
         return new MapLoadException(str2, exc);
     }
 
-    public void g(String str) {
+    /* JADX INFO: renamed from: g */
+    public void reportError(String str) {
         NetworkEngine.reportDesync("MapTrigger-Error (" + this.name + " id:" + this.rawId + " type:" + this.triggerType + "): " + str);
     }
 
-    public void h(String str) {
+    /* JADX INFO: renamed from: h */
+    public void logDebug(String str) {
         GameEngine.log("MapTrigger-Debug (" + this.rawId + " type:" + this.triggerType + "): " + str);
     }
 
-    public PlayerTeam a() {
+    /* JADX INFO: renamed from: a */
+    public PlayerTeam getTeam() {
         return this.team;
     }
 
-    public int b() {
+    /* JADX INFO: renamed from: b */
+    public int getCenterX() {
         return (int) this.mapObject.tileRect.d();
     }
 
-    public int c() {
+    /* JADX INFO: renamed from: c */
+    public int getCenterY() {
         return (int) this.mapObject.tileRect.e();
     }
 
     /* JADX WARN: Multi-variable type inference failed */
-    public boolean b(BaseUnit baseUnit) {
-        PlayerTeam playerTeamA = a();
+    /* JADX INFO: renamed from: b */
+    public boolean isUnitEligible(BaseUnit baseUnit) {
+        PlayerTeam playerTeamA = getTeam();
         if (playerTeamA != null && baseUnit.team != playerTeamA) {
             return false;
         }
-        if (c("onlyIfEmpty") && baseUnit.canTransportUnits() && (baseUnit instanceof TransportUnitInterface) && ((TransportUnitInterface) baseUnit).getTransportedUnitCount() > 0) {
+        if (hasDescription("onlyIfEmpty") && baseUnit.canTransportUnits() && (baseUnit instanceof TransportUnitInterface) && ((TransportUnitInterface) baseUnit).getTransportedUnitCount() > 0) {
             return false;
         }
         return true;
     }
 
-    public boolean d() {
+    /* JADX INFO: renamed from: d */
+    public boolean shouldActivate() {
         boolean z;
         int i = GameEngine.getInstance().gameTimeMillis;
         boolean z2 = true;
         boolean z3 = false;
-        if (!this.hasCompleted && this.r != -1) {
-            if (this.r <= i) {
+        if (!this.hasCompleted && this.delay != -1) {
+            if (this.delay <= i) {
                 z3 = true;
                 this.hasCompleted = true;
             } else {
                 z2 = false;
             }
         }
-        if (this.d.a()) {
-            if (this.d.b()) {
+        if (this.activationTriggers.hasTriggers()) {
+            if (this.activationTriggers.isSatisfied()) {
                 z3 = true;
             } else {
                 z2 = false;
             }
         }
-        if (this.f.size > 0) {
-            for (TriggerCondition triggerCondition : this.f) {
-                if (triggerCondition.a(this)) {
-                    if (triggerCondition.b(this)) {
+        if (this.conditions.size > 0) {
+            for (TriggerCondition triggerCondition : this.conditions) {
+                if (triggerCondition.isEnabled(this)) {
+                    if (triggerCondition.isMet(this)) {
                         z3 = true;
                     } else {
                         z2 = false;
@@ -289,15 +326,15 @@ public class MapTrigger {
             }
         }
         if (z) {
-            if (this.n == -1) {
-                this.n = i;
+            if (this.warmupStartTime == -1) {
+                this.warmupStartTime = i;
             }
-            if (this.s <= 0 || i >= this.n + this.s) {
+            if (this.warmup <= 0 || i >= this.warmupStartTime + this.warmup) {
                 return true;
             }
             return false;
         }
-        this.n = -1;
+        this.warmupStartTime = -1;
         return false;
     }
 }

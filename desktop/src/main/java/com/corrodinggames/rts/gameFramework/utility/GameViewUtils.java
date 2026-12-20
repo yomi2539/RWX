@@ -27,32 +27,41 @@ import java.util.Iterator;
 public final class GameViewUtils {
     static final Paint a = new Paint();
     static final RectF b = new RectF();
-    static ArrayList<DebugDrawItem> c = new ArrayList();
-    static final Rect d;
-    static final RectF e;
-    static Paint f;
-    static PaintCache[] g;
-    static boolean h;
+    /* JADX INFO: renamed from: c */
+    static ArrayList<DebugDrawItem> debugDrawItems = new ArrayList();
+    /* JADX INFO: renamed from: d */
+    static final Rect tempRect;
+    /* JADX INFO: renamed from: e */
+    static final RectF tempRectF;
+    /* JADX INFO: renamed from: f */
+    static Paint fallbackPaint;
+    /* JADX INFO: renamed from: g */
+    static PaintCache[] paintCache;
+    /* JADX INFO: renamed from: h */
+    static boolean paintCacheOverflowLogged;
 
     static {
         a.a(205, 255, 0, 0);
         a.a(Paint.Style.STROKE);
-        d = new Rect();
-        e = new RectF();
-        f = new Paint();
-        g = new PaintCache[30];
-        h = false;
+        tempRect = new Rect();
+        tempRectF = new RectF();
+        fallbackPaint = new Paint();
+        paintCache = new PaintCache[30];
+        paintCacheOverflowLogged = false;
     }
 
-    public static void a(BaseUnit baseUnit, float f2) {
-        a(baseUnit, f2, false, false);
+    /* JADX INFO: renamed from: a */
+    public static void drawCircle(BaseUnit baseUnit, float f2) {
+        drawCircleWithAltPaint(baseUnit, f2, false, false);
     }
 
-    public static void a(BaseUnit baseUnit, float f2, boolean z) {
-        a(baseUnit, f2, z, false);
+    /* JADX INFO: renamed from: a */
+    public static void drawCircleForced(BaseUnit baseUnit, float f2, boolean z) {
+        drawCircleWithAltPaint(baseUnit, f2, z, false);
     }
 
-    public static boolean a(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public static boolean isSingleSelected(BaseUnit baseUnit) {
         GameEngine gameEngine = GameEngine.getInstance();
         if (baseUnit.isSelected && gameEngine.gameUI.getSelectedUnitCount() == 1 && !gameEngine.gameUI.interfaceRenderer.isSelecting) {
             return true;
@@ -60,9 +69,10 @@ public final class GameViewUtils {
         return false;
     }
 
-    public static void a(BaseUnit baseUnit, float f2, boolean z, boolean z2) {
+    /* JADX INFO: renamed from: a */
+    public static void drawCircleWithAltPaint(BaseUnit baseUnit, float f2, boolean z, boolean z2) {
         GameEngine gameEngine = GameEngine.getInstance();
-        if (a(baseUnit) || z) {
+        if (isSingleSelected(baseUnit) || z) {
             float f3 = baseUnit.posX - gameEngine.viewpointXSnapped;
             float f4 = baseUnit.posY - gameEngine.viewpointYSnapped;
             Paint paint = BaseUnit.dg;
@@ -73,7 +83,8 @@ public final class GameViewUtils {
         }
     }
 
-    public static void a(BaseUnit baseUnit, float f2, int i, int i2, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public static void drawCircleWithColor(BaseUnit baseUnit, float f2, int i, int i2, boolean z) {
         GameEngine gameEngine = GameEngine.getInstance();
         if ((baseUnit.isSelected && gameEngine.gameUI.getSelectedUnitCount() < 10) || z) {
             float f3 = baseUnit.posX - gameEngine.viewpointXSnapped;
@@ -85,37 +96,41 @@ public final class GameViewUtils {
         }
     }
 
-    public static void b(BaseUnit baseUnit, float f2, boolean z) {
-        a(baseUnit, f2, z, BaseUnit.di);
+    /* JADX INFO: renamed from: b */
+    public static void drawCircleWithDefaultPaint(BaseUnit baseUnit, float f2, boolean z) {
+        drawCircleWithPaint(baseUnit, f2, z, BaseUnit.di);
     }
 
-    public static void a(BaseUnit baseUnit, float f2, boolean z, Paint paint) {
+    /* JADX INFO: renamed from: a */
+    public static void drawCircleWithPaint(BaseUnit baseUnit, float f2, boolean z, Paint paint) {
         GameEngine gameEngine = GameEngine.getInstance();
-        if (a(baseUnit) || z) {
+        if (isSingleSelected(baseUnit) || z) {
             gameEngine.renderGraphicsEngine.a(baseUnit.posX - gameEngine.viewpointXSnapped, baseUnit.posY - gameEngine.viewpointYSnapped, f2, paint);
         }
     }
 
-    public static void a(Texture texture, float f2, float f3, float f4, float f5, float f6, Paint paint, int i, int i2, int i3) {
+    /* JADX INFO: renamed from: a */
+    public static void drawTextureQuad(Texture texture, float f2, float f3, float f4, float f5, float f6, Paint paint, int i, int i2, int i3) {
         GameEngine gameEngine = GameEngine.getInstance();
         int i4 = 0 + (i3 * i);
-        d.a(i4, 0, i4 + i, 0 + i2);
+        tempRect.a(i4, 0, i4 + i, 0 + i2);
         float f7 = f6 * 0.5f;
         float f8 = f3 - f4;
         float f9 = i * f7;
         float f10 = i2 * f7;
-        e.a(f2 - f9, f8 - f10, f2 + f9, f8 + f10);
+        tempRectF.a(f2 - f9, f8 - f10, f2 + f9, f8 + f10);
         GraphicsEngine graphicsEngine = gameEngine.renderGraphicsEngine;
         graphicsEngine.k();
         graphicsEngine.a(f5 + 90.0f, f2, f8);
         if (f6 != 1.0f) {
             graphicsEngine.a(f6, f6, f2, f8);
         }
-        graphicsEngine.a(texture, d, e, paint);
+        graphicsEngine.a(texture, tempRect, tempRectF, paint);
         graphicsEngine.l();
     }
 
-    public static boolean a(BaseUnit baseUnit, boolean z, boolean z2) {
+    /* JADX INFO: renamed from: a */
+    public static boolean canTransport(BaseUnit baseUnit, boolean z, boolean z2) {
         if (baseUnit.canTransportUnits() && z2) {
             return false;
         }
@@ -128,7 +143,8 @@ public final class GameViewUtils {
         return true;
     }
 
-    public static Paint a() {
+    /* JADX INFO: renamed from: a */
+    public static Paint createRenderPaint() {
         GamePaint gamePaint = new GamePaint();
         if (GameEngine.getInstance().settingsEngine.renderAntiAlias) {
             gamePaint.a(true);
@@ -142,7 +158,8 @@ public final class GameViewUtils {
         return gamePaint;
     }
 
-    public static GamePaint b() {
+    /* JADX INFO: renamed from: b */
+    public static GamePaint createBasicPaint() {
         GamePaint gamePaint = new GamePaint();
         gamePaint.a(false);
         gamePaint.d(false);
@@ -150,16 +167,18 @@ public final class GameViewUtils {
         return gamePaint;
     }
 
-    public static void a(OrderableUnit orderableUnit) {
+    /* JADX INFO: renamed from: a */
+    public static void drawUnitEffects(OrderableUnit orderableUnit) {
         if (!orderableUnit.isDead) {
             int techLevel = orderableUnit.getTechLevel();
             for (int i = 0; i < techLevel; i++) {
-                a(orderableUnit, i);
+                drawUnitEffect(orderableUnit, i);
             }
         }
     }
 
-    public static void a(OrderableUnit orderableUnit, Texture texture, float f2, int i) {
+    /* JADX INFO: renamed from: a */
+    public static void drawUnitEffectTexture(OrderableUnit orderableUnit, Texture texture, float f2, int i) {
         if (!orderableUnit.isDead && f2 != 0.0f) {
             GameEngine gameEngine = GameEngine.getInstance();
             Vector3D vector3DD = orderableUnit.D(i);
@@ -171,7 +190,8 @@ public final class GameViewUtils {
         }
     }
 
-    public static void a(OrderableUnit orderableUnit, int i) {
+    /* JADX INFO: renamed from: a */
+    public static void drawUnitEffect(OrderableUnit orderableUnit, int i) {
         Texture textureD = orderableUnit.d(i);
         if (textureD == null) {
             return;
@@ -192,18 +212,21 @@ public final class GameViewUtils {
         graphicsEngine.l();
     }
 
-    public static boolean a(BaseUnit baseUnit, float f2, float f3) {
-        return !a(f2, f3, baseUnit.getMovementType());
+    /* JADX INFO: renamed from: a */
+    public static boolean isPositionBlockedForUnit(BaseUnit baseUnit, float f2, float f3) {
+        return !isTileBlockedForMovement(f2, f3, baseUnit.getMovementType());
     }
 
-    public static boolean a(float f2, float f3, UnitMovementType unitMovementType) {
+    /* JADX INFO: renamed from: a */
+    public static boolean isTileBlockedForMovement(float f2, float f3, UnitMovementType unitMovementType) {
         PathEngine pathEngine = GameEngine.getInstance().pathfindingEngine;
         TileMap tileMap = GameEngine.getInstance().tileMap;
         tileMap.setCursorTileIndexFromWorldPoint(f2, f3);
         return pathEngine.isTileBlockedForMovement(unitMovementType, tileMap.cursorTileX, tileMap.cursorTileY);
     }
 
-    public static short b(float f2, float f3, UnitMovementType unitMovementType) {
+    /* JADX INFO: renamed from: b */
+    public static short getIsolatedGroupId(float f2, float f3, UnitMovementType unitMovementType) {
         PathEngine pathEngine = GameEngine.getInstance().pathfindingEngine;
         TileMap tileMap = GameEngine.getInstance().tileMap;
         PathCostMap pathCostMapA = pathEngine.a(unitMovementType);
@@ -219,8 +242,9 @@ public final class GameViewUtils {
         return pathCostMapA.g[(i * pathCostMapA.height) + i2];
     }
 
-    public static int c(float f2, float f3, UnitMovementType unitMovementType) {
-        short sB = b(f2, f3, unitMovementType);
+    /* JADX INFO: renamed from: c */
+    public static int getGroupSize(float f2, float f3, UnitMovementType unitMovementType) {
+        short sB = getIsolatedGroupId(f2, f3, unitMovementType);
         if (sB == -3 || sB == -2 || sB == -1 || sB == 0) {
             return 0;
         }
@@ -232,7 +256,8 @@ public final class GameViewUtils {
         return num.intValue();
     }
 
-    public static boolean a(float f2, float f3) {
+    /* JADX INFO: renamed from: a */
+    public static boolean isInMap(float f2, float f3) {
         TileMap tileMap = GameEngine.getInstance().tileMap;
         if (tileMap == null) {
             GameEngine.log("isInMap called without map loaded");
@@ -241,7 +266,8 @@ public final class GameViewUtils {
         return tileMap.isInBounds((int) (f2 * tileMap.tileScaleX), (int) (f3 * tileMap.tileScaleY));
     }
 
-    public static boolean b(float f2, float f3) {
+    /* JADX INFO: renamed from: b */
+    public static boolean isOverCliff(float f2, float f3) {
         GameEngine gameEngine = GameEngine.getInstance();
         TileMap tileMap = gameEngine.tileMap;
         if (tileMap == null) {
@@ -251,7 +277,8 @@ public final class GameViewUtils {
         return gameEngine.pathfindingEngine.b((int) (f2 * tileMap.tileScaleX), (int) (f3 * tileMap.tileScaleY));
     }
 
-    public static boolean c(float f2, float f3) {
+    /* JADX INFO: renamed from: c */
+    public static boolean isOverWater(float f2, float f3) {
         GameEngine gameEngine = GameEngine.getInstance();
         TileMap tileMap = gameEngine.tileMap;
         if (tileMap == null) {
@@ -261,7 +288,8 @@ public final class GameViewUtils {
         return gameEngine.pathfindingEngine.a((int) (f2 * tileMap.tileScaleX), (int) (f3 * tileMap.tileScaleY));
     }
 
-    public static boolean d(float f2, float f3) {
+    /* JADX INFO: renamed from: d */
+    public static boolean isOverLiquid(float f2, float f3) {
         GameEngine gameEngine = GameEngine.getInstance();
         TileMap tileMap = gameEngine.tileMap;
         if (tileMap == null) {
@@ -278,36 +306,39 @@ public final class GameViewUtils {
         return gameEngine.pathfindingEngine.a((int) (f2 * tileMap.tileScaleX), (int) (f3 * tileMap.tileScaleY));
     }
 
-    public static final Paint a(int i, int i2, int i3, int i4, Paint.Style style) {
-        return a(Utility.packArgb(i, i2, i3, i4), style);
+    /* JADX INFO: renamed from: a */
+    public static final Paint getPaintArgb(int i, int i2, int i3, int i4, Paint.Style style) {
+        return getCachedPaint(Utility.packArgb(i, i2, i3, i4), style);
     }
 
-    public static final Paint a(int i, Paint.Style style) {
-        for (int i2 = 0; i2 < g.length; i2++) {
-            if (g[i2] == null) {
+    /* JADX INFO: renamed from: a */
+    public static final Paint getCachedPaint(int i, Paint.Style style) {
+        for (int i2 = 0; i2 < paintCache.length; i2++) {
+            if (paintCache[i2] == null) {
                 PaintCache paintCache = new PaintCache(i, style);
-                g[i2] = paintCache;
+                GameViewUtils.paintCache[i2] = paintCache;
                 return paintCache.paint;
             }
-            PaintCache paintCache2 = g[i2];
+            PaintCache paintCache2 = paintCache[i2];
             if (paintCache2.color == i && paintCache2.style == style) {
                 return paintCache2.paint;
             }
         }
-        if (!h) {
-            h = true;
+        if (!paintCacheOverflowLogged) {
+            paintCacheOverflowLogged = true;
             GameEngine.logColored("----- getCachingPaint --- Paint fallback was needed!!");
         }
-        f.b(i);
-        f.a(style);
-        return f;
+        fallbackPaint.b(i);
+        fallbackPaint.a(style);
+        return fallbackPaint;
     }
 
-    public static void a(float f2) {
-        if (c.size() == 0) {
+    /* JADX INFO: renamed from: a */
+    public static void updateDebugDrawItems(float f2) {
+        if (debugDrawItems.size() == 0) {
             return;
         }
-        Iterator it = c.iterator();
+        Iterator it = debugDrawItems.iterator();
         while (it.hasNext()) {
             DebugDrawItem debugDrawItem = (DebugDrawItem) it.next();
             if (debugDrawItem.remainingTime <= 0.0f) {
@@ -321,17 +352,18 @@ public final class GameViewUtils {
         }
     }
 
-    public static void b(float f2) {
-        if (c.size() == 0) {
+    /* JADX INFO: renamed from: b */
+    public static void renderDebugDrawItems(float f2) {
+        if (debugDrawItems.size() == 0) {
             return;
         }
         GameEngine gameEngine = GameEngine.getInstance();
-        for (DebugDrawItem debugDrawItem : c) {
+        for (DebugDrawItem debugDrawItem : debugDrawItems) {
             float f3 = debugDrawItem.rect.a;
             float f4 = debugDrawItem.rect.b;
             float f5 = debugDrawItem.rect.c;
             float f6 = debugDrawItem.rect.d;
-            if (debugDrawItem.d) {
+            if (debugDrawItem.isWorldSpace) {
                 f3 -= GameEngine.getInstance().viewpointXSnapped;
                 f4 -= GameEngine.getInstance().viewpointYSnapped;
                 f5 -= GameEngine.getInstance().viewpointXSnapped;
@@ -340,7 +372,7 @@ public final class GameViewUtils {
             if (debugDrawItem.isExpired) {
                 gameEngine.renderGraphicsEngine.a(f3, f4, f5, f6, debugDrawItem.paint);
             } else {
-                if (debugDrawItem.d) {
+                if (debugDrawItem.isWorldSpace) {
                 }
                 gameEngine.renderGraphicsEngine.a(debugDrawItem.rect, debugDrawItem.paint);
             }
@@ -349,7 +381,7 @@ public final class GameViewUtils {
                 gameEngine.restoreZoomTransform();
                 float f7 = f5;
                 float f8 = f6;
-                if (debugDrawItem.d) {
+                if (debugDrawItem.isWorldSpace) {
                     f7 *= gameEngine.zoom;
                     f8 *= gameEngine.zoom;
                 }
@@ -359,7 +391,8 @@ public final class GameViewUtils {
         }
     }
 
-    public static final boolean a(int i, int i2) {
+    /* JADX INFO: renamed from: a */
+    public static final boolean hasElapsed(int i, int i2) {
         int i3 = GameEngine.getInstance().gameTimeMillis;
         if (i + i2 < i3 || i3 < i - 1000) {
             return true;
@@ -367,7 +400,8 @@ public final class GameViewUtils {
         return false;
     }
 
-    public static final boolean b(int i, int i2) {
+    /* JADX INFO: renamed from: b */
+    public static final boolean isTimeActive(int i, int i2) {
         int i3 = GameEngine.getInstance().gameTimeMillis;
         if (i >= 0 && i + i2 >= i3 && i <= i3) {
             return true;
@@ -375,12 +409,13 @@ public final class GameViewUtils {
         return false;
     }
 
-    public static boolean a(float f2, float f3, float f4, float f5, UnitMovementType unitMovementType) {
+    /* JADX INFO: renamed from: a */
+    public static boolean isPathPossible(float f2, float f3, float f4, float f5, UnitMovementType unitMovementType) {
         if (unitMovementType == UnitMovementType.AIR || unitMovementType == UnitMovementType.NONE) {
             return true;
         }
-        short sB = b(f2, f3, unitMovementType);
-        short sB2 = b(f4, f5, unitMovementType);
+        short sB = getIsolatedGroupId(f2, f3, unitMovementType);
+        short sB2 = getIsolatedGroupId(f4, f5, unitMovementType);
         if (sB == -3 || sB2 == -3) {
             String strName = "null";
             if (unitMovementType != null) {
@@ -394,11 +429,13 @@ public final class GameViewUtils {
         return false;
     }
 
-    public static boolean b(BaseUnit baseUnit, float f2, float f3) {
-        return a(baseUnit.posX, baseUnit.posY, f2, f3, baseUnit.getMovementType());
+    /* JADX INFO: renamed from: b */
+    public static boolean isPathPossible(BaseUnit baseUnit, float f2, float f3) {
+        return isPathPossible(baseUnit.posX, baseUnit.posY, f2, f3, baseUnit.getMovementType());
     }
 
-    public static void a(PlayerTeam playerTeam, PointF pointF) {
+    /* JADX INFO: renamed from: a */
+    public static void findTeamSpawnPoint(PlayerTeam playerTeam, PointF pointF) {
         GameEngine gameEngine = GameEngine.getInstance();
         for (int i = 0; i <= 2; i++) {
             for (BaseUnit baseUnit : BaseUnit.getGlobalUnitList()) {
@@ -419,7 +456,8 @@ public final class GameViewUtils {
         pointF.a(gameEngine.tileMap.getWorldWidth() / 2.0f, gameEngine.tileMap.getWorldHeight() / 2.0f);
     }
 
-    public static void a(BaseUnit baseUnit, OrderableUnit orderableUnit) {
+    /* JADX INFO: renamed from: a */
+    public static void clearTransport(BaseUnit baseUnit, OrderableUnit orderableUnit) {
         baseUnit.transportContainer = null;
         if (baseUnit instanceof OrderableUnit) {
             OrderableUnit orderableUnit2 = (OrderableUnit) baseUnit;

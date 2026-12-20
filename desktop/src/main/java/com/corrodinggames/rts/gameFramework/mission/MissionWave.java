@@ -27,7 +27,8 @@ public class MissionWave {
     /* JADX INFO: renamed from: d */
     public float timeSeconds;
 
-    public int e;
+    /* JADX INFO: renamed from: e */
+    public int startTimeSeconds;
 
     /* JADX INFO: renamed from: f */
     public String messageText;
@@ -43,7 +44,8 @@ public class MissionWave {
         this.i = missionEngine;
     }
 
-    public boolean a(String str) throws MapLoadException {
+    /* JADX INFO: renamed from: a */
+    public boolean parse(String str) throws MapLoadException {
         String strGroup;
         String str2;
         String strTrim = str.trim();
@@ -146,24 +148,25 @@ public class MissionWave {
         return true;
     }
 
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void activate() {
         GameEngine.log("Activating wave");
-        if (!this.i.R) {
-            this.i.e();
+        if (!this.i.hasSpawnPoint) {
+            this.i.pickSpawnPoint();
         }
-        PointF pointF = this.i.P;
+        PointF pointF = this.i.waveSpawnPoint;
         Iterator it = this.waveGroups.iterator();
         while (it.hasNext()) {
             ((WaveUnitGroup) it.next()).a(pointF.x, pointF.y);
         }
-        if (!this.i.Q) {
-            this.i.e();
+        if (!this.i.spawnLocked) {
+            this.i.pickSpawnPoint();
         }
         if (this.lockSpawn) {
-            this.i.Q = true;
+            this.i.spawnLocked = true;
         }
         if (this.unlockSpawn) {
-            this.i.Q = false;
+            this.i.spawnLocked = false;
         }
     }
 }

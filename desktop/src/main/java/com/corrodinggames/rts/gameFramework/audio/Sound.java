@@ -9,20 +9,22 @@ public abstract class Sound {
     /* JADX INFO: renamed from: d */
     public float volume = 1.0f;
 
-    public String e;
+    /* JADX INFO: renamed from: e */
+    public String name;
     public boolean g;
 
     /* JADX INFO: renamed from: f */
     public boolean isLooping = false;
 
-    public abstract void a(float f, float f2, int i, int i2, float f3);
+    /* JADX INFO: renamed from: a */
+    public abstract void play(float f, float f2, int i, int i2, float f3);
 
     public abstract int a();
 
     public Sound(String str, SoundFactory soundFactory) {
-        this.e = Utility.getFileNameWithoutExtension(str);
+        this.name = Utility.getFileNameWithoutExtension(str);
         if (soundFactory != null) {
-            soundFactory.h.put(this.e, this);
+            soundFactory.sounds.put(this.name, this);
         }
     }
 }

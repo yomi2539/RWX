@@ -29,6 +29,6 @@ public class JavaInputHandler extends InputHandler {
 
     @Override // com.corrodinggames.rts.gameFramework.InputHandler
     public String c(int i, int i2) {
-        return GameEngine.getModifierString(i2) + SlickToAndroidKeycodes.a(i);
+        return GameEngine.getModifierString(i2) + SlickToAndroidKeycodes.getKeyName(i);
     }
 }

@@ -31,7 +31,7 @@ public class HeadlessGameView implements GameView {
 
     @Override // com.corrodinggames.rts.appFramework.GameView
     /* JADX INFO: renamed from: b */
-    public boolean isPaused() {
+    public boolean isActive() {
         return true;
     }
 

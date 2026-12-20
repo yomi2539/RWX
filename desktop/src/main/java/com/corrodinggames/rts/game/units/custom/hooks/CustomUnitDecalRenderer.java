@@ -191,7 +191,7 @@ public class CustomUnitDecalRenderer extends CustomUnitRenderHook {
                     boolean z2 = zBooleanValue;
                     String strTrim2 = null;
                     if (strTrim.contains("(") && strTrim.contains(")")) {
-                        String[] strArrB = StringUtils.b(strTrim, "(");
+                        String[] strArrB = StringUtils.splitAtFirst(strTrim, "(");
                         if (strArrB == null) {
                             throw new ConfigParseException("[" + str2 + "]imageStack: Unexpected format for: " + string);
                         }
@@ -208,9 +208,9 @@ public class CustomUnitDecalRenderer extends CustomUnitRenderHook {
                         if (!strTrim2.endsWith(")")) {
                             throw new ConfigParseException("[" + str2 + "]imageStack: Missing ')' in: " + string);
                         }
-                        for (String str5 : StringUtils.a(strTrim2.substring(0, strTrim2.length() - 1), ",", false, false)) {
+                        for (String str5 : StringUtils.splitOutsideParens(strTrim2.substring(0, strTrim2.length() - 1), ",", false, false)) {
                             if (!str5.trim().equals(VariableScope.nullOrMissingString)) {
-                                String[] strArrB2 = StringUtils.b(str5, "=");
+                                String[] strArrB2 = StringUtils.splitAtFirst(str5, "=");
                                 if (strArrB2 == null) {
                                     throw new RuntimeException("[" + str2 + "]imageStack: Unexpected key format for: " + string);
                                 }
@@ -488,7 +488,7 @@ public class CustomUnitDecalRenderer extends CustomUnitRenderHook {
             GameEngine var39 = GameEngine.getInstance();
             float var10 = var39.zoom;
             boolean var11 = fx == DecalLayer.shadow;
-            Object[] var12 = m.a();
+            Object[] var12 = m.getElements();
 
             for (int var13 = 0; var13 < var5; var13++) {
                 DecalDefinition var14 = (DecalDefinition)var12[var13];

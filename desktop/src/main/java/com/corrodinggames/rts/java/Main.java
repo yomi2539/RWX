@@ -85,7 +85,7 @@ public class Main extends NetworkCallbacks {
         BufferedReaderImpl bufferedReaderImpl = new BufferedReaderImpl(new InputStreamReader(System.in));
         while (this.g) {
             try {
-                String strA = bufferedReaderImpl.a();
+                String strA = bufferedReaderImpl.readLine();
                 if (strA == null) {
                     try {
                         Thread.sleep(200L);
@@ -319,7 +319,7 @@ public class Main extends NetworkCallbacks {
         if (GameEngine.isSteamModeEnabled) {
             DisabledSteamEngine.instance = new JavaSteamEngine();
             GameEngine.log("Early steam init");
-            DisabledSteamEngine.a().b();
+            DisabledSteamEngine.getInstance().init();
             GameEngine.log("Early steam init done.");
         } else {
             GameEngine.log("steam not requested");
@@ -504,7 +504,7 @@ public class Main extends NetworkCallbacks {
     @Override // com.corrodinggames.rts.gameFramework.network.NetworkCallbacks
     /* JADX INFO: renamed from: b */
     public void onStartGameEvent() {
-        this.f.a(new Runnable() { // from class: com.corrodinggames.rts.java.Main.3
+        this.f.add(new Runnable() { // from class: com.corrodinggames.rts.java.Main.3
             @Override // java.lang.Runnable
             public void run() {
                 GameEngine gameEngine = GameEngine.getInstance();
@@ -532,7 +532,7 @@ public class Main extends NetworkCallbacks {
     }
 
     public void a(float f) {
-        this.f.a();
+        this.f.runAll();
     }
 
     public void a(boolean z) {

@@ -160,7 +160,7 @@ public abstract class AIStrategyNode extends Serializable {
                     if (orderableUnit != null && iCountUnitsOfType > 1) {
                         int i2 = -1;
                         int randomIntInRange = Utility.getRandomIntInRange(0, iCountUnitsOfType - 1);
-                        BaseUnit[] baseUnitArrA = BaseUnit.bE.a();
+                        BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
                         int size = BaseUnit.bE.size();
                         for (int i3 = 0; i3 < size; i3++) {
                             BaseUnit baseUnit = baseUnitArrA[i3];
@@ -200,7 +200,7 @@ public abstract class AIStrategyNode extends Serializable {
                 gameEngine.tileMap.setCursorTileIndexFromWorldPoint(pointF.x, pointF.y);
                 int i4 = gameEngine.tileMap.cursorTileX;
                 int i5 = gameEngine.tileMap.cursorTileY;
-                if (gameEngine.tileMap.isInBounds(i4, i5) && (((iC = GameViewUtils.c(i4, i5, unitMovementType)) > 5 || iC == 0) && BaseBuilding.canBuildingBePlacedAt(unitType, pointF.x, pointF.y, this.aiController))) {
+                if (gameEngine.tileMap.isInBounds(i4, i5) && (((iC = GameViewUtils.getGroupSize(i4, i5, unitMovementType)) > 5 || iC == 0) && BaseBuilding.canBuildingBePlacedAt(unitType, pointF.x, pointF.y, this.aiController))) {
                     return pointF;
                 }
                 if (unitType == UnitTypeEnum.seaFactory) {

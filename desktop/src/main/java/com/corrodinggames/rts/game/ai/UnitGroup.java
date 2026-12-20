@@ -742,7 +742,7 @@ public class UnitGroup extends AIUnitGroupBase {
 
     /* JADX INFO: renamed from: a */
     public boolean isTileFreeForGroup(float f, float f2) {
-        return !GameViewUtils.a(f, f2, getCommonMovementType());
+        return !GameViewUtils.isTileBlockedForMovement(f, f2, getCommonMovementType());
     }
 
     /* JADX INFO: renamed from: b */

@@ -14,13 +14,14 @@ public final class AssetIndex {
 
     /* JADX INFO: renamed from: c */
     private ArrayList assetList;
-    public Context a;
+    /* JADX INFO: renamed from: a */
+    public Context context;
 
     /* JADX INFO: renamed from: b */
     boolean firstLoad = true;
 
     public AssetIndex(Context context) {
-        this.a = context;
+        this.context = context;
         loadIndex();
     }
 
@@ -40,7 +41,7 @@ public final class AssetIndex {
             if (this.assetList != null) {
                 return;
             }
-            AssetManager assetManagerD = this.a.d();
+            AssetManager assetManagerD = this.context.d();
             ArrayList arrayList = new ArrayList();
             try {
                 GameEngine.log("------- createIndex -------");

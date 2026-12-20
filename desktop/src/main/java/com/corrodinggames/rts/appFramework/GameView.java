@@ -13,7 +13,7 @@ public interface GameView {
     void resume(boolean z);
 
     /* JADX INFO: renamed from: b */
-    boolean isPaused();
+    boolean isActive();
 
     /* JADX INFO: renamed from: c */
     boolean isSurfaceViewReady();

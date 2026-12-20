@@ -17,13 +17,14 @@ public class TeamTagDetectCondition extends TriggerCondition {
     /* JADX INFO: renamed from: b */
     AnimationTag teamTag;
 
-    public static TeamTagDetectCondition d(MapTrigger mapTrigger) throws MapLoadException {
+    /* JADX INFO: renamed from: d */
+    public static TeamTagDetectCondition create(MapTrigger mapTrigger) throws MapLoadException {
         TeamTagDetectCondition teamTagDetectCondition = new TeamTagDetectCondition();
-        teamTagDetectCondition.team = mapTrigger.a();
+        teamTagDetectCondition.team = mapTrigger.getTeam();
         if (teamTagDetectCondition.team == null) {
             throw new MapLoadException("teamTagDetect requires a team set");
         }
-        String strB = mapTrigger.b("teamTag");
+        String strB = mapTrigger.getDescription("teamTag");
         if (strB != null && !strB.equals(VariableScope.nullOrMissingString)) {
             try {
                 teamTagDetectCondition.teamTag = AnimationTag.b(strB);
@@ -36,7 +37,8 @@ public class TeamTagDetectCondition extends TriggerCondition {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.mission.conditions.TriggerCondition
-    public boolean b(MapTrigger mapTrigger) {
+    /* JADX INFO: renamed from: b */
+    public boolean isMet(MapTrigger mapTrigger) {
         if (AnimationTag.a(this.teamTag, this.team.getTeamAnimationSet())) {
             return true;
         }

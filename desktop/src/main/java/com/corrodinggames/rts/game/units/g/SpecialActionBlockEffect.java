@@ -70,7 +70,7 @@ public class SpecialActionBlockEffect extends AirUnitEffect {
         }
         int i = GameEngine.getInstance().gameTimeMillis;
         SpecialActionBlockEffect specialActionBlockEffect = null;
-        Object[] objArrA = fastArrayList.a();
+        Object[] objArrA = fastArrayList.getElements();
         for (int i2 = fastArrayList.size - 1; i2 >= 0; i2--) {
             AirUnitEffect airUnitEffect = (AirUnitEffect) objArrA[i2];
             if (airUnitEffect instanceof SpecialActionBlockEffect) {
@@ -110,7 +110,7 @@ public class SpecialActionBlockEffect extends AirUnitEffect {
             return;
         }
         int i = GameEngine.getInstance().gameTimeMillis;
-        Object[] objArrA = fastArrayList.a();
+        Object[] objArrA = fastArrayList.getElements();
         for (int i2 = fastArrayList.size - 1; i2 >= 0; i2--) {
             AirUnitEffect airUnitEffect = (AirUnitEffect) objArrA[i2];
             if (airUnitEffect instanceof SpecialActionBlockEffect) {
