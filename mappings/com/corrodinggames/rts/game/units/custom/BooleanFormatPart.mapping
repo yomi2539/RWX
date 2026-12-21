@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/game/units/custom/am com/corrodinggames/rts/game/units/custom/BooleanFormatPart
+	METHOD a format (Lcom/corrodinggames/rts/game/units/y;)Ljava/lang/String;

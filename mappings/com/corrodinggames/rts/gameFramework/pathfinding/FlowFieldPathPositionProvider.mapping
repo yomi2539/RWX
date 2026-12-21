@@ -1,1 +1,3 @@
 CLASS com/corrodinggames/rts/gameFramework/k/h com/corrodinggames/rts/gameFramework/pathfinding/FlowFieldPathPositionProvider
+	METHOD e getCurrentCellPosition (Lcom/corrodinggames/rts/game/units/am;)Lcom/corrodinggames/rts/game/units/af;
+	METHOD a getCellPositionAt (FF)Lcom/corrodinggames/rts/game/units/af;

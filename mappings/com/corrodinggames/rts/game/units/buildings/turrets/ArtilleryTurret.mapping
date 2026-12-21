@@ -1,2 +1,4 @@
 CLASS com/corrodinggames/rts/game/units/d/a/d com/corrodinggames/rts/game/units/buildings/turrets/ArtilleryTurret
 	FIELD b turretFactory Lcom/corrodinggames/rts/game/units/d/a/b;
+	METHOD c getTurretTypeName ()Ljava/lang/String;
+	METHOD d getPriceCredits ()I

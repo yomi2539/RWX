@@ -1,1 +1,3 @@
 CLASS com/corrodinggames/rts/game/units/custom/e/e com/corrodinggames/rts/game/units/custom/condition/StoredResourceEntry
+	FIELD a resource Lcom/corrodinggames/rts/game/units/custom/e/a;
+	FIELD b amount D

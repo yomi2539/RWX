@@ -7,3 +7,4 @@ CLASS com/corrodinggames/rts/game/units/d/a/a com/corrodinggames/rts/game/units/
 	FIELD f availableActions Ljava/util/ArrayList;
 	METHOD b loadTextures ()V
 	CLASS 1 AnonymousClass1
+	METHOD K getProgressPerTick ()F

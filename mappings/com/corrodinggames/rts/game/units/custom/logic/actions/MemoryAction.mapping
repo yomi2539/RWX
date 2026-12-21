@@ -4,3 +4,5 @@ CLASS com/corrodinggames/rts/game/units/custom/a/a/h com/corrodinggames/rts/game
 	FIELD c setCustomTarget1 Lcom/corrodinggames/rts/game/units/custom/logicBooleans/LogicBoolean;
 	FIELD d setCustomTarget2 Lcom/corrodinggames/rts/game/units/custom/logicBooleans/LogicBoolean;
 	FIELD e shrinkArrays Lcom/corrodinggames/rts/game/units/custom/logicBooleans/VariableScope$MemoryNames;
+	METHOD a loadAction (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;Lcom/corrodinggames/rts/game/units/custom/a/d;Ljava/lang/String;Z)V
+	METHOD a shrinkMemoryArrays (Lcom/corrodinggames/rts/game/units/custom/j;Lcom/corrodinggames/rts/game/units/custom/logicBooleans/VariableScope$MemoryNames;)V

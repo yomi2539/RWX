@@ -17,3 +17,6 @@ CLASS com/corrodinggames/rts/game/units/d/c com/corrodinggames/rts/game/units/bu
 	METHOD M addAntiNuke ()V
 	CLASS 1 AnonymousClass1
 	CLASS 2 AnonymousClass2
+	METHOD K getProgressPerTick ()F
+	METHOD a shouldDraw (Lcom/corrodinggames/rts/gameFramework/l;)Z
+	METHOD bV getProgressBarFraction ()F

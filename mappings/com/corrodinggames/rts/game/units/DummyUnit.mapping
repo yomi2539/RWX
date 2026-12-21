@@ -1,1 +1,6 @@
 CLASS com/corrodinggames/rts/game/units/x com/corrodinggames/rts/game/units/DummyUnit
+	METHOD u isExcludedFromUnitLogic ()Z
+	METHOD I isMovableUnit ()Z
+	METHOD Q isSubmerged ()Z
+	METHOD P isUntransportable ()Z
+	METHOD f_ updateAliveState ()V

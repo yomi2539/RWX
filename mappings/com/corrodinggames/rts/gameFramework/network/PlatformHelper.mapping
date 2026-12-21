@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/gameFramework/j/ar com/corrodinggames/rts/gameFramework/network/PlatformHelper
+	METHOD a getPlatformSignature ()Ljava/lang/String;

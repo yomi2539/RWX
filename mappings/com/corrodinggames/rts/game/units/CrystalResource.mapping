@@ -1,3 +1,8 @@
 CLASS com/corrodinggames/rts/game/units/e com/corrodinggames/rts/game/units/CrystalResource
 	FIELD a texture Lcom/corrodinggames/rts/gameFramework/m/e;
 	FIELD b animationTimer F
+	METHOD a_ initTextures ()V
+	METHOD q isUnrepairable ()Z
+	METHOD n initializeAfterPlacement ()V
+	METHOD p shouldCreateNeutral ()Z
+	METHOD o shouldStayNeutral ()Z

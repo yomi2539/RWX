@@ -12,3 +12,8 @@ CLASS com/corrodinggames/rts/game/units/ap com/corrodinggames/rts/game/units/Uni
 	FIELD k idleSweepTimer F
 	FIELD l idleSweepAngle F
 	FIELD m isOddShot Z
+	METHOD a reset (F)V
+	METHOD a isVelocityZero ()Z
+	METHOD b isMovingUp ()Z
+	METHOD a ensureUpwardVelocity (I)V
+	METHOD b ensureDownwardVelocity (I)V

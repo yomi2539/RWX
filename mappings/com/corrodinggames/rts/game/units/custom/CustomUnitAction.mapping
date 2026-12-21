@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/game/units/custom/n com/corrodinggames/rts/game/units/custom/CustomUnitAction
+	METHOD a parse (Ljava/lang/String;)Lcom/corrodinggames/rts/game/units/custom/n;

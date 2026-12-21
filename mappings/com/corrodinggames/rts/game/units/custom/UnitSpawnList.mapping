@@ -1,1 +1,9 @@
 CLASS com/corrodinggames/rts/game/units/custom/bi com/corrodinggames/rts/game/units/custom/UnitSpawnList
+	FIELD a entries Lcom/corrodinggames/rts/gameFramework/utility/m;
+	FIELD b spawnCallback Lcom/corrodinggames/rts/game/units/custom/bj;
+	METHOD a load (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;Lcom/corrodinggames/rts/game/units/custom/bi;)Lcom/corrodinggames/rts/game/units/custom/bi;
+	METHOD a load (Lcom/corrodinggames/rts/game/units/custom/l;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)Lcom/corrodinggames/rts/game/units/custom/bi;
+	METHOD b parse (Lcom/corrodinggames/rts/game/units/custom/l;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)Lcom/corrodinggames/rts/game/units/custom/bi;
+	METHOD a getTotalCount ()I
+	METHOD a spawn (FFFFLcom/corrodinggames/rts/game/units/am;Lcom/corrodinggames/rts/gameFramework/utility/m;ZILcom/corrodinggames/rts/game/f;Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD a notifySpawn (Lcom/corrodinggames/rts/game/f;Lcom/corrodinggames/rts/game/units/custom/bk;Lcom/corrodinggames/rts/game/units/am;Lcom/corrodinggames/rts/game/f;Lcom/corrodinggames/rts/game/units/am;)V

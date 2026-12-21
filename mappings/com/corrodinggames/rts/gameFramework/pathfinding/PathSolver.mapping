@@ -1,1 +1,18 @@
 CLASS com/corrodinggames/rts/gameFramework/k/o com/corrodinggames/rts/gameFramework/pathfinding/PathSolver
+	METHOD a setupNewPath (Lcom/corrodinggames/rts/gameFramework/k/k;)V
+	METHOD a notifyWorker ()V
+	METHOD b completePendingPath ()V
+	METHOD c startWorkerThread ()V
+	METHOD a setupMap (Lcom/corrodinggames/rts/game/b/b;)V
+	METHOD d nextGeneration ()V
+	METHOD a getTileScore (II)I
+	METHOD a linkToPath (Lcom/corrodinggames/rts/game/units/ao;Lcom/corrodinggames/rts/gameFramework/k/k;)V
+	METHOD a setStartNode (Lcom/corrodinggames/rts/game/units/ao;SSLjava/lang/Float;)V
+	METHOD a setEndNode (SSS)V
+	METHOD b directionChangeCost (II)I
+	METHOD c directionChangeCostAllowingReverse (II)I
+	METHOD e solvePath ()Ljava/util/LinkedList;
+	METHOD a followPathFrom (BSS)Ljava/util/LinkedList;
+	METHOD a reversePath (Ljava/util/LinkedList;)Ljava/util/LinkedList;
+	METHOD f solveDynamicPath ()V
+	METHOD g buildFlowFieldPath ()V

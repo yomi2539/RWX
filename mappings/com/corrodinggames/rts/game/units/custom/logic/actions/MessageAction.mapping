@@ -5,3 +5,5 @@ CLASS com/corrodinggames/rts/game/units/custom/a/a/f com/corrodinggames/rts/game
 	FIELD d showQuickWarLogToPlayer Lcom/corrodinggames/rts/game/units/custom/aj;
 	FIELD e showQuickWarLogToAllPlayers Lcom/corrodinggames/rts/game/units/custom/aj;
 	FIELD f debugMessage Lcom/corrodinggames/rts/game/units/custom/aj;
+	METHOD a loadAction (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;Lcom/corrodinggames/rts/game/units/custom/a/d;Ljava/lang/String;Z)V
+	FIELD g PLACEHOLDER_PATTERN Ljava/util/regex/Pattern;

@@ -1,2 +1,5 @@
 CLASS com/corrodinggames/rts/game/units/f/b com/corrodinggames/rts/game/units/management/UnitList
 	FIELD b size I
+	METHOD a add (Lcom/corrodinggames/rts/game/units/am;)Z
+	METHOD b remove (Lcom/corrodinggames/rts/game/units/am;)Z
+	METHOD a getElementsArray ()[Lcom/corrodinggames/rts/game/units/am;

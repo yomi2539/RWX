@@ -17,3 +17,8 @@ CLASS com/corrodinggames/rts/game/units/h com/corrodinggames/rts/game/units/Edit
 	FIELD p changeAllianceAction Lcom/corrodinggames/rts/game/units/a/s;
 	FIELD q startRecordingAction Lcom/corrodinggames/rts/game/units/a/s;
 	FIELD r lastSavedReplayPath Ljava/lang/String;
+	METHOD K initSearchIconTexture ()V
+	METHOD u isExcludedFromUnitLogic ()Z
+	METHOD I isMovableUnit ()Z
+	METHOD y getBaseBuildRange ()I
+	METHOD P isUntransportable ()Z

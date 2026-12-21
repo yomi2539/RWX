@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/java/c/l com/corrodinggames/rts/java/steam/SteamSocketInputStream
+	METHOD a receiveData ([B)V

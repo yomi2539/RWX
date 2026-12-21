@@ -1,3 +1,13 @@
 CLASS com/corrodinggames/rts/game/units/g/e com/corrodinggames/rts/game/units/g/SpecialActionBlockEffect
 	FIELD b startTime I
 	FIELD c blockedAction Lcom/corrodinggames/rts/game/units/a/c;
+	METHOD a matchesAction (Lcom/corrodinggames/rts/game/units/a/c;)Z
+	METHOD c getRemainingFraction ()F
+	METHOD a apply (Lcom/corrodinggames/rts/game/units/y;Lcom/corrodinggames/rts/game/units/a/c;I)V
+	METHOD a getRemainingTime (Lcom/corrodinggames/rts/game/units/am;Lcom/corrodinggames/rts/game/units/a/c;)I
+	METHOD d getRemainingTime ()I
+	METHOD b findEffect (Lcom/corrodinggames/rts/game/units/am;Lcom/corrodinggames/rts/game/units/a/c;)Lcom/corrodinggames/rts/game/units/g/e;
+	METHOD c clearEffects (Lcom/corrodinggames/rts/game/units/am;Lcom/corrodinggames/rts/game/units/a/c;)V
+	METHOD b getType ()Lcom/corrodinggames/rts/game/units/g/b;
+	METHOD a writeState (Lcom/corrodinggames/rts/game/units/y;Lcom/corrodinggames/rts/gameFramework/j/as;)V
+	METHOD a readState (Lcom/corrodinggames/rts/game/units/y;Lcom/corrodinggames/rts/gameFramework/j/k;)V

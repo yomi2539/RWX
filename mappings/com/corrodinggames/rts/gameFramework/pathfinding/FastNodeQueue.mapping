@@ -2,3 +2,14 @@ CLASS com/corrodinggames/rts/gameFramework/k/d com/corrodinggames/rts/gameFramew
 	FIELD o buckets [Lcom/corrodinggames/rts/gameFramework/k/n;
 	FIELD s minScore I
 	FIELD t activeBuckets I
+	METHOD c findLowestBucket ()V
+	METHOD a storeBucket (ILcom/corrodinggames/rts/gameFramework/k/n;)V
+	METHOD d recomputeBucketBounds ()V
+	METHOD e updateMinScoreFromPriorityQueue ()V
+	METHOD b addToBucket (Lcom/corrodinggames/rts/gameFramework/k/n;)V
+	METHOD c addToPriorityQueue (Lcom/corrodinggames/rts/gameFramework/k/n;)V
+	METHOD a clearIntoPool (Lcom/corrodinggames/rts/gameFramework/k/m;)V
+	METHOD f resetFields ()V
+	METHOD a add (Lcom/corrodinggames/rts/gameFramework/k/n;)V
+	METHOD a poll ()Lcom/corrodinggames/rts/gameFramework/k/n;
+	METHOD b clear ()V

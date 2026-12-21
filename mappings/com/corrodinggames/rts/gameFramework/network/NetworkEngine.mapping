@@ -203,3 +203,4 @@ CLASS com/corrodinggames/rts/gameFramework/j/ad com/corrodinggames/rts/gameFrame
 	CLASS 6 AnonymousClass6
 	CLASS 7 AnonymousClass7
 	CLASS 8 AnonymousClass8
+	METHOD a readFromInputStream (Lcom/corrodinggames/rts/gameFramework/j/k;)V

@@ -1,1 +1,3 @@
 CLASS com/corrodinggames/rts/game/units/custom/c/d com/corrodinggames/rts/game/units/custom/tracking/TrackingData
+	FIELD a unit Lcom/corrodinggames/rts/game/units/am;
+	FIELD c drawConnection Z

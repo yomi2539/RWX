@@ -2,3 +2,10 @@ CLASS com/corrodinggames/rts/game/units/custom/a/b com/corrodinggames/rts/game/u
 	FIELD b wrappedAction Lcom/corrodinggames/rts/game/units/a/a;
 	FIELD c buildCost Lcom/corrodinggames/rts/game/units/custom/d/b;
 	FIELD d resourceCost Lcom/corrodinggames/rts/game/units/custom/d/b;
+	METHOD b isHighlighted (Lcom/corrodinggames/rts/game/units/am;)Z
+	METHOD c getHighlightText (Lcom/corrodinggames/rts/game/units/am;)Ljava/lang/String;
+	METHOD a isEnabled (Lcom/corrodinggames/rts/game/units/am;Z)Z
+	METHOD d isGuiBlinking (Lcom/corrodinggames/rts/game/units/am;)Z
+	METHOD a getBuildCost ()Lcom/corrodinggames/rts/game/units/custom/d/b;
+	METHOD b getResourceCost ()Lcom/corrodinggames/rts/game/units/custom/d/b;
+	METHOD a applyCosts (Lcom/corrodinggames/rts/game/units/am;Lcom/corrodinggames/rts/game/units/am;)V

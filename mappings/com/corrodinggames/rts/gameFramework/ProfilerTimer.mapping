@@ -5,3 +5,9 @@ CLASS com/corrodinggames/rts/gameFramework/bt com/corrodinggames/rts/gameFramewo
 	FIELD d peakTimeMs D
 	FIELD e startTimeNs J
 	FIELD f name Ljava/lang/String;
+	METHOD a start ()V
+	METHOD b stop ()V
+	METHOD c getSummary ()Ljava/lang/String;
+	METHOD d stopAndLog ()V
+	METHOD e logSummary ()V
+	METHOD f reset ()V

@@ -7,3 +7,11 @@ CLASS com/corrodinggames/rts/game/units/al com/corrodinggames/rts/game/units/Tre
 	FIELD k textureOffsetY I
 	FIELD l scale F
 	FIELD m hasSubType Z
+	METHOD b initTextures ()V
+	METHOD b setTreeType (II)V
+	METHOD k destroyTree ()V
+	METHOD Q isSubmerged ()Z
+	METHOD x getHealthFraction ()F
+	METHOD q isUnrepairable ()Z
+	METHOD n initializeAfterPlacement ()V
+	METHOD c_ shouldShowOnMinimap ()Z

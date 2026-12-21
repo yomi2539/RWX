@@ -1,2 +1,7 @@
 CLASS com/corrodinggames/rts/gameFramework/ag com/corrodinggames/rts/gameFramework/KeyboardBinding
 	FIELD e keyCode I
+	METHOD a matches (Lcom/corrodinggames/rts/gameFramework/af;)Z
+	METHOD a isJustPressed ()Z
+	METHOD b isPressed ()Z
+	METHOD c getDisplayName ()Ljava/lang/String;
+	METHOD d isCleared ()Z

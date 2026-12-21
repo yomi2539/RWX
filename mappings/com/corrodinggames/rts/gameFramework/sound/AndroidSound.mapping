@@ -4,3 +4,4 @@ CLASS com/corrodinggames/rts/gameFramework/a/b com/corrodinggames/rts/gameFramew
 	FIELD c parentFactory Lcom/corrodinggames/rts/gameFramework/a/a;
 	METHOD b playDirect (FFIIF)V
 	METHOD a play (FFIIF)V
+	METHOD a getBytesUsed ()I

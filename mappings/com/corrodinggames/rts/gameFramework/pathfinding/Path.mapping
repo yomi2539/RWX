@@ -13,3 +13,17 @@ CLASS com/corrodinggames/rts/gameFramework/k/k com/corrodinggames/rts/gameFramew
 	FIELD u isTimedOut Z
 	FIELD v isSolved Z
 	FIELD x pathPoints Ljava/util/LinkedList;
+	METHOD a writeToStream (Lcom/corrodinggames/rts/gameFramework/j/as;)V
+	METHOD a readFromStream (Lcom/corrodinggames/rts/gameFramework/j/k;)V
+	METHOD e loadPathCostMap ()V
+	METHOD f clearPathCostMap ()V
+	METHOD a setStart (Lcom/corrodinggames/rts/game/units/ao;SSLjava/lang/Float;Z)V
+	METHOD a setEnd (SSS)V
+	METHOD a setPathPoints (Ljava/util/LinkedList;)V
+	METHOD g debugDrawEndTile ()V
+	METHOD h debugDrawPath ()V
+	METHOD b isDynamic ()Z
+	METHOD a isSamePath (Lcom/corrodinggames/rts/gameFramework/k/k;)Z
+	METHOD a getPositionProvider (Lcom/corrodinggames/rts/game/units/am;)Lcom/corrodinggames/rts/gameFramework/k/c;
+	METHOD a getPathPoints ()Ljava/util/LinkedList;
+	METHOD c hasPathPoints ()Z

@@ -1,1 +1,4 @@
 CLASS com/corrodinggames/rts/game/units/custom/c/e com/corrodinggames/rts/game/units/custom/tracking/TrackingGroup
+	FIELD a entry Lcom/corrodinggames/rts/game/units/custom/c/a;
+	FIELD b connections Lcom/corrodinggames/rts/gameFramework/utility/m;
+	METHOD a findByUnit (Lcom/corrodinggames/rts/game/units/am;)Lcom/corrodinggames/rts/game/units/custom/c/d;

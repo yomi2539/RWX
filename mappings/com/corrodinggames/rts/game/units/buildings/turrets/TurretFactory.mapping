@@ -41,3 +41,5 @@ CLASS com/corrodinggames/rts/game/units/d/a/b com/corrodinggames/rts/game/units/
 	CLASS 2 AnonymousClass2
 	CLASS 3 AnonymousClass3
 	CLASS 4 AnonymousClass4
+	METHOD K getProgressPerTick ()F
+	METHOD bV getProgressBarFraction ()F

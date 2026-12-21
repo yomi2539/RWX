@@ -1,1 +1,3 @@
 CLASS com/corrodinggames/rts/game/units/custom/w com/corrodinggames/rts/game/units/custom/CustomUnitTypeReference
+	METHOD a validate ()V
+	METHOD e getUnitType ()Lcom/corrodinggames/rts/game/units/custom/l;

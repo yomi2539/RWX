@@ -1,1 +1,5 @@
 CLASS com/corrodinggames/rts/game/units/custom/c/f com/corrodinggames/rts/game/units/custom/tracking/TrackingSpatialCallback
+	FIELD a trackingManager Lcom/corrodinggames/rts/game/units/custom/c/c;
+	FIELD b trackingEntry Lcom/corrodinggames/rts/game/units/custom/c/a;
+	FIELD c nearestUnit Lcom/corrodinggames/rts/game/units/am;
+	FIELD d nearestDistanceSq F

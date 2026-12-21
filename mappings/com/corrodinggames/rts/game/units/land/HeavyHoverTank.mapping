@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/game/units/e/e com/corrodinggames/rts/game/units/land/HeavyHoverTank
+	METHOD f initTextures ()V

@@ -421,3 +421,21 @@ CLASS com/corrodinggames/rts/game/units/custom/l com/corrodinggames/rts/game/uni
 	METHOD s getAllCustomUnitTypeIds ()Ljava/util/ArrayList;
 	METHOD s getUnitTypeByName (Ljava/lang/String;)Lcom/corrodinggames/rts/game/units/as;
 	METHOD t getOwningModDisplayTitle ()Ljava/lang/String;
+	METHOD a saveAll (Lcom/corrodinggames/rts/gameFramework/j/as;)V
+	METHOD a findActiveConfig (Lcom/corrodinggames/rts/game/units/custom/l;)Lcom/corrodinggames/rts/game/units/custom/l;
+	METHOD a createReferenceForUnitType (Lcom/corrodinggames/rts/game/units/as;)Lcom/corrodinggames/rts/game/units/custom/v;
+	METHOD c getConfigByUnitTypeId (I)Lcom/corrodinggames/rts/game/units/custom/l;
+	METHOD a addOnCreateListener (Lcom/corrodinggames/rts/game/units/custom/b/a;)V
+	METHOD b addOnDestroyListener (Lcom/corrodinggames/rts/game/units/custom/b/a;)V
+	METHOD a recordCreditResourceUsage (Lcom/corrodinggames/rts/game/units/custom/d/b;)V
+	METHOD a findResourceDefinition (Lcom/corrodinggames/rts/game/units/custom/e/a;)Lcom/corrodinggames/rts/game/units/custom/e/d;
+	METHOD a findAnimationChannel (Lcom/corrodinggames/rts/game/units/custom/g;)Lcom/corrodinggames/rts/game/units/custom/c/a;
+	METHOD b addRelatedUnit (Lcom/corrodinggames/rts/game/units/as;)V
+	METHOD a loadTexture (Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;Z)Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD a loadTexture (Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD c getUnitTypeOverride (Lcom/corrodinggames/rts/game/units/as;)Lcom/corrodinggames/rts/game/units/as;
+	METHOD a createTeamColoredTextures (Lcom/corrodinggames/rts/gameFramework/m/e;Lcom/corrodinggames/rts/game/o;)[Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD a createCustomUnit (ZLcom/corrodinggames/rts/game/units/custom/l;)Lcom/corrodinggames/rts/game/units/custom/j;
+	METHOD a loadTexture (Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD a checkModMinVersion (Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;)V
+	METHOD a getUnitTypeByName (Ljava/lang/String;Z)Lcom/corrodinggames/rts/game/units/as;

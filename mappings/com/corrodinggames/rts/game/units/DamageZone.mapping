@@ -8,3 +8,6 @@ CLASS com/corrodinggames/rts/game/units/f com/corrodinggames/rts/game/units/Dama
 	FIELD h damageMultiplier F
 	FIELD i isContracting Z
 	FIELD q isZoneMarker Z
+	METHOD f findMatchingZone ()Lcom/corrodinggames/rts/game/units/f;
+	METHOD a shouldDraw (Lcom/corrodinggames/rts/gameFramework/l;)Z
+	METHOD u isExcludedFromUnitLogic ()Z

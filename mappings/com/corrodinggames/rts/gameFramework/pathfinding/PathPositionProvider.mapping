@@ -1,1 +1,5 @@
 CLASS com/corrodinggames/rts/gameFramework/k/c com/corrodinggames/rts/gameFramework/pathfinding/PathPositionProvider
+	METHOD a getCurrentPathPosition (Lcom/corrodinggames/rts/game/units/am;)Lcom/corrodinggames/rts/game/units/af;
+	METHOD b getNextPathPosition (Lcom/corrodinggames/rts/game/units/am;)Lcom/corrodinggames/rts/game/units/af;
+	METHOD c advancePathPosition (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD d debugDraw (Lcom/corrodinggames/rts/game/units/am;)V

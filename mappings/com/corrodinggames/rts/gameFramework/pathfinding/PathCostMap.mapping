@@ -1,3 +1,16 @@
 CLASS com/corrodinggames/rts/gameFramework/k/i com/corrodinggames/rts/gameFramework/pathfinding/PathCostMap
 	FIELD b width I
 	FIELD c height I
+	METHOD a initialize ()V
+	METHOD a buildClearanceCost (Lcom/corrodinggames/rts/game/units/y;)V
+	METHOD a fillClearanceAround (Lcom/corrodinggames/rts/game/b/b;SS[B)V
+	METHOD b buildClearanceCostForUnit (Lcom/corrodinggames/rts/game/units/y;)V
+	METHOD a calculateClearanceAt (Lcom/corrodinggames/rts/game/b/b;SS)B
+	METHOD b buildIsolatedGroups ()V
+	METHOD a fillConnectedGroup (SSS)I
+	METHOD c isTerrainMovement ()Z
+	METHOD a calculateMapSignature (Lcom/corrodinggames/rts/game/b/b;)I
+	METHOD d buildTerrainCost ()V
+	METHOD c buildBuildingCost (Lcom/corrodinggames/rts/game/units/y;)V
+	METHOD e buildUnitProximityCost ()V
+	METHOD a rebuildCostsIfDirty (Z)V

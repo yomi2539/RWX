@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/java/c/i com/corrodinggames/rts/java/steam/WorkshopDownloadRequest
+	METHOD a complete (Lcom/codedisaster/steamworks/SteamResult;)V

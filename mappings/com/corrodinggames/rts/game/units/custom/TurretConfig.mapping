@@ -77,3 +77,13 @@ CLASS com/corrodinggames/rts/game/units/custom/bn com/corrodinggames/rts/game/un
 	FIELD y parentTurret Lcom/corrodinggames/rts/game/units/custom/bn;
 	FIELD Z barrelOffsetXOnOddShots F
 	FIELD z childTurret Lcom/corrodinggames/rts/game/units/custom/bn;
+	METHOD a getProjectileId (Lcom/corrodinggames/rts/game/units/custom/j;)I
+	METHOD a load (Lcom/corrodinggames/rts/game/units/custom/bn;Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;)V
+	METHOD a copyFieldsFrom (Lcom/corrodinggames/rts/game/units/custom/bn;)V
+	FIELD i yAxisScaling F
+	FIELD m shootDelay F
+	FIELD p recoilOffset F
+	FIELD q recoilOutTime F
+	FIELD r recoilReturnTime F
+	FIELD u energyUsage F
+	FIELD x childTurretIndex I

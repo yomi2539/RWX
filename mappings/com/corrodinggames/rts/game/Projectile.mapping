@@ -93,3 +93,5 @@ CLASS com/corrodinggames/rts/game/f com/corrodinggames/rts/game/Projectile
 	FIELD Y splashDamage F
 	FIELD Z explosionRadius F
 	FIELD z renderShadow Z
+	METHOD c initTextures ()V
+	METHOD a shouldDraw (Lcom/corrodinggames/rts/gameFramework/l;)Z

@@ -1,1 +1,3 @@
 CLASS com/corrodinggames/rts/gameFramework/b/a/f com/corrodinggames/rts/gameFramework/gl/font/ShaderUtils
+	METHOD a createProgram (II[Lcom/corrodinggames/rts/gameFramework/b/a/a;)I
+	METHOD a compileShader (ILjava/lang/String;)I

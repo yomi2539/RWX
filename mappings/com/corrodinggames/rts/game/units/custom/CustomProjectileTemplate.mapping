@@ -2,3 +2,7 @@ CLASS com/corrodinggames/rts/game/units/custom/bh com/corrodinggames/rts/game/un
 	FIELD bh projectileName Ljava/lang/String;
 	FIELD bi projectileId I
 	FIELD bj customUnitConfig Lcom/corrodinggames/rts/game/units/custom/l;
+	METHOD a load (Lcom/corrodinggames/rts/game/units/custom/bh;Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;)V
+	METHOD a save (Lcom/corrodinggames/rts/game/units/custom/bh;Lcom/corrodinggames/rts/gameFramework/j/as;)V
+	METHOD b loadFromStream (Lcom/corrodinggames/rts/gameFramework/j/k;)Lcom/corrodinggames/rts/game/g;
+	METHOD a setupTarget (Lcom/corrodinggames/rts/game/units/am;Lcom/corrodinggames/rts/game/f;Lcom/corrodinggames/rts/game/units/am;FFF)V

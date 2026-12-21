@@ -1,1 +1,6 @@
 CLASS com/corrodinggames/rts/game/units/custom/b/k com/corrodinggames/rts/game/units/custom/hooks/ProjectileInterceptorHook
+	METHOD b onUpdateActive (Lcom/corrodinggames/rts/game/units/custom/j;F)V
+	FIELD a INSTANCE Lcom/corrodinggames/rts/game/units/custom/b/a;
+	FIELD b targetPoint Landroid/graphics/PointF;
+	METHOD a interceptProjectiles (Lcom/corrodinggames/rts/game/units/custom/j;Lcom/corrodinggames/rts/game/units/custom/bn;)V
+	METHOD a hasInterceptor (Lcom/corrodinggames/rts/game/f;)Z

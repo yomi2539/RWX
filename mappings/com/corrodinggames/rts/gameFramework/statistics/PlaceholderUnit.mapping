@@ -1,3 +1,4 @@
 CLASS com/corrodinggames/rts/gameFramework/f/x com/corrodinggames/rts/gameFramework/statistics/PlaceholderUnit
 	FIELD a customResources Lcom/corrodinggames/rts/game/units/custom/e/f;
 	METHOD a setCustomResources (Lcom/corrodinggames/rts/game/units/custom/e/f;)V
+	METHOD u isExcludedFromUnitLogic ()Z

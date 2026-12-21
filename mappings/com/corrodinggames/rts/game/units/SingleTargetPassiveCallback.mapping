@@ -3,3 +3,4 @@ CLASS com/corrodinggames/rts/game/units/ae com/corrodinggames/rts/game/units/Sin
 	FIELD b closestDistanceSq F
 	FIELD c checkLineOfSight Z
 	FIELD d isReady Z
+	METHOD a prepareSearch (F)V

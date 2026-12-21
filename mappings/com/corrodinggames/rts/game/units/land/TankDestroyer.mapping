@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/game/units/e/o com/corrodinggames/rts/game/units/land/TankDestroyer
+	METHOD f initTextures ()V

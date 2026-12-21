@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/game/units/custom/au com/corrodinggames/rts/game/units/custom/CustomDataWriterFactory
+	FIELD a customUnitConfig Lcom/corrodinggames/rts/game/units/custom/l;

@@ -1,1 +1,8 @@
 CLASS com/corrodinggames/rts/gameFramework/b/a/a/b com/corrodinggames/rts/gameFramework/gl/font/shaders/ShaderProgramBase
+	FIELD a programId I
+	FIELD b vertexShaderId I
+	FIELD c fragmentShaderId I
+	FIELD d initialized Z
+	METHOD a init ()V
+	METHOD a init (Ljava/lang/String;Ljava/lang/String;[Lcom/corrodinggames/rts/gameFramework/b/a/a;)V
+	METHOD b getProgramId ()I

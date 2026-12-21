@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/game/units/custom/ap com/corrodinggames/rts/game/units/custom/UnitFormatPart
+	METHOD a format (Lcom/corrodinggames/rts/game/units/y;)Ljava/lang/String;

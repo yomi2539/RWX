@@ -1,1 +1,8 @@
 CLASS com/corrodinggames/rts/gameFramework/b/a/c com/corrodinggames/rts/gameFramework/gl/font/GlyphInfo
+	FIELD a character C
+	FIELD b pageIndex I
+	FIELD c width F
+	FIELD d u1 F
+	FIELD e v1 F
+	FIELD f u2 F
+	FIELD g v2 F

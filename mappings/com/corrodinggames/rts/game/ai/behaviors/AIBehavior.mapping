@@ -6,3 +6,4 @@ CLASS com/corrodinggames/rts/game/a/a/a com/corrodinggames/rts/game/ai/behaviors
 	METHOD b onUnitRemoved (Lcom/corrodinggames/rts/game/a/a;Lcom/corrodinggames/rts/game/units/y;)V
 	METHOD b updateCore (FLcom/corrodinggames/rts/game/a/a;)V
 	CLASS 1 AnonymousClass1
+	METHOD a writeTo (Lcom/corrodinggames/rts/gameFramework/j/as;)V

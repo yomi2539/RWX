@@ -1,1 +1,7 @@
 CLASS com/corrodinggames/rts/game/units/custom/b/h com/corrodinggames/rts/game/units/custom/hooks/CustomUnitLegController
+	FIELD a INSTANCE Lcom/corrodinggames/rts/game/units/custom/b/a;
+	FIELD b sourceRect Landroid/graphics/Rect;
+	FIELD c destRect Landroid/graphics/RectF;
+	FIELD d fadePaint Landroid/graphics/Paint;
+	METHOD a renderLegs (Lcom/corrodinggames/rts/game/units/custom/j;FZZ)V
+	METHOD b onUpdateActive (Lcom/corrodinggames/rts/game/units/custom/j;F)V

@@ -1,2 +1,3 @@
 CLASS com/corrodinggames/rts/game/units/aa com/corrodinggames/rts/game/units/UnitStatistics
 	FIELD d count I
+	METHOD a getAveragePerSecond ()F

@@ -3,3 +3,9 @@ CLASS com/corrodinggames/rts/gameFramework/k/e com/corrodinggames/rts/gameFramew
 	FIELD b currentBucketScore I
 	FIELD c currentBucket Lcom/corrodinggames/rts/gameFramework/k/a;
 	FIELD d overflowBucket Lcom/corrodinggames/rts/gameFramework/k/a;
+	METHOD a clearIntoPool (Lcom/corrodinggames/rts/gameFramework/k/m;)V
+	METHOD c moveCurrentToOverflow ()V
+	METHOD d moveMinScoreToCurrent ()V
+	METHOD a add (Lcom/corrodinggames/rts/gameFramework/k/n;)V
+	METHOD a poll ()Lcom/corrodinggames/rts/gameFramework/k/n;
+	METHOD b clear ()V

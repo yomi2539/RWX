@@ -13,3 +13,12 @@ CLASS com/corrodinggames/rts/game/units/custom/e com/corrodinggames/rts/game/uni
 	FIELD l fadeSpeed F
 	FIELD m unitInstance Lcom/corrodinggames/rts/game/units/custom/j;
 	FIELD n baseBlendValues [F
+	METHOD a play (Lcom/corrodinggames/rts/game/units/custom/f;I)V
+	METHOD a play (Lcom/corrodinggames/rts/game/units/custom/f;IZ)V
+	METHOD a stopAnimation ()V
+	METHOD b finishAnimation ()V
+	METHOD a update (F)V
+	METHOD c captureBaseValues ()V
+	METHOD a triggerEvents (Z)V
+	METHOD b applyAnimationValues (Z)V
+	METHOD a isPlaying (Lcom/corrodinggames/rts/game/units/custom/f;)Z

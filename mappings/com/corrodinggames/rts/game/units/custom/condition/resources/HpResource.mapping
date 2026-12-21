@@ -1,1 +1,4 @@
 CLASS com/corrodinggames/rts/game/units/custom/e/a/e com/corrodinggames/rts/game/units/custom/condition/resources/HpResource
+	METHOD a getAmount (Lcom/corrodinggames/rts/game/units/am;)D
+	METHOD a setAmount (Lcom/corrodinggames/rts/game/units/am;D)V
+	METHOD b addAmount (Lcom/corrodinggames/rts/game/units/am;D)V

@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/game/units/f/e com/corrodinggames/rts/game/units/management/UnitCallback
+	METHOD a matches (Lcom/corrodinggames/rts/game/units/am;)Z

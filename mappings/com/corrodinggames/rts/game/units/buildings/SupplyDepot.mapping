@@ -11,3 +11,5 @@ CLASS com/corrodinggames/rts/game/units/d/v com/corrodinggames/rts/game/units/bu
 	FIELD k availableActions Ljava/util/ArrayList;
 	METHOD M upgradeToTier2 ()V
 	CLASS 1 AnonymousClass1
+	METHOD K initTextures ()V
+	METHOD K getProgressPerTick ()F

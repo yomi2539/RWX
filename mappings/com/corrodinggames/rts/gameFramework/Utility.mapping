@@ -125,3 +125,4 @@ CLASS com/corrodinggames/rts/gameFramework/f com/corrodinggames/rts/gameFramewor
 	METHOD q removeEscapeCharacters (Ljava/lang/String;)Ljava/lang/String;
 	METHOD r isNumeric (Ljava/lang/String;)Z
 	METHOD s isValidNumber (Ljava/lang/String;)Z
+	METHOD b approximatelyEqualDouble (DD)Z

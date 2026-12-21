@@ -1,3 +1,4 @@
 CLASS com/corrodinggames/rts/game/units/f/f com/corrodinggames/rts/game/units/management/UnitListIterator
 	FIELD a remaining I
 	FIELD b elements [Lcom/corrodinggames/rts/game/units/am;
+	METHOD a setUnitList (Lcom/corrodinggames/rts/gameFramework/utility/u;)V

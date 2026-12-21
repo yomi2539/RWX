@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/gameFramework/a com/corrodinggames/rts/gameFramework/CollisionEngine
+	METHOD a getOrCreateGroup (B)Lcom/corrodinggames/rts/gameFramework/b;

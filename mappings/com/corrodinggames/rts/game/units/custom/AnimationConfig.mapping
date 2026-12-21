@@ -1,2 +1,23 @@
 CLASS com/corrodinggames/rts/game/units/custom/f com/corrodinggames/rts/game/units/custom/AnimationConfig
 	FIELD a animationName Ljava/lang/String;
+	FIELD b start I
+	FIELD c end I
+	FIELD d scaleStart F
+	FIELD e scaleEnd F
+	FIELD f speed F
+	FIELD g pingPong Z
+	FIELD h blendIn F
+	FIELD i blendOut F
+	FIELD j playbackRate Lcom/corrodinggames/rts/game/units/custom/logicBooleans/LogicBoolean;
+	FIELD k directionConfig Lcom/corrodinggames/rts/game/units/custom/m;
+	FIELD l animationSets Lcom/corrodinggames/rts/gameFramework/utility/m;
+	FIELD n maxTime F
+	FIELD o hasKeyframes Z
+	FIELD p onActions Ljava/util/ArrayList;
+	FIELD q onActionsQueuedUnitPlayAt F
+	METHOD a validate (Lcom/corrodinggames/rts/game/units/custom/l;)V
+	METHOD a containsAction (Lcom/corrodinggames/rts/game/units/custom/n;)Z
+	METHOD a hasKeyframes ()Z
+	METHOD a parse (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;)V
+	METHOD a getOrCreateAnimationSet (Ljava/lang/String;Ljava/lang/String;)Lcom/corrodinggames/rts/game/units/custom/c;
+	METHOD a parseKeyValue (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V

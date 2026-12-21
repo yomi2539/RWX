@@ -1,1 +1,3 @@
 CLASS com/corrodinggames/rts/game/units/custom/b/b com/corrodinggames/rts/game/units/custom/hooks/AutoRepairRenderHook
+	METHOD b onUpdateActive (Lcom/corrodinggames/rts/game/units/custom/j;F)V
+	FIELD a INSTANCE Lcom/corrodinggames/rts/game/units/custom/b/a;

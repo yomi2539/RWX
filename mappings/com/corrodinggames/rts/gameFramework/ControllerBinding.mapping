@@ -5,3 +5,9 @@ CLASS com/corrodinggames/rts/gameFramework/ah com/corrodinggames/rts/gameFramewo
 	FIELD h buttonId I
 	FIELD i lastAxisValue F
 	FIELD j hasBeenActivated Z
+	METHOD e getAxisValue ()F
+	METHOD a readAxisValue (Z)F
+	METHOD a isJustPressed ()Z
+	METHOD b isPressed ()Z
+	METHOD c getDisplayName ()Ljava/lang/String;
+	METHOD d isCleared ()Z

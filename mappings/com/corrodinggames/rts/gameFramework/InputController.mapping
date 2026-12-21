@@ -8,3 +8,13 @@ CLASS com/corrodinggames/rts/gameFramework/ac com/corrodinggames/rts/gameFramewo
 	FIELD i aimDownKey Lcom/corrodinggames/rts/gameFramework/ad;
 	FIELD j aimLeftKey Lcom/corrodinggames/rts/gameFramework/ad;
 	FIELD k aimRightKey Lcom/corrodinggames/rts/gameFramework/ad;
+	METHOD a getNumberKeyCode (I)I
+	METHOD a createKeyBinding (Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/ad;
+	METHOD b createDefaultKeyBinding (Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/ad;
+	METHOD c createAlwaysActiveKeyBinding (Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/ae;
+	METHOD a loadKeyBinding (Ljava/lang/String;Ljava/lang/String;)V
+	METHOD a getBindingConfigString (Lcom/corrodinggames/rts/gameFramework/ad;)Ljava/lang/String;
+	METHOD a isBindingConflicting (Lcom/corrodinggames/rts/gameFramework/ad;I)Z
+	METHOD a initDefaultBindings ()V
+	METHOD b checkControllerCountChange ()V
+	METHOD d getKeyCodeFromName (Ljava/lang/String;)I

@@ -4,3 +4,4 @@ CLASS com/corrodinggames/rts/game/units/custom/m com/corrodinggames/rts/game/uni
 	FIELD c strideX I
 	FIELD d strideY I
 	FIELD e startingDirection F
+	METHOD a parse (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;Z)Lcom/corrodinggames/rts/game/units/custom/m;

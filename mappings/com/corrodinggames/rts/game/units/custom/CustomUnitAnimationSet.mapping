@@ -3,3 +3,13 @@ CLASS com/corrodinggames/rts/game/units/custom/c com/corrodinggames/rts/game/uni
 	FIELD b animationId I
 	FIELD c animationName Ljava/lang/String;
 	FIELD d maxTime F
+	FIELD e values [Lcom/corrodinggames/rts/game/units/custom/a;
+	FIELD g pendingValues Lcom/corrodinggames/rts/gameFramework/utility/m;
+	METHOD a getLastEvent ()Lcom/corrodinggames/rts/game/units/custom/b;
+	METHOD a fireEvents (Lcom/corrodinggames/rts/game/units/custom/j;FFZ)V
+	METHOD b finalizeLastEvent ()V
+	METHOD a parseKey (Lcom/corrodinggames/rts/game/units/custom/l;FLjava/lang/String;Ljava/lang/String;)V
+	METHOD a addKeyframe (FF)V
+	METHOD a scaleKeyframes (F)V
+	METHOD c finalizeKeyframes ()V
+	METHOD b getValue (F)F

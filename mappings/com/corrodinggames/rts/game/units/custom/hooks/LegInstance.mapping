@@ -1,1 +1,20 @@
 CLASS com/corrodinggames/rts/game/units/custom/b/i com/corrodinggames/rts/game/units/custom/hooks/LegInstance
+	FIELD a legIndex I
+	FIELD b x F
+	FIELD c y F
+	FIELD d height F
+	FIELD e stepTimer F
+	FIELD f targetX F
+	FIELD g targetY F
+	FIELD h distanceSq F
+	FIELD i angle F
+	FIELD j landed Z
+	FIELD k moving Z
+	FIELD l overWater Z
+	FIELD m needsReset Z
+	FIELD n snapToTarget Z
+	FIELD o needsTargetUpdate Z
+	FIELD p animationOffsetX F
+	FIELD q animationOffsetY F
+	FIELD r animationRotation F
+	FIELD s alpha F

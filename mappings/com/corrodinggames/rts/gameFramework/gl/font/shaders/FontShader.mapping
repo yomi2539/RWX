@@ -1,1 +1,3 @@
 CLASS com/corrodinggames/rts/gameFramework/b/a/a/a com/corrodinggames/rts/gameFramework/gl/font/shaders/FontShader
+	FIELD a ATTRIBUTES [Lcom/corrodinggames/rts/gameFramework/b/a/a;
+	METHOD a init ()V

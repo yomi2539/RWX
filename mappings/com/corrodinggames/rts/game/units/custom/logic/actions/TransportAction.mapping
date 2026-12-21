@@ -6,3 +6,4 @@ CLASS com/corrodinggames/rts/game/units/custom/a/a/o com/corrodinggames/rts/game
 	FIELD e forceUnloadTransportNow Z
 	FIELD f forceUnloadTransportNow_onlyOnSlot I
 	FIELD g transportTargetNow Lcom/corrodinggames/rts/game/units/custom/logicBooleans/LogicBoolean;
+	METHOD a loadAction (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;Lcom/corrodinggames/rts/game/units/custom/a/d;Ljava/lang/String;Z)V

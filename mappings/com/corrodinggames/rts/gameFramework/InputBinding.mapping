@@ -2,3 +2,8 @@ CLASS com/corrodinggames/rts/gameFramework/af com/corrodinggames/rts/gameFramewo
 	FIELD b modifierFlags I
 	FIELD c isPressed Z
 	FIELD d isUserDefined Z
+	METHOD a isJustPressed ()Z
+	METHOD b isPressed ()Z
+	METHOD c getDisplayName ()Ljava/lang/String;
+	METHOD d isCleared ()Z
+	METHOD a matches (Lcom/corrodinggames/rts/gameFramework/af;)Z

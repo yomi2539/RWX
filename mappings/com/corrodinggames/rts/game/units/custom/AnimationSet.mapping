@@ -1,1 +1,5 @@
 CLASS com/corrodinggames/rts/game/units/custom/h com/corrodinggames/rts/game/units/custom/AnimationSet
+	FIELD a tags [Lcom/corrodinggames/rts/game/units/custom/g;
+	METHOD a isEmpty ()Z
+	METHOD a sameTags (Lcom/corrodinggames/rts/game/units/custom/h;)Z
+	METHOD b size ()I

@@ -20,3 +20,7 @@ CLASS com/corrodinggames/rts/game/units/custom/a/a/b com/corrodinggames/rts/game
 	FIELD s waypointMaxTime F
 	FIELD t triggerActionIfFailed Lcom/corrodinggames/rts/game/units/custom/u;
 	FIELD u triggerActionIfMatched Lcom/corrodinggames/rts/game/units/custom/u;
+	METHOD a loadAction (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;Lcom/corrodinggames/rts/game/units/custom/a/d;Ljava/lang/String;Z)V
+	FIELD v tempCommand Lcom/corrodinggames/rts/game/units/au;
+	FIELD w searchCallback Lcom/corrodinggames/rts/game/units/custom/a/a/c;
+	METHOD a createWaypointCommand (Lcom/corrodinggames/rts/game/units/custom/j;FFLcom/corrodinggames/rts/game/units/am;I)Lcom/corrodinggames/rts/game/units/au;

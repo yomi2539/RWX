@@ -1,1 +1,7 @@
 CLASS com/corrodinggames/rts/gameFramework/n com/corrodinggames/rts/gameFramework/PlatformCallbacks
+	METHOD a showMessageBox (Ljava/lang/String;Ljava/lang/String;)V
+	METHOD a showAlert (Ljava/lang/String;I)V
+	METHOD a updateLoadingStatus (Ljava/lang/String;Z)V
+	METHOD a onGameCrash (Ljava/lang/Throwable;)V
+	METHOD c isDebugSocketEnabled ()Z
+	METHOD d refreshModList ()V

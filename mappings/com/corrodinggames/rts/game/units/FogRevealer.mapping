@@ -1,3 +1,5 @@
 CLASS com/corrodinggames/rts/game/units/u com/corrodinggames/rts/game/units/FogRevealer
 	FIELD a sightRange I
 	FIELD b lifeTimer F
+	METHOD f init ()V
+	METHOD u isExcludedFromUnitLogic ()Z

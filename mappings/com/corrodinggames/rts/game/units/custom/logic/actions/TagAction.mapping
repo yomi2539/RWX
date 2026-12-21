@@ -4,3 +4,4 @@ CLASS com/corrodinggames/rts/game/units/custom/a/a/l com/corrodinggames/rts/game
 	FIELD c temporarilyRemoveTags Lcom/corrodinggames/rts/game/units/custom/h;
 	FIELD d addGlobalTeamTags Lcom/corrodinggames/rts/game/units/custom/h;
 	FIELD e removeGlobalTeamTags Lcom/corrodinggames/rts/game/units/custom/h;
+	METHOD a loadAction (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;Lcom/corrodinggames/rts/game/units/custom/a/d;Ljava/lang/String;Z)V

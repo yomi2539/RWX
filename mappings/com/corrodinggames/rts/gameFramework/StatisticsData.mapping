@@ -7,3 +7,5 @@ CLASS com/corrodinggames/rts/gameFramework/bo com/corrodinggames/rts/gameFramewo
 	FIELD h lostExperimental I
 	FIELD l teamHistory Lcom/corrodinggames/rts/gameFramework/bn;
 	FIELD m saveVersion B
+	METHOD a writeToStream (Lcom/corrodinggames/rts/gameFramework/j/as;)V
+	METHOD a readFromStream (Lcom/corrodinggames/rts/gameFramework/j/k;)V

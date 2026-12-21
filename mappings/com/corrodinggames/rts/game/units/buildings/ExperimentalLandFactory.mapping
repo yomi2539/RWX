@@ -7,3 +7,5 @@ CLASS com/corrodinggames/rts/game/units/d/f com/corrodinggames/rts/game/units/bu
 	FIELD f isUpgraded Z
 	FIELD g upgradeAction Lcom/corrodinggames/rts/game/units/a/s;
 	CLASS 1 AnonymousClass1
+	METHOD b initTextures ()V
+	METHOD K getProgressPerTick ()F

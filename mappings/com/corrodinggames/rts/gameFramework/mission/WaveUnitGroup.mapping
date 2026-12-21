@@ -1,3 +1,6 @@
 CLASS com/corrodinggames/rts/gameFramework/n/i com/corrodinggames/rts/gameFramework/mission/WaveUnitGroup
 	FIELD a isBossWave Z
 	FIELD b entries Lcom/corrodinggames/rts/gameFramework/utility/m;
+	METHOD a addUnitResolved (Lcom/corrodinggames/rts/game/units/as;I)V
+	METHOD b addUnit (Lcom/corrodinggames/rts/game/units/as;I)V
+	METHOD a spawnUnits (FF)V

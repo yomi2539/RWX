@@ -17,3 +17,4 @@ CLASS com/corrodinggames/rts/game/units/e/b com/corrodinggames/rts/game/units/la
 	METHOD a updateTargetPriorityPoints (FLcom/corrodinggames/rts/game/units/d;)V
 	METHOD b drawTargetPriorityPoints (FLcom/corrodinggames/rts/game/units/d;)V
 	METHOD K loadTextures ()V
+	METHOD g canReclaimUnit (Lcom/corrodinggames/rts/game/units/am;Z)Z

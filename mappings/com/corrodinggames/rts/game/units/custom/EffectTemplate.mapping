@@ -1,1 +1,5 @@
 CLASS com/corrodinggames/rts/game/units/custom/ay com/corrodinggames/rts/game/units/custom/EffectTemplate
+	METHOD a spawn (FFFFLcom/corrodinggames/rts/gameFramework/w;IS)Lcom/corrodinggames/rts/gameFramework/d/e;
+	METHOD a randomSymmetric (F)F
+	METHOD a randomRange (FF)F
+	METHOD a load (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;)V

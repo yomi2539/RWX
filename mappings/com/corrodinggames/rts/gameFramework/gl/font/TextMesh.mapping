@@ -1,1 +1,16 @@
 CLASS com/corrodinggames/rts/gameFramework/b/a/g com/corrodinggames/rts/gameFramework/gl/font/TextMesh
+	FIELD a positionComponentCount I
+	FIELD b vertexStride I
+	FIELD c vertexStrideBytes I
+	FIELD d vertexBuffer Ljava/nio/IntBuffer;
+	FIELD e indexBuffer Ljava/nio/ShortBuffer;
+	FIELD f vertexCount I
+	FIELD g indexCount I
+	FIELD h scratchInts [I
+	FIELD i texCoordLocation I
+	FIELD j positionLocation I
+	METHOD a setVertexData ([FII)V
+	METHOD a setIndexData ([SII)V
+	METHOD a bind ()V
+	METHOD a draw (III)V
+	METHOD b unbind ()V

@@ -4,3 +4,4 @@ CLASS com/corrodinggames/rts/game/units/custom/a/a/g com/corrodinggames/rts/game
 	FIELD c convertResourceMinAmount D
 	FIELD d convertResourceMaxAmount D
 	FIELD e convertResourceMultiplyAmountBy F
+	METHOD a loadAction (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;Lcom/corrodinggames/rts/game/units/custom/a/d;Ljava/lang/String;Z)V

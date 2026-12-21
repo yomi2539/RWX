@@ -3,3 +3,9 @@ CLASS com/corrodinggames/rts/gameFramework/k/g com/corrodinggames/rts/gameFramew
 	FIELD b height I
 	FIELD e flowDirections [B
 	FIELD f flags [B
+	METHOD a getDirection (II)B
+	METHOD a getDirection (Lcom/corrodinggames/rts/gameFramework/k/p;)B
+	METHOD b hasNoDirection (Lcom/corrodinggames/rts/gameFramework/k/p;)Z
+	METHOD a setDirection (Lcom/corrodinggames/rts/gameFramework/k/p;B)V
+	METHOD a setFlag (Lcom/corrodinggames/rts/gameFramework/k/p;Z)V
+	METHOD c isFlagSet (Lcom/corrodinggames/rts/gameFramework/k/p;)Z

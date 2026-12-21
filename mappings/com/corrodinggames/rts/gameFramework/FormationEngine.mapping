@@ -1,2 +1,10 @@
 CLASS com/corrodinggames/rts/gameFramework/aa com/corrodinggames/rts/gameFramework/FormationEngine
 	FIELD a nextFormationId I
+	METHOD a reset ()V
+	METHOD b createFormationGroup ()Lcom/corrodinggames/rts/gameFramework/ab;
+	METHOD c createTransientGroup ()Lcom/corrodinggames/rts/gameFramework/ab;
+	METHOD a assignFormationSlots (Lcom/corrodinggames/rts/gameFramework/utility/m;Lcom/corrodinggames/rts/game/units/y;Lcom/corrodinggames/rts/gameFramework/utility/m;FI)V
+	METHOD a rebalanceFormationSlots (Lcom/corrodinggames/rts/gameFramework/utility/m;Lcom/corrodinggames/rts/game/units/y;)V
+	METHOD a generateFormationOffsets (IFF)Lcom/corrodinggames/rts/gameFramework/utility/m;
+	METHOD a readFromInputStream (Lcom/corrodinggames/rts/gameFramework/j/k;)V
+	METHOD a update (F)V

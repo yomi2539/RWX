@@ -1,3 +1,11 @@
 CLASS com/corrodinggames/rts/gameFramework/ax com/corrodinggames/rts/gameFramework/NullMusicTrack
 	FIELD a music Lcom/corrodinggames/rts/gameFramework/aw;
 	FIELD b factory Lcom/corrodinggames/rts/gameFramework/av;
+	METHOD a setMusic (Lcom/corrodinggames/rts/gameFramework/ar;)V
+	METHOD a prepare (Z)V
+	METHOD a pause ()V
+	METHOD b resume ()V
+	METHOD d stop ()V
+	METHOD e release ()V
+	METHOD c isPlaying ()Z
+	METHOD a setVolume (F)V

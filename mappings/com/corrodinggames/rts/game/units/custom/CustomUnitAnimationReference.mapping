@@ -2,3 +2,5 @@ CLASS com/corrodinggames/rts/game/units/custom/o com/corrodinggames/rts/game/uni
 	FIELD a animationName Ljava/lang/String;
 	FIELD b animationConfig Lcom/corrodinggames/rts/game/units/custom/f;
 	FIELD c customUnitConfig Lcom/corrodinggames/rts/game/units/custom/l;
+	METHOD a validate ()V
+	METHOD b getAnimationConfig ()Lcom/corrodinggames/rts/game/units/custom/f;

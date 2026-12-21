@@ -1,1 +1,4 @@
 CLASS com/corrodinggames/rts/game/units/custom/d/d com/corrodinggames/rts/game/units/custom/price/ResourceConditionEntry
+	FIELD a resource Lcom/corrodinggames/rts/game/units/custom/e/a;
+	FIELD b amount D
+	FIELD c amountLogic Lcom/corrodinggames/rts/game/units/custom/logicBooleans/LogicBoolean;

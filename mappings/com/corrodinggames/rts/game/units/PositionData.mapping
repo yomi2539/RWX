@@ -1,3 +1,5 @@
 CLASS com/corrodinggames/rts/game/units/af com/corrodinggames/rts/game/units/PositionData
 	FIELD a posX F
 	FIELD b posY F
+	METHOD a writeToStream (Lcom/corrodinggames/rts/gameFramework/j/as;)V
+	METHOD a readFromStream (Lcom/corrodinggames/rts/gameFramework/j/k;)V

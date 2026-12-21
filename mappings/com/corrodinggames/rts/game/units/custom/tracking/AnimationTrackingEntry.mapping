@@ -1,1 +1,7 @@
 CLASS com/corrodinggames/rts/game/units/custom/c/a com/corrodinggames/rts/game/units/custom/tracking/AnimationTrackingEntry
+	FIELD a animationSet Lcom/corrodinggames/rts/game/units/custom/h;
+	FIELD b trackAllies Z
+	FIELD c trackEnemies Z
+	FIELD d maxConnections I
+	FIELD e connectionTexture Lcom/corrodinggames/rts/gameFramework/m/e;
+	FIELD f connectionPaint Landroid/graphics/Paint;

@@ -3,3 +3,8 @@ CLASS com/corrodinggames/rts/gameFramework/m/af com/corrodinggames/rts/gameFrame
 	FIELD c isDirty Z
 	FIELD e floatValues [F
 	FIELD f texture Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD a setFloat (F)V
+	METHOD a setFloat2 (FF)V
+	METHOD a setFloat4 (FFFF)V
+	METHOD a setTexture (Lcom/corrodinggames/rts/gameFramework/m/e;)V
+	METHOD b setTextureSize (Lcom/corrodinggames/rts/gameFramework/m/e;)V

@@ -1,1 +1,6 @@
 CLASS com/corrodinggames/rts/game/units/custom/at com/corrodinggames/rts/game/units/custom/CustomUnitDataField
+	METHOD a getReturnType ()Lcom/corrodinggames/rts/game/units/custom/logicBooleans/LogicBoolean$ReturnType;
+	METHOD a applyLogicOperation (Lcom/corrodinggames/rts/game/units/custom/j;Lcom/corrodinggames/rts/game/units/custom/logicBooleans/LogicBoolean;Lcom/corrodinggames/rts/game/units/custom/logicBooleans/VariableScope$CachedWriter$Operator;)V
+	METHOD a getValue (Lcom/corrodinggames/rts/game/units/custom/j;Lcom/corrodinggames/rts/game/units/custom/as;)D
+	METHOD a setValue (Lcom/corrodinggames/rts/game/units/custom/j;D)V
+	METHOD b isStoredOnCustomUnit ()Z

@@ -1,1 +1,4 @@
 CLASS com/corrodinggames/rts/game/units/custom/av com/corrodinggames/rts/game/units/custom/CustomDataWriterElement
+	FIELD a field Lcom/corrodinggames/rts/game/units/custom/at;
+	FIELD b value Lcom/corrodinggames/rts/game/units/custom/logicBooleans/LogicBoolean;
+	FIELD c operator Lcom/corrodinggames/rts/game/units/custom/logicBooleans/VariableScope$CachedWriter$Operator;

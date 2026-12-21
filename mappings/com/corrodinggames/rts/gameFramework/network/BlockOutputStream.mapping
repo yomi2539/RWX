@@ -4,3 +4,5 @@ CLASS com/corrodinggames/rts/gameFramework/j/ax com/corrodinggames/rts/gameFrame
 	FIELD c buffer Ljava/io/ByteArrayOutputStream;
 	FIELD d printStream Ljava/io/PrintStream;
 	FIELD e deferClose Z
+	METHOD a flush ()V
+	METHOD b close ()V

@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/game/units/e/a com/corrodinggames/rts/game/units/land/Artillery
+	METHOD f initTextures ()V

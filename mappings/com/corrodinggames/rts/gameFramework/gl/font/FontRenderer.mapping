@@ -1,1 +1,26 @@
 CLASS com/corrodinggames/rts/gameFramework/b/a/b com/corrodinggames/rts/gameFramework/gl/font/FontRenderer
+	FIELD x shaderProgram Lcom/corrodinggames/rts/gameFramework/b/a/a/b;
+	FIELD y colorUniformLocation I
+	FIELD z textureUniformLocation I
+	FIELD r paint Landroid/graphics/Paint;
+	FIELD s pages Ljava/util/ArrayList;
+	FIELD w checkGlErrors Z
+	METHOD a getGlyph (C)Lcom/corrodinggames/rts/gameFramework/b/a/c;
+	METHOD b getCachedGlyph (C)Lcom/corrodinggames/rts/gameFramework/b/a/c;
+	METHOD a putGlyph (CLcom/corrodinggames/rts/gameFramework/b/a/c;)V
+	METHOD c loadGlyph (C)V
+	METHOD a uploadCurrentPage ()V
+	METHOD b newPage ()V
+	METHOD a setLazyLoading (Z)V
+	METHOD a setMaxPages (I)V
+	METHOD a init (Landroid/graphics/Paint;III)Z
+	METHOD a begin (FFFF[F)V
+	METHOD c checkGlError ()V
+	METHOD d flush ()V
+	METHOD a drawText (Ljava/lang/String;FFFFFF)V
+	METHOD a drawText (Ljava/lang/String;FFFF)V
+	METHOD a drawText (Ljava/lang/String;FFF)V
+	METHOD a drawText (Ljava/lang/String;FF)V
+	METHOD a setScale (F)V
+	METHOD a measureTextWidth (Ljava/lang/String;)F
+	METHOD b debug (Ljava/lang/String;)V

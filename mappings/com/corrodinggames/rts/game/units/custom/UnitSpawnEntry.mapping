@@ -1,1 +1,15 @@
 CLASS com/corrodinggames/rts/game/units/custom/bk com/corrodinggames/rts/game/units/custom/UnitSpawnEntry
+	FIELD a projectileRef Lcom/corrodinggames/rts/game/units/custom/x;
+	FIELD b count I
+	FIELD c spawnChance F
+	FIELD d maxSpawnLimit I
+	FIELD e offsetX F
+	FIELD f offsetY F
+	FIELD g offsetHeight F
+	FIELD h offsetDir F
+	FIELD i xOffsetRelative F
+	FIELD j yOffsetRelative F
+	FIELD k offsetRandomX F
+	FIELD l offsetRandomY F
+	FIELD m offsetRandomDir F
+	FIELD n recursionLimit I

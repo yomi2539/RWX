@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/game/units/e/m com/corrodinggames/rts/game/units/land/MegaTankUnit
+	METHOD f initTextures ()V

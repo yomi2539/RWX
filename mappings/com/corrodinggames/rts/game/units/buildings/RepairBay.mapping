@@ -9,3 +9,5 @@ CLASS com/corrodinggames/rts/game/units/d/r com/corrodinggames/rts/game/units/bu
 	FIELD i targetPriorityPoints [Landroid/graphics/PointF;
 	FIELD j hiddenPoints [Landroid/graphics/PointF;
 	METHOD M initializeTextures ()V
+	METHOD y getBaseBuildRange ()I
+	METHOD g canReclaimUnit (Lcom/corrodinggames/rts/game/units/am;Z)Z

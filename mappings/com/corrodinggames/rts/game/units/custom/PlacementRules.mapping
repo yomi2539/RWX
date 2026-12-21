@@ -1,1 +1,12 @@
 CLASS com/corrodinggames/rts/game/units/custom/be com/corrodinggames/rts/game/units/custom/PlacementRules
+	FIELD a groups Lcom/corrodinggames/rts/gameFramework/utility/m;
+	FIELD b rules Lcom/corrodinggames/rts/gameFramework/utility/m;
+	FIELD c hasUnitPositionRules Z
+	FIELD d hasTileRules Z
+	FIELD e unitCountCallback Lcom/corrodinggames/rts/game/units/custom/bf;
+	METHOD a load (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;)Lcom/corrodinggames/rts/game/units/custom/be;
+	METHOD b parse (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;)V
+	METHOD a checkUnitPosition (Lcom/corrodinggames/rts/game/units/y;FF)Ljava/lang/String;
+	METHOD a checkTile (Lcom/corrodinggames/rts/game/units/y;II)Ljava/lang/String;
+	METHOD b evaluate (Lcom/corrodinggames/rts/game/units/y;FF)Ljava/lang/String;
+	METHOD a matchesRule (Lcom/corrodinggames/rts/game/units/y;Lcom/corrodinggames/rts/game/units/custom/bg;FF)Z

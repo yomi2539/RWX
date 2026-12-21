@@ -39,3 +39,11 @@ CLASS com/corrodinggames/rts/gameFramework/j/k com/corrodinggames/rts/gameFramew
 	METHOD v readShortValue ()S
 	METHOD w getActiveInputStream ()Ljava/io/InputStream;
 	METHOD x startBlockAndGetName ()Ljava/lang/String;
+	METHOD q readUnitType ()Lcom/corrodinggames/rts/game/units/as;
+	METHOD a verifyMark (Ljava/lang/String;)V
+	METHOD a startBlockNamedWithCompression (Ljava/lang/String;Z)V
+	METHOD a startBlockExpected (Ljava/lang/String;ZZ)V
+	METHOD c readBlockRaw (Ljava/lang/String;)[B
+	METHOD a readBlockHeader (ZZ)Ljava/lang/String;
+	METHOD d endBlock (Ljava/lang/String;)V
+	METHOD y readPointFNullable ()Landroid/graphics/PointF;

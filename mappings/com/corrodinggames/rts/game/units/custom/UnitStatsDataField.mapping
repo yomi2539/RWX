@@ -1,1 +1,6 @@
 CLASS com/corrodinggames/rts/game/units/custom/aw com/corrodinggames/rts/game/units/custom/UnitStatsDataField
+	METHOD a getValue (Lcom/corrodinggames/rts/game/units/custom/j;Lcom/corrodinggames/rts/game/units/custom/as;)D
+	METHOD a setValue (Lcom/corrodinggames/rts/game/units/custom/j;D)V
+	METHOD b isStoredOnCustomUnit ()Z
+	METHOD a getValue (Lcom/corrodinggames/rts/game/units/custom/as;)D
+	METHOD a setValue (Lcom/corrodinggames/rts/game/units/custom/as;D)V

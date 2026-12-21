@@ -11,3 +11,13 @@ CLASS com/corrodinggames/rts/game/units/d/d com/corrodinggames/rts/game/units/bu
 	METHOD f getBuildingPaint ()Landroid/graphics/Paint;
 	METHOD L onDeath ()Z
 	METHOD R setBuildingAnimationState (I)V
+	METHOD dt initBuildingIconTextures ()V
+	METHOD a canPlaceBuildingAtTile (Lcom/corrodinggames/rts/game/units/y;Lcom/corrodinggames/rts/game/units/as;Lcom/corrodinggames/rts/game/units/ao;III)Z
+	METHOD a canPlaceBuildingAtTile (Lcom/corrodinggames/rts/game/units/y;Lcom/corrodinggames/rts/game/units/as;Lcom/corrodinggames/rts/game/units/ao;IIZ)Z
+	METHOD a getBuildingPlacementError (Lcom/corrodinggames/rts/game/units/y;Lcom/corrodinggames/rts/game/units/as;Lcom/corrodinggames/rts/game/units/ao;IIZLcom/corrodinggames/rts/game/n;)Ljava/lang/String;
+	METHOD b findBuildingAtTile (II)Lcom/corrodinggames/rts/game/units/am;
+	METHOD I isMovableUnit ()Z
+	METHOD Q isSubmerged ()Z
+	METHOD cc getFootprint ()Landroid/graphics/Rect;
+	METHOD cd getConstructionFootprint ()Landroid/graphics/Rect;
+	METHOD f_ updateAliveState ()V

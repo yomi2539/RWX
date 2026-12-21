@@ -1,1 +1,5 @@
 CLASS com/corrodinggames/rts/game/units/custom/b/g com/corrodinggames/rts/game/units/custom/hooks/DecalListProcessor
+	FIELD a names Ljava/lang/String;
+	FIELD b decals Lcom/corrodinggames/rts/gameFramework/utility/m;
+	METHOD a render (Lcom/corrodinggames/rts/game/units/custom/j;FF)V
+	METHOD a process (Lcom/corrodinggames/rts/game/units/custom/l;)V

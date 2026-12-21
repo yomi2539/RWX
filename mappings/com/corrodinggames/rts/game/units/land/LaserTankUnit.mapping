@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/game/units/e/k com/corrodinggames/rts/game/units/land/LaserTankUnit
+	METHOD f initTextures ()V

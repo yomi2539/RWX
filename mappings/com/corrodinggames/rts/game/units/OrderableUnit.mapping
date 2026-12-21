@@ -145,3 +145,10 @@ CLASS com/corrodinggames/rts/game/units/y com/corrodinggames/rts/game/units/Orde
 	METHOD k updateMovementLogic (F)V
 	METHOD R getSelectionPaint ()Landroid/graphics/Paint;
 	METHOD z getMoveSpeed ()F
+	METHOD s getFogOfWarSightRange ()I
+	METHOD I isMovableUnit ()Z
+	METHOD h setRotation (F)V
+	METHOD bt cleanupAfterRemoval ()V
+	METHOD bu markDestroyed ()V
+	METHOD bv destroyUnit ()V
+	METHOD bw computeUnitChecksum ()I

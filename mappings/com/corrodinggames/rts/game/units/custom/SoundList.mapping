@@ -1,3 +1,9 @@
 CLASS com/corrodinggames/rts/game/units/custom/bl com/corrodinggames/rts/game/units/custom/SoundList
 	FIELD a soundList Ljava/util/ArrayList;
 	FIELD b playIndex I
+	METHOD a setVolume (F)V
+	METHOD a play ()Z
+	METHOD a play (FFF)Z
+	METHOD a play (FFFZ)Z
+	METHOD a load (Lcom/corrodinggames/rts/game/units/custom/l;Ljava/lang/String;)Lcom/corrodinggames/rts/game/units/custom/bl;
+	METHOD a load (Lcom/corrodinggames/rts/game/units/custom/l;Ljava/lang/String;Lcom/corrodinggames/rts/game/units/custom/bl;)Lcom/corrodinggames/rts/game/units/custom/bl;

@@ -7,3 +7,12 @@ CLASS com/corrodinggames/rts/gameFramework/ab com/corrodinggames/rts/gameFramewo
 	FIELD f isQueued Z
 	FIELD g commandTargets Lcom/corrodinggames/rts/gameFramework/utility/m;
 	FIELD h formationEngine Lcom/corrodinggames/rts/gameFramework/aa;
+	METHOD a attachUnitCommand (Lcom/corrodinggames/rts/game/units/y;Lcom/corrodinggames/rts/game/units/au;)V
+	METHOD a advanceMatchingWaypoints (Lcom/corrodinggames/rts/game/units/au;)V
+	METHOD a refreshUnits ()V
+	METHOD a syncUnitToGroup (Lcom/corrodinggames/rts/game/units/y;)V
+	METHOD b update ()V
+	METHOD a findNearestUnit (Lcom/corrodinggames/rts/gameFramework/utility/m;FFZ)Lcom/corrodinggames/rts/game/units/y;
+	METHOD a selectUnitsForTarget (FFZ)Lcom/corrodinggames/rts/gameFramework/utility/m;
+	METHOD a findNearbyUnits (Lcom/corrodinggames/rts/gameFramework/utility/m;Lcom/corrodinggames/rts/game/units/y;ZZ)Lcom/corrodinggames/rts/gameFramework/utility/m;
+	METHOD c rebuildFormation ()V

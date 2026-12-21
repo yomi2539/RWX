@@ -12,3 +12,6 @@ CLASS com/corrodinggames/rts/game/units/d/q com/corrodinggames/rts/game/units/bu
 	METHOD M initializeTextures ()V
 	CLASS 1 AnonymousClass1
 	CLASS 2 AnonymousClass2
+	METHOD b initTextures ()V
+	METHOD K getProgressPerTick ()F
+	METHOD bV getProgressBarFraction ()F

@@ -1,3 +1,5 @@
 CLASS com/corrodinggames/rts/game/units/h/e com/corrodinggames/rts/game/units/sea/AttackSubmarine
 	CLASS 1 AnonymousClass1
 	CLASS 2 AnonymousClass2
+	METHOD b initTextures ()V
+	METHOD Q isSubmerged ()Z

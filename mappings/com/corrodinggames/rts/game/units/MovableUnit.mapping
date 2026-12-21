@@ -1,1 +1,3 @@
 CLASS com/corrodinggames/rts/game/units/w com/corrodinggames/rts/game/units/MovableUnit
+	METHOD I isMovableUnit ()Z
+	METHOD Q isSubmerged ()Z

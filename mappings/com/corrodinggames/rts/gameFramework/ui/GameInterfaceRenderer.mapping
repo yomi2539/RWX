@@ -122,3 +122,4 @@ CLASS com/corrodinggames/rts/gameFramework/f/a com/corrodinggames/rts/gameFramew
 	METHOD p getMaxZoomLevel ()F
 	METHOD q getMinZoomLevel ()F
 	METHOD r getScreenRatio ()F
+	METHOD a readFromInputStream (Lcom/corrodinggames/rts/gameFramework/j/k;Z)V

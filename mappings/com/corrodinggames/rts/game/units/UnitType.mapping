@@ -3,3 +3,28 @@ CLASS com/corrodinggames/rts/game/units/as com/corrodinggames/rts/game/units/Uni
 	METHOD e getUnitName ()Ljava/lang/String;
 	METHOD i getUnitTypeDescriptionShort ()Ljava/lang/String;
 	METHOD j isBuildingUnit ()Z
+	METHOD z getBuildIconTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD q getPlacementRules ()Lcom/corrodinggames/rts/game/units/custom/be;
+	METHOD x getAnimationSet ()Lcom/corrodinggames/rts/game/units/custom/h;
+	METHOD o getMovementType ()Lcom/corrodinggames/rts/game/units/ao;
+	METHOD d getSelectUnitTypeAction ()Lcom/corrodinggames/rts/game/units/a/z;
+	METHOD u getPrice ()Lcom/corrodinggames/rts/game/units/custom/d/b;
+	METHOD B getStreamingCost ()Lcom/corrodinggames/rts/game/units/custom/d/b;
+	METHOD g getTechLevel ()I
+	METHOD w isLocked ()Z
+	METHOD y hasCreditResourceCost ()Z
+	METHOD l canMove ()Z
+	METHOD m canUnitAttack ()Z
+	METHOD n isHarvester ()Z
+	METHOD p placeOnlyOnResourcePool ()Z
+	METHOD f getUnitDescription ()Ljava/lang/String;
+	METHOD v getUnitTypeId ()Ljava/lang/String;
+	METHOD a createUnitInstance ()Lcom/corrodinggames/rts/game/units/am;
+	METHOD b getPriceCreditsForLevel (I)I
+	METHOD d getPriceForLevel (I)Lcom/corrodinggames/rts/game/units/custom/d/b;
+	METHOD h rebuildActionLists ()V
+	METHOD a getActionsForLevel (I)Ljava/util/ArrayList;
+	METHOD D getBuildSpeed ()F
+	METHOD c getPriceCredits ()I
+	METHOD k isIgnoredInUnitCount ()Z
+	METHOD a getExtraBuildRange (Lcom/corrodinggames/rts/game/units/am;)I

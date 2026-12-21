@@ -91,3 +91,4 @@ CLASS com/corrodinggames/rts/game/units/custom/a/d com/corrodinggames/rts/game/u
 	FIELD Y whenBuildingRotateToWaitTillRotated Z
 	FIELD z isLocked Lcom/corrodinggames/rts/game/units/custom/logicBooleans/LogicBoolean;
 	FIELD Z whenBuildingRotateToAimAtActionTarget Z
+	METHOD a getDisplayName ()Ljava/lang/String;

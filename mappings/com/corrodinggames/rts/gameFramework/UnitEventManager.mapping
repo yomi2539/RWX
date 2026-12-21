@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/gameFramework/bl com/corrodinggames/rts/gameFramework/UnitEventManager
+	METHOD a notifyUnitKilled (Lcom/corrodinggames/rts/game/units/am;Lcom/corrodinggames/rts/game/units/am;)V

@@ -1,1 +1,12 @@
 CLASS com/corrodinggames/rts/gameFramework/bn com/corrodinggames/rts/gameFramework/TeamHistory
+	METHOD a reset ()V
+	METHOD a readFromStream (Lcom/corrodinggames/rts/gameFramework/j/k;)V
+	METHOD a writeToStream (Lcom/corrodinggames/rts/gameFramework/j/as;)V
+	METHOD a recordStatistics (Lcom/corrodinggames/rts/game/n;IZ)V
+	METHOD a setTeamId (I)V
+	METHOD b getTeamId ()I
+	METHOD a getTable (Lcom/corrodinggames/rts/gameFramework/bj;)Lcom/corrodinggames/rts/gameFramework/bi;
+	METHOD c hasHistory ()Z
+	METHOD a getValueAt (Lcom/corrodinggames/rts/gameFramework/bj;I)I
+	METHOD a mergeFrom (Lcom/corrodinggames/rts/gameFramework/bn;)V
+	METHOD a mergeTables (Lcom/corrodinggames/rts/gameFramework/bi;Lcom/corrodinggames/rts/gameFramework/bi;)Lcom/corrodinggames/rts/gameFramework/bi;

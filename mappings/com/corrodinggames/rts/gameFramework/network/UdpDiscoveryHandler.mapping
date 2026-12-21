@@ -4,3 +4,5 @@ CLASS com/corrodinggames/rts/gameFramework/j/af com/corrodinggames/rts/gameFrame
 	FIELD c timer Ljava/util/Timer;
 	FIELD d networkEngine Lcom/corrodinggames/rts/gameFramework/j/ad;
 	CLASS 1 AnonymousClass1
+	METHOD a sendPing ()V
+	METHOD b stop ()V

@@ -3,3 +3,9 @@ CLASS com/corrodinggames/rts/game/units/custom/v com/corrodinggames/rts/game/uni
 	FIELD b sectionName Ljava/lang/String;
 	FIELD c unitTypeName Ljava/lang/String;
 	FIELD d unitType Lcom/corrodinggames/rts/game/units/as;
+	FIELD e presetUnitType Z
+	FIELD f showUnitRefHint Z
+	METHOD a validate ()V
+	METHOD b resolveReferences ()V
+	METHOD c getUnitType ()Lcom/corrodinggames/rts/game/units/as;
+	METHOD d getDisplayName ()Ljava/lang/String;

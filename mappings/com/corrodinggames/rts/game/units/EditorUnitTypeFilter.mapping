@@ -1,1 +1,6 @@
 CLASS com/corrodinggames/rts/game/units/o com/corrodinggames/rts/game/units/EditorUnitTypeFilter
+	METHOD a getFilterName ()Ljava/lang/String;
+	METHOD a cycleFilter (Z)Lcom/corrodinggames/rts/game/units/o;
+	METHOD a jumpBy (II)Lcom/corrodinggames/rts/game/units/o;
+	METHOD b isEnabled ()Z
+	METHOD a matches (Lcom/corrodinggames/rts/game/units/as;)Z

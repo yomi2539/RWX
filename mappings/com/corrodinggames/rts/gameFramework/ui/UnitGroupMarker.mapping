@@ -8,3 +8,4 @@ CLASS com/corrodinggames/rts/gameFramework/f/am com/corrodinggames/rts/gameFrame
 	FIELD g isHotkey Z
 	FIELD h isValid Z
 	FIELD i interfaceRenderer Lcom/corrodinggames/rts/gameFramework/f/a;
+	METHOD a readFromInputStream (Lcom/corrodinggames/rts/gameFramework/j/k;)V

@@ -2,3 +2,4 @@ CLASS com/corrodinggames/rts/game/units/d/w com/corrodinggames/rts/game/units/bu
 	FIELD a sharedBaseTexture Lcom/corrodinggames/rts/gameFramework/m/e;
 	FIELD b teamTextures [Lcom/corrodinggames/rts/gameFramework/m/e;
 	FIELD c deadTexture Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD b initTextures ()V

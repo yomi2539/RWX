@@ -1,1 +1,3 @@
 CLASS com/corrodinggames/rts/game/units/r com/corrodinggames/rts/game/units/EditorTerrainType
+	METHOD a getRidgeTileset ()Ljava/lang/String;
+	METHOD b getTerrainTileset ()Ljava/lang/String;

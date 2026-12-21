@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/game/units/d/n com/corrodinggames/rts/game/units/buildings/LandFactoryUpgradeAction
+	METHOD K getProgressPerTick ()F

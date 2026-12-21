@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/game/units/custom/ak com/corrodinggames/rts/game/units/custom/LocalePart
+	METHOD a format (Lcom/corrodinggames/rts/game/units/y;)Ljava/lang/String;

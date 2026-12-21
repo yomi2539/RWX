@@ -8,3 +8,10 @@ CLASS com/corrodinggames/rts/game/s com/corrodinggames/rts/game/TeamUnitStats
 	FIELD m hasAdvancedUnit Z
 	FIELD n nonBuildingUnitValue I
 	FIELD o buildingUnitValue I
+	METHOD a addUnit (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD b removeUnit (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD c addUnitTags (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD d removeUnitTags (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD a addQueuedProjectileTags (Lcom/corrodinggames/rts/game/units/d/l;)V
+	METHOD b removeQueuedProjectileTags (Lcom/corrodinggames/rts/game/units/d/l;)V
+	METHOD a getOrCreateTagEntry (Lcom/corrodinggames/rts/game/units/custom/g;)Lcom/corrodinggames/rts/game/p;

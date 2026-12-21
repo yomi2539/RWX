@@ -12,3 +12,19 @@ CLASS com/corrodinggames/rts/gameFramework/m/ae com/corrodinggames/rts/gameFrame
 	FIELD p uniforms [Lcom/corrodinggames/rts/gameFramework/m/af;
 	FIELD r errorCount I
 	FIELD s compileCount I
+	METHOD d loadSourceFiles ()V
+	METHOD e checkSourceFilesChanged ()Z
+	METHOD f reloadSourcesIfChanged ()V
+	METHOD a getOrCreateUniform (Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/m/af;
+	METHOD a setUniformFloat (Ljava/lang/String;F)V
+	METHOD a setUniformFloat2 (Ljava/lang/String;FF)V
+	METHOD a setUniformColor (Ljava/lang/String;I)V
+	METHOD a setUniformTexture (Ljava/lang/String;Lcom/corrodinggames/rts/gameFramework/m/e;)V
+	METHOD b setUniformTextureSize (Ljava/lang/String;Lcom/corrodinggames/rts/gameFramework/m/e;)V
+	METHOD a loadShader (Ljava/lang/String;Ljava/lang/String;)V
+	METHOD b logMessage (Ljava/lang/String;)V
+	METHOD c logError (Ljava/lang/String;)V
+	METHOD a isEnabled ()Z
+	METHOD a applyUniforms (Landroid/graphics/Paint;Lcom/corrodinggames/rts/gameFramework/m/e;)Z
+	METHOD b applyDefaultUniforms ()Z
+	METHOD c disable ()V

@@ -18,3 +18,6 @@ CLASS com/corrodinggames/rts/game/units/custom/a/a/m com/corrodinggames/rts/game
 	FIELD q takeResources_discardCollected Z
 	FIELD r takeResources_keepResourcesOnTarget Z
 	FIELD s takeResources_directTransferStoppingAtZero Z
+	METHOD a loadAction (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;Lcom/corrodinggames/rts/game/units/custom/a/d;Ljava/lang/String;Z)V
+	FIELD t foundUnits Lcom/corrodinggames/rts/gameFramework/utility/m;
+	FIELD u searchCallback Lcom/corrodinggames/rts/game/units/custom/a/a/n;

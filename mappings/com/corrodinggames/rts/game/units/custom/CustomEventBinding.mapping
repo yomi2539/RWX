@@ -1,1 +1,6 @@
 CLASS com/corrodinggames/rts/game/units/custom/ae com/corrodinggames/rts/game/units/custom/CustomEventBinding
+	FIELD a eventType Lcom/corrodinggames/rts/game/units/custom/af;
+	FIELD b action Lcom/corrodinggames/rts/game/units/custom/a/g;
+	FIELD c customUnitConfig Lcom/corrodinggames/rts/game/units/custom/l;
+	FIELD d requiredTag Lcom/corrodinggames/rts/game/units/custom/g;
+	FIELD e recursionLimit I

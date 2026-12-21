@@ -1,1 +1,20 @@
 CLASS com/corrodinggames/rts/game/units/custom/d/c com/corrodinggames/rts/game/units/custom/price/DynamicResourcePrice
+	FIELD a entries Lcom/corrodinggames/rts/gameFramework/utility/m;
+	FIELD b hasDynamicAmount Z
+	FIELD c setFlags I
+	FIELD d unsetFlags I
+	FIELD e requiredFlags I
+	FIELD f forbiddenFlags I
+	METHOD a load (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;Lcom/corrodinggames/rts/game/units/custom/d/c;)Lcom/corrodinggames/rts/game/units/custom/d/c;
+	METHOD a parse (Lcom/corrodinggames/rts/game/units/custom/l;Ljava/lang/String;)Lcom/corrodinggames/rts/game/units/custom/d/c;
+	METHOD a parse (Lcom/corrodinggames/rts/game/units/custom/l;Ljava/lang/String;Z)Lcom/corrodinggames/rts/game/units/custom/d/c;
+	METHOD b canAfford (Lcom/corrodinggames/rts/game/units/am;)Z
+	METHOD b canAffordScaled (Lcom/corrodinggames/rts/game/units/am;D)Z
+	METHOD d setResources (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD a pay (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD a payScaled (Lcom/corrodinggames/rts/game/units/am;D)V
+	METHOD e addResources (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD f applyFlags (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD g areFlagConditionsMet (Lcom/corrodinggames/rts/game/units/am;)Z
+	METHOD a containsAllFlags (II)Z
+	METHOD b hasAnyFlag (II)Z

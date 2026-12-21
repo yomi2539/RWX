@@ -1,3 +1,19 @@
 CLASS com/corrodinggames/rts/gameFramework/k/p com/corrodinggames/rts/gameFramework/pathfinding/PathPoint
 	FIELD a tileX S
 	FIELD b tileY S
+	METHOD a setTile (SS)Lcom/corrodinggames/rts/gameFramework/k/p;
+	METHOD a copyFrom (Lcom/corrodinggames/rts/gameFramework/k/p;)Lcom/corrodinggames/rts/gameFramework/k/p;
+	METHOD a setFromOpenListNode (Lcom/corrodinggames/rts/gameFramework/k/n;)Lcom/corrodinggames/rts/gameFramework/k/p;
+	METHOD a getPathScore (Lcom/corrodinggames/rts/gameFramework/k/o;)I
+	METHOD a getDistance (Lcom/corrodinggames/rts/gameFramework/k/o;B)I
+	METHOD a setDistance (Lcom/corrodinggames/rts/gameFramework/k/o;BI)V
+	METHOD a setVisited (Lcom/corrodinggames/rts/gameFramework/k/o;BZ)V
+	METHOD b isVisited (Lcom/corrodinggames/rts/gameFramework/k/o;B)Z
+	METHOD c getDirection (Lcom/corrodinggames/rts/gameFramework/k/o;B)B
+	METHOD d isClosed (Lcom/corrodinggames/rts/gameFramework/k/o;B)Z
+	METHOD b setClosed (Lcom/corrodinggames/rts/gameFramework/k/o;BZ)V
+	METHOD a setDirection (Lcom/corrodinggames/rts/gameFramework/k/o;BB)V
+	METHOD a setDirectionFromAngle (Lcom/corrodinggames/rts/gameFramework/k/o;BF)V
+	METHOD e isReached (Lcom/corrodinggames/rts/gameFramework/k/o;B)Z
+	METHOD f getNextPoint (Lcom/corrodinggames/rts/gameFramework/k/o;B)Lcom/corrodinggames/rts/gameFramework/k/p;
+	METHOD a fillNextPoint (Lcom/corrodinggames/rts/gameFramework/k/o;BLcom/corrodinggames/rts/gameFramework/k/p;)Z

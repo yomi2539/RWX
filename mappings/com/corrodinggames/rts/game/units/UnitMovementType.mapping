@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/game/units/ao com/corrodinggames/rts/game/units/UnitMovementType
+	METHOD a fromString (Ljava/lang/String;Ljava/lang/String;)Lcom/corrodinggames/rts/game/units/ao;

@@ -1,1 +1,6 @@
 CLASS com/corrodinggames/rts/game/units/custom/bj com/corrodinggames/rts/game/units/custom/ProjectileSpawnCallback
+	FIELD a spawnedProjectile Lcom/corrodinggames/rts/game/f;
+	FIELD b spawnEntry Lcom/corrodinggames/rts/game/units/custom/bk;
+	FIELD c spawnerUnit Lcom/corrodinggames/rts/game/units/am;
+	FIELD d sourceProjectile Lcom/corrodinggames/rts/game/f;
+	FIELD e sourceUnit Lcom/corrodinggames/rts/game/units/am;

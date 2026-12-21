@@ -15,3 +15,21 @@ CLASS com/corrodinggames/rts/game/units/custom/as com/corrodinggames/rts/game/un
 	FIELD p selfRegenRate F
 	FIELD q targetHeight F
 	FIELD r nanoFactorySpeed F
+	FIELD a isShared Z
+	FIELD s fieldsByName Ljava/util/LinkedHashMap;
+	FIELD t statsFieldsByName Ljava/util/LinkedHashMap;
+	METHOD a createWriter (Ljava/lang/String;Lcom/corrodinggames/rts/game/units/custom/l;Ljava/lang/String;Ljava/lang/String;)Lcom/corrodinggames/rts/game/units/custom/logicBooleans/VariableScope$CachedWriter;
+	METHOD a registerField (Ljava/util/LinkedHashMap;Lcom/corrodinggames/rts/game/units/custom/at;)V
+	METHOD b copy ()Lcom/corrodinggames/rts/game/units/custom/as;
+	METHOD a getFieldByIndex (I)Lcom/corrodinggames/rts/game/units/custom/at;
+	METHOD a syncFields (Lcom/corrodinggames/rts/game/units/custom/j;Lcom/corrodinggames/rts/game/units/custom/as;[Lcom/corrodinggames/rts/game/units/custom/at;)V
+	METHOD a syncStatsFieldsFromConfig (Lcom/corrodinggames/rts/game/units/custom/j;Lcom/corrodinggames/rts/game/units/custom/as;Lcom/corrodinggames/rts/game/units/custom/l;)V
+	METHOD a saveToStream (Lcom/corrodinggames/rts/game/units/custom/as;Lcom/corrodinggames/rts/game/units/custom/j;Lcom/corrodinggames/rts/gameFramework/j/as;)V
+	METHOD a loadFromStream (Lcom/corrodinggames/rts/game/units/custom/j;Lcom/corrodinggames/rts/gameFramework/j/k;I)V
+	METHOD a parseFields (Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;[Lcom/corrodinggames/rts/game/units/custom/at;)[Lcom/corrodinggames/rts/game/units/custom/at;
+	METHOD a parseFields (Ljava/lang/String;[Lcom/corrodinggames/rts/game/units/custom/at;)[Lcom/corrodinggames/rts/game/units/custom/at;
+	METHOD a getValue (Lcom/corrodinggames/rts/game/units/custom/j;)D
+	METHOD b setCustomUnitValue (Lcom/corrodinggames/rts/game/units/custom/j;D)V
+	METHOD a setValue (Lcom/corrodinggames/rts/game/units/custom/j;D)V
+	METHOD a getValue (Lcom/corrodinggames/rts/game/units/custom/as;)D
+	METHOD a setValue (Lcom/corrodinggames/rts/game/units/custom/as;D)V

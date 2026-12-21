@@ -1,1 +1,12 @@
 CLASS com/corrodinggames/rts/game/units/custom/c/c com/corrodinggames/rts/game/units/custom/tracking/AnimationTrackingManager
+	FIELD d trackingGroups Lcom/corrodinggames/rts/gameFramework/utility/m;
+	FIELD f spatialCallback Lcom/corrodinggames/rts/game/units/custom/c/f;
+	FIELD a sourceRect Landroid/graphics/Rect;
+	FIELD b destRect Landroid/graphics/RectF;
+	FIELD c fadePaint Landroid/graphics/Paint;
+	METHOD a refreshTrackingGroups (Lcom/corrodinggames/rts/game/units/custom/l;)V
+	METHOD a getOrCreateGroup (Lcom/corrodinggames/rts/game/units/custom/c/a;Z)Lcom/corrodinggames/rts/game/units/custom/c/e;
+	METHOD a getConnectionCount (Lcom/corrodinggames/rts/game/units/custom/c/a;)I
+	METHOD a renderConnections (FLcom/corrodinggames/rts/game/units/am;)V
+	METHOD a writeState (Lcom/corrodinggames/rts/gameFramework/j/as;)V
+	METHOD a readState (Lcom/corrodinggames/rts/game/units/am;Lcom/corrodinggames/rts/gameFramework/j/k;)V

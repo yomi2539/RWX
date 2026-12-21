@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/java/c/j com/corrodinggames/rts/java/steam/SteamUGCCallbackHandler
+	METHOD a logCallback (Ljava/lang/String;Lcom/codedisaster/steamworks/SteamResult;)V

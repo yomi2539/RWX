@@ -1,1 +1,6 @@
 CLASS com/corrodinggames/rts/gameFramework/b/a/d com/corrodinggames/rts/gameFramework/gl/font/TextRenderer
+	FIELD h mvpMatrix [F
+	FIELD i mvpMatrixLocation I
+	METHOD a begin ([F)V
+	METHOD a flush ()V
+	METHOD a addGlyph (FFFFLcom/corrodinggames/rts/gameFramework/b/a/c;)V

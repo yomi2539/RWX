@@ -1,1 +1,5 @@
 CLASS com/corrodinggames/rts/game/units/g/c com/corrodinggames/rts/game/units/g/AirUnitEffectManager
+	METHOD a update (Lcom/corrodinggames/rts/game/units/y;F)V
+	METHOD a addEffect (Lcom/corrodinggames/rts/game/units/y;Lcom/corrodinggames/rts/game/units/g/a;)V
+	METHOD a writeState (Lcom/corrodinggames/rts/game/units/y;Lcom/corrodinggames/rts/gameFramework/j/as;)V
+	METHOD a readState (Lcom/corrodinggames/rts/game/units/y;Lcom/corrodinggames/rts/gameFramework/j/k;)V

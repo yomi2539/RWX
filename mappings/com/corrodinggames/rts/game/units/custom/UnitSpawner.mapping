@@ -1,2 +1,13 @@
 CLASS com/corrodinggames/rts/game/units/custom/bp com/corrodinggames/rts/game/units/custom/UnitSpawner
 	FIELD a spawnQueue Lcom/corrodinggames/rts/gameFramework/utility/m;
+	METHOD a parse (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/corrodinggames/rts/game/units/custom/bp;
+	METHOD a load (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;)Lcom/corrodinggames/rts/game/units/custom/bp;
+	METHOD b loadSingle (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;)Lcom/corrodinggames/rts/game/units/custom/bp;
+	METHOD a parse (Lcom/corrodinggames/rts/game/units/custom/l;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)Lcom/corrodinggames/rts/game/units/custom/bp;
+	METHOD b parseInternal (Lcom/corrodinggames/rts/game/units/custom/l;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)Lcom/corrodinggames/rts/game/units/custom/bp;
+	METHOD a getTotalCount ()I
+	METHOD b isEmpty ()Z
+	METHOD a spawn (Lcom/corrodinggames/rts/gameFramework/utility/m;Lcom/corrodinggames/rts/game/n;Lcom/corrodinggames/rts/game/units/am;Z)V
+	METHOD a spawn (FFFFLcom/corrodinggames/rts/game/n;ZLcom/corrodinggames/rts/game/units/am;)V
+	METHOD a spawn (FFFFLcom/corrodinggames/rts/game/n;ZLcom/corrodinggames/rts/game/units/am;Lcom/corrodinggames/rts/gameFramework/utility/m;Z)V
+	METHOD a loadFromStream (Lcom/corrodinggames/rts/gameFramework/j/k;Z)Lcom/corrodinggames/rts/game/units/custom/bp;

@@ -8,3 +8,32 @@ CLASS com/corrodinggames/rts/gameFramework/k/l com/corrodinggames/rts/gameFramew
 	FIELD y landCostMap Lcom/corrodinggames/rts/gameFramework/k/i;
 	FIELD z buildingCostMap Lcom/corrodinggames/rts/gameFramework/k/i;
 	METHOD a isTileBlockedForMovement (Lcom/corrodinggames/rts/game/units/ao;II)Z
+	METHOD a getCostMap (Lcom/corrodinggames/rts/game/units/ao;)Lcom/corrodinggames/rts/gameFramework/k/i;
+	METHOD b isTileBlockedIgnoringBuildings (Lcom/corrodinggames/rts/game/units/ao;II)Z
+	METHOD a isTileBlocked (Lcom/corrodinggames/rts/gameFramework/k/i;II)Z
+	METHOD a isTileBlocked (Lcom/corrodinggames/rts/gameFramework/k/i;IIZ)Z
+	METHOD b getTileCost (Lcom/corrodinggames/rts/gameFramework/k/i;II)I
+	METHOD c getClearanceAt (Lcom/corrodinggames/rts/gameFramework/k/i;II)I
+	METHOD a setupMapCosts (Lcom/corrodinggames/rts/game/b/b;Z)V
+	METHOD a debugDrawCostMap ()V
+	METHOD a updateCostsForUnit (Lcom/corrodinggames/rts/game/units/y;)V
+	METHOD b updateUnitProximityCosts ()V
+	METHOD c cancelQueuedPaths ()V
+	METHOD d finishQueuedPaths ()V
+	METHOD a updateCostMap (Lcom/corrodinggames/rts/gameFramework/k/i;Z)V
+	METHOD a createPath (Z)Lcom/corrodinggames/rts/gameFramework/k/k;
+	METHOD a requestPath (Lcom/corrodinggames/rts/gameFramework/k/k;Z)V
+	METHOD a requestPath (Lcom/corrodinggames/rts/gameFramework/k/k;ZZ)V
+	METHOD a updateQueuedPaths (F)V
+	METHOD b update (F)V
+	METHOD c renderDebug (F)V
+	METHOD e isGoingToBlockThisFrame ()Z
+	METHOD f getDelayedPathStatus ()Ljava/lang/String;
+	METHOD d updateUnfinishedPaths (F)V
+	METHOD g pollQueuedPath ()Lcom/corrodinggames/rts/gameFramework/k/k;
+	METHOD b enqueuePath (Lcom/corrodinggames/rts/gameFramework/k/k;)V
+	METHOD h clearQueuedPathQueue ()V
+	METHOD i dispatchQueuedPaths ()V
+	METHOD j getAvailableSolver ()Lcom/corrodinggames/rts/gameFramework/k/o;
+	METHOD a waitForPath (Lcom/corrodinggames/rts/gameFramework/k/k;)V
+	METHOD a dispatchPath (Lcom/corrodinggames/rts/gameFramework/k/o;Lcom/corrodinggames/rts/gameFramework/k/k;)V

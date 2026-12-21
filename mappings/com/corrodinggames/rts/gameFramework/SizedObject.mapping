@@ -1,1 +1,5 @@
 CLASS com/corrodinggames/rts/gameFramework/ay com/corrodinggames/rts/gameFramework/SizedObject
+	METHOD b setSizeFromTexture (Lcom/corrodinggames/rts/gameFramework/m/e;)V
+	METHOD a setSizeFromTextureFrames (Lcom/corrodinggames/rts/gameFramework/m/e;I)V
+	METHOD T setWidth (I)V
+	METHOD U setHeight (I)V

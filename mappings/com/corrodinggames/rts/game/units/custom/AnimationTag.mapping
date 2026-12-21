@@ -1,2 +1,14 @@
 CLASS com/corrodinggames/rts/game/units/custom/g com/corrodinggames/rts/game/units/custom/AnimationTag
 	FIELD a tagName Ljava/lang/String;
+	FIELD b allTags Ljava/util/ArrayList;
+	FIELD c EMPTY_TAGS [Lcom/corrodinggames/rts/game/units/custom/g;
+	FIELD d EMPTY_SET Lcom/corrodinggames/rts/game/units/custom/h;
+	METHOD a parse (Ljava/lang/String;)Lcom/corrodinggames/rts/game/units/custom/h;
+	METHOD a parse (Ljava/lang/String;Lcom/corrodinggames/rts/game/units/custom/h;)Lcom/corrodinggames/rts/game/units/custom/h;
+	METHOD b parseSingle (Ljava/lang/String;)Lcom/corrodinggames/rts/game/units/custom/g;
+	METHOD c getOrCreate (Ljava/lang/String;)Lcom/corrodinggames/rts/game/units/custom/g;
+	METHOD a write (Lcom/corrodinggames/rts/game/units/custom/h;Lcom/corrodinggames/rts/gameFramework/j/as;)V
+	METHOD a read (Lcom/corrodinggames/rts/gameFramework/j/k;)Lcom/corrodinggames/rts/game/units/custom/h;
+	METHOD a intersects (Lcom/corrodinggames/rts/game/units/custom/h;Lcom/corrodinggames/rts/game/units/custom/h;)Z
+	METHOD a containsTag (Lcom/corrodinggames/rts/game/units/custom/g;Lcom/corrodinggames/rts/game/units/custom/h;)Z
+	METHOD b isSubsetOf (Lcom/corrodinggames/rts/game/units/custom/h;Lcom/corrodinggames/rts/game/units/custom/h;)Z

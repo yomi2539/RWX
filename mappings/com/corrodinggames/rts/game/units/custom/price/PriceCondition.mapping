@@ -1,1 +1,7 @@
 CLASS com/corrodinggames/rts/game/units/custom/d/a com/corrodinggames/rts/game/units/custom/price/PriceCondition
+	METHOD a pay (Lcom/corrodinggames/rts/game/units/BaseUnit;)V
+	METHOD b canAfford (Lcom/corrodinggames/rts/game/units/BaseUnit;)Z
+	METHOD a payScaled (Lcom/corrodinggames/rts/game/units/BaseUnit;D)V
+	METHOD b canAffordScaled (Lcom/corrodinggames/rts/game/units/BaseUnit;D)Z
+	METHOD c tryPay (Lcom/corrodinggames/rts/game/units/BaseUnit;)Z
+	METHOD c tryPayScaled (Lcom/corrodinggames/rts/game/units/BaseUnit;D)Z

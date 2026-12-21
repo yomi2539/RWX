@@ -1,1 +1,4 @@
 CLASS com/corrodinggames/rts/game/units/h/b com/corrodinggames/rts/game/units/sea/BuilderShip
+	METHOD t_ initTextures ()V
+	METHOD y getBaseBuildRange ()I
+	METHOD g canReclaimUnit (Lcom/corrodinggames/rts/game/units/am;Z)Z

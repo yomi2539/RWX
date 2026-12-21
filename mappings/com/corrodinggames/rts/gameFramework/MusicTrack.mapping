@@ -1,1 +1,10 @@
 CLASS com/corrodinggames/rts/gameFramework/as com/corrodinggames/rts/gameFramework/MusicTrack
+	METHOD a setMusic (Lcom/corrodinggames/rts/gameFramework/ar;)V
+	METHOD a setVolume (F)V
+	METHOD a prepare (Z)V
+	METHOD d stop ()V
+	METHOD a pause ()V
+	METHOD b resume ()V
+	METHOD c isPlaying ()Z
+	METHOD e release ()V
+	METHOD a setVolume (FF)V

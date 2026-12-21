@@ -7,3 +7,6 @@ CLASS com/corrodinggames/rts/gameFramework/bb com/corrodinggames/rts/gameFramewo
 	FIELD h stopped Z
 	FIELD i commandQueue Ljava/util/concurrent/ConcurrentLinkedQueue;
 	FIELD j lastFlushTime J
+	METHOD a addCommand (Lcom/corrodinggames/rts/gameFramework/bd;)V
+	METHOD a stopRecording ()V
+	METHOD b waitForCommands ()V

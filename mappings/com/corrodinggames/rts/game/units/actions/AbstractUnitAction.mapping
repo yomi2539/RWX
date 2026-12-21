@@ -79,3 +79,7 @@ CLASS com/corrodinggames/rts/game/units/a/s com/corrodinggames/rts/game/units/ac
 	METHOD x isRightClickAction ()Z
 	METHOD y getAttachedUnitType ()Lcom/corrodinggames/rts/game/units/as;
 	METHOD z getQueueId ()Lcom/corrodinggames/rts/game/units/a/c;
+	METHOD d getSelectionDisplayText ()Ljava/lang/String;
+	METHOD b isEnabled (Lcom/corrodinggames/rts/game/units/am;)Z
+	METHOD c onDirectAction (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD a isValidTargetAt (FF)Z

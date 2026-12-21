@@ -1,3 +1,9 @@
 CLASS com/corrodinggames/rts/gameFramework/k/m com/corrodinggames/rts/gameFramework/pathfinding/PathOpenListPool
 	FIELD d pool Lcom/corrodinggames/rts/gameFramework/k/a;
 	FIELD e queue Lcom/corrodinggames/rts/gameFramework/k/e;
+	METHOD a acquireNode ()Lcom/corrodinggames/rts/gameFramework/k/n;
+	METHOD a releaseNode (Lcom/corrodinggames/rts/gameFramework/k/n;)V
+	METHOD b resetPool ()V
+	METHOD a setTarget (II)V
+	METHOD a addOpenNode (ISS)V
+	METHOD c pollNode ()Lcom/corrodinggames/rts/gameFramework/k/n;

@@ -8,3 +8,6 @@ CLASS com/corrodinggames/rts/game/units/e/i com/corrodinggames/rts/game/units/la
 	METHOD M startUnloading ()V
 	CLASS 1 AnonymousClass1
 	CLASS 2 AnonymousClass2
+	METHOD L initTextures ()V
+	METHOD d canLoadUnit (Lcom/corrodinggames/rts/game/units/am;Z)Z
+	METHOD e loadUnit (Lcom/corrodinggames/rts/game/units/am;Z)Z

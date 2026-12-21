@@ -1,1 +1,8 @@
 CLASS com/corrodinggames/rts/game/units/custom/e/c com/corrodinggames/rts/game/units/custom/condition/ResourceConditionChecker
+	FIELD a missingResources Lcom/corrodinggames/rts/gameFramework/utility/m;
+	METHOD a addMissing (Lcom/corrodinggames/rts/game/units/custom/e/a;)V
+	METHOD a recordMissing (Lcom/corrodinggames/rts/game/units/custom/e/f;Lcom/corrodinggames/rts/game/units/am;D)V
+	METHOD a recordMissing (Lcom/corrodinggames/rts/game/units/custom/d/b;Lcom/corrodinggames/rts/game/units/am;D)V
+	METHOD a hasMissing (Lcom/corrodinggames/rts/game/units/custom/e/f;)Z
+	METHOD a hasMissing (Lcom/corrodinggames/rts/game/units/custom/d/b;)Z
+	METHOD a clear ()V

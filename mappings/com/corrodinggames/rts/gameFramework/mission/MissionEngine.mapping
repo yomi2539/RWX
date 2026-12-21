@@ -70,3 +70,4 @@ CLASS com/corrodinggames/rts/gameFramework/n/f com/corrodinggames/rts/gameFramew
 	METHOD h logScript (Ljava/lang/String;)V
 	METHOD h convertNeutralUnits ()Z
 	METHOD i reportScriptError (Ljava/lang/String;)V
+	METHOD a draw (F)V

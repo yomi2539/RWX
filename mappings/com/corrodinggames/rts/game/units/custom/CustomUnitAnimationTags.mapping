@@ -1,2 +1,6 @@
 CLASS com/corrodinggames/rts/game/units/custom/i com/corrodinggames/rts/game/units/custom/CustomUnitAnimationTags
 	FIELD a activeTags Lcom/corrodinggames/rts/gameFramework/utility/m;
+	METHOD a addTags (Lcom/corrodinggames/rts/game/units/custom/h;)Z
+	METHOD a addTag (Lcom/corrodinggames/rts/game/units/custom/g;)Z
+	METHOD b removeTags (Lcom/corrodinggames/rts/game/units/custom/h;)Z
+	METHOD a getAnimationSet ()Lcom/corrodinggames/rts/game/units/custom/h;

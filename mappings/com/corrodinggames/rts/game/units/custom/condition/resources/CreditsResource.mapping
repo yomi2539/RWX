@@ -1,1 +1,5 @@
 CLASS com/corrodinggames/rts/game/units/custom/e/a/c com/corrodinggames/rts/game/units/custom/condition/resources/CreditsResource
+	METHOD a getAmount (Lcom/corrodinggames/rts/game/units/am;)D
+	METHOD a setAmount (Lcom/corrodinggames/rts/game/units/am;D)V
+	METHOD b addAmount (Lcom/corrodinggames/rts/game/units/am;D)V
+	METHOD a getPrefix (Z)Ljava/lang/String;

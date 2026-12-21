@@ -14,3 +14,9 @@ CLASS com/corrodinggames/rts/java/c/b com/corrodinggames/rts/java/steam/JavaStea
 	METHOD a showWorkshopMod (Lcom/corrodinggames/rts/gameFramework/i/b;)V
 	METHOD b publishWorkshopMod (Lcom/corrodinggames/rts/gameFramework/i/b;)V
 	METHOD a uploadWorkshopMod (Lcom/corrodinggames/rts/gameFramework/i/b;ZLjava/lang/String;)V
+	METHOD n getWorkshopManager ()Lcom/corrodinggames/rts/java/c/g;
+	METHOD a log (Ljava/lang/String;)V
+	METHOD b logColored (Ljava/lang/String;)V
+	METHOD a setActiveLobby (Lcom/codedisaster/steamworks/SteamID;)V
+	METHOD b addPeer (Lcom/codedisaster/steamworks/SteamID;)Lcom/corrodinggames/rts/gameFramework/j/c;
+	METHOD c connectTo (Lcom/codedisaster/steamworks/SteamID;)V

@@ -30,3 +30,4 @@ CLASS com/corrodinggames/rts/gameFramework/d/f com/corrodinggames/rts/gameFramew
 	METHOD b initFireEffects ()V
 	METHOD b setupAlternateFireEffect (Lcom/corrodinggames/rts/gameFramework/d/e;Z)V
 	METHOD c isVisible ()Z
+	METHOD a shouldDraw (Lcom/corrodinggames/rts/gameFramework/l;)Z

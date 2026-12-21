@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/game/units/c/a com/corrodinggames/rts/game/units/bug/Ladybug
+	METHOD f initTextures ()V

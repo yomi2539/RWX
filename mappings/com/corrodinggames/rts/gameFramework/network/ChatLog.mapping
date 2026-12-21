@@ -5,3 +5,4 @@ CLASS com/corrodinggames/rts/gameFramework/j/a com/corrodinggames/rts/gameFramew
 	METHOD a escapeHtml (Ljava/lang/String;)Ljava/lang/String;
 	METHOD a formatMessagesAsHtml (Z)Ljava/lang/String;
 	METHOD a getAllMessagesText ()Ljava/lang/String;
+	METHOD b getFormattedHtml (Z)Landroid/text/Spanned;

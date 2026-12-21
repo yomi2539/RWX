@@ -3,3 +3,10 @@ CLASS com/corrodinggames/rts/gameFramework/be com/corrodinggames/rts/gameFramewo
 	FIELD c backupFileName Ljava/lang/String;
 	FIELD e instance Lcom/corrodinggames/rts/gameFramework/be;
 	FIELD f states Ljava/util/HashMap;
+	METHOD a writeStates (Ljava/io/DataOutputStream;)Z
+	METHOD a readStates (Ljava/io/DataInputStream;)Z
+	METHOD a getStateKey (Ljava/lang/String;)Ljava/lang/String;
+	METHOD b getOrCreateState (Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/bf;
+	METHOD c getInstance (Landroid/content/Context;)Lcom/corrodinggames/rts/gameFramework/be;
+	METHOD a saveStatesToFile (Landroid/content/Context;)V
+	METHOD b loadStatesFromFile (Landroid/content/Context;)V

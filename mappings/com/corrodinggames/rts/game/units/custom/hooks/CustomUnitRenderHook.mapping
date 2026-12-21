@@ -1,1 +1,11 @@
 CLASS com/corrodinggames/rts/game/units/custom/b/a com/corrodinggames/rts/game/units/custom/hooks/CustomUnitRenderHook
+	METHOD a onInactiveUpdate (Lcom/corrodinggames/rts/game/units/custom/j;F)V
+	METHOD b onUpdateActive (Lcom/corrodinggames/rts/game/units/custom/j;F)V
+	METHOD a onCreated (Lcom/corrodinggames/rts/game/units/custom/j;)V
+	METHOD a onConfigChanged (Lcom/corrodinggames/rts/game/units/custom/j;Lcom/corrodinggames/rts/game/units/custom/l;)V
+	METHOD b onDestroyed (Lcom/corrodinggames/rts/game/units/custom/j;)V
+	METHOD c onRemoved (Lcom/corrodinggames/rts/game/units/custom/j;)V
+	METHOD c renderOnTop (Lcom/corrodinggames/rts/game/units/custom/j;F)V
+	METHOD d renderBeforeBody (Lcom/corrodinggames/rts/game/units/custom/j;F)V
+	METHOD e renderAfterBody (Lcom/corrodinggames/rts/game/units/custom/j;F)V
+	METHOD f renderBeforeUI (Lcom/corrodinggames/rts/game/units/custom/j;F)V

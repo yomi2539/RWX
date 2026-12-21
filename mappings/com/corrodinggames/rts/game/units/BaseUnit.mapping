@@ -194,3 +194,39 @@ CLASS com/corrodinggames/rts/game/units/am com/corrodinggames/rts/game/units/Bas
 	METHOD t isCollidingWith (Lcom/corrodinggames/rts/game/units/am;)Z
 	METHOD u getRepairRange (Lcom/corrodinggames/rts/game/units/am;)I
 	METHOD z calculateUnitSpeed (Lcom/corrodinggames/rts/game/units/am;)F
+	METHOD r getUnitType ()Lcom/corrodinggames/rts/game/units/as;
+	METHOD t isUnselectable ()Z
+	METHOD v getUnitIconTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD bG commitPendingUnitChanges ()V
+	METHOD a shouldDraw (Lcom/corrodinggames/rts/gameFramework/l;)Z
+	METHOD u isExcludedFromUnitLogic ()Z
+	METHOD Q isSubmerged ()Z
+	METHOD y getBaseBuildRange ()I
+	METHOD x getHealthFraction ()F
+	METHOD o setHealth (F)V
+	METHOD bV getProgressBarFraction ()F
+	METHOD q isUnrepairable ()Z
+	METHOD h setRotation (F)V
+	METHOD P isUntransportable ()Z
+	METHOD n initializeAfterPlacement ()V
+	METHOD bt cleanupAfterRemoval ()V
+	METHOD bu markDestroyed ()V
+	METHOD bv destroyUnit ()V
+	METHOD bw computeUnitChecksum ()I
+	METHOD bM computeAllUnitsChecksum ()I
+	METHOD p shouldCreateNeutral ()Z
+	METHOD o shouldStayNeutral ()Z
+	METHOD g canReclaimUnit (Lcom/corrodinggames/rts/game/units/am;Z)Z
+	METHOD h canReclaimResource (Lcom/corrodinggames/rts/game/units/am;Z)Z
+	METHOD c hasReachedMaxReclaimers (Lcom/corrodinggames/rts/game/units/y;)Z
+	METHOD d countReclaimers (Lcom/corrodinggames/rts/game/units/y;)I
+	METHOD e countRepairers (Lcom/corrodinggames/rts/game/units/y;)I
+	METHOD f assignTeam (Lcom/corrodinggames/rts/game/n;)V
+	METHOD cL getCreditsPrice ()I
+	METHOD cc getFootprint ()Landroid/graphics/Rect;
+	METHOD cd getConstructionFootprint ()Landroid/graphics/Rect;
+	METHOD d isVisibleToTeam (Lcom/corrodinggames/rts/game/n;)Z
+	METHOD c_ shouldShowOnMinimap ()Z
+	METHOD f_ updateAliveState ()V
+	METHOD d canLoadUnit (Lcom/corrodinggames/rts/game/units/am;Z)Z
+	METHOD e loadUnit (Lcom/corrodinggames/rts/game/units/am;Z)Z

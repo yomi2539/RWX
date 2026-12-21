@@ -1,3 +1,7 @@
 CLASS com/corrodinggames/rts/game/units/aq com/corrodinggames/rts/game/units/PathfindingUtils
 	METHOD a findPathObstacle (Lcom/corrodinggames/rts/game/units/ao;IIIIIII)Landroid/graphics/Point;
 	METHOD b canReachTargetPrepared (Lcom/corrodinggames/rts/game/units/ao;FFFFIII)Z
+	METHOD a canReachTarget (Lcom/corrodinggames/rts/game/units/ao;FFFFIII)Z
+	METHOD a findBlockingEdgePoint (Lcom/corrodinggames/rts/game/units/ao;FFFFIIZ)Landroid/graphics/PointF;
+	METHOD a canAttackTarget (Lcom/corrodinggames/rts/game/units/y;Lcom/corrodinggames/rts/game/units/am;)Z
+	METHOD b canEngageTarget (Lcom/corrodinggames/rts/game/units/y;Lcom/corrodinggames/rts/game/units/am;)Z

@@ -1,1 +1,8 @@
 CLASS com/corrodinggames/rts/game/units/custom/b/l com/corrodinggames/rts/game/units/custom/hooks/RandomMovementHook
+	METHOD b onUpdateActive (Lcom/corrodinggames/rts/game/units/custom/j;F)V
+	FIELD a enabled Lcom/corrodinggames/rts/game/units/custom/logicBooleans/LogicBoolean;
+	FIELD b speed F
+	FIELD c maxSpeed F
+	FIELD d edgeAvoidanceDistance I
+	METHOD a load (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;)V
+	METHOD a parse (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;)V

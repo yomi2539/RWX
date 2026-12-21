@@ -1,3 +1,13 @@
 CLASS com/corrodinggames/rts/gameFramework/br com/corrodinggames/rts/gameFramework/PerformanceProfiler
 	FIELD a gameEngine Lcom/corrodinggames/rts/gameFramework/l;
 	FIELD c dataCapacity I
+	METHOD a getCurrentTimeNanos ()J
+	METHOD a getElapsedMillisSince (J)F
+	METHOD a millisBetween (JJ)D
+	METHOD a logElapsedTime (Ljava/lang/String;J)V
+	METHOD a formatMillis (D)Ljava/lang/String;
+	METHOD b formatNanosAsMillis (D)Ljava/lang/String;
+	METHOD a beginSection (Lcom/corrodinggames/rts/gameFramework/bs;)V
+	METHOD b endSection (Lcom/corrodinggames/rts/gameFramework/bs;)V
+	METHOD b endFrame ()V
+	METHOD c drawOverlay ()V

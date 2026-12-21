@@ -1,3 +1,11 @@
 CLASS com/corrodinggames/rts/gameFramework/k/f com/corrodinggames/rts/gameFramework/pathfinding/DynamicUnitPath
 	FIELD a positionProvider Lcom/corrodinggames/rts/gameFramework/k/c;
 	FIELD b flowField Lcom/corrodinggames/rts/gameFramework/k/g;
+	METHOD a getDirectionAt (II)B
+	METHOD a directionToDelta (BLandroid/graphics/Point;)V
+	METHOD d debugDraw ()V
+	METHOD b isDynamic ()Z
+	METHOD a isSamePath (Lcom/corrodinggames/rts/gameFramework/k/k;)Z
+	METHOD a getPositionProvider (Lcom/corrodinggames/rts/game/units/am;)Lcom/corrodinggames/rts/gameFramework/k/c;
+	METHOD a getPathPoints ()Ljava/util/LinkedList;
+	METHOD c hasPathPoints ()Z

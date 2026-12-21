@@ -136,3 +136,4 @@ CLASS com/corrodinggames/rts/game/b/b com/corrodinggames/rts/game/map/TileMap
 	METHOD j getWorldHeight ()F
 	METHOD k resetFogToInvisible ()V
 	METHOD l ensureFogCacheAllocated ()V
+	METHOD c findTileIdByProperty (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Integer;

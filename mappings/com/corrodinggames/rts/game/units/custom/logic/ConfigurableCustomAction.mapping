@@ -11,3 +11,14 @@ CLASS com/corrodinggames/rts/game/units/custom/a/c com/corrodinggames/rts/game/u
 	FIELD k buildCost Lcom/corrodinggames/rts/game/units/custom/d/b;
 	FIELD l energyCost Lcom/corrodinggames/rts/game/units/custom/d/b;
 	FIELD m resourceCost Lcom/corrodinggames/rts/game/units/custom/d/b;
+	METHOD a createFromActionDef (Lcom/corrodinggames/rts/game/units/custom/a/d;)Lcom/corrodinggames/rts/game/units/a/a;
+	METHOD a createFromTrigger (Lcom/corrodinggames/rts/game/units/custom/p;)Lcom/corrodinggames/rts/game/units/a/a;
+	METHOD a isHighlightActive (Lcom/corrodinggames/rts/game/units/am;I)Z
+	METHOD a isHiddenInBuildMenu (Lcom/corrodinggames/rts/game/units/am;)Z
+	METHOD b isHighlighted (Lcom/corrodinggames/rts/game/units/am;)Z
+	METHOD c getHighlightText (Lcom/corrodinggames/rts/game/units/am;)Ljava/lang/String;
+	METHOD a isEnabled (Lcom/corrodinggames/rts/game/units/am;Z)Z
+	METHOD d isGuiBlinking (Lcom/corrodinggames/rts/game/units/am;)Z
+	METHOD a getBuildCost ()Lcom/corrodinggames/rts/game/units/custom/d/b;
+	METHOD b getResourceCost ()Lcom/corrodinggames/rts/game/units/custom/d/b;
+	METHOD a applyCosts (Lcom/corrodinggames/rts/game/units/am;Lcom/corrodinggames/rts/game/units/am;)V

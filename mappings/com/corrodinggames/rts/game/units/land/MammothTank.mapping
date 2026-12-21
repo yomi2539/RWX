@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/game/units/e/l com/corrodinggames/rts/game/units/land/MammothTank
+	METHOD f initTextures ()V

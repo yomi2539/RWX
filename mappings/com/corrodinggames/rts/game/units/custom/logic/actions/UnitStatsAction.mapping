@@ -16,3 +16,4 @@ CLASS com/corrodinggames/rts/game/units/custom/a/a/j com/corrodinggames/rts/game
 	FIELD o offsetSelfAbsolute Lcom/corrodinggames/rts/gameFramework/utility/ai;
 	FIELD p resetUnitStats Z
 	FIELD q setUnitStats Lcom/corrodinggames/rts/game/units/custom/logicBooleans/VariableScope$CachedWriter;
+	METHOD a loadAction (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;Lcom/corrodinggames/rts/game/units/custom/a/d;Ljava/lang/String;Z)V

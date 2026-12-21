@@ -1,1 +1,4 @@
 CLASS com/corrodinggames/rts/game/units/custom/aa com/corrodinggames/rts/game/units/custom/FileWatcher
+	FIELD a lastModified J
+	FIELD b path Ljava/lang/String;
+	METHOD a getLastModified (Z)J

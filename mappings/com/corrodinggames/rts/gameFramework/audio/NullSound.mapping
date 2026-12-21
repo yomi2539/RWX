@@ -2,3 +2,5 @@ CLASS com/corrodinggames/rts/gameFramework/a/f com/corrodinggames/rts/gameFramew
 	METHOD a initialize (Landroid/content/Context;)V
 	METHOD a loadSound (I)Lcom/corrodinggames/rts/gameFramework/a/i;
 	METHOD a loadSound (Ljava/lang/String;Lcom/corrodinggames/rts/gameFramework/utility/j;Z)Lcom/corrodinggames/rts/gameFramework/a/i;
+	METHOD b createOutOfMemorySound ()Lcom/corrodinggames/rts/gameFramework/a/i;
+	METHOD a createUnavailableSound (Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/a/i;

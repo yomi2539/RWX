@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/game/t com/corrodinggames/rts/game/AnimationTagList
+	METHOD a add (Lcom/corrodinggames/rts/game/p;)Z

@@ -1,1 +1,6 @@
 CLASS com/corrodinggames/rts/game/units/n com/corrodinggames/rts/game/units/EditorTab
+	METHOD a getTabName ()Ljava/lang/String;
+	METHOD b isEnabled ()Z
+	METHOD a cycleTab (Z)Lcom/corrodinggames/rts/game/units/n;
+	METHOD a jumpBy (II)Lcom/corrodinggames/rts/game/units/n;
+	METHOD a matches (Lcom/corrodinggames/rts/game/units/as;)Z

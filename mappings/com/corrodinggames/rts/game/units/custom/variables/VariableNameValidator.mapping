@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/game/units/custom/f/e com/corrodinggames/rts/game/units/custom/variables/VariableNameValidator
+	METHOD a validateName (Ljava/lang/String;)V

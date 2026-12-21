@@ -1,1 +1,15 @@
 CLASS com/corrodinggames/rts/game/units/custom/b/m com/corrodinggames/rts/game/units/custom/hooks/AttachmentManagerHook
+	METHOD a onInactiveUpdate (Lcom/corrodinggames/rts/game/units/custom/j;F)V
+	METHOD b onDestroyed (Lcom/corrodinggames/rts/game/units/custom/j;)V
+	METHOD c onRemoved (Lcom/corrodinggames/rts/game/units/custom/j;)V
+	METHOD b onUpdateActive (Lcom/corrodinggames/rts/game/units/custom/j;F)V
+	METHOD a onCreated (Lcom/corrodinggames/rts/game/units/custom/j;)V
+	METHOD a onConfigChanged (Lcom/corrodinggames/rts/game/units/custom/j;Lcom/corrodinggames/rts/game/units/custom/l;)V
+	FIELD a INSTANCE Lcom/corrodinggames/rts/game/units/custom/b/m;
+	METHOD a load (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;)V
+	METHOD a parseSlot (Lcom/corrodinggames/rts/game/units/custom/b/n;Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;)V
+	METHOD a getSlotDefinition (Lcom/corrodinggames/rts/game/units/custom/j;S)Lcom/corrodinggames/rts/game/units/custom/b/n;
+	METHOD a setAttachedUnit (Lcom/corrodinggames/rts/game/units/custom/j;Lcom/corrodinggames/rts/game/units/custom/b/n;Lcom/corrodinggames/rts/game/units/y;)Z
+	METHOD a detachAttachments (Lcom/corrodinggames/rts/game/units/custom/j;Z)V
+	METHOD a getAttachedUnit (Lcom/corrodinggames/rts/game/units/custom/j;Lcom/corrodinggames/rts/game/units/custom/b/n;)Lcom/corrodinggames/rts/game/units/y;
+	METHOD a addAttachedUnitActions (Lcom/corrodinggames/rts/game/units/custom/j;Lcom/corrodinggames/rts/gameFramework/utility/m;Z)V

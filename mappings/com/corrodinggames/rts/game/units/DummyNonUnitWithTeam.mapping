@@ -1,1 +1,3 @@
 CLASS com/corrodinggames/rts/game/units/t com/corrodinggames/rts/game/units/DummyNonUnitWithTeam
+	METHOD a createForTeam (Lcom/corrodinggames/rts/game/n;)Lcom/corrodinggames/rts/game/units/t;
+	METHOD b init ()V

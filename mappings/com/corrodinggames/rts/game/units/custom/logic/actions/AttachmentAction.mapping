@@ -5,3 +5,4 @@ CLASS com/corrodinggames/rts/game/units/custom/a/a/e com/corrodinggames/rts/game
 	FIELD d disconnect Z
 	FIELD e unload Z
 	FIELD f disconnectFromParent Z
+	METHOD a loadAction (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;Lcom/corrodinggames/rts/game/units/custom/a/d;Ljava/lang/String;Z)V

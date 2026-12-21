@@ -7,3 +7,5 @@ CLASS com/corrodinggames/rts/gameFramework/j/an com/corrodinggames/rts/gameFrame
 	FIELD f onComplete Ljava/lang/Runnable;
 	FIELD g connectedSocket Ljava/net/Socket;
 	FIELD h cancelRequested Z
+	METHOD b startConnection ()V
+	METHOD a cancel ()Z

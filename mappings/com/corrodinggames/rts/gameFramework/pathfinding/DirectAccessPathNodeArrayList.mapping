@@ -2,3 +2,7 @@ CLASS com/corrodinggames/rts/gameFramework/k/a com/corrodinggames/rts/gameFramew
 	FIELD b size I
 	FIELD c elements [Lcom/corrodinggames/rts/gameFramework/k/n;
 	CLASS 1 AnonymousClass1
+	METHOD a getElementsArray ()[Lcom/corrodinggames/rts/gameFramework/k/n;
+	METHOD b addDirect (Lcom/corrodinggames/rts/gameFramework/k/n;)V
+	METHOD b removeLastNode ()Lcom/corrodinggames/rts/gameFramework/k/n;
+	METHOD c growCapacity (I)I

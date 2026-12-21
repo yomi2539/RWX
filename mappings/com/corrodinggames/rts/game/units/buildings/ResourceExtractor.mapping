@@ -16,3 +16,4 @@ CLASS com/corrodinggames/rts/game/units/d/g com/corrodinggames/rts/game/units/bu
 	METHOD K loadTextures ()V
 	CLASS 1 AnonymousClass1
 	CLASS 2 AnonymousClass2
+	METHOD K getProgressPerTick ()F

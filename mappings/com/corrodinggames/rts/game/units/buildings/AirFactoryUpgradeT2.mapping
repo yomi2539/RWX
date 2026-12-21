@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/game/units/d/b com/corrodinggames/rts/game/units/buildings/AirFactoryUpgradeT2
+	METHOD K getProgressPerTick ()F

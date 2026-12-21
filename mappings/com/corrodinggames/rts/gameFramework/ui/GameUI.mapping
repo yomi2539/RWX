@@ -274,3 +274,4 @@ CLASS com/corrodinggames/rts/gameFramework/f/g com/corrodinggames/rts/gameFramew
 	METHOD x createCommandForSelectedUnits ()Lcom/corrodinggames/rts/gameFramework/e;
 	METHOD y clearSelection ()V
 	METHOD z getLastSelectedUnitModInfo ()Lcom/corrodinggames/rts/gameFramework/i/b;
+	METHOD a readFromInputStream (Lcom/corrodinggames/rts/gameFramework/j/k;Z)V

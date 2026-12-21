@@ -1,2 +1,3 @@
 CLASS com/corrodinggames/rts/java/c/a com/corrodinggames/rts/java/steam/SteamGameInviteHandler
 	CLASS 1 AnonymousClass1
+	METHOD a showInvite ()V

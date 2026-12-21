@@ -2,3 +2,16 @@ CLASS com/corrodinggames/rts/gameFramework/ad com/corrodinggames/rts/gameFramewo
 	FIELD a name Ljava/lang/String;
 	FIELD b isDefault Z
 	FIELD c bindings Ljava/util/ArrayList;
+	METHOD a isJustPressed ()Z
+	METHOD b isPressed ()Z
+	METHOD c getDisplayName ()Ljava/lang/String;
+	METHOD a getBinding (I)Lcom/corrodinggames/rts/gameFramework/af;
+	METHOD b getBindingDisplayName (I)Ljava/lang/String;
+	METHOD c bindKey (I)Lcom/corrodinggames/rts/gameFramework/ad;
+	METHOD a setKeyboardBinding (IIIZ)Lcom/corrodinggames/rts/gameFramework/ad;
+	METHOD a bindKeyFromName (Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/ad;
+	METHOD a bindKeyFromNameAt (Ljava/lang/String;I)Lcom/corrodinggames/rts/gameFramework/ad;
+	METHOD a addKeyboardBindingFromSpec (ILjava/lang/String;I)Lcom/corrodinggames/rts/gameFramework/ad;
+	METHOD b addAxisBinding (IIIZ)Lcom/corrodinggames/rts/gameFramework/ad;
+	METHOD e getNormalizedName ()Ljava/lang/String;
+	METHOD d isAlwaysActive ()Z

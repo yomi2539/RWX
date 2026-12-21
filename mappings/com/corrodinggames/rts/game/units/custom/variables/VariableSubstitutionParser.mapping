@@ -1,1 +1,5 @@
 CLASS com/corrodinggames/rts/game/units/custom/f/a com/corrodinggames/rts/game/units/custom/variables/VariableSubstitutionParser
+	FIELD a SUBSTITUTION_PATTERN Ljava/util/regex/Pattern;
+	FIELD b VARIABLE_NAME_PATTERN Ljava/util/regex/Pattern;
+	FIELD c expressionEvaluator Lcom/corrodinggames/rts/game/units/custom/f/b;
+	METHOD a substituteVariables (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;)V

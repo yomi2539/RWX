@@ -1,2 +1,4 @@
 CLASS com/corrodinggames/rts/game/units/f/a com/corrodinggames/rts/game/units/management/UnitStatisticsManager
 	FIELD e maxUnitRadius F
+	METHOD a addUnit (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD b removeUnit (Lcom/corrodinggames/rts/game/units/am;)V

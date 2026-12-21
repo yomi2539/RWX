@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/gameFramework/bi com/corrodinggames/rts/gameFramework/IntLookupTable
+	METHOD a lookupValue (I)I

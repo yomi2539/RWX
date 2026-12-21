@@ -5,3 +5,4 @@ CLASS com/corrodinggames/rts/game/units/custom/a/a/a com/corrodinggames/rts/game
 	FIELD d resourceMultiplyBy F
 	FIELD e addResourcesWithLogic Lcom/corrodinggames/rts/game/units/custom/d/c;
 	FIELD f setResourcesWithLogic Lcom/corrodinggames/rts/game/units/custom/d/c;
+	METHOD a loadAction (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;Lcom/corrodinggames/rts/game/units/custom/a/d;Ljava/lang/String;Z)V

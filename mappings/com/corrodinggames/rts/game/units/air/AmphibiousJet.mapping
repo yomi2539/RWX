@@ -6,3 +6,5 @@ CLASS com/corrodinggames/rts/game/units/b/c com/corrodinggames/rts/game/units/ai
 	FIELD w tempPoint Landroid/graphics/PointF;
 	CLASS 1 AnonymousClass1
 	CLASS 2 AnonymousClass2
+	METHOD L initTextures ()V
+	METHOD Q isSubmerged ()Z

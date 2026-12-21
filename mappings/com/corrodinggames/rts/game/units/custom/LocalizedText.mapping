@@ -7,3 +7,12 @@ CLASS com/corrodinggames/rts/game/units/custom/aj com/corrodinggames/rts/game/un
 	FIELD f formatString Ljava/lang/String;
 	FIELD g errorMessage Ljava/lang/String;
 	FIELD h customUnitConfig Lcom/corrodinggames/rts/game/units/custom/l;
+	METHOD a ofPlain (Ljava/lang/String;)Lcom/corrodinggames/rts/game/units/custom/aj;
+	METHOD a ofLocaleString (Lcom/corrodinggames/rts/game/units/custom/bb;)Lcom/corrodinggames/rts/game/units/custom/aj;
+	METHOD a parse ()V
+	METHOD a parse (Z)V
+	METHOD a parseParts (Ljava/lang/String;Z)[Lcom/corrodinggames/rts/game/units/custom/ak;
+	METHOD a format (Lcom/corrodinggames/rts/game/units/am;)Ljava/lang/String;
+	METHOD b formatForUnit (Lcom/corrodinggames/rts/game/units/am;)Ljava/lang/String;
+	METHOD b getText ()Ljava/lang/String;
+	METHOD c refreshCache ()V

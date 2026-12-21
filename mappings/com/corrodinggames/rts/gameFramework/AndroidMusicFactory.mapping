@@ -3,3 +3,6 @@ CLASS com/corrodinggames/rts/gameFramework/an com/corrodinggames/rts/gameFramewo
 	FIELD b availablePlayers Ljava/util/ArrayList;
 	FIELD c playingPlayers Ljava/util/ArrayList;
 	FIELD d loaded Z
+	METHOD a createMusic (Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/ar;
+	METHOD a createTrack ()Lcom/corrodinggames/rts/gameFramework/as;
+	METHOD a initialize (Lcom/corrodinggames/rts/gameFramework/am;)V

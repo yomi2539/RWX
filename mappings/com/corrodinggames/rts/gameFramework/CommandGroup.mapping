@@ -1,2 +1,3 @@
 CLASS com/corrodinggames/rts/gameFramework/b com/corrodinggames/rts/gameFramework/CommandGroup
 	FIELD a groupId B
+	METHOD a putGroup (Lcom/corrodinggames/rts/gameFramework/b;)V

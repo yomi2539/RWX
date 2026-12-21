@@ -1,1 +1,3 @@
 CLASS com/corrodinggames/rts/game/units/f/g com/corrodinggames/rts/game/units/management/RectUnitCallback
+	METHOD a setBounds (FFFF)V
+	METHOD a matches (Lcom/corrodinggames/rts/game/units/am;)Z

@@ -2,3 +2,8 @@ CLASS com/corrodinggames/rts/game/units/custom/z com/corrodinggames/rts/game/uni
 	FIELD a rawSpawnListString Ljava/lang/String;
 	FIELD b spawnItems [Lcom/corrodinggames/rts/game/units/custom/ay;
 	FIELD c customUnitConfig Lcom/corrodinggames/rts/game/units/custom/l;
+	METHOD a hasItems ()Z
+	METHOD b isConfigured ()Z
+	METHOD c resolve ()V
+	METHOD a spawn (FFFFLcom/corrodinggames/rts/gameFramework/w;)Lcom/corrodinggames/rts/gameFramework/d/e;
+	METHOD a spawn (FFFFLcom/corrodinggames/rts/gameFramework/w;IS)Lcom/corrodinggames/rts/gameFramework/d/e;

@@ -13,3 +13,5 @@ CLASS com/corrodinggames/rts/game/units/d/a/c com/corrodinggames/rts/game/units/
 	METHOD f getTurretTurnSpeed (I)F
 	METHOD g getTurretHeight (I)F
 	METHOD h getTurretOffset (I)F
+	METHOD c getTurretTypeName ()Ljava/lang/String;
+	METHOD d getPriceCredits ()I

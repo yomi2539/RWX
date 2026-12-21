@@ -1,2 +1,10 @@
 CLASS com/corrodinggames/rts/game/units/custom/f/b com/corrodinggames/rts/game/units/custom/variables/ExpressionEvaluator
 	CLASS 1 AnonymousClass1
+	FIELD a globalVariables Lcom/corrodinggames/rts/game/units/custom/f/d;
+	FIELD b localVariables Lcom/corrodinggames/rts/game/units/custom/f/d;
+	METHOD a clear ()V
+	METHOD b createLocalScope ()Lcom/corrodinggames/rts/game/units/custom/f/b;
+	METHOD a evaluateMathExpression (Ljava/lang/String;)D
+	METHOD b isMathExpression (Ljava/lang/String;)Z
+	METHOD a resolveValue (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	METHOD b resolveVariable (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;

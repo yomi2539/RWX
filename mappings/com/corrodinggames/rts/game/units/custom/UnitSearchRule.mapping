@@ -1,1 +1,19 @@
 CLASS com/corrodinggames/rts/game/units/custom/bg com/corrodinggames/rts/game/units/custom/UnitSearchRule
+	FIELD a name Ljava/lang/String;
+	FIELD b groupTag Lcom/corrodinggames/rts/game/units/custom/g;
+	FIELD c searchTags Lcom/corrodinggames/rts/game/units/custom/h;
+	FIELD d searchTeam Lcom/corrodinggames/rts/game/q;
+	FIELD e searchDistance F
+	FIELD f searchDistanceSq F
+	FIELD g searchOffsetX F
+	FIELD h searchOffsetY F
+	FIELD i excludeIncompleteBuildings Z
+	FIELD j excludeNonBuildings Z
+	FIELD k minCount I
+	FIELD l maxCount I
+	FIELD m aiSuggestionOnly Z
+	FIELD n blocksPlacement Z
+	FIELD o cannotPlaceMessage Lcom/corrodinggames/rts/game/units/custom/bb;
+	FIELD p checkEachTile Z
+	METHOD a isEnabled ()Z
+	METHOD a parse (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;)V

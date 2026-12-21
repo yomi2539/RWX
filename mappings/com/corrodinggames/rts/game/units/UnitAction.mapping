@@ -1,1 +1,9 @@
 CLASS com/corrodinggames/rts/game/units/a/a com/corrodinggames/rts/game/units/UnitAction
+	METHOD a isHiddenInBuildMenu (Lcom/corrodinggames/rts/game/units/am;)Z
+	METHOD b isHighlighted (Lcom/corrodinggames/rts/game/units/am;)Z
+	METHOD c getHighlightText (Lcom/corrodinggames/rts/game/units/am;)Ljava/lang/String;
+	METHOD a isEnabled (Lcom/corrodinggames/rts/game/units/am;Z)Z
+	METHOD d isGuiBlinking (Lcom/corrodinggames/rts/game/units/am;)Z
+	METHOD a getBuildCost ()Lcom/corrodinggames/rts/game/units/custom/d/b;
+	METHOD b getResourceCost ()Lcom/corrodinggames/rts/game/units/custom/d/b;
+	METHOD a applyCosts (Lcom/corrodinggames/rts/game/units/am;Lcom/corrodinggames/rts/game/units/am;)V

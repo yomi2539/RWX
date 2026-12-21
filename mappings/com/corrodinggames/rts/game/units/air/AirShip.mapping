@@ -1,1 +1,3 @@
 CLASS com/corrodinggames/rts/game/units/b/a com/corrodinggames/rts/game/units/air/AirShip
+	METHOD f initTextures ()V
+	METHOD I isMovableUnit ()Z

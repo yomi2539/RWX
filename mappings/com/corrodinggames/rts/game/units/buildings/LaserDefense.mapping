@@ -14,3 +14,4 @@ CLASS com/corrodinggames/rts/game/units/d/p com/corrodinggames/rts/game/units/bu
 	METHOD a attackTarget (Lcom/corrodinggames/rts/game/units/y;FFFFF)Z
 	METHOD b initializeTextures ()V
 	CLASS 1 AnonymousClass1
+	METHOD K getProgressPerTick ()F

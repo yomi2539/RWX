@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/game/units/custom/c/b com/corrodinggames/rts/game/units/custom/tracking/AnimationTrackingTarget
+	FIELD g animationTag Lcom/corrodinggames/rts/game/units/custom/g;

@@ -1,1 +1,2 @@
 CLASS com/corrodinggames/rts/gameFramework/bq com/corrodinggames/rts/gameFramework/Serializable
+	METHOD a writeTo (Lcom/corrodinggames/rts/gameFramework/j/as;)V

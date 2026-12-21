@@ -1,1 +1,12 @@
 CLASS com/corrodinggames/rts/game/units/p com/corrodinggames/rts/game/units/TerrainAutotiler
+	METHOD a setTerrainType (Lcom/corrodinggames/rts/game/units/r;Landroid/graphics/PointF;)V
+	METHOD a collectNeighborUpdates (Lcom/corrodinggames/rts/game/units/r;Lcom/corrodinggames/rts/game/b/g;IILjava/util/ArrayList;)V
+	METHOD a registerPattern ([ILcom/corrodinggames/rts/game/units/s;)V
+	METHOD a initTable ()V
+	METHOD a singleMask (I)[I
+	METHOD a expandMasks (I[I)[I
+	METHOD a applyAutotileTile (Lcom/corrodinggames/rts/game/units/r;Lcom/corrodinggames/rts/game/b/g;IIIILjava/lang/String;)Z
+	METHOD a applyTileLayers (Lcom/corrodinggames/rts/game/units/r;Lcom/corrodinggames/rts/game/b/g;Lcom/corrodinggames/rts/game/b/g;II)V
+	METHOD a findTerrainType (Lcom/corrodinggames/rts/game/b/g;)Lcom/corrodinggames/rts/game/units/r;
+	METHOD a isSameGroundTile (Lcom/corrodinggames/rts/game/units/r;Lcom/corrodinggames/rts/game/b/g;II)Z
+	METHOD b computeNeighborMask (Lcom/corrodinggames/rts/game/units/r;Lcom/corrodinggames/rts/game/b/g;II)B

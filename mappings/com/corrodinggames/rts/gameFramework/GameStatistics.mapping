@@ -1,3 +1,12 @@
 CLASS com/corrodinggames/rts/gameFramework/bg com/corrodinggames/rts/gameFramework/GameStatistics
 	FIELD e isCollecting Z
 	METHOD d getActiveTeamStatistics ()Ljava/util/ArrayList;
+	METHOD a saveToStream (Lcom/corrodinggames/rts/gameFramework/j/as;)V
+	METHOD a loadFromStream (Lcom/corrodinggames/rts/gameFramework/j/k;Z)V
+	METHOD a reset ()V
+	METHOD b update ()V
+	METHOD a recordAllTeams (IZZ)V
+	METHOD c stopCollecting ()V
+	METHOD a getStatisticsForUnit (Lcom/corrodinggames/rts/game/units/am;)Lcom/corrodinggames/rts/gameFramework/bo;
+	METHOD a getStatisticsForTeam (Lcom/corrodinggames/rts/game/n;)Lcom/corrodinggames/rts/gameFramework/bo;
+	METHOD a recordUnitDeath (Lcom/corrodinggames/rts/game/units/am;Lcom/corrodinggames/rts/game/units/am;F)V

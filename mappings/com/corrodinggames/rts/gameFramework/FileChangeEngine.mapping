@@ -1,3 +1,8 @@
 CLASS com/corrodinggames/rts/gameFramework/j com/corrodinggames/rts/gameFramework/FileChangeEngine
 	FIELD a fileTimestamps Ljava/util/concurrent/ConcurrentHashMap;
 	FIELD b watchThread Lcom/corrodinggames/rts/gameFramework/k;
+	METHOD a getFileTimestamp (Ljava/lang/String;Z)J
+	METHOD a readLastModified (Ljava/lang/String;)J
+	METHOD a updateWatchingFromSettings ()V
+	METHOD a setWatchingEnabled (Z)V
+	METHOD b checkForChanges ()V

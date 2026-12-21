@@ -6,3 +6,4 @@ CLASS com/corrodinggames/rts/game/units/custom/a/a/d com/corrodinggames/rts/game
 	FIELD e playAnimationLowPriority Z
 	FIELD f animationPriority I
 	FIELD g animationDelay I
+	METHOD a loadAction (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;Ljava/lang/String;Ljava/lang/String;Lcom/corrodinggames/rts/game/units/custom/a/d;Ljava/lang/String;Z)V

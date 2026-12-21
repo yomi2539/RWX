@@ -1,1 +1,4 @@
 CLASS com/corrodinggames/rts/gameFramework/av com/corrodinggames/rts/gameFramework/NullMusicFactory
+	METHOD a createMusic (Ljava/lang/String;)Lcom/corrodinggames/rts/gameFramework/ar;
+	METHOD a createTrack ()Lcom/corrodinggames/rts/gameFramework/as;
+	METHOD a initialize (Lcom/corrodinggames/rts/gameFramework/am;)V

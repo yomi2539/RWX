@@ -10,3 +10,11 @@ CLASS com/corrodinggames/rts/gameFramework/w com/corrodinggames/rts/gameFramewor
 	FIELD eq posZ F
 	FIELD er fastGameObjectList Lcom/corrodinggames/rts/gameFramework/utility/s;
 	METHOD a remove ()V
+	METHOD a readFromInputStream (Lcom/corrodinggames/rts/gameFramework/j/k;)V
+	METHOD S setDrawLayer (I)V
+	METHOD dK commitAndGetGameObjects ()Lcom/corrodinggames/rts/gameFramework/utility/o;
+	METHOD dL commitAllPendingChanges ()V
+	METHOD a getObjectById (JLjava/lang/Class;Z)Lcom/corrodinggames/rts/gameFramework/w;
+	METHOD a getUnitById (JZ)Lcom/corrodinggames/rts/game/units/am;
+	METHOD b getOrderableUnitById (JZ)Lcom/corrodinggames/rts/game/units/y;
+	METHOD a shouldDraw (Lcom/corrodinggames/rts/gameFramework/l;)Z

@@ -1,1 +1,5 @@
 CLASS com/corrodinggames/rts/game/units/custom/f/d com/corrodinggames/rts/game/units/custom/variables/VariableMap
+	FIELD a values Ljava/util/HashMap;
+	METHOD a put (Ljava/lang/String;Ljava/lang/String;)V
+	METHOD a get (Ljava/lang/String;)Ljava/lang/String;
+	METHOD a clear ()V

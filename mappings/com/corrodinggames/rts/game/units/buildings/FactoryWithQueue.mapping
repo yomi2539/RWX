@@ -1,2 +1,4 @@
 CLASS com/corrodinggames/rts/game/units/d/i com/corrodinggames/rts/game/units/buildings/FactoryWithQueue
 	FIELD z queueManager Lcom/corrodinggames/rts/game/units/d/k;
+	METHOD bV getProgressBarFraction ()F
+	METHOD bv destroyUnit ()V

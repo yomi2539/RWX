@@ -3,3 +3,5 @@ CLASS com/corrodinggames/rts/game/units/custom/b com/corrodinggames/rts/game/uni
 	FIELD f offsetX F
 	FIELD g offsetY F
 	FIELD h finalized Z
+	METHOD a parseKey (Lcom/corrodinggames/rts/game/units/custom/l;Ljava/lang/String;Ljava/lang/String;)V
+	METHOD a trigger (Lcom/corrodinggames/rts/game/units/custom/j;)V

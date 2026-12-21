@@ -1,1 +1,8 @@
 CLASS com/corrodinggames/rts/game/units/custom/b/e com/corrodinggames/rts/game/units/custom/hooks/DecalImageSlice
+	FIELD a texture Lcom/corrodinggames/rts/gameFramework/m/e;
+	FIELD b teamTextures [Lcom/corrodinggames/rts/gameFramework/m/e;
+	FIELD c frameWidth I
+	FIELD d frameHeight I
+	FIELD e frameCountY I
+	FIELD f frameCountX I
+	METHOD a updateFromDefinition (Lcom/corrodinggames/rts/game/units/custom/b/d;)V

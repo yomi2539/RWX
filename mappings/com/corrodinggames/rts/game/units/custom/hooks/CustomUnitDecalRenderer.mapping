@@ -1,1 +1,25 @@
 CLASS com/corrodinggames/rts/game/units/custom/b/c com/corrodinggames/rts/game/units/custom/hooks/CustomUnitDecalRenderer
+	METHOD b onUpdateActive (Lcom/corrodinggames/rts/game/units/custom/j;F)V
+	METHOD a onCreated (Lcom/corrodinggames/rts/game/units/custom/j;)V
+	METHOD d renderBeforeBody (Lcom/corrodinggames/rts/game/units/custom/j;F)V
+	METHOD e renderAfterBody (Lcom/corrodinggames/rts/game/units/custom/j;F)V
+	METHOD c renderOnTop (Lcom/corrodinggames/rts/game/units/custom/j;F)V
+	METHOD f renderBeforeUI (Lcom/corrodinggames/rts/game/units/custom/j;F)V
+	FIELD c shadowDecals Lcom/corrodinggames/rts/gameFramework/utility/m;
+	FIELD d onTopDecals Lcom/corrodinggames/rts/gameFramework/utility/m;
+	FIELD e beforeBodyDecals Lcom/corrodinggames/rts/gameFramework/utility/m;
+	FIELD f afterBodyDecals Lcom/corrodinggames/rts/gameFramework/utility/m;
+	FIELD g beforeUIDecals Lcom/corrodinggames/rts/gameFramework/utility/m;
+	FIELD a scratchPaint Landroid/graphics/Paint;
+	FIELD b defaultLinePaint Lcom/corrodinggames/rts/gameFramework/m/ag;
+	FIELD i scratchPoint Landroid/graphics/PointF;
+	FIELD j emptyDecalListProcessor Lcom/corrodinggames/rts/game/units/custom/b/g;
+	FIELD k scratchRect Landroid/graphics/Rect;
+	FIELD l scratchRectF Landroid/graphics/RectF;
+	METHOD c findDecalByName (Lcom/corrodinggames/rts/game/units/custom/l;Ljava/lang/String;)Lcom/corrodinggames/rts/game/units/custom/b/d;
+	METHOD a createDecalList (Lcom/corrodinggames/rts/game/units/custom/l;Ljava/lang/String;)Lcom/corrodinggames/rts/game/units/custom/b/g;
+	METHOD a load (Lcom/corrodinggames/rts/game/units/custom/l;Lcom/corrodinggames/rts/gameFramework/utility/ab;)V
+	METHOD a computeFrameSourceRect (Lcom/corrodinggames/rts/game/units/custom/b/d;Lcom/corrodinggames/rts/game/units/custom/b/e;Lcom/corrodinggames/rts/gameFramework/m/e;I)Landroid/graphics/Rect;
+	METHOD a computeFrameDestRect (Lcom/corrodinggames/rts/game/units/custom/b/d;Lcom/corrodinggames/rts/game/units/custom/b/e;Lcom/corrodinggames/rts/gameFramework/m/e;FF)Landroid/graphics/RectF;
+	METHOD a renderDecals (Lcom/corrodinggames/rts/game/units/custom/j;FLcom/corrodinggames/rts/game/units/custom/b/f;Lcom/corrodinggames/rts/gameFramework/utility/m;)V
+	METHOD a renderDecals (Lcom/corrodinggames/rts/game/units/custom/j;FLcom/corrodinggames/rts/game/units/custom/b/f;Lcom/corrodinggames/rts/gameFramework/utility/m;Landroid/graphics/PointF;)V

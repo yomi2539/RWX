@@ -1,1 +1,9 @@
 CLASS com/corrodinggames/rts/java/n com/corrodinggames/rts/java/OpenALMusicTrack
+	METHOD a setMusic (Lcom/corrodinggames/rts/gameFramework/ar;)V
+	METHOD a setVolume (F)V
+	METHOD a prepare (Z)V
+	METHOD d stop ()V
+	METHOD a pause ()V
+	METHOD b resume ()V
+	METHOD c isPlaying ()Z
+	METHOD e release ()V

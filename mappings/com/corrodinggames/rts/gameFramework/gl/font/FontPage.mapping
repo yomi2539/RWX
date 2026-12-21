@@ -1,1 +1,7 @@
 CLASS com/corrodinggames/rts/gameFramework/b/a/e com/corrodinggames/rts/gameFramework/gl/font/FontPage
+	FIELD d bitmap Landroid/graphics/Bitmap;
+	METHOD a hasCapacity ()Z
+	METHOD b createBitmap ()V
+	METHOD c uploadTexture ()V
+	METHOD a createGlyph (CLandroid/graphics/Paint;)Lcom/corrodinggames/rts/gameFramework/b/a/c;
+	METHOD a setGlyphUvs (Lcom/corrodinggames/rts/gameFramework/b/a/c;FFFF)V

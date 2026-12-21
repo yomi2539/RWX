@@ -6,3 +6,6 @@ CLASS com/corrodinggames/rts/game/units/g com/corrodinggames/rts/game/units/Unit
 	FIELD h totalElapsedTime F
 	FIELD i spawnTimer F
 	FIELD j spawnedCount I
+	METHOD u isExcludedFromUnitLogic ()Z
+	METHOD I isMovableUnit ()Z
+	METHOD y getBaseBuildRange ()I

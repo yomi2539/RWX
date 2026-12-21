@@ -3,3 +3,4 @@ CLASS com/corrodinggames/rts/gameFramework/a/i com/corrodinggames/rts/gameFramew
 	FIELD e name Ljava/lang/String;
 	FIELD f isLooping Z
 	METHOD a play (FFIIF)V
+	METHOD a getBytesUsed ()I
