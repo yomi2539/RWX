@@ -19,30 +19,33 @@ public class GameStatistics {
     public static boolean a = true;
     public static UnitEventManager f = new UnitEventManager();
 
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void saveToStream(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.startBlock("stats");
         gameOutputStream.writeByte(0);
         int i = PlayerTeam.TEAM_NEUTRAL;
         gameOutputStream.writeInt(i);
         for (int i2 = 0; i2 < i; i2++) {
-            this.c[i2].a(gameOutputStream);
+            this.c[i2].writeToStream(gameOutputStream);
         }
         gameOutputStream.endBlock("stats");
     }
 
-    public void a(GameInputStream gameInputStream, boolean z) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void loadFromStream(GameInputStream gameInputStream, boolean z) throws IOException {
         gameInputStream.startBlockNamed("stats");
         gameInputStream.readByte();
         int i = gameInputStream.readInt();
         this.c = new StatisticsData[PlayerTeam.TEAM_ALLIES];
         for (int i2 = 0; i2 < i; i2++) {
             this.c[i2] = new StatisticsData();
-            this.c[i2].a(gameInputStream);
+            this.c[i2].readFromStream(gameInputStream);
         }
-        gameInputStream.d("stats");
+        gameInputStream.endBlock("stats");
     }
 
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void reset() {
         this.b = new StatisticsData();
         this.c = new StatisticsData[PlayerTeam.TEAM_ALLIES];
         for (int i = 0; i < this.c.length; i++) {
@@ -52,7 +55,8 @@ public class GameStatistics {
         this.isCollecting = a;
     }
 
-    public void b() {
+    /* JADX INFO: renamed from: b */
+    public void update() {
         int i = GameEngine.getInstance().gameTimeMillis;
         if (this.isCollecting && this.d <= i) {
             int i2 = 5000;
@@ -66,44 +70,48 @@ public class GameStatistics {
                 i2 = 30000;
             }
             int i3 = i2 + i2;
-            a(i, false, false);
+            recordAllTeams(i, false, false);
         }
     }
 
-    private void a(int i, boolean z, boolean z2) {
+    /* JADX INFO: renamed from: a */
+    private void recordAllTeams(int i, boolean z, boolean z2) {
         for (int i2 = 0; i2 < PlayerTeam.TEAM_NEUTRAL; i2++) {
             PlayerTeam playerTeamK = PlayerTeam.k(i2);
             if (playerTeamK != null) {
                 TeamHistory teamHistory = this.c[i2].teamHistory;
-                if (!z || teamHistory.c()) {
-                    teamHistory.a(playerTeamK, i, z2);
-                    teamHistory.a(i2);
+                if (!z || teamHistory.hasHistory()) {
+                    teamHistory.recordStatistics(playerTeamK, i, z2);
+                    teamHistory.setTeamId(i2);
                 }
             }
         }
     }
 
-    public void c() {
+    /* JADX INFO: renamed from: c */
+    public void stopCollecting() {
         this.isCollecting = false;
-        a(GameEngine.getInstance().gameTimeMillis, true, true);
+        recordAllTeams(GameEngine.getInstance().gameTimeMillis, true, true);
     }
 
     /* JADX INFO: renamed from: d */
     public ArrayList getActiveTeamStatistics() {
         ArrayList arrayList = new ArrayList();
         for (int i = 0; i < PlayerTeam.TEAM_NEUTRAL; i++) {
-            if (this.c[i].teamHistory.c()) {
+            if (this.c[i].teamHistory.hasHistory()) {
                 arrayList.add(this.c[i]);
             }
         }
         return arrayList;
     }
 
-    public StatisticsData a(BaseUnit baseUnit) {
-        return a(baseUnit.team);
+    /* JADX INFO: renamed from: a */
+    public StatisticsData getStatisticsForUnit(BaseUnit baseUnit) {
+        return getStatisticsForTeam(baseUnit.team);
     }
 
-    public StatisticsData a(PlayerTeam playerTeam) {
+    /* JADX INFO: renamed from: a */
+    public StatisticsData getStatisticsForTeam(PlayerTeam playerTeam) {
         int i = playerTeam.teamId;
         if (i < 0 || i >= this.c.length) {
             return this.b;
@@ -115,13 +123,14 @@ public class GameStatistics {
         return statisticsData;
     }
 
-    public void a(BaseUnit baseUnit, BaseUnit baseUnit2, float f2) {
+    /* JADX INFO: renamed from: a */
+    public void recordUnitDeath(BaseUnit baseUnit, BaseUnit baseUnit2, float f2) {
         if (baseUnit != null) {
             boolean z = baseUnit2.isDead;
-            StatisticsData statisticsDataA = a(baseUnit);
-            StatisticsData statisticsDataA2 = a(baseUnit2);
+            StatisticsData statisticsDataA = getStatisticsForUnit(baseUnit);
+            StatisticsData statisticsDataA2 = getStatisticsForUnit(baseUnit2);
             if (z) {
-                f.a(baseUnit, baseUnit2);
+                f.notifyUnitKilled(baseUnit, baseUnit2);
                 if (baseUnit2.bI()) {
                     statisticsDataA.killedBuildings++;
                     statisticsDataA2.lostBuildings++;

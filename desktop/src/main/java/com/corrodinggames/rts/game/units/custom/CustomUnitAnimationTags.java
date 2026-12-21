@@ -16,25 +16,27 @@ public class CustomUnitAnimationTags {
         if (animationSet == null) {
             return;
         }
-        for (AnimationTag animationTag : animationSet.a) {
+        for (AnimationTag animationTag : animationSet.tags) {
             this.activeTags.add(animationTag);
         }
     }
 
-    public boolean a(AnimationSet animationSet) {
+    /* JADX INFO: renamed from: a */
+    public boolean addTags(AnimationSet animationSet) {
         if (animationSet == null) {
             return false;
         }
         boolean z = false;
-        for (AnimationTag animationTag : animationSet.a) {
-            if (a(animationTag)) {
+        for (AnimationTag animationTag : animationSet.tags) {
+            if (addTag(animationTag)) {
                 z = true;
             }
         }
         return z;
     }
 
-    public boolean a(AnimationTag animationTag) {
+    /* JADX INFO: renamed from: a */
+    public boolean addTag(AnimationTag animationTag) {
         if (!this.activeTags.contains(animationTag)) {
             this.activeTags.add(animationTag);
             return true;
@@ -42,12 +44,13 @@ public class CustomUnitAnimationTags {
         return false;
     }
 
-    public boolean b(AnimationSet animationSet) {
+    /* JADX INFO: renamed from: b */
+    public boolean removeTags(AnimationSet animationSet) {
         if (animationSet == null) {
             return false;
         }
         boolean z = false;
-        for (AnimationTag animationTag : animationSet.a) {
+        for (AnimationTag animationTag : animationSet.tags) {
             if (this.activeTags.remove(animationTag)) {
                 z = true;
             }
@@ -55,10 +58,11 @@ public class CustomUnitAnimationTags {
         return z;
     }
 
-    public AnimationSet a() {
+    /* JADX INFO: renamed from: a */
+    public AnimationSet getAnimationSet() {
         if (this.activeTags.size() == 0) {
-            return AnimationTag.d;
+            return AnimationTag.EMPTY_SET;
         }
-        return new AnimationSet((AnimationTag[]) this.activeTags.toArray(AnimationTag.c));
+        return new AnimationSet((AnimationTag[]) this.activeTags.toArray(AnimationTag.EMPTY_TAGS));
     }
 }

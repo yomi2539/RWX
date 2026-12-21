@@ -34,7 +34,8 @@ public class SingleTargetPassiveCallback extends FilteredUnitCallback {
         return orderableUnit.team;
     }
 
-    public void a(float f) {
+    /* JADX INFO: renamed from: a */
+    public void prepareSearch(float f) {
         this.closestDistanceSq = (f * f) + 1.0f;
         this.isReady = true;
     }

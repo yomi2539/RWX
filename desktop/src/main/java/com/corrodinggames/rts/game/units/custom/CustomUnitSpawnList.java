@@ -18,11 +18,13 @@ public class CustomUnitSpawnList {
     /* JADX INFO: renamed from: c */
     final /* synthetic */ CustomUnitConfig customUnitConfig;
 
-    public boolean a() {
+    /* JADX INFO: renamed from: a */
+    public boolean hasItems() {
         return (this.spawnItems == null || this.spawnItems.length == 0) ? false : true;
     }
 
-    public boolean b() {
+    /* JADX INFO: renamed from: b */
+    public boolean isConfigured() {
         return this.spawnItems != null && (this.spawnItems.length != 0 || this.spawnItems == CustomUnitConfig.noneSpawnItems);
     }
 
@@ -32,7 +34,8 @@ public class CustomUnitSpawnList {
         customUnitConfig.spawnLists.add(this);
     }
 
-    public void c() throws ConfigParseException {
+    /* JADX INFO: renamed from: c */
+    public void resolve() throws ConfigParseException {
         if (this.rawSpawnListString == null || this.rawSpawnListString.equals(VariableScope.nullOrMissingString)) {
             this.spawnItems = CustomUnitConfig.emptySpawnItems;
             return;
@@ -57,14 +60,16 @@ public class CustomUnitSpawnList {
         this.spawnItems = (EffectTemplate[]) arrayList.toArray(CustomUnitConfig.emptySpawnItems);
     }
 
-    public Effect a(float f, float f2, float f3, float f4, GameObject gameObject) {
-        return a(f, f2, f3, f4, gameObject, 0, (short) 0);
+    /* JADX INFO: renamed from: a */
+    public Effect spawn(float f, float f2, float f3, float f4, GameObject gameObject) {
+        return spawn(f, f2, f3, f4, gameObject, 0, (short) 0);
     }
 
-    public Effect a(float f, float f2, float f3, float f4, GameObject gameObject, int i, short s) {
+    /* JADX INFO: renamed from: a */
+    public Effect spawn(float f, float f2, float f3, float f4, GameObject gameObject, int i, short s) {
         Effect effect = null;
         for (EffectTemplate effectTemplate : this.spawnItems) {
-            Effect effectA = effectTemplate.a(f, f2, f3, f4, gameObject, i, s);
+            Effect effectA = effectTemplate.spawn(f, f2, f3, f4, gameObject, i, s);
             if (effectA != null && effect == null) {
                 effect = effectA;
             }

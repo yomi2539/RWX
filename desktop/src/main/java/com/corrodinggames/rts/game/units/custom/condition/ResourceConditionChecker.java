@@ -9,56 +9,63 @@ import com.corrodinggames.rts.gameFramework.utility.FastArrayList;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.e.c */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/e/c.class */
 public class ResourceConditionChecker {
-    public final FastArrayList a = new FastArrayList();
+    /* JADX INFO: renamed from: a */
+    public final FastArrayList missingResources = new FastArrayList();
 
-    public void a(Resource resource) {
-        if (!this.a.contains(resource)) {
-            this.a.add(resource);
+    /* JADX INFO: renamed from: a */
+    public void addMissing(Resource resource) {
+        if (!this.missingResources.contains(resource)) {
+            this.missingResources.add(resource);
         }
     }
 
-    public void a(StoredResources storedResources, BaseUnit baseUnit, double d) {
-        int i = storedResources.b.size;
-        Object[] objArrA = storedResources.b.getElements();
+    /* JADX INFO: renamed from: a */
+    public void recordMissing(StoredResources storedResources, BaseUnit baseUnit, double d) {
+        int i = storedResources.entries.size;
+        Object[] objArrA = storedResources.entries.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
-            if (storedResourceEntry.a.a(baseUnit) < storedResourceEntry.b * d) {
-                a(storedResourceEntry.a);
+            if (storedResourceEntry.resource.getAmount(baseUnit) < storedResourceEntry.amount * d) {
+                addMissing(storedResourceEntry.resource);
             }
         }
     }
 
-    public void a(UnitPrice unitPrice, BaseUnit baseUnit, double d) {
-        if (!unitPrice.k.c()) {
-            a(unitPrice.k, baseUnit, d);
+    /* JADX INFO: renamed from: a */
+    public void recordMissing(UnitPrice unitPrice, BaseUnit baseUnit, double d) {
+        if (!unitPrice.resources.isEmpty()) {
+            recordMissing(unitPrice.resources, baseUnit, d);
         }
-        if (unitPrice.b > 0 && baseUnit.team.credits < ((double) unitPrice.b) * d) {
-            a(AbstractResource.D);
+        if (unitPrice.credits > 0 && baseUnit.team.credits < ((double) unitPrice.credits) * d) {
+            addMissing(AbstractResource.CREDITS);
         }
     }
 
-    public boolean a(StoredResources storedResources) {
-        int i = storedResources.b.size;
-        Object[] objArrA = storedResources.b.getElements();
+    /* JADX INFO: renamed from: a */
+    public boolean hasMissing(StoredResources storedResources) {
+        int i = storedResources.entries.size;
+        Object[] objArrA = storedResources.entries.getElements();
         for (int i2 = 0; i2 < i; i2++) {
-            if (this.a.contains(((StoredResourceEntry) objArrA[i2]).a)) {
+            if (this.missingResources.contains(((StoredResourceEntry) objArrA[i2]).resource)) {
                 return true;
             }
         }
         return false;
     }
 
-    public boolean a(UnitPrice unitPrice) {
-        if (unitPrice.b > 0 && this.a.contains(AbstractResource.D)) {
+    /* JADX INFO: renamed from: a */
+    public boolean hasMissing(UnitPrice unitPrice) {
+        if (unitPrice.credits > 0 && this.missingResources.contains(AbstractResource.CREDITS)) {
             return true;
         }
-        if (!unitPrice.k.c() && a(unitPrice.k)) {
+        if (!unitPrice.resources.isEmpty() && hasMissing(unitPrice.resources)) {
             return true;
         }
         return false;
     }
 
-    public void a() {
-        this.a.clear();
+    /* JADX INFO: renamed from: a */
+    public void clear() {
+        this.missingResources.clear();
     }
 }

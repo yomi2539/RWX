@@ -3,24 +3,33 @@ package com.corrodinggames.rts.gameFramework;
 /* JADX INFO: renamed from: com.corrodinggames.rts.gameFramework.as */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/gameFramework/as.class */
 public abstract class MusicTrack {
-    public abstract void a(Music music);
+    /* JADX INFO: renamed from: a */
+    public abstract void setMusic(Music music);
 
-    public abstract void a(float f);
+    /* JADX INFO: renamed from: a */
+    public abstract void setVolume(float f);
 
-    public abstract void a(boolean z);
+    /* JADX INFO: renamed from: a */
+    public abstract void prepare(boolean z);
 
-    public abstract void d();
+    /* JADX INFO: renamed from: d */
+    public abstract void stop();
 
-    public abstract void a();
+    /* JADX INFO: renamed from: a */
+    public abstract void pause();
 
-    public abstract void b();
+    /* JADX INFO: renamed from: b */
+    public abstract void resume();
 
-    public abstract boolean c();
+    /* JADX INFO: renamed from: c */
+    public abstract boolean isPlaying();
 
-    public void a(float f, float f2) {
-        a(f);
+    /* JADX INFO: renamed from: a */
+    public void setVolume(float f, float f2) {
+        setVolume(f);
     }
 
-    public void e() {
+    /* JADX INFO: renamed from: e */
+    public void release() {
     }
 }

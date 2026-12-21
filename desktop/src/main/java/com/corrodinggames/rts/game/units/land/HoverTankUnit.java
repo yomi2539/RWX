@@ -27,11 +27,13 @@ public class HoverTankUnit extends HoverLandUnit {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.hoverTank;
     }
 
-    public static void f() {
+    /* JADX INFO: renamed from: f */
+    public static void initTextures() {
         GameEngine gameEngine = GameEngine.getInstance();
         c = gameEngine.renderGraphicsEngine.a(R.drawable.hover_tank);
         b = gameEngine.renderGraphicsEngine.a(R.drawable.hover_tank_dead);
@@ -61,7 +63,7 @@ public class HoverTankUnit extends HoverLandUnit {
         super(z);
         this.a = 0.0f;
         this.f = new Rect();
-        b(c);
+        setSizeFromTexture(c);
         this.radius = 7.0f;
         this.displayRadius = this.radius + 2.0f;
         this.maxHealth = 150.0f;
@@ -73,7 +75,7 @@ public class HoverTankUnit extends HoverLandUnit {
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     public boolean e() {
         this.baseTexture = b;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         a(UnitSize.small);
         return true;

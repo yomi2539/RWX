@@ -31,15 +31,18 @@ public class SpecialActionBlockEffect extends AirUnitEffect {
     }
 
     @Override // com.corrodinggames.rts.game.units.g.AirUnitEffect
-    public AirUnitEffectType b() {
+    /* JADX INFO: renamed from: b */
+    public AirUnitEffectType getType() {
         return AirUnitEffectType.specialActionBlock;
     }
 
-    public boolean a(ActionId actionId) {
+    /* JADX INFO: renamed from: a */
+    public boolean matchesAction(ActionId actionId) {
         return this.blockedAction == ActionId.NONE || this.blockedAction == actionId;
     }
 
-    public float c() {
+    /* JADX INFO: renamed from: c */
+    public float getRemainingFraction() {
         int i = this.effectId - this.startTime;
         if (i <= 0) {
             return 1.0f;
@@ -47,23 +50,27 @@ public class SpecialActionBlockEffect extends AirUnitEffect {
         return (this.effectId - GameEngine.getInstance().gameTimeMillis) / i;
     }
 
-    public static void a(OrderableUnit orderableUnit, ActionId actionId, int i) {
-        AirUnitEffectManager.a(orderableUnit, new SpecialActionBlockEffect(GameEngine.getInstance().gameTimeMillis + i, actionId));
+    /* JADX INFO: renamed from: a */
+    public static void apply(OrderableUnit orderableUnit, ActionId actionId, int i) {
+        AirUnitEffectManager.addEffect(orderableUnit, new SpecialActionBlockEffect(GameEngine.getInstance().gameTimeMillis + i, actionId));
     }
 
-    public static int a(BaseUnit baseUnit, ActionId actionId) {
+    /* JADX INFO: renamed from: a */
+    public static int getRemainingTime(BaseUnit baseUnit, ActionId actionId) {
         SpecialActionBlockEffect specialActionBlockEffectB;
-        if (!(baseUnit instanceof OrderableUnit) || ((OrderableUnit) baseUnit).activeStatusEffects == null || (specialActionBlockEffectB = b(baseUnit, actionId)) == null) {
+        if (!(baseUnit instanceof OrderableUnit) || ((OrderableUnit) baseUnit).activeStatusEffects == null || (specialActionBlockEffectB = findEffect(baseUnit, actionId)) == null) {
             return 0;
         }
-        return specialActionBlockEffectB.d();
+        return specialActionBlockEffectB.getRemainingTime();
     }
 
-    public int d() {
+    /* JADX INFO: renamed from: d */
+    public int getRemainingTime() {
         return this.effectId - GameEngine.getInstance().gameTimeMillis;
     }
 
-    public static SpecialActionBlockEffect b(BaseUnit baseUnit, ActionId actionId) {
+    /* JADX INFO: renamed from: b */
+    public static SpecialActionBlockEffect findEffect(BaseUnit baseUnit, ActionId actionId) {
         FastArrayList fastArrayList;
         if (!(baseUnit instanceof OrderableUnit) || (fastArrayList = ((OrderableUnit) baseUnit).activeStatusEffects) == null) {
             return null;
@@ -75,7 +82,7 @@ public class SpecialActionBlockEffect extends AirUnitEffect {
             AirUnitEffect airUnitEffect = (AirUnitEffect) objArrA[i2];
             if (airUnitEffect instanceof SpecialActionBlockEffect) {
                 SpecialActionBlockEffect specialActionBlockEffect2 = (SpecialActionBlockEffect) airUnitEffect;
-                if (specialActionBlockEffect2.a(actionId) && specialActionBlockEffect2.effectId > i) {
+                if (specialActionBlockEffect2.matchesAction(actionId) && specialActionBlockEffect2.effectId > i) {
                     i = specialActionBlockEffect2.effectId;
                     specialActionBlockEffect = specialActionBlockEffect2;
                 }
@@ -88,23 +95,26 @@ public class SpecialActionBlockEffect extends AirUnitEffect {
     }
 
     @Override // com.corrodinggames.rts.game.units.g.AirUnitEffect
-    public void a(OrderableUnit orderableUnit, GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeState(OrderableUnit orderableUnit, GameOutputStream gameOutputStream) throws IOException {
         ActionId.serialize(gameOutputStream, this.blockedAction);
         gameOutputStream.writeInt(this.startTime);
-        super.a(orderableUnit, gameOutputStream);
+        super.writeState(orderableUnit, gameOutputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.g.AirUnitEffect
-    public void a(OrderableUnit orderableUnit, GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readState(OrderableUnit orderableUnit, GameInputStream gameInputStream) throws IOException {
         this.blockedAction = ActionId.deserialize(gameInputStream);
         if (this.blockedAction == null) {
             this.blockedAction = ActionId.NONE;
         }
         this.startTime = gameInputStream.readInt();
-        super.a(orderableUnit, gameInputStream);
+        super.readState(orderableUnit, gameInputStream);
     }
 
-    public static void c(BaseUnit baseUnit, ActionId actionId) {
+    /* JADX INFO: renamed from: c */
+    public static void clearEffects(BaseUnit baseUnit, ActionId actionId) {
         FastArrayList fastArrayList;
         if (!(baseUnit instanceof OrderableUnit) || (fastArrayList = ((OrderableUnit) baseUnit).activeStatusEffects) == null) {
             return;
@@ -115,7 +125,7 @@ public class SpecialActionBlockEffect extends AirUnitEffect {
             AirUnitEffect airUnitEffect = (AirUnitEffect) objArrA[i2];
             if (airUnitEffect instanceof SpecialActionBlockEffect) {
                 SpecialActionBlockEffect specialActionBlockEffect = (SpecialActionBlockEffect) airUnitEffect;
-                if (actionId == ActionId.NONE || specialActionBlockEffect.a(actionId)) {
+                if (actionId == ActionId.NONE || specialActionBlockEffect.matchesAction(actionId)) {
                     specialActionBlockEffect.effectId = i - 1;
                 }
             }

@@ -11,10 +11,14 @@ import com.corrodinggames.rts.gameFramework.Utility;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.c.f */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/c/f.class */
 public class TrackingSpatialCallback extends FilteredUnitCallback {
-    public AnimationTrackingManager a;
-    public AnimationTrackingEntry b;
-    public BaseUnit c;
-    public float d;
+    /* JADX INFO: renamed from: a */
+    public AnimationTrackingManager trackingManager;
+    /* JADX INFO: renamed from: b */
+    public AnimationTrackingEntry trackingEntry;
+    /* JADX INFO: renamed from: c */
+    public BaseUnit nearestUnit;
+    /* JADX INFO: renamed from: d */
+    public float nearestDistanceSq;
 
     @Override // com.corrodinggames.rts.game.units.spatial.FilteredUnitCallback
     public void setup(OrderableUnit orderableUnit, float f) {
@@ -38,22 +42,22 @@ public class TrackingSpatialCallback extends FilteredUnitCallback {
     @Override // com.corrodinggames.rts.game.units.spatial.UnitSpatialCallback
     public void callback(OrderableUnit orderableUnit, float f, BaseUnit baseUnit) {
         AnimationSet unitAICombatTimer;
-        if (orderableUnit != baseUnit && (unitAICombatTimer = baseUnit.getTrackingTags()) != null && AnimationTag.a(this.b.a, unitAICombatTimer)) {
+        if (orderableUnit != baseUnit && (unitAICombatTimer = baseUnit.getTrackingTags()) != null && AnimationTag.intersects(this.trackingEntry.animationSet, unitAICombatTimer)) {
             if (orderableUnit.team != baseUnit.team) {
                 if (orderableUnit.team.d(baseUnit.team)) {
-                    if (!this.b.b) {
+                    if (!this.trackingEntry.trackAllies) {
                         return;
                     }
-                } else if (!orderableUnit.team.c(baseUnit.team) || !this.b.c) {
+                } else if (!orderableUnit.team.c(baseUnit.team) || !this.trackingEntry.trackEnemies) {
                     return;
                 }
             }
             float fDistanceSq = Utility.distanceSq(orderableUnit.posX, orderableUnit.posY, baseUnit.posX, baseUnit.posY);
-            if (fDistanceSq < this.d) {
-                TrackingGroup trackingGroupA = this.a.a(this.b, false);
-                if (trackingGroupA == null || trackingGroupA.a(baseUnit) == null) {
-                    this.c = baseUnit;
-                    this.d = fDistanceSq;
+            if (fDistanceSq < this.nearestDistanceSq) {
+                TrackingGroup trackingGroupA = this.trackingManager.getOrCreateGroup(this.trackingEntry, false);
+                if (trackingGroupA == null || trackingGroupA.findByUnit(baseUnit) == null) {
+                    this.nearestUnit = baseUnit;
+                    this.nearestDistanceSq = fDistanceSq;
                 }
             }
         }

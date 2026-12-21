@@ -20,7 +20,8 @@ public class JavaMissionEngine extends PlatformCallbacks {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MissionEngine
-    public void a(final String str, int i) {
+    /* JADX INFO: renamed from: a */
+    public void showAlert(final String str, int i) {
         GameEngine.log("slick queuing-alert:" + str);
         ScriptEngine.getInstance().addRunnableToQueue(new Runnable() { // from class: com.corrodinggames.rts.java.i.1
             @Override // java.lang.Runnable
@@ -32,7 +33,8 @@ public class JavaMissionEngine extends PlatformCallbacks {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MissionEngine
-    public void a(final String str, final String str2) {
+    /* JADX INFO: renamed from: a */
+    public void showMessageBox(final String str, final String str2) {
         GameEngine.log("slick queuing-messageBox:" + str2);
         ScriptEngine.getInstance().addRunnableToQueue(new Runnable() { // from class: com.corrodinggames.rts.java.i.2
             @Override // java.lang.Runnable
@@ -44,7 +46,8 @@ public class JavaMissionEngine extends PlatformCallbacks {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MissionEngine
-    public void a(String str, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void updateLoadingStatus(String str, boolean z) {
         GameEngine gameEngine = GameEngine.getInstance();
         if ((gameEngine == null || !gameEngine.isGameMinimized) && this.a.j != null) {
             this.a.j.a(str, z);
@@ -52,13 +55,15 @@ public class JavaMissionEngine extends PlatformCallbacks {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MissionEngine
-    public void d() {
+    /* JADX INFO: renamed from: d */
+    public void refreshModList() {
         GameEngine.log("refreshModDisplay");
         ScriptEngine.getInstance().addScriptToQueue("mods.refreshModList()");
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MissionEngine
-    public void a(Throwable th) {
+    /* JADX INFO: renamed from: a */
+    public void onGameCrash(Throwable th) {
         a(th, true);
     }
 
@@ -98,7 +103,8 @@ public class JavaMissionEngine extends PlatformCallbacks {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MissionEngine
-    public boolean c() {
+    /* JADX INFO: renamed from: c */
+    public boolean isDebugSocketEnabled() {
         return DebugSocketServer.isEnabled();
     }
 }

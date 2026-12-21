@@ -111,7 +111,7 @@ public class TriggerExecutor {
                 a.reportError("No team set, cannot spawn");
             }
             else if (a.unitSpawner != null) {
-                a.unitSpawner.a(n2, n3, float3, float4, a2, boolean6, am, m, boolean7);
+                a.unitSpawner.spawn(n2, n3, float3, float4, a2, boolean6, am, m, boolean7);
             }
             else {
                 a.reportError("No valid unit list to spawn");
@@ -142,11 +142,11 @@ public class TriggerExecutor {
             }
             final String a5 = a.getPropertyOrDefault("addTeamTags", (String)null);
             if (a5 != null) {
-                a4.b(AnimationTag.a(a5));
+                a4.b(AnimationTag.parse(a5));
             }
             final String a6 = a.getPropertyOrDefault("removeTeamTags", (String)null);
             if (a6 != null) {
-                a4.c(AnimationTag.a(a6));
+                a4.c(AnimationTag.parse(a6));
             }
             b2 = true;
         }
@@ -163,7 +163,7 @@ public class TriggerExecutor {
                         for (final BaseUnit baseUnit : list) {
                             baseUnit.removeFromGame();
                             if (baseUnit instanceof OrderableUnit && baseUnit.bI()) {
-                                instance.pathfindingEngine.a((OrderableUnit)baseUnit);
+                                instance.pathfindingEngine.updateCostsForUnit((OrderableUnit)baseUnit);
                             }
                         }
                     }

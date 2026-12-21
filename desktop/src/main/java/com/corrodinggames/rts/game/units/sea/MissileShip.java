@@ -27,11 +27,13 @@ public class MissileShip extends WaterUnit {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.missileShip;
     }
 
-    public static void f() {
+    /* JADX INFO: renamed from: f */
+    public static void initTextures() {
         GameEngine gameEngine = GameEngine.getInstance();
         b = gameEngine.renderGraphicsEngine.a(R.drawable.scout_ship);
         a = gameEngine.renderGraphicsEngine.a(R.drawable.scout_ship_dead);
@@ -78,8 +80,8 @@ public class MissileShip extends WaterUnit {
     public MissileShip(boolean z) {
         super(z);
         this.f = new Rect();
-        T(17);
-        U(31);
+        setWidth(17);
+        setHeight(31);
         this.radius = 15.0f;
         this.displayRadius = this.radius - 2.0f;
         this.maxHealth = 350.0f;
@@ -91,7 +93,7 @@ public class MissileShip extends WaterUnit {
     public boolean e() {
         GameEngine.getInstance().effectManager.createSmallExplosion(this.posX, this.posY, this.posZ);
         this.baseTexture = a;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         return true;
     }
@@ -118,7 +120,7 @@ public class MissileShip extends WaterUnit {
     public void a(BaseUnit baseUnit, int i) {
         GameEngine gameEngine = GameEngine.getInstance();
         PointF pointFE = E(i);
-        if (!baseUnit.Q()) {
+        if (!baseUnit.isSubmerged()) {
             Projectile projectileA = Projectile.a(this, pointFE.x, pointFE.y, this.posZ, i);
             PointF pointFK = getShadowOffsetForLevel(i);
             projectileA.trackOffsetX = pointFK.x;

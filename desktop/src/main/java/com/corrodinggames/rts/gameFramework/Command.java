@@ -111,7 +111,7 @@ public class Command {
     public boolean hasValidCommandTargetPaths() {
         Iterator it = this.commandTargets.iterator();
         while (it.hasNext()) {
-            if (((CommandTarget) it.next()).path.a() == null) {
+            if (((CommandTarget) it.next()).path.getPathPoints() == null) {
                 return false;
             }
         }
@@ -122,7 +122,7 @@ public class Command {
     public void precomputeCommandTargets() {
         GameEngine gameEngine = GameEngine.getInstance();
         this.hasProcessedTargets = true;
-        FormationGroup formationGroupC = gameEngine.formationEngine.c();
+        FormationGroup formationGroupC = gameEngine.formationEngine.createTransientGroup();
         Iterator it = this.selectedUnits.iterator();
         while (it.hasNext()) {
             formationGroupC.units.add((OrderableUnit) it.next());
@@ -133,8 +133,8 @@ public class Command {
             if (this.unitCommand.getCommandType() != UnitCommandType.move && this.unitCommand.getCommandType() != UnitCommandType.attackMove && this.unitCommand.getCommandType() != UnitCommandType.attack) {
                 return;
             }
-            for (OrderableUnit orderableUnit : formationGroupC.a(targetX, targetY, this.unitCommand.isQueued)) {
-                if (!orderableUnit.isCurrentTileBlocked() && orderableUnit.I() && (!this.isQueued || orderableUnit.getCurrentWaypoint() == null)) {
+            for (OrderableUnit orderableUnit : formationGroupC.selectUnitsForTarget(targetX, targetY, this.unitCommand.isQueued)) {
+                if (!orderableUnit.isCurrentTileBlocked() && orderableUnit.isMovableUnit() && (!this.isQueued || orderableUnit.getCurrentWaypoint() == null)) {
                     int pathingTargetRadiusTiles = 0;
                     if (this.unitCommand.getCommandType() == UnitCommandType.attack) {
                         pathingTargetRadiusTiles = orderableUnit.getPathingTargetRadiusTiles(this.unitCommand.getTargetUnit());
@@ -324,7 +324,7 @@ public class Command {
         if (gameInputStream.getProtocolVersion() >= 80) {
             this.isHighPriority = gameInputStream.readBoolean();
         }
-        gameInputStream.d("c");
+        gameInputStream.endBlock("c");
     }
 
     /* JADX INFO: renamed from: a */
@@ -344,11 +344,11 @@ public class Command {
         }
         if (this.team.isTeamSpectator) {
             if (orderableUnit.team != this.team && GameEngine.getInstance().playerTeam != this.team) {
-                GameEngine.log("CommandController", "Warning AI: " + this.team.teamId + " gave an order to unit with team:" + orderableUnit.team.teamId + " type:" + orderableUnit.r().getUnitTypeDescriptionShort());
+                GameEngine.log("CommandController", "Warning AI: " + this.team.teamId + " gave an order to unit with team:" + orderableUnit.team.teamId + " type:" + orderableUnit.getUnitType().getUnitTypeDescriptionShort());
                 GameEngine.logWarningAndStack(VariableScope.nullOrMissingString);
             }
             if (orderableUnit.canNotBeGivenOrdersByPlayer()) {
-                GameEngine.log("CommandController", "Warning AI: " + this.team.teamId + " gave an order to unit with canNotBeGivenOrdersByPlayer: " + orderableUnit.r().getUnitTypeDescriptionShort());
+                GameEngine.log("CommandController", "Warning AI: " + this.team.teamId + " gave an order to unit with canNotBeGivenOrdersByPlayer: " + orderableUnit.getUnitType().getUnitTypeDescriptionShort());
             }
         }
         this.selectedUnits.add(orderableUnit);
@@ -459,7 +459,7 @@ public class Command {
     public synchronized void resolvePendingUnitIds() {
         Iterator it = this.pendingUnitIds.iterator();
         while (it.hasNext()) {
-            OrderableUnit orderableUnitB = GameObject.b(((Long) it.next()).longValue(), true);
+            OrderableUnit orderableUnitB = GameObject.getOrderableUnitById(((Long) it.next()).longValue(), true);
             if (orderableUnitB != null) {
                 this.selectedUnits.add(orderableUnitB);
             }
@@ -546,13 +546,13 @@ public class Command {
                     if (this.team != null && this.team == gameEngine.playerTeam && gameEngine.playerTeam.getUnitCount(false, false) == 0) {
                         z = true;
                     }
-                    BaseUnit baseUnitA = buildUnitType.a();
+                    BaseUnit baseUnitA = buildUnitType.createUnitInstance();
                     baseUnitA.posX = this.unitCommand.getTargetX();
                     baseUnitA.posY = this.unitCommand.getTargetY();
                     if (this.team != null) {
-                        baseUnitA.f(this.team);
+                        baseUnitA.assignTeam(this.team);
                     } else {
-                        baseUnitA.f(PlayerTeam.TEAM_ALL);
+                        baseUnitA.assignTeam(PlayerTeam.TEAM_ALL);
                     }
                     baseUnitA.setCommandTargetUnit(null);
                     if (buildQueueSize != 1 && (baseUnitA instanceof OrderableUnit)) {
@@ -563,11 +563,11 @@ public class Command {
                         OrderableUnit orderableUnit = (OrderableUnit) baseUnitA;
                         orderableUnit.br();
                         if (baseUnitA.bI()) {
-                            gameEngine.pathfindingEngine.a(orderableUnit);
+                            gameEngine.pathfindingEngine.updateCostsForUnit(orderableUnit);
                         }
                     }
                     PlayerTeam.c(baseUnitA);
-                    if (gameEngine.playerTeam == baseUnitA.team && baseUnitA.team != PlayerTeam.TEAM_ALL && !baseUnitA.u() && z) {
+                    if (gameEngine.playerTeam == baseUnitA.team && baseUnitA.team != PlayerTeam.TEAM_ALL && !baseUnitA.isExcludedFromUnitLogic() && z) {
                         gameEngine.centerViewpoint(baseUnitA.posX, baseUnitA.posY);
                         gameEngine.gameUI.selectUnit(baseUnitA);
                         return;
@@ -625,7 +625,7 @@ public class Command {
         }
         if (this.unitCommand != null) {
             this.unitCommand.resolveTargetUnitFromId();
-            FormationGroup formationGroupB = gameEngine.formationEngine.b();
+            FormationGroup formationGroupB = gameEngine.formationEngine.createFormationGroup();
             formationGroupB.commandTargets = this.commandTargets;
             int i = 0;
             while (i <= 1) {
@@ -654,20 +654,20 @@ public class Command {
                     CommandController.logWithRateLimit(str4 + "isValidNewWaypoint==false on: " + orderableUnit6.getUnitShortName());
                 } else {
                     UnitCommand unitCommandAppendWaypointCopy = orderableUnit6.appendWaypointCopy(this.unitCommand);
-                    formationGroupB.a(orderableUnit6, unitCommandAppendWaypointCopy);
+                    formationGroupB.attachUnitCommand(orderableUnit6, unitCommandAppendWaypointCopy);
                     orderableUnit6.a(unitCommandAppendWaypointCopy);
                 }
             }
-            formationGroupB.b();
+            formationGroupB.update();
             return;
         }
         if (AbstractUnitAction.isActionIdSpecified(this.actionId)) {
             for (OrderableUnit orderableUnit7 : this.selectedUnits) {
                 AbstractUnitAction abstractUnitActionA = orderableUnit7.validateActionId(this.actionId);
                 if (abstractUnitActionA == null) {
-                    CommandController.logWithRateLimit("Could not find specialAction:" + this.actionId.getId() + " on " + orderableUnit7.r().getUnitTypeDescriptionShort());
-                } else if (!abstractUnitActionA.b(orderableUnit7)) {
-                    CommandController.logWithRateLimit("!isAvailable specialAction:" + this.actionId.getId() + " on " + orderableUnit7.r().getUnitTypeDescriptionShort() + " (action being skipped)");
+                    CommandController.logWithRateLimit("Could not find specialAction:" + this.actionId.getId() + " on " + orderableUnit7.getUnitType().getUnitTypeDescriptionShort());
+                } else if (!abstractUnitActionA.isEnabled(orderableUnit7)) {
+                    CommandController.logWithRateLimit("!isAvailable specialAction:" + this.actionId.getId() + " on " + orderableUnit7.getUnitType().getUnitTypeDescriptionShort() + " (action being skipped)");
                     if (CommandController.DEBUG_TRACE_ENABLED) {
                         CommandController.logWithRateLimit("Command source:" + this.debugStackTrace);
                     }

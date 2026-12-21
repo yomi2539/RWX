@@ -35,7 +35,7 @@ public class SteamSocket extends Socket {
             GameEngine.log("Closing steam socket");
         }
         if (this.c != null) {
-            this.c.a(new byte[0]);
+            this.c.receiveData(new byte[0]);
         }
     }
 

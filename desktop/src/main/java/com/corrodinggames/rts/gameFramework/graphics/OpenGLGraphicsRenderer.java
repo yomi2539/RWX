@@ -124,7 +124,7 @@ public class OpenGLGraphicsRenderer implements GraphicsInterface {
             shaderProgramB = texture.B();
         }
         if (shaderProgramB != null) {
-            boolean zA = shaderProgramB.a(paint, texture);
+            boolean zA = shaderProgramB.applyUniforms(paint, texture);
             this.b.a(shaderProgramB);
             if (zA) {
                 this.b.e();

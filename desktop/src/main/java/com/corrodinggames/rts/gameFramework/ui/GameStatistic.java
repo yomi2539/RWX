@@ -39,7 +39,7 @@ public class GameStatistic {
         ArrayList arrayList = new ArrayList();
         StatisticsData statisticsDataA = null;
         if (gameEngine.playerTeam != null) {
-            statisticsDataA = gameEngine.gameStatistics.a(gameEngine.playerTeam);
+            statisticsDataA = gameEngine.gameStatistics.getStatisticsForTeam(gameEngine.playerTeam);
         }
         if (statisticsDataA != null) {
             if (gameEngine.missionEngine != null && gameEngine.missionEngine.isSurvival) {

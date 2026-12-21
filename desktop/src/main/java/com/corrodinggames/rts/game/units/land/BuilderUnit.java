@@ -63,7 +63,8 @@ public class BuilderUnit extends LandUnit implements UnitPathPoints {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: f, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.builder;
     }
 
@@ -78,7 +79,8 @@ public class BuilderUnit extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.land.LandUnit, com.corrodinggames.rts.game.units.BaseUnit
-    public Texture v() {
+    /* JADX INFO: renamed from: v */
+    public Texture getUnitIconTexture() {
         if (this.team.teamId == -1) {
             return null;
         }
@@ -101,7 +103,7 @@ public class BuilderUnit extends LandUnit implements UnitPathPoints {
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
     /* JADX INFO: renamed from: a */
     public boolean canRepairTarget(BaseUnit baseUnit) {
-        if (!baseUnit.q() && baseUnit.bI()) {
+        if (!baseUnit.isUnrepairable() && baseUnit.bI()) {
             return true;
         }
         return false;
@@ -139,8 +141,8 @@ public class BuilderUnit extends LandUnit implements UnitPathPoints {
         linePaintOver.a(55, 255, 60, 60);
         chargePaint = new Paint();
         chargePaint.a(60, 255, 255, 255);
-        T(20);
-        U(20);
+        setWidth(20);
+        setHeight(20);
         this.radius = 10.0f;
         this.displayRadius = this.radius + 2.0f;
         this.maxHealth = 170.0f;
@@ -195,7 +197,7 @@ public class BuilderUnit extends LandUnit implements UnitPathPoints {
     public boolean e() {
         GameEngine.getInstance();
         this.baseTexture = builderTexture_dead;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         a(UnitSize.small);
         return true;
@@ -372,7 +374,7 @@ public class BuilderUnit extends LandUnit implements UnitPathPoints {
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: N */
     public ArrayList getAvailableActions() {
-        return r().a(getUpgradeLevel());
+        return getUnitType().getActionsForLevel(getUpgradeLevel());
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
@@ -404,7 +406,8 @@ public class BuilderUnit extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean g(BaseUnit baseUnit, boolean z) {
+    /* JADX INFO: renamed from: g */
+    public boolean canReclaimUnit(BaseUnit baseUnit, boolean z) {
         return true;
     }
 }

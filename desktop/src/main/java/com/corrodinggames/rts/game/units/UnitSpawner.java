@@ -37,7 +37,8 @@ public class UnitSpawner extends LandUnit implements UnitPathPoints {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: f, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.builder;
     }
 
@@ -55,8 +56,8 @@ public class UnitSpawner extends LandUnit implements UnitPathPoints {
         e.a(55, 255, 60, 60);
         f = new Paint();
         f.a(60, 255, 255, 255);
-        T(20);
-        U(20);
+        setWidth(20);
+        setHeight(20);
         this.radius = 10.0f;
         this.posX = -1000.0f;
         this.posY = -1000.0f;
@@ -76,7 +77,8 @@ public class UnitSpawner extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.land.LandUnit, com.corrodinggames.rts.game.units.BaseUnit
-    public Texture v() {
+    /* JADX INFO: renamed from: v */
+    public Texture getUnitIconTexture() {
         if (this.team.teamId == -1) {
             return null;
         }
@@ -155,7 +157,7 @@ public class UnitSpawner extends LandUnit implements UnitPathPoints {
         GameEngine gameEngine = GameEngine.getInstance();
         gameEngine.effectManager.createSmallExplosion(this.posX, this.posY, this.posZ);
         this.baseTexture = BuilderUnit.builderTexture_dead;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         gameEngine.soundEngine.playSound(SoundEngine.unitExplodeSound, 0.8f, this.posX, this.posY);
         bq();
@@ -201,13 +203,13 @@ public class UnitSpawner extends LandUnit implements UnitPathPoints {
             z = false;
         }
         if (z) {
-            BaseUnit baseUnitA = unitType.a();
+            BaseUnit baseUnitA = unitType.createUnitInstance();
             baseUnitA.posX = Utility.getDeterministicRandomInt((GameObject) this, 200, ((int) gameEngine.tileMap.getWorldWidth()) - 200, 2 + this.updateCount + this.spawnedCount);
             baseUnitA.posY = Utility.getDeterministicRandomInt((GameObject) this, 200, ((int) gameEngine.tileMap.getWorldHeight()) - 200, 3 + this.updateCount + this.spawnedCount + (this.spawnedCount * 9));
             try {
                 baseUnitA.setTeam(Utility.getDeterministicRandomInt((GameObject) this, 0, 3, 4 + this.updateCount + this.spawnedCount + (this.spawnedCount * 9)));
                 PlayerTeam.c(baseUnitA);
-                if (baseUnitA.u()) {
+                if (baseUnitA.isExcludedFromUnitLogic()) {
                     baseUnitA.remove();
                 }
                 if (baseUnitA.bO()) {
@@ -255,7 +257,8 @@ public class UnitSpawner extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public int y() {
+    /* JADX INFO: renamed from: y */
+    public int getBaseBuildRange() {
         return 850000;
     }
 
@@ -351,12 +354,14 @@ public class UnitSpawner extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean u() {
+    /* JADX INFO: renamed from: u */
+    public boolean isExcludedFromUnitLogic() {
         return true;
     }
 
     @Override // com.corrodinggames.rts.game.units.MovableUnit, com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean I() {
+    /* JADX INFO: renamed from: I */
+    public boolean isMovableUnit() {
         return false;
     }
 

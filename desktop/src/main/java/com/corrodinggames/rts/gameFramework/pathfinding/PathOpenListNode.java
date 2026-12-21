@@ -15,12 +15,14 @@ public final class PathOpenListNode implements Comparable<PathOpenListNode> {
     /* JADX INFO: renamed from: c */
     public int score;
 
-    public final void a(short s, short s2) {
+    /* JADX INFO: renamed from: a */
+    public final void setPosition(short s, short s2) {
         this.x = s;
         this.y = s2;
     }
 
-    public final void a(int i, int i2, int i3) {
+    /* JADX INFO: renamed from: a */
+    public final void calculateScore(int i, int i2, int i3) {
         int i4 = i2 - this.x;
         int i5 = i3 - this.y;
         int i6 = i4 > 0 ? i4 : -i4;

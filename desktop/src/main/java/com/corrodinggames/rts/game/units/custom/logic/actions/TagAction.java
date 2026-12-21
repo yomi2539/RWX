@@ -29,7 +29,8 @@ public class TagAction extends LogicAction {
     /* JADX INFO: renamed from: e */
     AnimationSet removeGlobalTeamTags;
 
-    public static void a(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, CustomActionDef customActionDef, String str3, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public static void loadAction(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, CustomActionDef customActionDef, String str3, boolean z) {
         boolean zBooleanValue = iniFile.getBoolean(str, str2 + "resetToDefaultTags", (Boolean) false).booleanValue();
         AnimationSet animationSet = iniFile.getAnimationSet(customUnitConfig, str, str2 + "temporarilyAddTags", (AnimationSet) null);
         AnimationSet animationSet2 = iniFile.getAnimationSet(customUnitConfig, str, str2 + "temporarilyRemoveTags", (AnimationSet) null);
@@ -54,13 +55,13 @@ public class TagAction extends LogicAction {
     /* JADX INFO: renamed from: a */
     public boolean doAction(CustomUnit customUnit, AbstractUnitAction abstractUnitAction, PointF pointF, BaseUnit baseUnit, int i) {
         if (this.resetToDefaultTags) {
-            customUnit.j(false);
+            customUnit.resetAnimationSet(false);
         }
         if (this.temporarilyRemoveTags != null) {
-            customUnit.b(this.temporarilyRemoveTags);
+            customUnit.removeAnimationTags(this.temporarilyRemoveTags);
         }
         if (this.temporarilyAddTags != null) {
-            customUnit.a(this.temporarilyAddTags);
+            customUnit.addAnimationTags(this.temporarilyAddTags);
         }
         if (this.addGlobalTeamTags != null) {
             customUnit.team.b(this.addGlobalTeamTags);

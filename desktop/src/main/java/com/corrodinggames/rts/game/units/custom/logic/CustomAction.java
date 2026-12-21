@@ -40,7 +40,7 @@ public class CustomAction extends PopupQueueAction {
             if (customActionDef.fireTurretAtGroundIndex != null && customActionDef.fireTurretAtGroundOffset == null) {
                 z2 = true;
             }
-            if (customActionDef.price.d()) {
+            if (customActionDef.price.hasAnyValue()) {
                 z = true;
                 this.actionTypeForUnit = ActionType.upgrade;
             }
@@ -113,16 +113,17 @@ public class CustomAction extends PopupQueueAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: g */
     public boolean isNotAvailable(BaseUnit baseUnit) {
-        if (a(baseUnit, -1)) {
+        if (isLockedInGame(baseUnit, -1)) {
             return true;
         }
         return super.isNotAvailable(baseUnit);
     }
 
-    public boolean a(BaseUnit baseUnit, int i) {
+    /* JADX INFO: renamed from: a */
+    public boolean isLockedInGame(BaseUnit baseUnit, int i) {
         if (this.actionDef.isLocked != null && (i == -1 || i == 1)) {
             if (!(baseUnit instanceof CustomUnit)) {
-                GameEngine.reportProblem("CustomActionConfig lockedInGame:" + baseUnit.r().getUnitTypeDescriptionShort() + " is not a custom unit");
+                GameEngine.reportProblem("CustomActionConfig lockedInGame:" + baseUnit.getUnitType().getUnitTypeDescriptionShort() + " is not a custom unit");
                 return false;
             }
             if (this.actionDef.isLocked.read((CustomUnit) baseUnit)) {
@@ -131,7 +132,7 @@ public class CustomAction extends PopupQueueAction {
         }
         if (this.actionDef.isLockedAlt != null && (i == -1 || i == 2)) {
             if (!(baseUnit instanceof CustomUnit)) {
-                GameEngine.reportProblem("CustomActionConfig lockedInGame:" + baseUnit.r().getUnitTypeDescriptionShort() + " is not a custom unit");
+                GameEngine.reportProblem("CustomActionConfig lockedInGame:" + baseUnit.getUnitType().getUnitTypeDescriptionShort() + " is not a custom unit");
                 return false;
             }
             if (this.actionDef.isLockedAlt.read((CustomUnit) baseUnit)) {
@@ -143,7 +144,7 @@ public class CustomAction extends PopupQueueAction {
         }
         if (i == -1 || i == 3) {
             if (!(baseUnit instanceof CustomUnit)) {
-                GameEngine.reportProblem("CustomActionConfig lockedInGame:" + baseUnit.r().getUnitTypeDescriptionShort() + " is not a custom unit");
+                GameEngine.reportProblem("CustomActionConfig lockedInGame:" + baseUnit.getUnitType().getUnitTypeDescriptionShort() + " is not a custom unit");
                 return false;
             }
             if (this.actionDef.isLockedAlt2.read((CustomUnit) baseUnit)) {
@@ -157,14 +158,14 @@ public class CustomAction extends PopupQueueAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: j */
     public String getIcon(BaseUnit baseUnit) {
-        if (a(baseUnit, 1) && this.actionDef.isLockedMessage != null) {
-            return this.actionDef.isLockedMessage.b(baseUnit);
+        if (isLockedInGame(baseUnit, 1) && this.actionDef.isLockedMessage != null) {
+            return this.actionDef.isLockedMessage.formatForUnit(baseUnit);
         }
-        if (a(baseUnit, 2) && this.actionDef.isLockedAltMessage != null) {
-            return this.actionDef.isLockedAltMessage.b(baseUnit);
+        if (isLockedInGame(baseUnit, 2) && this.actionDef.isLockedAltMessage != null) {
+            return this.actionDef.isLockedAltMessage.formatForUnit(baseUnit);
         }
-        if (a(baseUnit, 3) && this.actionDef.isLockedAlt2Message != null) {
-            return this.actionDef.isLockedAlt2Message.b(baseUnit);
+        if (isLockedInGame(baseUnit, 3) && this.actionDef.isLockedAlt2Message != null) {
+            return this.actionDef.isLockedAlt2Message.formatForUnit(baseUnit);
         }
         return super.getIcon(baseUnit);
     }
@@ -179,16 +180,17 @@ public class CustomAction extends PopupQueueAction {
             }
             return this.actionDef.isVisible.read(customUnit);
         }
-        return super.b(baseUnit);
+        return super.isEnabled(baseUnit);
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public boolean b(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: b */
+    public boolean isEnabled(BaseUnit baseUnit) {
         CustomUnit customUnit = (CustomUnit) baseUnit;
         if (this.actionDef.isVisible != null) {
             return this.actionDef.isVisible.read(customUnit);
         }
-        return super.b(baseUnit);
+        return super.isEnabled(baseUnit);
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
@@ -206,7 +208,7 @@ public class CustomAction extends PopupQueueAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: r_ */
     public UnitPrice getAdditionalCost() {
-        UnitPrice unitPriceB = this.unitAction.b();
+        UnitPrice unitPriceB = this.unitAction.getResourceCost();
         if (unitPriceB != null) {
             return unitPriceB;
         }
@@ -217,14 +219,15 @@ public class CustomAction extends PopupQueueAction {
     /* JADX INFO: renamed from: b */
     public int getActiveCount(BaseUnit baseUnit, boolean z) {
         if (this.actionDef.displayRemainingStockpile) {
-            return this.actionDef.price.a(baseUnit, true);
+            return this.actionDef.price.getAffordableCount(baseUnit, true);
         }
         return super.getActiveCount(baseUnit, z);
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public String d() {
-        return super.d();
+    /* JADX INFO: renamed from: d */
+    public String getSelectionDisplayText() {
+        return super.getSelectionDisplayText();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
@@ -232,7 +235,7 @@ public class CustomAction extends PopupQueueAction {
     public String getDisplayName() {
         String strB = null;
         if (this.actionDef.text != null) {
-            strB = this.actionDef.text.b();
+            strB = this.actionDef.text.getText();
         }
         return strB;
     }
@@ -243,7 +246,7 @@ public class CustomAction extends PopupQueueAction {
         UnitType typeOrNull;
         String strB = null;
         if (this.actionDef.text != null) {
-            strB = this.actionDef.text.b(baseUnit);
+            strB = this.actionDef.text.formatForUnit(baseUnit);
         }
         if (this.actionDef.textAddUnitName != null && (typeOrNull = this.actionDef.textAddUnitName.getTypeOrNull(baseUnit)) != null) {
             if (strB == null) {
@@ -269,7 +272,7 @@ public class CustomAction extends PopupQueueAction {
     public String getDescription() {
         String strB = null;
         if (this.actionDef.description != null) {
-            strB = this.actionDef.description.b();
+            strB = this.actionDef.description.getText();
         }
         return strB;
     }
@@ -280,7 +283,7 @@ public class CustomAction extends PopupQueueAction {
         UnitType typeOrNull;
         String strB = null;
         if (this.actionDef.description != null) {
-            strB = this.actionDef.description.b(baseUnit);
+            strB = this.actionDef.description.formatForUnit(baseUnit);
         }
         if (this.actionDef.descriptionAddFromUnit != null && (typeOrNull = this.actionDef.descriptionAddFromUnit.getTypeOrNull(baseUnit)) != null) {
             if (strB == null) {
@@ -288,7 +291,7 @@ public class CustomAction extends PopupQueueAction {
             } else if (!strB.equals(VariableScope.nullOrMissingString)) {
                 strB = strB + " ";
             }
-            strB = strB + typeOrNull.f();
+            strB = strB + typeOrNull.getUnitDescription();
         }
         if (this.actionDef.descriptionAddUnitStats != null) {
             BaseUnit unitReferenceOrNull = this.actionDef.descriptionAddUnitStats.getUnitReferenceOrNull(baseUnit);
@@ -314,12 +317,14 @@ public class CustomAction extends PopupQueueAction {
         return strB;
     }
 
-    public boolean L() {
+    /* JADX INFO: renamed from: L */
+    public boolean isBuildingCannotMove() {
         return this.actionDef.whenBuildingCannotMove;
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.PopupQueueAction
-    public float K() {
+    /* JADX INFO: renamed from: K */
+    public float getProgressPerTick() {
         if (this.actionDef.buildSpeed >= 1.0f) {
             return 1000.0f;
         }
@@ -334,7 +339,7 @@ public class CustomAction extends PopupQueueAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: B */
     public UnitPrice getPrice() {
-        UnitPrice unitPriceA = this.unitAction.a();
+        UnitPrice unitPriceA = this.unitAction.getBuildCost();
         if (unitPriceA != null) {
             return unitPriceA;
         }
@@ -344,7 +349,7 @@ public class CustomAction extends PopupQueueAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: c */
     public int getCostAmount() {
-        return getPrice().a();
+        return getPrice().getCredits();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
@@ -353,14 +358,14 @@ public class CustomAction extends PopupQueueAction {
         if (this.unitTypeReference == null) {
             return null;
         }
-        return this.unitTypeReference.c();
+        return this.unitTypeReference.getUnitType();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: y */
     public UnitType getAttachedUnitType() {
         if (this.actionDef.guiBuildUnit != null) {
-            return this.actionDef.guiBuildUnit.c();
+            return this.actionDef.guiBuildUnit.getUnitType();
         }
         return null;
     }
@@ -369,7 +374,7 @@ public class CustomAction extends PopupQueueAction {
     /* JADX INFO: renamed from: E */
     public UnitType getAiConsiderSameAsBuildingUnitType() {
         if (this.actionDef.aiConsiderSameAsBuilding != null) {
-            return this.actionDef.aiConsiderSameAsBuilding.c();
+            return this.actionDef.aiConsiderSameAsBuilding.getUnitType();
         }
         return null;
     }
@@ -408,7 +413,7 @@ public class CustomAction extends PopupQueueAction {
             return false;
         }
         if (!(baseUnit instanceof CustomUnit)) {
-            GameEngine.logColored("ai_isHighPriority non customUnit:" + baseUnit.r().getUnitTypeDescriptionShort());
+            GameEngine.logColored("ai_isHighPriority non customUnit:" + baseUnit.getUnitType().getUnitTypeDescriptionShort());
             return false;
         }
         return this.actionDef.aiHighPriorityCondition.read((CustomUnit) baseUnit);

@@ -15,22 +15,26 @@ public class SoundList {
     /* JADX INFO: renamed from: b */
     int playIndex;
 
-    public void a(float f) {
+    /* JADX INFO: renamed from: a */
+    public void setVolume(float f) {
         Iterator it = this.soundList.iterator();
         while (it.hasNext()) {
             ((SoundEntry) it.next()).volume = f;
         }
     }
 
-    public boolean a() {
-        return a(0.0f, 0.0f, 1.0f, true);
+    /* JADX INFO: renamed from: a */
+    public boolean play() {
+        return play(0.0f, 0.0f, 1.0f, true);
     }
 
-    public boolean a(float f, float f2, float f3) {
-        return a(f, f2, f3, false);
+    /* JADX INFO: renamed from: a */
+    public boolean play(float f, float f2, float f3) {
+        return play(f, f2, f3, false);
     }
 
-    public boolean a(float f, float f2, float f3, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public boolean play(float f, float f2, float f3, boolean z) {
         if (this.soundList.size() == 0) {
             return false;
         }
@@ -48,11 +52,13 @@ public class SoundList {
         return true;
     }
 
-    public static SoundList a(CustomUnitConfig customUnitConfig, String str) {
-        return a(customUnitConfig, str, (SoundList) null);
+    /* JADX INFO: renamed from: a */
+    public static SoundList load(CustomUnitConfig customUnitConfig, String str) {
+        return load(customUnitConfig, str, (SoundList) null);
     }
 
-    public static SoundList a(CustomUnitConfig customUnitConfig, String str, SoundList soundList) {
+    /* JADX INFO: renamed from: a */
+    public static SoundList load(CustomUnitConfig customUnitConfig, String str, SoundList soundList) {
         if ((str == null || str.equals(VariableScope.nullOrMissingString)) && soundList != null) {
             return soundList;
         }

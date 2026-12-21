@@ -13,7 +13,7 @@ import java.util.ArrayList;
 public class LocalizedText {
 
     /* JADX INFO: renamed from: a */
-    public static final LocalizedText EMPTY_INSTANCE = a(VariableScope.nullOrMissingString);
+    public static final LocalizedText EMPTY_INSTANCE = ofPlain(VariableScope.nullOrMissingString);
 
     /* JADX INFO: renamed from: b */
     public LocalePart[] parsedParts;
@@ -36,7 +36,8 @@ public class LocalizedText {
     /* JADX INFO: renamed from: h */
     CustomUnitConfig customUnitConfig;
 
-    public static LocalizedText a(String str) {
+    /* JADX INFO: renamed from: a */
+    public static LocalizedText ofPlain(String str) {
         LocalizedText localizedText = new LocalizedText();
         ArrayList arrayList = new ArrayList();
         LanguagePart languagePart = new LanguagePart();
@@ -44,11 +45,12 @@ public class LocalizedText {
         languagePart.text = str;
         arrayList.add(languagePart);
         localizedText.localizedParts = (LanguagePart[]) arrayList.toArray(new LanguagePart[0]);
-        localizedText.a();
+        localizedText.parse();
         return localizedText;
     }
 
-    public static LocalizedText a(LocaleString localeString) {
+    /* JADX INFO: renamed from: a */
+    public static LocalizedText ofLocaleString(LocaleString localeString) {
         if (localeString == null) {
             return null;
         }
@@ -62,7 +64,7 @@ public class LocalizedText {
                 }
             }
         }
-        localizedText.c();
+        localizedText.refreshCache();
         return localizedText;
     }
 
@@ -76,28 +78,31 @@ public class LocalizedText {
         if (this.localizedParts != null) {
             for (LanguagePart languagePart : this.localizedParts) {
                 if (languagePart.text != null && languagePart.text.contains("%{")) {
-                    a(languagePart.text, true);
+                    parseParts(languagePart.text, true);
                 }
             }
         }
-        a();
+        parse();
     }
 
-    public void a() {
-        a(true);
+    /* JADX INFO: renamed from: a */
+    public void parse() {
+        parse(true);
     }
 
-    public void a(boolean z) {
-        c();
+    /* JADX INFO: renamed from: a */
+    public void parse(boolean z) {
+        refreshCache();
         if (this.cachedString != null && this.cachedString.contains("%{")) {
-            this.parsedParts = a(this.cachedString, z);
+            this.parsedParts = parseParts(this.cachedString, z);
         } else {
             this.parsedParts = null;
         }
     }
 
 
-    public LocalePart[] a(String string, boolean boolean2) {
+    /* JADX INFO: renamed from: a */
+    public LocalePart[] parseParts(String string, boolean boolean2) {
         ArrayList<LocalePart> var3 = new ArrayList();
         int var4 = 0;
         boolean var5 = false;
@@ -131,7 +136,7 @@ public class LocalizedText {
 
                 try {
                     LogicBoolean var8 = LogicBooleanLoader.parseBooleanBlock(this.customUnitConfig, var7, false);
-                    var3.add(LogicFormatPart.a(var8));
+                    var3.add(LogicFormatPart.createPart(var8));
                 } catch (RuntimeException var10) {
                     String var9 = "Error: " + var10.getMessage() + ", [parsing: '" + var7 + "']";
                     this.errorMessage = var9;
@@ -148,41 +153,45 @@ public class LocalizedText {
 
         return var3.toArray(new LocalePart[0]);
     }
-    public String a(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public String format(BaseUnit baseUnit) {
         if (!(baseUnit instanceof OrderableUnit)) {
             return "<No unit>:" + this.cachedString;
         }
         OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
         StringBuffer stringBuffer = new StringBuffer();
         for (LocalePart localePart : this.parsedParts) {
-            stringBuffer.append(localePart.a(orderableUnit));
+            stringBuffer.append(localePart.format(orderableUnit));
         }
         return stringBuffer.toString();
     }
 
-    public String b(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: b */
+    public String formatForUnit(BaseUnit baseUnit) {
         if (this.cacheState == Locale.reloadCount) {
             if (this.parsedParts != null) {
-                return a(baseUnit);
+                return format(baseUnit);
             }
             return this.cachedString;
         }
-        a(false);
+        parse(false);
         if (this.parsedParts != null) {
-            return a(baseUnit);
+            return format(baseUnit);
         }
         return this.cachedString;
     }
 
-    public String b() {
+    /* JADX INFO: renamed from: b */
+    public String getText() {
         if (this.cacheState == Locale.reloadCount) {
             return this.cachedString;
         }
-        a(false);
+        parse(false);
         return this.cachedString;
     }
 
-    public void c() {
+    /* JADX INFO: renamed from: c */
+    public void refreshCache() {
         if (this.formatString != null) {
             this.cacheState = Locale.reloadCount;
             this.cachedString = Locale.get(this.formatString, new Object[0]);

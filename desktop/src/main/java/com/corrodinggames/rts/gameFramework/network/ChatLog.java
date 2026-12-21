@@ -77,7 +77,8 @@ public class ChatLog {
         return "<pre>" + str + "</pre>";
     }
 
-    public Spanned b(boolean z) {
+    /* JADX INFO: renamed from: b */
+    public Spanned getFormattedHtml(boolean z) {
         return Html.fromHtml(formatMessagesAsHtml(z));
     }
 

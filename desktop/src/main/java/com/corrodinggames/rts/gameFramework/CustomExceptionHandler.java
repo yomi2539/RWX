@@ -75,7 +75,7 @@ public class CustomExceptionHandler implements Thread.UncaughtExceptionHandler {
                         }
                     }
                     if (!z2 && gameEngine != null && gameEngine.platformCallbacks != null) {
-                        gameEngine.platformCallbacks.a(th);
+                        gameEngine.platformCallbacks.onGameCrash(th);
                     }
                     GameEngine.writeCrashToFile("fatal", stackTrace);
                 } catch (Exception e2) {

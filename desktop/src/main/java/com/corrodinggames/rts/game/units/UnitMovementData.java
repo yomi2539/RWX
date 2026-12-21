@@ -43,7 +43,8 @@ public final class UnitMovementData {
     /* JADX INFO: renamed from: m */
     public boolean isOddShot;
 
-    public void a(float f) {
+    /* JADX INFO: renamed from: a */
+    public void reset(float f) {
         this.targetX = f;
         this.targetY = this.targetX;
         this.velocityX = 0.0f;
@@ -59,23 +60,27 @@ public final class UnitMovementData {
         this.isOddShot = false;
     }
 
-    public final void a(int i) {
+    /* JADX INFO: renamed from: a */
+    public final void ensureUpwardVelocity(int i) {
         if (this.velocityY < i && this.velocityY >= 0.0f) {
             this.velocityY = i;
         }
     }
 
-    public final void b(int i) {
+    /* JADX INFO: renamed from: b */
+    public final void ensureDownwardVelocity(int i) {
         if (this.velocityY > (-i)) {
             this.velocityY = -i;
         }
     }
 
-    public final boolean a() {
+    /* JADX INFO: renamed from: a */
+    public final boolean isVelocityZero() {
         return this.velocityY == 0.0f;
     }
 
-    public final boolean b() {
+    /* JADX INFO: renamed from: b */
+    public final boolean isMovingUp() {
         return this.velocityY < 0.0f;
     }
 }

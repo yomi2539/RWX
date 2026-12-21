@@ -1243,7 +1243,7 @@ public abstract class GameEngine {
         PaintSizeTracker paintSizeTracker = new PaintSizeTracker(this);
         paintSizeTracker.textSize = f;
         paintSizeTracker.paint = paint;
-        paintSizeTracker.a();
+        paintSizeTracker.updatePaintTextSize();
         synchronized (this.paintSizeTrackers) {
             this.paintSizeTrackers.add(paintSizeTracker);
         }
@@ -1269,7 +1269,7 @@ public abstract class GameEngine {
     public void loadLevel(String str, boolean z) {
         this.currentLoadingStatus = str;
         if (this.platformCallbacks != null) {
-            this.platformCallbacks.a(str, z);
+            this.platformCallbacks.updateLoadingStatus(str, z);
         }
     }
 
@@ -1291,7 +1291,7 @@ public abstract class GameEngine {
         }
         if (!isPCOrIOSVersion && !isDesktopInitialized && this.gameThread == null) {
             this.gameThread = new GameThread();
-            this.gameThread.a(true);
+            this.gameThread.setRunning(true);
             this.gameThread.start();
         }
     }
@@ -1299,7 +1299,7 @@ public abstract class GameEngine {
     /* JADX INFO: renamed from: aa */
     public boolean isMissionActive() {
         if (this.platformCallbacks != null) {
-            return this.platformCallbacks.c();
+            return this.platformCallbacks.isDebugSocketEnabled();
         }
         return false;
     }
@@ -1316,7 +1316,7 @@ public abstract class GameEngine {
     /* JADX INFO: renamed from: c */
     public void showMessageBox(String str, String str2) {
         if (this.platformCallbacks != null) {
-            this.platformCallbacks.a(str, str2);
+            this.platformCallbacks.showMessageBox(str, str2);
         }
         if (isNonAndroidVersion) {
             if (this.platformCallbacks == null) {
@@ -1619,7 +1619,7 @@ public abstract class GameEngine {
         if (!isPC()) {
             this.musicManager.pause();
         }
-        this.gameThread.a(false);
+        this.gameThread.setRunning(false);
         if (Thread.currentThread() != this.gameThread) {
             boolean z = true;
             while (z) {
@@ -1755,7 +1755,7 @@ public abstract class GameEngine {
             synchronized (this.paintSizeTrackers) {
                 Iterator it = this.paintSizeTrackers.iterator();
                 while (it.hasNext()) {
-                    ((PaintSizeTracker) it.next()).a();
+                    ((PaintSizeTracker) it.next()).updatePaintTextSize();
                 }
             }
             this.lastScreenScale = this.screenScale;
@@ -1949,7 +1949,7 @@ public abstract class GameEngine {
             this.uiDispatchHandler.a(this.showToastRunnable);
         }
         if (this.platformCallbacks != null) {
-            this.platformCallbacks.a(str, i);
+            this.platformCallbacks.showAlert(str, i);
         }
     }
 
@@ -2024,7 +2024,7 @@ public abstract class GameEngine {
 
     /* JADX INFO: renamed from: a */
     public void queueGameThreadTask(Runnable runnable) {
-        this.pendingGameThreadTasks.a(runnable);
+        this.pendingGameThreadTasks.addTask(runnable);
     }
 
     /* JADX INFO: renamed from: a */

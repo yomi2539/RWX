@@ -10,7 +10,8 @@ public class WorkshopDownloadRequest {
     SteamPublishedFileID a;
     Runnable b;
 
-    public void a(SteamResult steamResult) {
+    /* JADX INFO: renamed from: a */
+    public void complete(SteamResult steamResult) {
         GameEngine.logColored("PendingDownload onFinish for: " + this.a);
         if (this.b != null) {
             this.b.run();

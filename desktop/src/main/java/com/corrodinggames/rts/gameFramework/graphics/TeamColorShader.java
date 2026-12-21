@@ -18,15 +18,17 @@ public class TeamColorShader extends ShaderProgram {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.graphics.ShaderProgram
-    public boolean a() {
+    /* JADX INFO: renamed from: a */
+    public boolean isEnabled() {
         return this.isEnabled;
     }
 
     @Override // com.corrodinggames.rts.gameFramework.graphics.ShaderProgram
-    public boolean b() {
+    /* JADX INFO: renamed from: b */
+    public boolean applyDefaultUniforms() {
         boolean z = false;
         if (-16711936 != this.lastAppliedColor) {
-            a("teamColor", -16711936);
+            setUniformColor("teamColor", -16711936);
             z = true;
             this.lastAppliedColor = -16711936;
         }
@@ -34,22 +36,24 @@ public class TeamColorShader extends ShaderProgram {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.graphics.ShaderProgram
-    public boolean a(Paint paint, Texture texture) {
+    /* JADX INFO: renamed from: a */
+    public boolean applyUniforms(Paint paint, Texture texture) {
         boolean z = false;
         if (texture instanceof TeamColorTexture) {
             TeamColorTexture teamColorTexture = (TeamColorTexture) texture;
             if (teamColorTexture.D != this.lastAppliedColor) {
-                a("teamColor", teamColorTexture.D);
+                setUniformColor("teamColor", teamColorTexture.D);
                 z = true;
                 this.lastAppliedColor = teamColorTexture.D;
             }
         }
-        super.a(paint, texture);
+        super.applyUniforms(paint, texture);
         return z;
     }
 
     @Override // com.corrodinggames.rts.gameFramework.graphics.ShaderProgram
-    public void c() {
-        super.c();
+    /* JADX INFO: renamed from: c */
+    public void disable() {
+        super.disable();
     }
 }

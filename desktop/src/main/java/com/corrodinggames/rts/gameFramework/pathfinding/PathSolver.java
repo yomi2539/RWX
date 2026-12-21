@@ -46,17 +46,19 @@ public final class PathSolver implements Runnable {
     Object A = new Object();
     Paint B = new Paint();
 
-    public void a(Path path) {
+    /* JADX INFO: renamed from: a */
+    public void setupNewPath(Path path) {
         if (!this.s) {
             throw new RuntimeException("setupNewPath: last path not yet finished");
         }
         this.s = false;
-        a(path.movementType, path);
+        linkToPath(path.movementType, path);
         path.isSolved = true;
         this.D = path;
     }
 
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void notifyWorker() {
         if (this.w == null) {
             throw new RuntimeException("thread==null");
         }
@@ -79,7 +81,7 @@ public final class PathSolver implements Runnable {
                 }
             }
             if (this.D != null) {
-                b();
+                completePendingPath();
             }
         }
     }
@@ -91,22 +93,23 @@ public final class PathSolver implements Runnable {
         u = 0;
     }
 
-    public void b() {
+    /* JADX INFO: renamed from: b */
+    public void completePendingPath() {
         LinkedList linkedListE;
         if (this.D instanceof DynamicUnitPath) {
-            f();
+            solveDynamicPath();
             linkedListE = t;
         } else {
-            linkedListE = e();
+            linkedListE = solvePath();
         }
         synchronized (this.C.G) {
-            this.D.f();
+            this.D.clearPathCostMap();
             this.b = null;
             this.c = null;
             this.d = null;
             this.e = null;
             this.f = null;
-            this.D.a(linkedListE);
+            this.D.setPathPoints(linkedListE);
             this.D = null;
             this.s = true;
             this.C.G.notifyAll();
@@ -121,7 +124,8 @@ public final class PathSolver implements Runnable {
         this.v = i;
     }
 
-    public synchronized void c() {
+    /* JADX INFO: renamed from: c */
+    public synchronized void startWorkerThread() {
         if (this.w != null) {
             throw new RuntimeException("thread!=null");
         }
@@ -132,15 +136,17 @@ public final class PathSolver implements Runnable {
         this.w.start();
     }
 
-    public void a(TileMap tileMap) {
+    /* JADX INFO: renamed from: a */
+    public void setupMap(TileMap tileMap) {
         this.g = tileMap.groundLayer.widthTiles;
         this.h = tileMap.groundLayer.heightTiles;
         this.l = new int[2][this.g * this.h];
         this.m = new byte[2][this.g * this.h];
-        d();
+        nextGeneration();
     }
 
-    public void d() {
+    /* JADX INFO: renamed from: d */
+    public void nextGeneration() {
         int i = (this.g * this.h * 42) + 1;
         this.i += i;
         if (this.i > Integer.MAX_VALUE - i || this.i < 0 || 0 != 0) {
@@ -155,18 +161,20 @@ public final class PathSolver implements Runnable {
         }
     }
 
-    public final int a(int i, int i2) {
+    /* JADX INFO: renamed from: a */
+    public final int getTileScore(int i, int i2) {
         if (this.b[(i * this.h) + i2] == -1 || this.c[(i * this.h) + i2] == -1 || this.d[(i * this.h) + i2] == -1) {
             return -1;
         }
         return this.b[(i * this.h) + i2] + this.c[(i * this.h) + i2] + (this.d[(i * this.h) + i2] * 10);
     }
 
-    public void a(UnitMovementType unitMovementType, Path path) {
+    /* JADX INFO: renamed from: a */
+    public void linkToPath(UnitMovementType unitMovementType, Path path) {
         if (unitMovementType == null) {
             throw new RuntimeException("MovementType is null");
         }
-        PathCostMap pathCostMapA = this.C.a(unitMovementType);
+        PathCostMap pathCostMapA = this.C.getCostMap(unitMovementType);
         if (pathCostMapA == null) {
             throw new RuntimeException("Could not get costs for:" + unitMovementType.toString());
         }
@@ -187,34 +195,37 @@ public final class PathSolver implements Runnable {
         }
     }
 
-    public void a(UnitMovementType unitMovementType, short s, short s2, Float f) {
+    /* JADX INFO: renamed from: a */
+    public void setStartNode(UnitMovementType unitMovementType, short s, short s2, Float f) {
         if (PathEngine.a) {
             Log.d("RustedWarfare", "path start is:" + ((int) s) + "," + ((int) s2));
         }
         PathPoint pathPoint = new PathPoint(s, s2);
-        pathPoint.a(this, (byte) 0, this.i);
+        pathPoint.setDistance(this, (byte) 0, this.i);
         if (f == null) {
-            pathPoint.a(this, (byte) 0, (byte) 0);
-            pathPoint.b(this, (byte) 0, true);
+            pathPoint.setDirection(this, (byte) 0, (byte) 0);
+            pathPoint.setClosed(this, (byte) 0, true);
         } else {
-            pathPoint.a(this, (byte) 0, f.floatValue());
-            pathPoint.b(this, (byte) 0, true);
+            pathPoint.setDirectionFromAngle(this, (byte) 0, f.floatValue());
+            pathPoint.setClosed(this, (byte) 0, true);
         }
-        pathPoint.a(this, (byte) 0, false);
+        pathPoint.setVisited(this, (byte) 0, false);
     }
 
-    public void a(short s, short s2, short s3) {
+    /* JADX INFO: renamed from: a */
+    public void setEndNode(short s, short s2, short s3) {
         if (PathEngine.a) {
             Log.d("RustedWarfare", "path end is:" + ((int) s) + "," + ((int) s2) + " size:" + ((int) s3));
         }
         PathPoint pathPoint = new PathPoint(s, s2);
-        pathPoint.a(this, (byte) 1, (byte) 0);
-        pathPoint.b(this, (byte) 1, true);
-        pathPoint.a(this, (byte) 1, this.i);
-        pathPoint.a(this, (byte) 1, false);
+        pathPoint.setDirection(this, (byte) 1, (byte) 0);
+        pathPoint.setClosed(this, (byte) 1, true);
+        pathPoint.setDistance(this, (byte) 1, this.i);
+        pathPoint.setVisited(this, (byte) 1, false);
     }
 
-    static int b(int i, int i2) {
+    /* JADX INFO: renamed from: b */
+    static int directionChangeCost(int i, int i2) {
         if (i == i2) {
             return 0;
         }
@@ -231,7 +242,8 @@ public final class PathSolver implements Runnable {
         return i3 == 2 ? 21 : 25;
     }
 
-    static int c(int i, int i2) {
+    /* JADX INFO: renamed from: c */
+    static int directionChangeCostAllowingReverse(int i, int i2) {
         if (i == i2) {
             return 0;
         }
@@ -251,7 +263,8 @@ public final class PathSolver implements Runnable {
         return (iAbs == 4 || iAbs == 5) ? 0 : 25;
     }
 
-    public LinkedList e() {
+    /* JADX INFO: renamed from: e */
+    public LinkedList solvePath() {
         short s;
         int n;
         int n2;
@@ -275,8 +288,8 @@ public final class PathSolver implements Runnable {
         short s3 = path.startTileX;
         short s4 = path.startTileY;
         boolean bl = path.k;
-        this.d();
-        this.a(path.movementType, path.startTileX, path.startTileY, path.j);
+        this.nextGeneration();
+        this.setStartNode(path.movementType, path.startTileX, path.startTileY, path.j);
         int n9 = path.endTileX;
         int n10 = path.endTileY;
         short s5 = path.n;
@@ -359,7 +372,7 @@ public final class PathSolver implements Runnable {
         boolean bl2 = true;
         block6: for (n5 = (int)(n12 - s6); n5 <= n12 + s6; n5 = (short)(n5 + 1)) {
             for (n4 = (int)(n13 - s6); n4 <= n13 + s6; n4 = (short)(n4 + 1)) {
-                if (n5 < 0 || n5 >= n8 || n4 < 0 || n4 >= s2 || this.a(n5, n4) == -1) continue;
+                if (n5 < 0 || n5 >= n8 || n4 < 0 || n4 >= s2 || this.getTileScore(n5, n4) == -1) continue;
                 bl2 = false;
                 break block6;
             }
@@ -373,7 +386,7 @@ public final class PathSolver implements Runnable {
             }
             for (n3 = (short)(n12 - 9); n3 <= n12 + 9; n3 = (short)(n3 + 1)) {
                 for (int n16 = (int)(n13 - 9); n16 <= n13 + 9; n16 = (short)(n16 + 1)) {
-                    if (n3 < 0 || n3 >= n8 || n16 < 0 || n16 >= s2 || this.a(n3, n16) == -1) continue;
+                    if (n3 < 0 || n3 >= n8 || n16 < 0 || n16 >= s2 || this.getTileScore(n3, n16) == -1) continue;
                     float f3 = Utility.distanceSq(n3, n16, n12, n13);
                     if (f != -1.0f && !(f3 < f)) continue;
                     f = f3;
@@ -385,7 +398,7 @@ public final class PathSolver implements Runnable {
             if (f == -1.0f) {
                 for (n3 = 0; n3 < n8; n3 = (short)(n3 + 1)) {
                     for (short s7 = 0; s7 < s2; s7 = (short)((short)(s7 + 1))) {
-                        if (this.a(n3, s7) == -1) continue;
+                        if (this.getTileScore(n3, s7) == -1) continue;
                         float f4 = Utility.distanceSq(n3, s7, n12, n13);
                         if (f != -1.0f && !(f4 < f)) continue;
                         f = f4;
@@ -405,11 +418,11 @@ public final class PathSolver implements Runnable {
         if (PathEngine.a && (n12 != n9 || n13 != n10)) {
             Log.d("RustedWarfare", "Moved end to fakeEndX:" + n12 + " fakeEndY:" + n13);
         }
-        this.o.a(n12, n13);
-        this.o.a(0, s3, s4);
-        this.p.a(s3, s4);
-        this.a((short)n12, (short)n13, s6);
-        this.p.a(0, (short)n12, (short)n13);
+        this.o.setTarget(n12, n13);
+        this.o.addOpenNode(0, s3, s4);
+        this.p.setTarget(s3, s4);
+        this.setEndNode((short)n12, (short)n13, s6);
+        this.p.addOpenNode(0, (short)n12, (short)n13);
         bl2 = false;
         n5 = 0;
         n4 = -1;
@@ -438,16 +451,16 @@ public final class PathSolver implements Runnable {
             if (n5 != 0) {
                 by2 = 1;
             }
-            if ((pathOpenListNode = (pathOpenListPool = n5 == 0 ? this.o : this.p).c()) == null) {
+            if ((pathOpenListNode = (pathOpenListPool = n5 == 0 ? this.o : this.p).pollNode()) == null) {
                 if (n5 != 0) continue;
                 if (!PathEngine.a) break;
                 Log.d("RustedWarfare", "listNode==null for normal side ending path");
                 break;
             }
-            PathPoint pathPoint3 = pathPoint2.a(pathOpenListNode);
-            int n18 = pathPoint3.a(this, by2);
-            byte by3 = pathPoint3.c(this, by2);
-            n = pathPoint3.d(this, by2) ? 1 : 0;
+            PathPoint pathPoint3 = pathPoint2.setFromOpenListNode(pathOpenListNode);
+            int n18 = pathPoint3.getDistance(this, by2);
+            byte by3 = pathPoint3.getDirection(this, by2);
+            n = pathPoint3.isClosed(this, by2) ? 1 : 0;
             s = 0;
             if (n5 == 0) {
                 if (pathPoint3.tileX == n12 && pathPoint3.tileY == n13) {
@@ -463,8 +476,8 @@ public final class PathSolver implements Runnable {
                     s = 1;
                 }
             }
-            if ((bl3 = pathPoint3.b(this, (byte)(1 - by2))) || s != 0) {
-                pathPoint.a(pathPoint3);
+            if ((bl3 = pathPoint3.isVisited(this, (byte)(1 - by2))) || s != 0) {
+                pathPoint.copyFrom(pathPoint3);
                 if (!bl3) {
                     if (PathEngine.a) {
                         Log.d("RustedWarfare", "Not closedOnOtherSide");
@@ -474,12 +487,12 @@ public final class PathSolver implements Runnable {
                     bl2 = true;
                     break;
                 }
-                PathPoint pathPoint4 = pathPoint.f(this, by2);
+                PathPoint pathPoint4 = pathPoint.getNextPoint(this, by2);
                 if (pathPoint4 == null) {
                     Log.d("RustedWarfare", "findPath: otherConnection==null");
                     Log.d("RustedWarfare", "currentNode:" + pathPoint2.tileX + "," + pathPoint2.tileY);
-                    Log.d("RustedWarfare", "currentNode cost normal:" + pathPoint2.a(this, (byte)0));
-                    Log.d("RustedWarfare", "currentNode cost opposite:" + pathPoint2.a(this, (byte)1));
+                    Log.d("RustedWarfare", "currentNode cost normal:" + pathPoint2.getDistance(this, (byte)0));
+                    Log.d("RustedWarfare", "currentNode cost opposite:" + pathPoint2.getDistance(this, (byte)1));
                     linkedList.clear();
                     return linkedList;
                 }
@@ -503,7 +516,7 @@ public final class PathSolver implements Runnable {
                 bl2 = true;
                 break;
             }
-            pathPoint3.a(this, by2, true);
+            pathPoint3.setVisited(this, by2, true);
             byte by4 = 0;
             byte by5 = 7;
             if (n != 0) {
@@ -521,7 +534,7 @@ public final class PathSolver implements Runnable {
                 byte by6;
                 int n19;
                 int n20;
-                pathPoint.a(pathPoint3);
+                pathPoint.copyFrom(pathPoint3);
                 byte by7 = by;
                 if (by7 > 7) {
                     by7 = (byte)(by7 - 8);
@@ -557,20 +570,20 @@ public final class PathSolver implements Runnable {
                     pathPoint.tileY = (short)(pathPoint.tileY - 1);
                     pathPoint.tileX = (short)(pathPoint.tileX + 1);
                 }
-                if (pathPoint.tileX < 0 || pathPoint.tileX >= n8 || pathPoint.tileY < 0 || pathPoint.tileY >= s2 || (n20 = pathPoint.a(this)) == -1) continue;
-                int n21 = pathPoint.a(this, by2);
-                if (pathPoint.b(this, by2)) continue;
+                if (pathPoint.tileX < 0 || pathPoint.tileX >= n8 || pathPoint.tileY < 0 || pathPoint.tileY >= s2 || (n20 = pathPoint.getPathScore(this)) == -1) continue;
+                int n21 = pathPoint.getDistance(this, by2);
+                if (pathPoint.isVisited(this, by2)) continue;
                 if (pathPoint.tileX != pathPoint3.tileX && pathPoint.tileY != pathPoint3.tileY) {
-                    if (this.a(pathPoint.tileX, pathPoint3.tileY) == -1 || this.a(pathPoint3.tileX, pathPoint.tileY) == -1) continue;
+                    if (this.getTileScore(pathPoint.tileX, pathPoint3.tileY) == -1 || this.getTileScore(pathPoint3.tileX, pathPoint.tileY) == -1) continue;
                     n19 = n18 + (14 + n20) + 1;
                 } else {
                     n19 = n18 + (10 + n20) + 1;
                 }
                 if (by3 != by7) {
                     if (n == 0) {
-                        n19 += PathSolver.b(by3, by7);
+                        n19 += PathSolver.directionChangeCost(by3, by7);
                     } else if (n5 == 0) {
-                        n19 = bl ? (n19 += PathSolver.c(by3, by7)) : (n19 += PathSolver.b(by3, by7));
+                        n19 = bl ? (n19 += PathSolver.directionChangeCostAllowingReverse(by3, by7)) : (n19 += PathSolver.directionChangeCost(by3, by7));
                     }
                 }
                 if (this.f != null) {
@@ -580,10 +593,10 @@ public final class PathSolver implements Runnable {
                     n19 += 100;
                 }
                 if (n21 >= this.i && n19 >= n21) continue;
-                pathPoint.a(this, by2, by7);
-                pathPoint.a(this, by2, false);
-                pathPoint.a(this, by2, n19);
-                pathOpenListPool.a(n19 - this.i, pathPoint.tileX, pathPoint.tileY);
+                pathPoint.setDirection(this, by2, by7);
+                pathPoint.setVisited(this, by2, false);
+                pathPoint.setDistance(this, by2, n19);
+                pathOpenListPool.addOpenNode(n19 - this.i, pathPoint.tileX, pathPoint.tileY);
             }
         }
         if (PathEngine.a) {
@@ -601,8 +614,8 @@ public final class PathSolver implements Runnable {
             PathPoint pathPoint5 = new PathPoint();
             for (n = 0; n < n8; n = (short)(n + 1)) {
                 for (s = 0; s < s2; s = (short)(s + 1)) {
-                    pathPoint5.a((short)n, s);
-                    if (!pathPoint5.e(this, (byte)0)) continue;
+                    pathPoint5.setTile((short)n, s);
+                    if (!pathPoint5.isReached(this, (byte)0)) continue;
                     float f5 = Utility.distanceSq(n, s, n9, n10);
                     if (f != -1.0f && !(f5 < f)) continue;
                     f = f5;
@@ -617,11 +630,11 @@ public final class PathSolver implements Runnable {
         }
         linkedList.clear();
         if (n4 != -1 && s8 != -1) {
-            LinkedList linkedList2 = this.a((byte)0, (short)n4, s8);
-            linkedList.addAll(this.a(linkedList2));
+            LinkedList linkedList2 = this.followPathFrom((byte)0, (short)n4, s8);
+            linkedList.addAll(this.reversePath(linkedList2));
         }
         if (s9 != -1 && s10 != -1) {
-            LinkedList linkedList3 = this.a((byte)1, s9, s10);
+            LinkedList linkedList3 = this.followPathFrom((byte)1, s9, s10);
             linkedList.addAll(linkedList3);
         }
         if (linkedList.size() > 1) {
@@ -639,12 +652,13 @@ public final class PathSolver implements Runnable {
         return linkedList;
     }
 
-    public LinkedList a(byte b, short s, short s2) {
+    /* JADX INFO: renamed from: a */
+    public LinkedList followPathFrom(byte b, short s, short s2) {
         LinkedList linkedList = new LinkedList();
         PathPoint pathPoint = new PathPoint(s, s2);
         linkedList.add(pathPoint);
         while (true) {
-            PathPoint pathPointF = pathPoint.f(this, b);
+            PathPoint pathPointF = pathPoint.getNextPoint(this, b);
             if (pathPointF != null) {
                 linkedList.add(pathPointF);
                 pathPoint = pathPointF;
@@ -654,7 +668,8 @@ public final class PathSolver implements Runnable {
         }
     }
 
-    public LinkedList a(LinkedList linkedList) {
+    /* JADX INFO: renamed from: a */
+    public LinkedList reversePath(LinkedList linkedList) {
         LinkedList linkedList2 = new LinkedList();
         Iterator it = linkedList.iterator();
         while (it.hasNext()) {
@@ -663,11 +678,13 @@ public final class PathSolver implements Runnable {
         return linkedList2;
     }
 
-    public void f() {
-        g();
+    /* JADX INFO: renamed from: f */
+    public void solveDynamicPath() {
+        buildFlowFieldPath();
     }
 
-    public void g() {
+    /* JADX INFO: renamed from: g */
+    public void buildFlowFieldPath() {
         final DynamicUnitPath e = (DynamicUnitPath)this.D;
         final FlowField b = new FlowField(this.g, this.h);
         if (PathEngine.l && !GameEngine.getInstance().isMenuBackgroundMap) {
@@ -686,8 +703,8 @@ public final class PathSolver implements Runnable {
         final short h2 = e.startTileX;
         final short i = e.startTileY;
         final boolean k = e.k;
-        this.d();
-        this.a(e.movementType, e.startTileX, e.startTileY, e.j);
+        this.nextGeneration();
+        this.setStartNode(e.movementType, e.startTileX, e.startTileY, e.j);
         final short l = e.endTileX;
         final short m = e.endTileY;
         final short n2 = e.n;
@@ -785,7 +802,7 @@ public final class PathSolver implements Runnable {
                     if (integer1 < g) {
                         if (integer2 >= 0) {
                             if (integer2 < h) {
-                                if (this.a(integer1, integer2) != -1) {
+                                if (this.getTileScore(integer1, integer2) != -1) {
                                     j = 0;
                                     break Label_0876;
                                 }
@@ -808,7 +825,7 @@ public final class PathSolver implements Runnable {
                         if (n7 < g) {
                             if (n13 >= 0) {
                                 if (n13 < h) {
-                                    if (this.a(n7, n13) != -1) {
+                                    if (this.getTileScore(n7, n13) != -1) {
                                         final float n14 = Utility.distanceSq(n7, n13, n4, n5);
                                         if (n12 == -1.0f || n14 < n12) {
                                             n12 = n14;
@@ -826,7 +843,7 @@ public final class PathSolver implements Runnable {
             if (n12 == -1.0f) {
                 for (short n7 = 0; n7 < g; ++n7) {
                     for (short n13 = 0; n13 < h; ++n13) {
-                        if (this.a(n7, n13) != -1) {
+                        if (this.getTileScore(n7, n13) != -1) {
                             final float n14 = Utility.distanceSq(n7, n13, n4, n5);
                             if (n12 == -1.0f || n14 < n12) {
                                 n12 = n14;
@@ -847,11 +864,11 @@ public final class PathSolver implements Runnable {
         if (PathEngine.a && (n4 != l || n5 != m)) {
             Log.d("RustedWarfare", "Moved end to fakeEndX:" + (int)n4 + " fakeEndY:" + (int)n5);
         }
-        this.o.a(n4, n5);
-        this.o.a(0, h2, i);
-        this.p.a(h2, i);
-        this.a(n4, n5, short3);
-        this.p.a(0, n4, n5);
+        this.o.setTarget(n4, n5);
+        this.o.addOpenNode(0, h2, i);
+        this.p.setTarget(h2, i);
+        this.setEndNode(n4, n5, short3);
+        this.p.addOpenNode(0, n4, n5);
         j = 0;
         short integer2 = -1;
         short n6 = -1;
@@ -867,15 +884,15 @@ public final class PathSolver implements Runnable {
             byte byte2 = 0;
             byte2 = 1;
             final PathOpenListPool p = this.p;
-            final PathOpenListNode c = p.c();
+            final PathOpenListNode c = p.pollNode();
             if (c == null) {
                 break;
             }
-            final PathPoint a = q.a(c);
-            final int a2 = a.a(this, byte2);
-            final byte integer3 = (byte)(b.a(a) - 1);
-            final boolean b4 = b.b(a);
-            b.a(a, true);
+            final PathPoint a = q.setFromOpenListNode(c);
+            final int a2 = a.getDistance(this, byte2);
+            final byte integer3 = (byte)(b.getDirection(a) - 1);
+            final boolean b4 = b.hasNoDirection(a);
+            b.setFlag(a, true);
             byte b5 = 7;
             byte b6;
             if (b4) {
@@ -891,7 +908,7 @@ public final class PathSolver implements Runnable {
                 b5 = (byte)(integer3 + b7);
             }
             for (byte b7 = b6; b7 <= b5; ++b7) {
-                r.a(a);
+                r.copyFrom(a);
                 byte integer4 = b7;
                 if (integer4 > 7) {
                     integer4 -= 8;
@@ -943,16 +960,16 @@ public final class PathSolver implements Runnable {
                     if (r.tileX < g) {
                         if (r.tileY >= 0) {
                             if (r.tileY < h) {
-                                final int a3 = r.a(this);
+                                final int a3 = r.getPathScore(this);
                                 if (a3 != -1) {
-                                    final int a4 = r.a(this, byte2);
-                                    if (!b.c(r)) {
+                                    final int a4 = r.getDistance(this, byte2);
+                                    if (!b.isFlagSet(r)) {
                                         int integer5;
                                         if (r.tileX != a.tileX && r.tileY != a.tileY) {
-                                            if (this.a(r.tileX, a.tileY) == -1) {
+                                            if (this.getTileScore(r.tileX, a.tileY) == -1) {
                                                 continue;
                                             }
-                                            if (this.a(a.tileX, r.tileY) == -1) {
+                                            if (this.getTileScore(a.tileX, r.tileY) == -1) {
                                                 continue;
                                             }
                                             integer5 = a2 + (14 + a3) + 1;
@@ -961,7 +978,7 @@ public final class PathSolver implements Runnable {
                                             integer5 = a2 + (10 + a3) + 1;
                                         }
                                         if (integer3 != integer4 && !b4) {
-                                            integer5 += b(integer3, integer4);
+                                            integer5 += directionChangeCost(integer3, integer4);
                                         }
                                         if (this.f != null) {
                                             integer5 += (4 - this.f[r.tileX * h + r.tileY]) * n;
@@ -970,10 +987,10 @@ public final class PathSolver implements Runnable {
                                             integer5 += 100;
                                         }
                                         if (a4 < this.i || integer5 < a4) {
-                                            b.a(r, (byte)(integer4 + 1));
-                                            b.a(r, false);
-                                            r.a(this, byte2, integer5);
-                                            p.a(integer5 - this.i, r.tileX, r.tileY);
+                                            b.setDirection(r, (byte)(integer4 + 1));
+                                            b.setFlag(r, false);
+                                            r.setDistance(this, byte2, integer5);
+                                            p.addOpenNode(integer5 - this.i, r.tileX, r.tileY);
                                         }
                                     }
                                 }

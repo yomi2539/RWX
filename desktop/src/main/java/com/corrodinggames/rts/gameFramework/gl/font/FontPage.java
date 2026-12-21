@@ -12,7 +12,8 @@ public class FontPage {
     int a;
     int b;
     Canvas c;
-    public Bitmap d;
+    /* JADX INFO: renamed from: d */
+    public Bitmap bitmap;
     int e;
     int f;
     int g = 0;
@@ -24,7 +25,8 @@ public class FontPage {
     int m;
     int n;
 
-    public boolean a() {
+    /* JADX INFO: renamed from: a */
+    public boolean hasCapacity() {
         return this.g < this.e * this.f;
     }
 
@@ -39,15 +41,17 @@ public class FontPage {
         this.n = i6;
     }
 
-    public void b() {
-        this.d = Bitmap.a(this.b, this.b, Bitmap.Config.ALPHA_8);
+    /* JADX INFO: renamed from: b */
+    public void createBitmap() {
+        this.bitmap = Bitmap.a(this.b, this.b, Bitmap.Config.ALPHA_8);
         this.c = new Canvas();
-        this.c.a(this.d);
-        this.d.a(0);
+        this.c.a(this.bitmap);
+        this.bitmap.a(0);
     }
 
-    public void c() {
-        if (this.d == null) {
+    /* JADX INFO: renamed from: c */
+    public void uploadTexture() {
+        if (this.bitmap == null) {
             return;
         }
         if (this.a == 0) {
@@ -55,7 +59,7 @@ public class FontPage {
             GLES20.glGenTextures(1, iArr, 0);
             this.a = iArr[0];
             if (this.a == 0) {
-                FontRenderer.b("Failed to gen texture page");
+                FontRenderer.debug("Failed to gen texture page");
                 return;
             }
         }
@@ -64,12 +68,13 @@ public class FontPage {
         GLES20.glTexParameteri(3553, 10240, 9729);
         GLES20.glTexParameterf(3553, 10242, 33071.0f);
         GLES20.glTexParameterf(3553, 10243, 33071.0f);
-        GLUtils.texImage2D(3553, 0, this.d, 0);
+        GLUtils.texImage2D(3553, 0, this.bitmap, 0);
     }
 
-    public GlyphInfo a(char c, Paint paint) {
+    /* JADX INFO: renamed from: a */
+    public GlyphInfo createGlyph(char c, Paint paint) {
         if (this.c == null) {
-            b();
+            createBitmap();
         }
         int i = this.g / this.e;
         int i2 = (this.g % this.e) * this.j;
@@ -80,22 +85,23 @@ public class FontPage {
         paint.a(cArr, 0, 1, fArr);
         float f = (int) fArr[0];
         if (f > this.j) {
-            FontRenderer.b("Warning chr is larger then cellWidth: " + c);
+            FontRenderer.debug("Warning chr is larger then cellWidth: " + c);
         }
         this.c.a(cArr, 0, 1, i2 + this.m, (int) (((i3 + this.k) - fCeil) - this.n), paint);
         GlyphInfo glyphInfo = new GlyphInfo();
-        glyphInfo.a = c;
-        glyphInfo.b = this.l;
-        a(glyphInfo, i2, i3, this.j, this.k);
-        glyphInfo.c = f;
+        glyphInfo.character = c;
+        glyphInfo.pageIndex = this.l;
+        setGlyphUvs(glyphInfo, i2, i3, this.j, this.k);
+        glyphInfo.width = f;
         this.g++;
         return glyphInfo;
     }
 
-    private void a(GlyphInfo glyphInfo, float f, float f2, float f3, float f4) {
-        glyphInfo.d = f / this.b;
-        glyphInfo.e = f2 / this.b;
-        glyphInfo.f = glyphInfo.d + (f3 / this.b);
-        glyphInfo.g = glyphInfo.e + (f4 / this.b);
+    /* JADX INFO: renamed from: a */
+    private void setGlyphUvs(GlyphInfo glyphInfo, float f, float f2, float f3, float f4) {
+        glyphInfo.u1 = f / this.b;
+        glyphInfo.v1 = f2 / this.b;
+        glyphInfo.u2 = glyphInfo.u1 + (f3 / this.b);
+        glyphInfo.v2 = glyphInfo.v1 + (f4 / this.b);
     }
 }

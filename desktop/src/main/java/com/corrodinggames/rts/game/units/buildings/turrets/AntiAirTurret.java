@@ -61,7 +61,8 @@ public class AntiAirTurret extends TurretFactory {
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.PopupQueueAction
-        public float K() {
+        /* JADX INFO: renamed from: K */
+        public float getProgressPerTick() {
             return 0.001f;
         }
 
@@ -76,7 +77,8 @@ public class AntiAirTurret extends TurretFactory {
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-        public boolean b(BaseUnit baseUnit) {
+        /* JADX INFO: renamed from: b */
+        public boolean isEnabled(BaseUnit baseUnit) {
             if (((TurretFactory) baseUnit).isUpgraded) {
                 return false;
             }
@@ -104,7 +106,8 @@ public class AntiAirTurret extends TurretFactory {
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.turrets.TurretFactory, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.BaseUnit
-    public Texture v() {
+    /* JADX INFO: renamed from: v */
+    public Texture getUnitIconTexture() {
         if (this.team.teamId == -1) {
             return null;
         }
@@ -202,7 +205,8 @@ public class AntiAirTurret extends TurretFactory {
 
     @Override // com.corrodinggames.rts.game.units.buildings.turrets.TurretFactory, com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: K */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         if (this.isUpgraded) {
             return UnitTypeEnum.antiAirTurretT2;
         }
@@ -232,7 +236,7 @@ public class AntiAirTurret extends TurretFactory {
     @Override // com.corrodinggames.rts.game.units.buildings.turrets.TurretFactory
     /* JADX INFO: renamed from: s */
     public void updateTurretRotation(float f) {
-        if (this.movementLevels[0].a()) {
+        if (this.movementLevels[0].isVelocityZero()) {
             this.movementLevels[0].targetX += c(0) * f * 0.1f;
         }
     }

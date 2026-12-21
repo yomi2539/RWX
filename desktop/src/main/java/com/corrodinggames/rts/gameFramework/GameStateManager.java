@@ -17,17 +17,19 @@ public class GameStateManager {
     public boolean d = false;
     HashMap<String,GameStateData> states = new HashMap();
 
-    public static GameStateManager c(Context context) {
+    /* JADX INFO: renamed from: c */
+    public static GameStateManager getInstance(Context context) {
         if (instance == null) {
             instance = new GameStateManager(context);
             if (!GameEngine.isNonAndroidVersion) {
-                instance.b(context);
+                instance.loadStatesFromFile(context);
             }
         }
         return instance;
     }
 
-    public void a(Context context) {
+    /* JADX INFO: renamed from: a */
+    public void saveStatesToFile(Context context) {
         if (GameEngine.isNonAndroidVersion || this.a) {
             return;
         }
@@ -38,7 +40,7 @@ public class GameStateManager {
             try {
                 FileOutputStream fileOutputStreamB = context.b(this.saveFileName, 0);
                 DataOutputStream dataOutputStream = new DataOutputStream(fileOutputStreamB);
-                a(dataOutputStream);
+                writeStates(dataOutputStream);
                 dataOutputStream.close();
                 fileOutputStreamB.close();
             } catch (NullPointerException e2) {
@@ -53,7 +55,7 @@ public class GameStateManager {
             try {
                 FileOutputStream fileOutputStream = new FileOutputStream(new File(Environment.getExternalStorageDirectory() + "/" + this.backupFileName));
                 DataOutputStream dataOutputStream2 = new DataOutputStream(fileOutputStream);
-                a(dataOutputStream2);
+                writeStates(dataOutputStream2);
                 dataOutputStream2.close();
                 fileOutputStream.close();
             } catch (IOException e5) {
@@ -62,7 +64,8 @@ public class GameStateManager {
         }
     }
 
-    public boolean a(DataOutputStream dataOutputStream) {
+    /* JADX INFO: renamed from: a */
+    public boolean writeStates(DataOutputStream dataOutputStream) {
         if (GameEngine.isNonAndroidVersion) {
             return false;
         }
@@ -89,7 +92,8 @@ public class GameStateManager {
         }
     }
 
-    public void b(Context context) {
+    /* JADX INFO: renamed from: b */
+    public void loadStatesFromFile(Context context) {
         if (this.a) {
             return;
         }
@@ -97,7 +101,7 @@ public class GameStateManager {
         Log.d("RustedWarfare", "Trying to load from internal memory");
         try {
             FileInputStream fileInputStreamA = context.a(this.saveFileName);
-            zA = a(new DataInputStream(fileInputStreamA));
+            zA = readStates(new DataInputStream(fileInputStreamA));
             if (zA) {
                 Log.d("RustedWarfare", "loaded from internal memory");
             }
@@ -110,7 +114,7 @@ public class GameStateManager {
             try {
                 FileInputStream fileInputStream = new FileInputStream(new File(Environment.getExternalStorageDirectory() + "/" + this.backupFileName));
                 DataInputStream dataInputStream = new DataInputStream(fileInputStream);
-                if (a(dataInputStream)) {
+                if (readStates(dataInputStream)) {
                     Log.d("RustedWarfare", "loaded from SD");
                 }
                 dataInputStream.close();
@@ -121,7 +125,8 @@ public class GameStateManager {
         }
     }
 
-    public boolean a(DataInputStream dataInputStream) {
+    /* JADX INFO: renamed from: a */
+    public boolean readStates(DataInputStream dataInputStream) {
         try {
             int i = dataInputStream.readInt();
             if (i > 1) {
@@ -147,7 +152,7 @@ public class GameStateManager {
                 gameStateData.f = dataInputStream.readBoolean();
                 gameStateData.g = dataInputStream.readLong();
                 gameStateData.h = dataInputStream.readInt();
-                this.states.put(a(gameStateData.mapPath), gameStateData);
+                this.states.put(getStateKey(gameStateData.mapPath), gameStateData);
             }
             return true;
         } catch (IOException e2) {
@@ -159,7 +164,8 @@ public class GameStateManager {
     private GameStateManager(Context context) {
     }
 
-    public String a(String str) {
+    /* JADX INFO: renamed from: a */
+    public String getStateKey(String str) {
         Integer mapLevel = GameEngine.getMapLevel(str);
         if (mapLevel != null) {
             return GameEngine.getParentDirectory(str) + "/l" + mapLevel;
@@ -167,8 +173,9 @@ public class GameStateManager {
         return str;
     }
 
-    public GameStateData b(String str) {
-        String strA = a(str);
+    /* JADX INFO: renamed from: b */
+    public GameStateData getOrCreateState(String str) {
+        String strA = getStateKey(str);
         GameStateData gameStateData = (GameStateData) this.states.get(strA);
         Log.d("RustedWarfare", "StateEngine: get(" + str + ")=" + gameStateData + "  (key=" + strA + ")");
         if (gameStateData == null) {

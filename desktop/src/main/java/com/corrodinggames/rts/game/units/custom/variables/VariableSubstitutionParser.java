@@ -12,18 +12,22 @@ import java.util.regex.Pattern;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.f.a */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/f/a.class */
 public class VariableSubstitutionParser {
-    static final Pattern a = Pattern.compile("\\$\\{([^\\}]*)\\}");
-    static final Pattern b = Pattern.compile("[A-Za-z_][A-Za-z_.0-9]*");
-    static ExpressionEvaluator c = new ExpressionEvaluator();
+    /* JADX INFO: renamed from: a */
+    static final Pattern SUBSTITUTION_PATTERN = Pattern.compile("\\$\\{([^\\}]*)\\}");
+    /* JADX INFO: renamed from: b */
+    static final Pattern VARIABLE_NAME_PATTERN = Pattern.compile("[A-Za-z_][A-Za-z_.0-9]*");
+    /* JADX INFO: renamed from: c */
+    static ExpressionEvaluator expressionEvaluator = new ExpressionEvaluator();
 
-    public static void a(CustomUnitConfig customUnitConfig, IniFile iniFile) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public static void substituteVariables(CustomUnitConfig customUnitConfig, IniFile iniFile) throws ConfigParseException {
         int i = 0;
-        c.a();
+        expressionEvaluator.clear();
         for (String str : iniFile.getSectionsWithKeyStartingWith("@global ")) {
             for (String str2 : iniFile.getKeysStartingWith(str, "@global ")) {
                 String strTrim = str2.substring("@global ".length()).trim();
                 try {
-                    VariableNameValidator.a(strTrim);
+                    VariableNameValidator.validateName(strTrim);
                     if (iniFile.hasSection(strTrim)) {
                         throw new ConfigParseException("[" + str + "]" + str2 + ": A section already has that name");
                     }
@@ -31,7 +35,7 @@ public class VariableSubstitutionParser {
                     if (valueStrict.contains("${")) {
                         throw new ConfigParseException("[" + str + "]" + str2 + " has dynamic value: '" + valueStrict + "', this is not yet supported");
                     }
-                    c.a.a(strTrim, valueStrict);
+                    expressionEvaluator.globalVariables.put(strTrim, valueStrict);
                 } catch (ConfigParseException e) {
                     throw new ConfigParseException("[" + str + "]" + str2 + ": " + e.getMessage());
                 }
@@ -41,11 +45,11 @@ public class VariableSubstitutionParser {
         LinkedHashMap<String,Map<String,String>> sectionsMap = iniFile.getSectionsMap();
         for (String str3 : sectionsMap.keySet()) {
             if (str3 != null && !str3.startsWith("comment_") && !str3.startsWith("template_")) {
-                ExpressionEvaluator expressionEvaluatorB = c.b();
+                ExpressionEvaluator expressionEvaluatorB = expressionEvaluator.createLocalScope();
                 for (String str4 : iniFile.getKeysStartingWith(str3, "@define ")) {
                     String strTrim2 = str4.substring("@define ".length()).trim();
                     try {
-                        VariableNameValidator.a(strTrim2);
+                        VariableNameValidator.validateName(strTrim2);
                         if (iniFile.hasSection(strTrim2)) {
                             throw new ConfigParseException("[" + str3 + "]" + str4 + ": A section already has that name");
                         }
@@ -53,7 +57,7 @@ public class VariableSubstitutionParser {
                         if (valueStrict2.contains("${")) {
                             throw new ConfigParseException("[" + str3 + "]" + str4 + " has dynamic value: '" + valueStrict2 + "', this is not yet supported");
                         }
-                        expressionEvaluatorB.b.a(strTrim2, valueStrict2);
+                        expressionEvaluatorB.localVariables.put(strTrim2, valueStrict2);
                     } catch (ConfigParseException e2) {
                         throw new ConfigParseException("[" + str3 + "]" + str4 + ": " + e2.getMessage());
                     }
@@ -64,7 +68,7 @@ public class VariableSubstitutionParser {
                     if (str6 != null && str6.contains("${")) {
                         int i2 = 0;
                         StringBuffer stringBuffer = new StringBuffer();
-                        Matcher matcher = a.matcher(str6);
+                        Matcher matcher = SUBSTITUTION_PATTERN.matcher(str6);
                         while (matcher.find()) {
                             i2++;
                             if (i2 > 100) {
@@ -73,7 +77,7 @@ public class VariableSubstitutionParser {
                             String strGroup = matcher.group(1);
                             i++;
                             try {
-                                String strA = expressionEvaluatorB.a(customUnitConfig, iniFile, str3, strGroup);
+                                String strA = expressionEvaluatorB.resolveValue(customUnitConfig, iniFile, str3, strGroup);
                                 if (!strGroup.equals(strA)) {
                                 }
                                 matcher.appendReplacement(stringBuffer, Matcher.quoteReplacement(strA));
@@ -89,7 +93,7 @@ public class VariableSubstitutionParser {
             }
         }
         for (ParsedValue parsedValue : arrayList) {
-            iniFile.setValue(parsedValue.a, parsedValue.b, parsedValue.c);
+            iniFile.setValue(parsedValue.section, parsedValue.key, parsedValue.value);
         }
         arrayList.clear();
     }

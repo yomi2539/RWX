@@ -12,7 +12,8 @@ public class ArrayFormatPart extends LogicFormatPart {
     }
 
     @Override // com.corrodinggames.rts.game.units.custom.LocalePart
-    String a(OrderableUnit orderableUnit) {
+    /* JADX INFO: renamed from: a */
+    String format(OrderableUnit orderableUnit) {
         return LogicString.arrayToString(orderableUnit, this.logicBoolean);
     }
 }

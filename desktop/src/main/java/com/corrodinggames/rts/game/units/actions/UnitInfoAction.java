@@ -86,7 +86,8 @@ public class UnitInfoAction extends AbstractUnitAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public String d() {
+    /* JADX INFO: renamed from: d */
+    public String getSelectionDisplayText() {
         String strA = "UnitInfo";
         GameEngine gameEngine = GameEngine.getInstance();
         OrderableUnit orderableUnitK = getSelectedUnit();
@@ -122,7 +123,7 @@ public class UnitInfoAction extends AbstractUnitAction {
             return VariableScope.nullOrMissingString;
         }
         if (baseUnit != null) {
-            return baseUnit.r().getUnitName();
+            return baseUnit.getUnitType().getUnitName();
         }
         return "UnitInfo";
     }
@@ -160,7 +161,7 @@ public class UnitInfoAction extends AbstractUnitAction {
             if (0 != 0) {
                 DebugGameOutputStream debugGameOutputStream = new DebugGameOutputStream();
                 try {
-                    orderableUnitK.a(debugGameOutputStream);
+                    orderableUnitK.writeTo(debugGameOutputStream);
                 } catch (IOException e) {
                     e.printStackTrace();
                 }

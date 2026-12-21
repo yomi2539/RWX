@@ -39,7 +39,8 @@ public class HeavyTankUnit extends LandUnit {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.heavyTank;
     }
 
@@ -92,7 +93,7 @@ public class HeavyTankUnit extends LandUnit {
     public HeavyTankUnit(boolean z) {
         super(z);
         this.turretBounds = new Rect();
-        a(c[7], 3);
+        setSizeFromTextureFrames(c[7], 3);
         this.radius = 15.0f;
         this.displayRadius = this.radius + 1.0f;
         this.maxHealth = 600.0f;
@@ -103,7 +104,7 @@ public class HeavyTankUnit extends LandUnit {
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     public boolean e() {
         this.baseTexture = a;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         a(UnitSize.normal);
         return true;

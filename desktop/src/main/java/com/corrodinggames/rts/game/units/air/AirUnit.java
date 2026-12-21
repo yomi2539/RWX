@@ -29,21 +29,24 @@ public abstract class AirUnit extends MovableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeFloat(this.h);
         gameOutputStream.writeBoolean(this.i);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         this.h = gameInputStream.readFloat();
         this.i = gameInputStream.readBoolean();
-        super.a(gameInputStream);
+        super.readFromInputStream(gameInputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public Texture v() {
+    /* JADX INFO: renamed from: v */
+    public Texture getUnitIconTexture() {
         if (this.team.teamId == -1) {
             return null;
         }

@@ -416,7 +416,7 @@ public class Main extends NetworkCallbacks {
     }
 
     public void b(String str) {
-        this.q.a(str, true);
+        this.q.updateLoadingStatus(str, true);
     }
 
     public synchronized void h() {
@@ -453,7 +453,7 @@ public class Main extends NetworkCallbacks {
         }
         MasterServerClient.httpClientManager = new JavaHttpClientManager();
         InputController.b = new JavaInputHandler();
-        long jA = PerformanceProfiler.a();
+        long jA = PerformanceProfiler.getCurrentTimeNanos();
         b("loading libRocket");
         GameEngine.log("start libRocket setup");
         this.d = new HeadlessGameView();
@@ -477,7 +477,7 @@ public class Main extends NetworkCallbacks {
         this.i.setGamePaused2();
         GameEngine.log("end libRocket setup");
         b("GuiEngine");
-        PerformanceProfiler.a("libRocket setup took:", jA);
+        PerformanceProfiler.logElapsedTime("libRocket setup took:", jA);
         GameEngine.buildVersion = this.e;
         ServerContext serverContext = new ServerContext();
         b("GameEngine");

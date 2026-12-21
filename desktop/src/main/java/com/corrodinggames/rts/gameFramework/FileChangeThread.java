@@ -15,7 +15,7 @@ class FileChangeThread extends Thread {
                 Thread.sleep(1000L);
             } catch (InterruptedException e) {
             }
-            FileChangeEngine.b();
+            FileChangeEngine.checkForChanges();
         }
     }
 }

@@ -24,26 +24,31 @@ public class UnitSpawner {
     /* JADX INFO: renamed from: a */
     FastArrayList<SpawnConfig> spawnQueue;
 
-    public static UnitSpawner a(String str, String str2, String str3) throws ConfigParseException {
-        return b(null, str, str2, str3, false);
+    /* JADX INFO: renamed from: a */
+    public static UnitSpawner parse(String str, String str2, String str3) throws ConfigParseException {
+        return parseInternal(null, str, str2, str3, false);
     }
 
-    public static UnitSpawner a(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2) throws ConfigParseException {
-        return a(customUnitConfig, iniFile.getString(str, str2, (String) null), str, str2, false);
+    /* JADX INFO: renamed from: a */
+    public static UnitSpawner load(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2) throws ConfigParseException {
+        return parse(customUnitConfig, iniFile.getString(str, str2, (String) null), str, str2, false);
     }
 
-    public static UnitSpawner b(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2) throws ConfigParseException {
-        return a(customUnitConfig, iniFile.getString(str, str2, (String) null), str, str2, true);
+    /* JADX INFO: renamed from: b */
+    public static UnitSpawner loadSingle(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2) throws ConfigParseException {
+        return parse(customUnitConfig, iniFile.getString(str, str2, (String) null), str, str2, true);
     }
 
-    public static UnitSpawner a(CustomUnitConfig customUnitConfig, String str, String str2, String str3, boolean z) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public static UnitSpawner parse(CustomUnitConfig customUnitConfig, String str, String str2, String str3, boolean z) throws ConfigParseException {
         if (customUnitConfig == null) {
             throw new RuntimeException("meta==null");
         }
-        return b(customUnitConfig, str, str2, str3, z);
+        return parseInternal(customUnitConfig, str, str2, str3, z);
     }
 
-    public static UnitSpawner b(CustomUnitConfig customUnitConfig, String str, String str2, String str3, boolean z) throws ConfigParseException {
+    /* JADX INFO: renamed from: b */
+    public static UnitSpawner parseInternal(CustomUnitConfig customUnitConfig, String str, String str2, String str3, boolean z) throws ConfigParseException {
         int iA;
         UnitSpawner unitSpawner = new UnitSpawner();
         if (str == null || VariableScope.nullOrMissingString.equals(str) || "NONE".equalsIgnoreCase(str)) {
@@ -75,7 +80,7 @@ public class UnitSpawner {
                 if (customUnitConfig != null) {
                     customUnitConfig.unitTypeReferences.add(unitTypeReference);
                 } else {
-                    unitTypeReference.a();
+                    unitTypeReference.validate();
                 }
                 SpawnConfig spawnConfig = new SpawnConfig(unitTypeReference);
                 if (unitSpawner.spawnQueue == null) {
@@ -141,7 +146,7 @@ public class UnitSpawner {
                                     throw new ConfigParseException("[" + str2 + "]" + str3 + " addResources not supported from here");
                                 }
                                 try {
-                                    spawnConfig.addResources = UnitPrice.b(customUnitConfig, strTrim4);
+                                    spawnConfig.addResources = UnitPrice.parse(customUnitConfig, strTrim4);
                                 } catch (ConfigParseException e) {
                                     e.printStackTrace();
                                     throw new ConfigParseException("[" + str2 + "]" + str3 + " addResources:" + e.getMessage());
@@ -168,13 +173,14 @@ public class UnitSpawner {
                 unitSpawner.spawnQueue.add(spawnConfig);
             }
         }
-        if (z && (iA = unitSpawner.a()) > 1) {
+        if (z && (iA = unitSpawner.getTotalCount()) > 1) {
             throw new ConfigParseException("[" + str2 + "]" + str3 + " Too many units: " + iA + ", only single unit is allowed here");
         }
         return unitSpawner;
     }
 
-    public int a() {
+    /* JADX INFO: renamed from: a */
+    public int getTotalCount() {
         if (this.spawnQueue == null || this.spawnQueue.size() == 0) {
             return 0;
         }
@@ -186,23 +192,27 @@ public class UnitSpawner {
         return i;
     }
 
-    public boolean b() {
+    /* JADX INFO: renamed from: b */
+    public boolean isEmpty() {
         if (this.spawnQueue == null || this.spawnQueue.size() == 0) {
             return true;
         }
         return false;
     }
 
-    public void a(FastArrayList fastArrayList, PlayerTeam playerTeam, BaseUnit baseUnit, boolean z) {
-        a(0.0f, 0.0f, 0.0f, 0.0f, playerTeam, false, baseUnit, fastArrayList, z);
+    /* JADX INFO: renamed from: a */
+    public void spawn(FastArrayList fastArrayList, PlayerTeam playerTeam, BaseUnit baseUnit, boolean z) {
+        spawn(0.0f, 0.0f, 0.0f, 0.0f, playerTeam, false, baseUnit, fastArrayList, z);
     }
 
-    public void a(float f, float f2, float f3, float f4, PlayerTeam playerTeam, boolean z, BaseUnit baseUnit) {
-        a(f, f2, f3, f4, playerTeam, z, baseUnit, null, false);
+    /* JADX INFO: renamed from: a */
+    public void spawn(float f, float f2, float f3, float f4, PlayerTeam playerTeam, boolean z, BaseUnit baseUnit) {
+        spawn(f, f2, f3, f4, playerTeam, z, baseUnit, null, false);
     }
 
 
-    public void a(
+    /* JADX INFO: renamed from: a */
+    public void spawn(
             float float1,
             float float2,
             float float3,
@@ -281,7 +291,7 @@ public class UnitSpawner {
                         var16.debugLogUnitCountsByType();
                     }
                 } else {
-                    UnitType var32 = var15.unitType.c();
+                    UnitType var32 = var15.unitType.getUnitType();
                     if (var32 != null) {
                         for (int var23 = 0; var23 < var15.spawnCount; var23++) {
                             var13++;
@@ -305,7 +315,7 @@ public class UnitSpawner {
                             }
 
                             if (var12 < var15.maxSpawnLimit) {
-                                BaseUnit var35 = var32.a();
+                                BaseUnit var35 = var32.createUnitInstance();
                                 if (var15.neutralTeam) {
                                     var24 = PlayerTeam.TEAM_ALL;
                                 }
@@ -318,7 +328,7 @@ public class UnitSpawner {
                                     throw new RuntimeException("Team==null");
                                 }
 
-                                var35.f(var24);
+                                var35.assignTeam(var24);
                                 var35.setCommandTargetUnit(var17);
                                 var35.posX = var18;
                                 var35.posY = var19;
@@ -373,7 +383,7 @@ public class UnitSpawner {
                                     }
 
                                     if (var15.addResources != null) {
-                                        var15.addResources.h(var35);
+                                        var15.addResources.addResources(var35);
                                     }
 
                                     if (var15.transportedUnitsToTransfer > 0 && var17 != null && var17 instanceof CustomUnit) {
@@ -406,7 +416,7 @@ public class UnitSpawner {
                                                     var38.clearAllWaypoints();
                                                 }
 
-                                                if (!var35.e(var37, true)) {
+                                                if (!var35.loadUnit(var37, true)) {
                                                     GameEngine.logColored("transportedUnitsToTransfer failed for: " + var37.getUnitDebugName() + " to: " + var35.getUnitDebugName());
                                                     var37.removeFromGame();
                                                 }
@@ -416,10 +426,10 @@ public class UnitSpawner {
 
                                     PlayerTeam.c(var35);
                                     if (var35.bI() && var35 instanceof OrderableUnit) {
-                                        var11.pathfindingEngine.a((OrderableUnit)var35);
+                                        var11.pathfindingEngine.updateCostsForUnit((OrderableUnit)var35);
                                     }
 
-                                    if (boolean6 && !var35.u()) {
+                                    if (boolean6 && !var35.isExcludedFromUnitLogic()) {
                                         GameEngine.getInstance().gameUI.addToSelection(var35);
                                     }
 
@@ -450,7 +460,8 @@ public class UnitSpawner {
         }
     }
     @Deprecated
-    public static UnitSpawner a(GameInputStream gameInputStream, boolean z) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public static UnitSpawner loadFromStream(GameInputStream gameInputStream, boolean z) throws IOException {
         int i = gameInputStream.readInt();
         if (z && i == 0) {
             return null;
@@ -458,12 +469,12 @@ public class UnitSpawner {
         UnitSpawner unitSpawner = new UnitSpawner();
         for (int i2 = 0; i2 < i; i2++) {
             SpawnConfig spawnConfig = new SpawnConfig(null);
-            UnitType unitTypeQ = gameInputStream.q();
+            UnitType unitTypeQ = gameInputStream.readUnitType();
             if (unitTypeQ != null) {
                 if (unitSpawner.spawnQueue == null) {
                     unitSpawner.spawnQueue = new FastArrayList();
                 }
-                spawnConfig.unitType = CustomUnitConfig.a(unitTypeQ);
+                spawnConfig.unitType = CustomUnitConfig.createReferenceForUnitType(unitTypeQ);
             }
             if (gameInputStream.getProtocolVersion() >= 75 && gameInputStream.readBoolean()) {
                 spawnConfig.spawnCount = gameInputStream.readInt();

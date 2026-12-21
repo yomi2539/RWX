@@ -30,27 +30,35 @@ public class FontRenderer {
     float o;
     float p;
     boolean q;
-    private ShaderProgramBase x;
-    private int y;
-    private int z;
-    public Paint r;
-    public ArrayList s;
+    /* JADX INFO: renamed from: x */
+    private ShaderProgramBase shaderProgram;
+    /* JADX INFO: renamed from: y */
+    private int colorUniformLocation;
+    /* JADX INFO: renamed from: z */
+    private int textureUniformLocation;
+    /* JADX INFO: renamed from: r */
+    public Paint paint;
+    /* JADX INFO: renamed from: s */
+    public ArrayList pages;
     GlyphInfo[][] t;
     boolean u;
     int v;
-    public static boolean w = true;
+    /* JADX INFO: renamed from: w */
+    public static boolean checkGlErrors = true;
 
-    public GlyphInfo a(char c) {
-        GlyphInfo glyphInfoB = b(c);
+    /* JADX INFO: renamed from: a */
+    public GlyphInfo getGlyph(char c) {
+        GlyphInfo glyphInfoB = getCachedGlyph(c);
         if (glyphInfoB == null && this.u) {
-            b("Loading glyph:" + c);
-            c(c);
-            a();
+            debug("Loading glyph:" + c);
+            loadGlyph(c);
+            uploadCurrentPage();
         }
         return glyphInfoB;
     }
 
-    public GlyphInfo b(char c) {
+    /* JADX INFO: renamed from: b */
+    public GlyphInfo getCachedGlyph(char c) {
         GlyphInfo[] glyphInfoArr;
         if (c <= 65535 && (glyphInfoArr = this.t[c / SlickToAndroidKeycodes.AndroidCodes.KEYCODE_TV_CONTENTS_MENU]) != null) {
             return glyphInfoArr[c & 255];
@@ -58,7 +66,8 @@ public class FontRenderer {
         return null;
     }
 
-    public void a(char c, GlyphInfo glyphInfo) {
+    /* JADX INFO: renamed from: a */
+    public void putGlyph(char c, GlyphInfo glyphInfo) {
         GlyphInfo[] glyphInfoArr = this.t[c / SlickToAndroidKeycodes.AndroidCodes.KEYCODE_TV_CONTENTS_MENU];
         if (glyphInfoArr == null) {
             glyphInfoArr = new GlyphInfo[SlickToAndroidKeycodes.AndroidCodes.KEYCODE_TV_MEDIA_CONTEXT_MENU];
@@ -67,43 +76,46 @@ public class FontRenderer {
         glyphInfoArr[c & 255] = glyphInfo;
     }
 
-    public void c(char c) {
+    /* JADX INFO: renamed from: c */
+    public void loadGlyph(char c) {
         if (c > 65535) {
             return;
         }
-        if (this.s.size() == 0) {
-            b();
+        if (this.pages.size() == 0) {
+            newPage();
         }
-        if (!((FontPage) this.s.get(this.s.size() - 1)).a()) {
-            if (this.s.size() < this.v) {
-                b();
+        if (!((FontPage) this.pages.get(this.pages.size() - 1)).hasCapacity()) {
+            if (this.pages.size() < this.v) {
+                newPage();
             } else {
                 return;
             }
         }
-        a(c, ((FontPage) this.s.get(this.s.size() - 1)).a(c, this.r));
+        putGlyph(c, ((FontPage) this.pages.get(this.pages.size() - 1)).createGlyph(c, this.paint));
     }
 
-    public void a() {
-        if (this.s.size() > 0) {
-            ((FontPage) this.s.get(this.s.size() - 1)).c();
+    /* JADX INFO: renamed from: a */
+    public void uploadCurrentPage() {
+        if (this.pages.size() > 0) {
+            ((FontPage) this.pages.get(this.pages.size() - 1)).uploadTexture();
         }
     }
 
-    public void b() {
-        a();
-        this.s.add(new FontPage(512, this.s.size(), this.j, this.k, this.c, this.d));
+    /* JADX INFO: renamed from: b */
+    public void newPage() {
+        uploadCurrentPage();
+        this.pages.add(new FontPage(512, this.pages.size(), this.j, this.k, this.c, this.d));
     }
 
     /* JADX WARN: Type inference failed for: r1v3, types: [com.corrodinggames.rts.gameFramework.b.a.c[], com.corrodinggames.rts.gameFramework.b.a.c[][]] */
     public FontRenderer(ShaderProgramBase shaderProgramBase, AssetManager assetManager) {
         this.q = true;
-        this.s = new ArrayList();
+        this.pages = new ArrayList();
         this.t = new GlyphInfo[SlickToAndroidKeycodes.AndroidCodes.KEYCODE_TV_CONTENTS_MENU][];
         this.v = Integer.MAX_VALUE;
         if (shaderProgramBase == null) {
             shaderProgramBase = new FontShader();
-            shaderProgramBase.a();
+            shaderProgramBase.init();
         }
         this.a = assetManager;
         this.b = new TextRenderer(24, shaderProgramBase, this);
@@ -121,16 +133,18 @@ public class FontRenderer {
         this.n = 1.0f;
         this.o = 1.0f;
         this.p = 0.0f;
-        this.x = shaderProgramBase;
-        this.y = GLES20.glGetUniformLocation(this.x.b(), "u_Color");
-        this.z = GLES20.glGetUniformLocation(this.x.b(), "u_Texture");
+        this.shaderProgram = shaderProgramBase;
+        this.colorUniformLocation = GLES20.glGetUniformLocation(this.shaderProgram.getProgramId(), "u_Color");
+        this.textureUniformLocation = GLES20.glGetUniformLocation(this.shaderProgram.getProgramId(), "u_Texture");
     }
 
-    public void a(boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void setLazyLoading(boolean z) {
         this.u = z;
     }
 
-    public void a(int i) {
+    /* JADX INFO: renamed from: a */
+    public void setMaxPages(int i) {
         this.v = i;
     }
 
@@ -138,17 +152,18 @@ public class FontRenderer {
         this(null, assetManager);
     }
 
-    public boolean a(Paint paint, int i, int i2, int i3) {
-        if (this.r != null) {
+    /* JADX INFO: renamed from: a */
+    public boolean init(Paint paint, int i, int i2, int i3) {
+        if (this.paint != null) {
             throw new RuntimeException("Already loaded");
         }
         this.c = i2;
         this.d = i3;
-        this.r = paint;
-        this.r.a(true);
-        this.r.b(i);
-        this.r.b(-1);
-        Paint.FontMetrics fontMetricsN = this.r.n();
+        this.paint = paint;
+        this.paint.a(true);
+        this.paint.b(i);
+        this.paint.b(-1);
+        Paint.FontMetrics fontMetricsN = this.paint.n();
         this.e = (float) Math.ceil(Math.abs(fontMetricsN.d) + Math.abs(fontMetricsN.a));
         this.f = (float) Math.ceil(Math.abs(fontMetricsN.b));
         this.g = (float) Math.ceil(Math.abs(fontMetricsN.c));
@@ -179,40 +194,44 @@ public class FontRenderer {
         while (true) {
             char c4 = c3;
             if (c4 <= '~') {
-                c(c4);
+                loadGlyph(c4);
                 c3 = (char) (c4 + 1);
             } else {
-                a();
+                uploadCurrentPage();
                 return true;
             }
         }
     }
 
-    public void a(float f, float f2, float f3, float f4, float[] fArr) {
+    /* JADX INFO: renamed from: a */
+    public void begin(float f, float f2, float f3, float f4, float[] fArr) {
         a(f, f2, f3, f4);
-        this.b.a(fArr);
+        this.b.begin(fArr);
     }
 
-    public static void c() {
+    /* JADX INFO: renamed from: c */
+    public static void checkGlError() {
         int iGlGetError;
-        if (w && (iGlGetError = GLES20.glGetError()) != 0) {
+        if (checkGlErrors && (iGlGetError = GLES20.glGetError()) != 0) {
             Log.b("GLTEXT", "GL error: " + iGlGetError, new Throwable());
         }
     }
 
     void a(float f, float f2, float f3, float f4) {
-        GLES20.glUseProgram(this.x.b());
-        GLES20.glUniform4fv(this.y, 1, new float[]{f, f2, f3, f4}, 0);
+        GLES20.glUseProgram(this.shaderProgram.getProgramId());
+        GLES20.glUniform4fv(this.colorUniformLocation, 1, new float[]{f, f2, f3, f4}, 0);
         GLES20.glActiveTexture(33984);
-        GLES20.glUniform1i(this.z, 0);
-        c();
+        GLES20.glUniform1i(this.textureUniformLocation, 0);
+        checkGlError();
     }
 
-    public void d() {
-        this.b.a();
+    /* JADX INFO: renamed from: d */
+    public void flush() {
+        this.b.flush();
     }
 
-    public void a(String str, float f, float f2, float f3, float f4, float f5, float f6) {
+    /* JADX INFO: renamed from: a */
+    public void drawText(String str, float f, float f2, float f3, float f4, float f5, float f6) {
         float f7 = this.k * this.o;
         float f8 = this.j * this.n;
         int length = str.length();
@@ -249,10 +268,10 @@ public class FontRenderer {
                 f14 += f11;
                 f15 = 0.0f + f12;
             }
-            GlyphInfo glyphInfoA = a(cCharAt);
+            GlyphInfo glyphInfoA = getGlyph(cCharAt);
             if (glyphInfoA != null) {
-                this.b.a(f14, f15, f8, f7, glyphInfoA);
-                float f16 = (glyphInfoA.c + this.p) * this.n;
+                this.b.addGlyph(f14, f15, f8, f7, glyphInfoA);
+                float f16 = (glyphInfoA.width + this.p) * this.n;
                 if (this.q) {
                     f16 = (int) (f16 + 0.95f);
                 }
@@ -261,36 +280,42 @@ public class FontRenderer {
         }
     }
 
-    public void a(String str, float f, float f2, float f3, float f4) {
-        a(str, f, f2, f3, 0.0f, 0.0f, f4);
+    /* JADX INFO: renamed from: a */
+    public void drawText(String str, float f, float f2, float f3, float f4) {
+        drawText(str, f, f2, f3, 0.0f, 0.0f, f4);
     }
 
-    public void a(String str, float f, float f2, float f3) {
-        a(str, f, f2, 0.0f, f3);
+    /* JADX INFO: renamed from: a */
+    public void drawText(String str, float f, float f2, float f3) {
+        drawText(str, f, f2, 0.0f, f3);
     }
 
-    public void a(String str, float f, float f2) {
-        a(str, f, f2, 0.0f, 0.0f);
+    /* JADX INFO: renamed from: a */
+    public void drawText(String str, float f, float f2) {
+        drawText(str, f, f2, 0.0f, 0.0f);
     }
 
-    public void a(float f) {
+    /* JADX INFO: renamed from: a */
+    public void setScale(float f) {
         this.o = f;
         this.n = f;
     }
 
-    public float a(String str) {
+    /* JADX INFO: renamed from: a */
+    public float measureTextWidth(String str) {
         float f = 0.0f;
         int length = str.length();
         for (int i = 0; i < length; i++) {
-            GlyphInfo glyphInfoB = b(str.charAt(i));
+            GlyphInfo glyphInfoB = getCachedGlyph(str.charAt(i));
             if (glyphInfoB != null) {
-                f += glyphInfoB.c * this.n;
+                f += glyphInfoB.width * this.n;
             }
         }
         return f + (length > 1 ? (length - 1) * this.p * this.n : 0.0f);
     }
 
-    public static void b(String str) {
+    /* JADX INFO: renamed from: b */
+    public static void debug(String str) {
         Log.b("GLTEXT", "debug:" + str);
     }
 }

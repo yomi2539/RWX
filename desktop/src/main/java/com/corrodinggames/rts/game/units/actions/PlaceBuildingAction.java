@@ -19,12 +19,12 @@ public class PlaceBuildingAction extends AbstractUnitAction {
     int variant;
 
     public PlaceBuildingAction(UnitType unitType, int i, Integer num) {
-        super("b_" + unitType.v());
+        super("b_" + unitType.getUnitTypeId());
         this.variant = 1;
-        UnitType unitTypeC = CustomUnitConfig.c(unitType);
+        UnitType unitTypeC = CustomUnitConfig.getUnitTypeOverride(unitType);
         if (unitTypeC != null) {
             unitType = unitTypeC;
-            setActionId("b_" + unitType.v());
+            setActionId("b_" + unitType.getUnitTypeId());
         }
         if (i != 1) {
             setActionId(getActionId() + "_" + i);
@@ -76,7 +76,7 @@ public class PlaceBuildingAction extends AbstractUnitAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: a */
     public String getDescription() {
-        String strF = getUnitType().f();
+        String strF = getUnitType().getUnitDescription();
         BaseUnit baseUnitCanAttack = BaseUnit.getPrototypeForUnitType(getUnitType());
         if (this.variant != 1 && (baseUnitCanAttack instanceof OrderableUnit)) {
             ((OrderableUnit) baseUnitCanAttack).a(this.variant);
@@ -107,27 +107,27 @@ public class PlaceBuildingAction extends AbstractUnitAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: c */
     public int getCostAmount() {
-        return getPrice().a();
+        return getPrice().getCredits();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: B */
     public UnitPrice getPrice() {
-        UnitPrice unitPriceA = this.unitAction.a();
+        UnitPrice unitPriceA = this.unitAction.getBuildCost();
         if (unitPriceA != null) {
             return unitPriceA;
         }
-        return getUnitType().d(getQueueSize());
+        return getUnitType().getPriceForLevel(getQueueSize());
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: r_ */
     public UnitPrice getAdditionalCost() {
-        UnitPrice unitPriceB = this.unitAction.b();
+        UnitPrice unitPriceB = this.unitAction.getResourceCost();
         if (unitPriceB != null) {
             return unitPriceB;
         }
-        return getUnitType().B();
+        return getUnitType().getStreamingCost();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
@@ -157,7 +157,7 @@ public class PlaceBuildingAction extends AbstractUnitAction {
     /* JADX INFO: renamed from: g */
     public boolean isNotAvailable(BaseUnit baseUnit) {
         GameEngine gameEngine = GameEngine.getInstance();
-        if (((getUnitType() == UnitTypeEnum.AntiNukeLaucher || getUnitType() == UnitTypeEnum.NukeLaucher) && gameEngine.isInGameOrLobby() && gameEngine.networkEngine.roomSettings.noNukes) || getUnitType().w()) {
+        if (((getUnitType() == UnitTypeEnum.AntiNukeLaucher || getUnitType() == UnitTypeEnum.NukeLaucher) && gameEngine.isInGameOrLobby() && gameEngine.networkEngine.roomSettings.noNukes) || getUnitType().isLocked()) {
             return true;
         }
         return super.isNotAvailable(baseUnit);
@@ -185,7 +185,7 @@ public class PlaceBuildingAction extends AbstractUnitAction {
     /* JADX INFO: renamed from: p */
     public float getProgress(BaseUnit baseUnit) {
         BaseUnit currentRepairOrReclaimTarget;
-        if ((baseUnit instanceof OrderableUnit) && (currentRepairOrReclaimTarget = ((OrderableUnit) baseUnit).getCurrentRepairOrReclaimTarget()) != null && currentRepairOrReclaimTarget.buildProgress < 1.0f && currentRepairOrReclaimTarget.r() == getUnitType()) {
+        if ((baseUnit instanceof OrderableUnit) && (currentRepairOrReclaimTarget = ((OrderableUnit) baseUnit).getCurrentRepairOrReclaimTarget()) != null && currentRepairOrReclaimTarget.buildProgress < 1.0f && currentRepairOrReclaimTarget.getUnitType() == getUnitType()) {
             return currentRepairOrReclaimTarget.buildProgress;
         }
         return -1.0f;
@@ -194,11 +194,12 @@ public class PlaceBuildingAction extends AbstractUnitAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: r */
     public boolean isAvailable(BaseUnit baseUnit) {
-        return this.unitAction.a(baseUnit, true);
+        return this.unitAction.isEnabled(baseUnit, true);
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public boolean b(BaseUnit baseUnit) {
-        return this.unitAction.a(baseUnit, false);
+    /* JADX INFO: renamed from: b */
+    public boolean isEnabled(BaseUnit baseUnit) {
+        return this.unitAction.isEnabled(baseUnit, false);
     }
 }

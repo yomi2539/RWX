@@ -17,9 +17,12 @@ import java.io.IOException;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.g */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/g.class */
 public class ProjectileTemplate {
-    public static final ProjectileTemplate a = new ProjectileTemplate();
-    public int b;
-    public int c;
+    /* JADX INFO: renamed from: a */
+    public static final ProjectileTemplate defaultTemplate = new ProjectileTemplate();
+    /* JADX INFO: renamed from: b */
+    public int directDamage;
+    /* JADX INFO: renamed from: c */
+    public int areaDamage;
         /* JADX INFO: renamed from: d */
     public boolean killParentOnHit;
         /* JADX INFO: renamed from: e */
@@ -30,26 +33,46 @@ public class ProjectileTemplate {
     public boolean fullSplashDamage;
         /* JADX INFO: renamed from: h */
     public boolean splashRadiusBonus;
-    public float u;
-    public float v;
-    public short y;
-    public boolean A;
-    public Texture B;
-    public Texture C;
-    public float D;
-    public float E;
-    public float F;
-    public float G;
-    public float H;
-    public float Q;
-    public float R;
-    public float S;
-    public boolean T;
-    public Texture Y;
-    public Texture Z;
-    public boolean aa;
-    public Texture ab;
-    public boolean ac;
+    /* JADX INFO: renamed from: u */
+    public float delayedStartTimer;
+    /* JADX INFO: renamed from: v */
+    public float life;
+    /* JADX INFO: renamed from: y */
+    public short drawType;
+    /* JADX INFO: renamed from: A */
+    public boolean invisible;
+    /* JADX INFO: renamed from: B */
+    public Texture image;
+    /* JADX INFO: renamed from: C */
+    public Texture shadowImage;
+    /* JADX INFO: renamed from: D */
+    public float initialUnguidedSpeedHeight;
+    /* JADX INFO: renamed from: E */
+    public float initialUnguidedSpeedX;
+    /* JADX INFO: renamed from: F */
+    public float initialUnguidedSpeedY;
+    /* JADX INFO: renamed from: G */
+    public float gravity;
+    /* JADX INFO: renamed from: H */
+    public float trueGravity;
+    /* JADX INFO: renamed from: Q */
+    public float sweepSpeed;
+    /* JADX INFO: renamed from: R */
+    public float sweepOffset;
+    /* JADX INFO: renamed from: S */
+    public float sweepOffsetFromTargetRadius;
+    /* JADX INFO: renamed from: T */
+    public boolean moveWithParent;
+    /* JADX INFO: renamed from: Y */
+    public Texture beamImage;
+    /* JADX INFO: renamed from: Z */
+    public Texture beamImageStart;
+    /* JADX INFO: renamed from: aa */
+    public boolean beamImageStartRotated;
+    /* JADX INFO: renamed from: ab */
+    public Texture beamImageEnd;
+    /* JADX INFO: renamed from: ac */
+    public boolean beamImageEndRotated;
     /* JADX INFO: renamed from: ad */
     public float beamImageOffsetRate;
     /* JADX INFO: renamed from: ah */
@@ -102,36 +125,66 @@ public class ProjectileTemplate {
     public boolean convertHitToSourceTeam;
     /* JADX INFO: renamed from: bd */
     public AnimationSet tags;
-    public int i = 35;
-    public float j = -1.0f;
-    public boolean k = false;
-    public boolean l = false;
-    public boolean m = false;
-    public boolean n = false;
-    public float o = 1.0f;
-    public boolean p = false;
-    public boolean q = false;
-    public boolean r = false;
-    public boolean s = false;
-    public boolean t = false;
-    public float w = 5.0f;
-    public short x = -1;
-    public short z = -1;
-    public boolean I = false;
-    public boolean J = false;
-    public float K = -1.0f;
-    public boolean L = false;
-    public boolean M = false;
-    public boolean N = false;
-    public float O = -1.0f;
-    public float P = -1.0f;
-    public boolean U = false;
-    public boolean V = false;
-    public boolean W = false;
-    public boolean X = false;
-    public boolean ae = false;
-    public boolean af = false;
-    public float ag = 3.0f;
+    /* JADX INFO: renamed from: i */
+    public int areaRadius = 35;
+    /* JADX INFO: renamed from: j */
+    public float areaIgnoreUnitsCloserThan = -1.0f;
+    /* JADX INFO: renamed from: k */
+    public boolean friendlyFire = false;
+    /* JADX INFO: renamed from: l */
+    public boolean friendlyFireOnlyIgnoreEnemy = false;
+    /* JADX INFO: renamed from: m */
+    public boolean areaHitAirAndLandAtSameTime = false;
+    /* JADX INFO: renamed from: n */
+    public boolean areaHitUnderwaterAlways = false;
+    /* JADX INFO: renamed from: o */
+    public float deflectionPower = 1.0f;
+    /* JADX INFO: renamed from: p */
+    public boolean nukeWeapon = false;
+    /* JADX INFO: renamed from: q */
+    public boolean shouldRevealFog = false;
+    /* JADX INFO: renamed from: r */
+    public boolean alwaysVisibleInFog = false;
+    /* JADX INFO: renamed from: s */
+    public boolean targetGround = false;
+    /* JADX INFO: renamed from: t */
+    public boolean targetGroundIncludeTargetHeight = false;
+    /* JADX INFO: renamed from: w */
+    public float speed = 5.0f;
+    /* JADX INFO: renamed from: x */
+    public short frame = -1;
+    /* JADX INFO: renamed from: z */
+    public short shadowFrame = -1;
+    /* JADX INFO: renamed from: I */
+    public boolean instant = false;
+    /* JADX INFO: renamed from: J */
+    public boolean disableLeadTargeting = false;
+    /* JADX INFO: renamed from: K */
+    public float leadTargetingSpeedCalculation = -1.0f;
+    /* JADX INFO: renamed from: L */
+    public boolean instantReuseLast = false;
+    /* JADX INFO: renamed from: M */
+    public boolean instantReuseLastAlsoChangeTurretAim = false;
+    /* JADX INFO: renamed from: N */
+    public boolean instantReuseLastKeepAreaDamageList = false;
+    /* JADX INFO: renamed from: O */
+    public float turnSpeed = -1.0f;
+    /* JADX INFO: renamed from: P */
+    public float turnSpeedWhenNear = -1.0f;
+    /* JADX INFO: renamed from: U */
+    public boolean drawUnderUnits = false;
+    /* JADX INFO: renamed from: V */
+    public boolean lightingEffect = false;
+    /* JADX INFO: renamed from: W */
+    public boolean laserEffect = false;
+    /* JADX INFO: renamed from: X */
+    public boolean hasBeamImage = false;
+    /* JADX INFO: renamed from: ae */
+    public boolean ballistic = false;
+    /* JADX INFO: renamed from: af */
+    public boolean hasTrail = false;
+    /* JADX INFO: renamed from: ag */
+    public float trailEffectRate = 3.0f;
     /* JADX INFO: renamed from: an */
     public float wobbleFrequency = 5.0f;
     /* JADX INFO: renamed from: ao */
@@ -180,15 +233,19 @@ public class ProjectileTemplate {
     public float hullDamageMultiplier = 1.0f;
     /* JADX INFO: renamed from: aW */
     public float areaExpandTime = -1.0f;
-    public FastArrayList be = null;
-    public FastArrayList bf = null;
-    public FastArrayList bg = null;
+    /* JADX INFO: renamed from: be */
+    public FastArrayList directHitFilters = null;
+    /* JADX INFO: renamed from: bf */
+    public FastArrayList areaHitFilters = null;
+    /* JADX INFO: renamed from: bg */
+    public FastArrayList spawnListFilters = null;
 
-    public CustomUnitSpawnList a(BaseUnit baseUnit) {
-        FastArrayList<UnitFilter> fastArrayList = this.bg;
+    /* JADX INFO: renamed from: a */
+    public CustomUnitSpawnList getSpawnListForUnit(BaseUnit baseUnit) {
+        FastArrayList<UnitFilter> fastArrayList = this.spawnListFilters;
         if (fastArrayList != null && fastArrayList.size > 0) {
             for (UnitFilter unitFilter : fastArrayList) {
-                if (unitFilter.a(baseUnit) && unitFilter.spawnList != null) {
+                if (unitFilter.acceptsUnit(baseUnit) && unitFilter.spawnList != null) {
                     return unitFilter.spawnList;
                 }
             }
@@ -197,25 +254,26 @@ public class ProjectileTemplate {
         return null;
     }
 
-    public float a(BaseUnit baseUnit, float f, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public float applyUnitFilters(BaseUnit baseUnit, float f, boolean z) {
         FastArrayList<UnitFilter> fastArrayList;
         float f2;
         if (!z) {
-            fastArrayList = this.be;
+            fastArrayList = this.directHitFilters;
         } else {
-            fastArrayList = this.bf;
+            fastArrayList = this.areaHitFilters;
         }
         if (fastArrayList != null && fastArrayList.size > 0) {
             for (UnitFilter unitFilter : fastArrayList) {
-                if (unitFilter.a(baseUnit)) {
+                if (unitFilter.acceptsUnit(baseUnit)) {
                     if (!z) {
                         if (unitFilter.e != null) {
-                            unitFilter.e.h(baseUnit);
+                            unitFilter.e.addResources(baseUnit);
                         }
                         f2 = unitFilter.c;
                     } else {
                         if (unitFilter.f != null) {
-                            unitFilter.f.h(baseUnit);
+                            unitFilter.f.addResources(baseUnit);
                         }
                         f2 = unitFilter.d;
                     }
@@ -226,27 +284,29 @@ public class ProjectileTemplate {
         return f;
     }
 
-    public static void a(ProjectileTemplate projectileTemplate, GameOutputStream gameOutputStream) throws IOException {
-        if (projectileTemplate == a) {
+    /* JADX INFO: renamed from: a */
+    public static void save(ProjectileTemplate projectileTemplate, GameOutputStream gameOutputStream) throws IOException {
+        if (projectileTemplate == defaultTemplate) {
             gameOutputStream.writeByte(0);
         } else if (projectileTemplate instanceof CustomProjectileTemplate) {
             gameOutputStream.writeByte(1);
-            CustomProjectileTemplate.a((CustomProjectileTemplate) projectileTemplate, gameOutputStream);
+            CustomProjectileTemplate.save((CustomProjectileTemplate) projectileTemplate, gameOutputStream);
         } else {
             GameEngine.logWarningAndStack("writeOutLink: Unhandled projectile type");
             gameOutputStream.writeByte(0);
         }
     }
 
-    public static ProjectileTemplate a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public static ProjectileTemplate load(GameInputStream gameInputStream) throws IOException {
         byte b = gameInputStream.readByte();
         if (b == 0) {
-            return a;
+            return defaultTemplate;
         }
         if (b == 1) {
-            ProjectileTemplate projectileTemplateB = CustomProjectileTemplate.b(gameInputStream);
+            ProjectileTemplate projectileTemplateB = CustomProjectileTemplate.loadFromStream(gameInputStream);
             if (projectileTemplateB == null) {
-                return a;
+                return defaultTemplate;
             }
             return projectileTemplateB;
         }

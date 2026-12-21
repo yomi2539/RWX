@@ -51,17 +51,19 @@ public final class PathCostMap {
         this.d = new byte[i * i2];
         this.q.u.add(this);
         this.q.v = (PathCostMap[]) this.q.u.toArray(new PathCostMap[0]);
-        a();
+        initialize();
     }
 
-    void a() {
-        d();
-        c(null);
-        e();
+    /* JADX INFO: renamed from: a */
+    void initialize() {
+        buildTerrainCost();
+        buildBuildingCost(null);
+        buildUnitProximityCost();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    public void a(OrderableUnit var_1_54) {
+    /* JADX INFO: renamed from: a */
+    public void buildClearanceCost(OrderableUnit var_1_54) {
         if (var_1_54 != null) {
             ++this.l;
             if (this.l > 50) {
@@ -73,11 +75,11 @@ public final class PathCostMap {
             }
         }
         if (var_1_54 != null) {
-            this.b(var_1_54);
+            this.buildClearanceCostForUnit(var_1_54);
             return;
         }
         long a = 0L;
-        a = PerformanceProfiler.a();
+        a = PerformanceProfiler.getCurrentTimeNanos();
         final TileMap q = this.q.tileMap;
         this.j = new byte[this.width * this.height];
         short n = 0;
@@ -104,27 +106,28 @@ public final class PathCostMap {
         for (short short4 = n; short4 < n3; ++short4) {
             for (short short3 = n2; short3 < n4; ++short3) {
                 if (this.j[short4 * this.height + short3] == 0) {
-                    this.a(q, short4, short3, this.j);
+                    this.fillClearanceAround(q, short4, short3, this.j);
                 }
             }
         }
         for (short short4 = n; short4 < n3; ++short4) {
-            this.a(q, short4, (short)(-1), this.j);
-            this.a(q, short4, (short)(this.q.heightTiles + 1), this.j);
+            this.fillClearanceAround(q, short4, (short)(-1), this.j);
+            this.fillClearanceAround(q, short4, (short)(this.q.heightTiles + 1), this.j);
         }
         for (short short4 = n2; short4 < n4; ++short4) {
-            this.a(q, (short)(-1), short4, this.j);
-            this.a(q, (short)(this.q.widthTiles + 1), short4, this.j);
+            this.fillClearanceAround(q, (short)(-1), short4, this.j);
+            this.fillClearanceAround(q, (short)(this.q.widthTiles + 1), short4, this.j);
         }
         if (var_1_54 == null) {
-            final double double1 = PerformanceProfiler.a(a);
+            final double double1 = PerformanceProfiler.getElapsedMillisSince(a);
             if (double1 > 30.0) {
-                GameEngine.log("buildAndReplaceClearanceCostNew took:" + PerformanceProfiler.a(double1) + " for:" + this.a);
+                GameEngine.log("buildAndReplaceClearanceCostNew took:" + PerformanceProfiler.formatMillis(double1) + " for:" + this.a);
             }
         }
     }
 
-    final void a(TileMap tileMap, short s, short s2, byte[] bArr) {
+    /* JADX INFO: renamed from: a */
+    final void fillClearanceAround(TileMap tileMap, short s, short s2, byte[] bArr) {
         int iCountChars;
         int i = s - 3;
         int i2 = s2 - 3;
@@ -152,10 +155,11 @@ public final class PathCostMap {
         }
     }
 
-    void b(OrderableUnit var_1_21) {
+    /* JADX INFO: renamed from: b */
+    void buildClearanceCostForUnit(OrderableUnit var_1_21) {
         long a = 0L;
         if (var_1_21 == null) {
-            a = PerformanceProfiler.a();
+            a = PerformanceProfiler.getCurrentTimeNanos();
         }
         final TileMap q = this.q.tileMap;
         final byte[] j = this.j;
@@ -170,7 +174,7 @@ public final class PathCostMap {
         if (var_1_21 != null) {
             Utility.copyByteArray(j, this.j);
             q.setCursorTileIndexFromWorldPoint(var_1_21.posX, var_1_21.posY);
-            final Rect cc = var_1_21.cc();
+            final Rect cc = var_1_21.getFootprint();
             final short short3 = (short)q.cursorTileX;
             final short n5 = (short)q.cursorTileY;
             n = (short)(short3 - 5 + cc.a);
@@ -192,15 +196,16 @@ public final class PathCostMap {
         }
         for (short short4 = n; short4 < n3; ++short4) {
             for (short short3 = n2; short3 < n4; ++short3) {
-                this.j[short4 * this.height + short3] = this.a(q, short4, short3);
+                this.j[short4 * this.height + short3] = this.calculateClearanceAt(q, short4, short3);
             }
         }
         if (var_1_21 == null) {
-            GameEngine.log("buildAndReplaceClearanceCost took:" + PerformanceProfiler.a(PerformanceProfiler.a(a)) + " for:" + this.a);
+            GameEngine.log("buildAndReplaceClearanceCost took:" + PerformanceProfiler.formatMillis(PerformanceProfiler.getElapsedMillisSince(a)) + " for:" + this.a);
         }
     }
 
-    final byte a(TileMap tileMap, short s, short s2) {
+    /* JADX INFO: renamed from: a */
+    final byte calculateClearanceAt(TileMap tileMap, short s, short s2) {
         int iCountChars;
         if (this.d[(s * this.height) + s2] == -1) {
             return (byte) 0;
@@ -231,7 +236,8 @@ public final class PathCostMap {
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    public void b() {
+    /* JADX INFO: renamed from: b */
+    public void buildIsolatedGroups() {
         final int b = this.width;
         final int c = this.height;
         this.g = new short[b * c];
@@ -244,7 +250,7 @@ public final class PathCostMap {
                         Log.d("RustedWarfare", "warning buildIsolatedGroups looped, ending");
                         return;
                     }
-                    final int a = this.a(short4, short5, short3);
+                    final int a = this.fillConnectedGroup(short4, short5, short3);
                     if (a > 0) {
                         this.h.put(short3, a);
                         if (this.i < a) {
@@ -257,7 +263,8 @@ public final class PathCostMap {
         }
     }
 
-    int a(short s, short s2, short s3) {
+    /* JADX INFO: renamed from: a */
+    int fillConnectedGroup(short s, short s2, short s3) {
         int i = this.height;
         TileMap tileMap = this.q.tileMap;
         short[] sArr = this.g;
@@ -291,11 +298,13 @@ public final class PathCostMap {
         return i2;
     }
 
-    boolean c() {
+    /* JADX INFO: renamed from: c */
+    boolean isTerrainMovement() {
         return (this.a.equals(UnitMovementType.AIR) || this.a.equals(UnitMovementType.NONE)) ? false : true;
     }
 
-    public static int a(TileMap tileMap) {
+    /* JADX INFO: renamed from: a */
+    public static int calculateMapSignature(TileMap tileMap) {
         MapLayer mapLayer = tileMap.groundLayer;
         int i = 0;
         for (int i2 = 0; i2 < mapLayer.widthTiles; i2++) {
@@ -309,7 +318,8 @@ public final class PathCostMap {
         return i;
     }
 
-    void d() {
+    /* JADX INFO: renamed from: d */
+    void buildTerrainCost() {
         TileMap tileMap = this.q.tileMap;
         byte[] bArr = this.d;
         short[] tileIds = tileMap.groundLayer.getTileIds();
@@ -317,7 +327,7 @@ public final class PathCostMap {
         UnitMovementType unitMovementType = this.a;
         int i = this.width;
         int i2 = this.height;
-        if (!c()) {
+        if (!isTerrainMovement()) {
             return;
         }
         boolean z = unitMovementType.equals(UnitMovementType.WATER) || unitMovementType.equals(UnitMovementType.HOVER) || unitMovementType.equals(UnitMovementType.OVER_CLIFF_WATER);
@@ -392,7 +402,8 @@ public final class PathCostMap {
         }
     }
 
-    public void c(OrderableUnit orderableUnit) {
+    /* JADX INFO: renamed from: c */
+    public void buildBuildingCost(OrderableUnit orderableUnit) {
         Rect rectCc;
         if (orderableUnit != null) {
             this.p++;
@@ -417,9 +428,9 @@ public final class PathCostMap {
                 int i2 = pointA.worldX;
                 int i3 = pointA.worldY;
                 if (this.a.equals(UnitMovementType.BUILDING)) {
-                    rectCc = baseUnit.cd();
+                    rectCc = baseUnit.getConstructionFootprint();
                 } else {
-                    rectCc = baseUnit.cc();
+                    rectCc = baseUnit.getFootprint();
                 }
                 for (int i4 = i2 + rectCc.a; i4 <= i2 + rectCc.c; i4++) {
                     for (int i5 = i3 + rectCc.b; i5 <= i3 + rectCc.d; i5++) {
@@ -432,7 +443,8 @@ public final class PathCostMap {
         }
     }
 
-    public void e() {
+    /* JADX INFO: renamed from: e */
+    public void buildUnitProximityCost() {
         GameEngine.getCurrentTimeMillis();
         final int c = this.height;
         this.f = new byte[this.width * c];
@@ -445,7 +457,7 @@ public final class PathCostMap {
         final BaseUnit[] a = BaseUnit.bE.getElements();
         for (int i = 0; i < BaseUnit.bE.size(); ++i) {
             final BaseUnit baseUnit = a[i];
-            if (baseUnit.isAlive && !baseUnit.bI() && !baseUnit.isMoving && !(baseUnit instanceof Tree) && !baseUnit.isDead && !baseUnit.i() && baseUnit.transportContainer == null && !baseUnit.Q()) {
+            if (baseUnit.isAlive && !baseUnit.bI() && !baseUnit.isMoving && !(baseUnit instanceof Tree) && !baseUnit.isDead && !baseUnit.i() && baseUnit.transportContainer == null && !baseUnit.isSubmerged()) {
                 int n = 2;
                 q.setCursorTileIndexFromWorldPoint(baseUnit.posX, baseUnit.posY);
                 final int cursorTileX = q.cursorTileX;
@@ -485,16 +497,17 @@ public final class PathCostMap {
         }
     }
 
-    public void a(boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void rebuildCostsIfDirty(boolean z) {
         if (!z) {
             return;
         }
         if (this.m) {
             this.l = 0;
             this.m = false;
-            c(null);
+            buildBuildingCost(null);
             if (this.j != null) {
-                a((OrderableUnit) null);
+                buildClearanceCost((OrderableUnit) null);
             }
         }
         this.l = 0;

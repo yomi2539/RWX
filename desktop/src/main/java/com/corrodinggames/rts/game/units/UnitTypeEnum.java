@@ -54,7 +54,8 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 700;
         }
 
@@ -71,17 +72,20 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public boolean p() {
+        /* JADX INFO: renamed from: p */
+        public boolean placeOnlyOnResourcePool() {
             return true;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.001f;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int a(BaseUnit baseUnit) {
+        /* JADX INFO: renamed from: a */
+        public int getExtraBuildRange(BaseUnit baseUnit) {
             if (baseUnit.isOverWater()) {
                 return 110;
             }
@@ -112,7 +116,8 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 700;
         }
 
@@ -126,7 +131,8 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.001f;
         }
 
@@ -160,7 +166,8 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 1000;
         }
 
@@ -174,7 +181,8 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.001f;
         }
 
@@ -208,7 +216,8 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 1000;
         }
 
@@ -222,7 +231,8 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 7.0E-4f;
         }
 
@@ -233,7 +243,8 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int a(BaseUnit baseUnit) {
+        /* JADX INFO: renamed from: a */
+        public int getExtraBuildRange(BaseUnit baseUnit) {
             return 110;
         }
     },
@@ -261,12 +272,14 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 3000;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 5.0E-4f;
         }
 
@@ -300,12 +313,14 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 500;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 6.0E-4f;
         }
     },
@@ -333,12 +348,14 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 600;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 8.0E-4f;
         }
     },
@@ -361,27 +378,32 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 500;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.002f;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public boolean l() {
+        /* JADX INFO: renamed from: l */
+        public boolean canMove() {
             return true;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public boolean m() {
+        /* JADX INFO: renamed from: m */
+        public boolean canUnitAttack() {
             return true;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public boolean n() {
+        /* JADX INFO: renamed from: n */
+        public boolean isHarvester() {
             return true;
         }
 
@@ -411,12 +433,14 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 350;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.002f;
         }
     },
@@ -435,16 +459,18 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            HoverTankUnit.f();
+            HoverTankUnit.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 450;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.002f;
         }
     },
@@ -463,16 +489,18 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            Artillery.f();
+            Artillery.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 900;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.0014f;
         }
     },
@@ -491,16 +519,18 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            Helicopter.f();
+            Helicopter.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 650;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.0012f;
         }
     },
@@ -519,16 +549,18 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            AirShip.f();
+            AirShip.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 600;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.002f;
         }
     },
@@ -547,21 +579,24 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            Gunship.f();
+            Gunship.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 800;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.001f;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int g() {
+        /* JADX INFO: renamed from: g */
+        public int getTechLevel() {
             return 2;
         }
     },
@@ -580,16 +615,18 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            MissileShip.f();
+            MissileShip.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 900;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.001f;
         }
     },
@@ -608,16 +645,18 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            GunBoat.f();
+            GunBoat.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 300;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.005f;
         }
     },
@@ -636,16 +675,18 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            MegaTankUnit.f();
+            MegaTankUnit.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 800;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.0015f;
         }
     },
@@ -664,21 +705,24 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            LaserTankUnit.f();
+            LaserTankUnit.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 1300;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.0013f;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int g() {
+        /* JADX INFO: renamed from: g */
+        public int getTechLevel() {
             return 2;
         }
     },
@@ -697,16 +741,18 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            HovercraftUnit.L();
+            HovercraftUnit.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 600;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.003f;
         }
     },
@@ -725,16 +771,18 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            Ladybug.f();
+            Ladybug.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 400;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.004f;
         }
     },
@@ -757,12 +805,14 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 1500;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.001f;
         }
     },
@@ -781,16 +831,18 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            TankDestroyer.f();
+            TankDestroyer.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 800;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.003f;
         }
     },
@@ -813,17 +865,20 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 800;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.0011f;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int g() {
+        /* JADX INFO: renamed from: g */
+        public int getTechLevel() {
             return 2;
         }
     },
@@ -842,21 +897,24 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            HeavyHoverTank.f();
+            HeavyHoverTank.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 1000;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.001f;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int g() {
+        /* JADX INFO: renamed from: g */
+        public int getTechLevel() {
             return 2;
         }
     },
@@ -884,7 +942,8 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 1200;
         }
 
@@ -898,7 +957,8 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.001f;
         }
     },
@@ -917,21 +977,24 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            Dropship.L();
+            Dropship.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 800;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.001f;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int g() {
+        /* JADX INFO: renamed from: g */
+        public int getTechLevel() {
             return 2;
         }
     },
@@ -950,16 +1013,18 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            Tree.b();
+            Tree.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 0;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.0025f;
         }
     },
@@ -987,12 +1052,14 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 1500;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.001f;
         }
     },
@@ -1016,16 +1083,18 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            NukeLauncher.b();
+            NukeLauncher.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 45000;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 1.0E-4f;
         }
     },
@@ -1053,12 +1122,14 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 15000;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 7.0E-4f;
         }
     },
@@ -1077,21 +1148,24 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            MammothTank.f();
+            MammothTank.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 3900;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 9.0E-4f;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int g() {
+        /* JADX INFO: renamed from: g */
+        public int getTechLevel() {
             return 3;
         }
     },
@@ -1110,21 +1184,24 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            ExperimentalTank.f();
+            ExperimentalTank.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 14000;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 2.0E-4f;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int g() {
+        /* JADX INFO: renamed from: g */
+        public int getTechLevel() {
             return 3;
         }
     },
@@ -1148,16 +1225,18 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            ExperimentalLandFactory.b();
+            ExperimentalLandFactory.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 11000;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 3.5E-4f;
         }
 
@@ -1187,16 +1266,18 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            CrystalResource.a_();
+            CrystalResource.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 5000;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.001f;
         }
     },
@@ -1220,16 +1301,18 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            WallVertical.b();
+            WallVertical.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 100;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.003f;
         }
     },
@@ -1257,7 +1340,8 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 1500;
         }
 
@@ -1274,7 +1358,8 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 6.0E-4f;
         }
     },
@@ -1293,16 +1378,18 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            AttackSubmarine.b();
+            AttackSubmarine.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 800;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.001f;
         }
     },
@@ -1321,26 +1408,30 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            BuilderShip.t_();
+            BuilderShip.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 500;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.001f;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public boolean l() {
+        /* JADX INFO: renamed from: l */
+        public boolean canMove() {
             return true;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public boolean m() {
+        /* JADX INFO: renamed from: m */
+        public boolean canUnitAttack() {
             return false;
         }
 
@@ -1365,21 +1456,24 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            AmphibiousJet.L();
+            AmphibiousJet.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 2000;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.001f;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int g() {
+        /* JADX INFO: renamed from: g */
+        public int getTechLevel() {
             return 2;
         }
     },
@@ -1403,16 +1497,18 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            SupplyDepot.K();
+            SupplyDepot.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 1000;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.001f;
         }
     },
@@ -1431,21 +1527,24 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            ExperimentalHoverTank.f();
+            ExperimentalHoverTank.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 21000;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 2.0E-4f;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int g() {
+        /* JADX INFO: renamed from: g */
+        public int getTechLevel() {
             return 3;
         }
     },
@@ -1474,12 +1573,14 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
-            return UnitTypeEnum.turret.c() + TurretFactory.upgradeToArtilleryAction.getCostAmount();
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
+            return UnitTypeEnum.turret.getPriceCredits() + TurretFactory.upgradeToArtilleryAction.getCostAmount();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 6.0E-4f;
         }
     },
@@ -1508,12 +1609,14 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
-            return UnitTypeEnum.turret.c() + TurretFactory.upgradeToFlamethrowerAction.getCostAmount();
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
+            return UnitTypeEnum.turret.getPriceCredits() + TurretFactory.upgradeToFlamethrowerAction.getCostAmount();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 6.0E-4f;
         }
     },
@@ -1532,16 +1635,18 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            FogRevealer.f();
+            FogRevealer.init();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 1000;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 6.0E-4f;
         }
     },
@@ -1560,16 +1665,18 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            FireUnit.b();
+            FireUnit.initTextures();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 1000;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 6.0E-4f;
         }
     },
@@ -1598,12 +1705,14 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
-            return UnitTypeEnum.turret.c() + AntiAirTurret.upgradeToLevel2Action.getCostAmount();
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
+            return UnitTypeEnum.turret.getPriceCredits() + AntiAirTurret.upgradeToLevel2Action.getCostAmount();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 6.0E-4f;
         }
     },
@@ -1632,12 +1741,14 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
-            return UnitTypeEnum.turret.c() + TurretFactory.upgradeToT2Action.getCostAmount();
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
+            return UnitTypeEnum.turret.getPriceCredits() + TurretFactory.upgradeToT2Action.getCostAmount();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 6.0E-4f;
         }
     },
@@ -1666,12 +1777,14 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
-            return UnitTypeEnum.turret.c() + TurretFactory.upgradeToT2Action.getCostAmount() + TurretFactory.upgradeToT3Action.getCostAmount();
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
+            return UnitTypeEnum.turret.getPriceCredits() + TurretFactory.upgradeToT2Action.getCostAmount() + TurretFactory.upgradeToT3Action.getCostAmount();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 3.0E-4f;
         }
     },
@@ -1700,12 +1813,14 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 1000;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 6.0E-4f;
         }
     },
@@ -1736,12 +1851,14 @@ public enum UnitTypeEnum implements UnitType {
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 1000;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 6.0E-4f;
         }
     },
@@ -1766,31 +1883,36 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            EditorOrBuilder.K();
+            EditorOrBuilder.initSearchIconTexture();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 500;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 0.002f;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public boolean l() {
+        /* JADX INFO: renamed from: l */
+        public boolean canMove() {
             return true;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public boolean m() {
+        /* JADX INFO: renamed from: m */
+        public boolean canUnitAttack() {
             return false;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public boolean n() {
+        /* JADX INFO: renamed from: n */
+        public boolean isHarvester() {
             return false;
         }
 
@@ -1832,16 +1954,18 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: b */
         public void abstractMethodB() {
-            DummyNonUnitWithTeam.b();
+            DummyNonUnitWithTeam.init();
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum, com.corrodinggames.rts.game.units.UnitType
-        public int c() {
+        /* JADX INFO: renamed from: c */
+        public int getPriceCredits() {
             return 9999;
         }
 
         @Override // com.corrodinggames.rts.game.units.UnitType
-        public float D() {
+        /* JADX INFO: renamed from: D */
+        public float getBuildSpeed() {
             return 1.0f;
         }
     };
@@ -1866,7 +1990,7 @@ public enum UnitTypeEnum implements UnitType {
     public abstract void abstractMethodB();
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public abstract int c();
+    public abstract int getPriceCredits();
 
     UnitTypeEnum() {
         this.buildAction = new SelectUnitTypeAction(this);
@@ -1874,12 +1998,14 @@ public enum UnitTypeEnum implements UnitType {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public BaseUnit a() {
+    /* JADX INFO: renamed from: a */
+    public BaseUnit createUnitInstance() {
         return createUnitInstanceWithBoolean(false);
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public SelectUnitTypeAction d() {
+    /* JADX INFO: renamed from: d */
+    public SelectUnitTypeAction getSelectUnitTypeAction() {
         return this.buildAction;
     }
 
@@ -1901,7 +2027,8 @@ public enum UnitTypeEnum implements UnitType {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public String f() {
+    /* JADX INFO: renamed from: f */
+    public String getUnitDescription() {
         if (this.buildPriority != Locale.reloadCount || this.ad == null) {
             this.buildPriority = Locale.reloadCount;
             String str = "units." + name() + ".description";
@@ -1917,7 +2044,8 @@ public enum UnitTypeEnum implements UnitType {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public int g() {
+    /* JADX INFO: renamed from: g */
+    public int getTechLevel() {
         return 1;
     }
 
@@ -1926,7 +2054,8 @@ public enum UnitTypeEnum implements UnitType {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public void h() {
+    /* JADX INFO: renamed from: h */
+    public void rebuildActionLists() {
         UnitContainer[] unitContainerArr = new UnitContainer[3];
         for (int i = 1; i <= 3; i++) {
             UnitContainer unitContainer = new UnitContainer();
@@ -1937,7 +2066,8 @@ public enum UnitTypeEnum implements UnitType {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public ArrayList a(int i) {
+    /* JADX INFO: renamed from: a */
+    public ArrayList getActionsForLevel(int i) {
         if (i > 3) {
             throw new RuntimeException("Tech level:" + i + " greater than maxTechLevel");
         }
@@ -1956,27 +2086,32 @@ public enum UnitTypeEnum implements UnitType {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public boolean k() {
+    /* JADX INFO: renamed from: k */
+    public boolean isIgnoredInUnitCount() {
         return isBuildingUnit();
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public boolean l() {
+    /* JADX INFO: renamed from: l */
+    public boolean canMove() {
         return false;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public boolean m() {
+    /* JADX INFO: renamed from: m */
+    public boolean canUnitAttack() {
         return false;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public boolean n() {
+    /* JADX INFO: renamed from: n */
+    public boolean isHarvester() {
         return false;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public UnitMovementType o() {
+    /* JADX INFO: renamed from: o */
+    public UnitMovementType getMovementType() {
         BaseUnit baseUnitFindTurretPosition = BaseUnit.findTurretPosition(this);
         if (baseUnitFindTurretPosition == null) {
             throw new RuntimeException("Shared unit is null for:" + name());
@@ -1985,12 +2120,14 @@ public enum UnitTypeEnum implements UnitType {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public boolean p() {
+    /* JADX INFO: renamed from: p */
+    public boolean placeOnlyOnResourcePool() {
         return false;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public PlacementRules q() {
+    /* JADX INFO: renamed from: q */
+    public PlacementRules getPlacementRules() {
         return null;
     }
 
@@ -2055,7 +2192,7 @@ public enum UnitTypeEnum implements UnitType {
         String[] strArr = {"carrier", "experimentalGunship", "experimentalGunshipLanded", "mech_gun", "ladybug", "spiderBot", "wall_v", "crystalResource", "test_tank", "missing", "fogRevealer", "supplyDepot", "tankDestroyer", "megaTank", "crystal_mid", "mechFlyingLanded"};
         for (UnitType unitType : ae) {
             BaseUnit baseUnitFindTurretPosition = BaseUnit.findTurretPosition(unitType);
-            if ((baseUnitFindTurretPosition instanceof OrderableUnit) && !unitType.getUnitTypeDescriptionShort().startsWith("bug") && CustomUnitConfig.c(unitType) == null && (!(unitType instanceof CustomUnitConfig) || ((CustomUnitConfig) unitType).showInEditor)) {
+            if ((baseUnitFindTurretPosition instanceof OrderableUnit) && !unitType.getUnitTypeDescriptionShort().startsWith("bug") && CustomUnitConfig.getUnitTypeOverride(unitType) == null && (!(unitType instanceof CustomUnitConfig) || ((CustomUnitConfig) unitType).showInEditor)) {
                 boolean z = false;
                 for (String str : strArr) {
                     if (str.equals(unitType.getUnitTypeDescriptionShort())) {
@@ -2091,10 +2228,10 @@ public enum UnitTypeEnum implements UnitType {
         // from class: com.corrodinggames.rts.game.units.ar.49
 // java.util.Comparator
         /* JADX INFO: renamed from: a, reason: merged with bridge method [inline-methods] */
-        arrayList.sort(Comparator.comparing(UnitType::u));
+        arrayList.sort(Comparator.comparing(UnitType::getPrice));
         for (UnitType unitType : arrayList) {
             BaseUnit baseUnitFindTurretPosition = BaseUnit.findTurretPosition(unitType);
-            if ((baseUnitFindTurretPosition instanceof OrderableUnit) && !unitType.getUnitTypeDescriptionShort().startsWith("bug") && CustomUnitConfig.c(unitType) == null && (!(unitType instanceof CustomUnitConfig) || ((CustomUnitConfig) unitType).showInEditor)) {
+            if ((baseUnitFindTurretPosition instanceof OrderableUnit) && !unitType.getUnitTypeDescriptionShort().startsWith("bug") && CustomUnitConfig.getUnitTypeOverride(unitType) == null && (!(unitType instanceof CustomUnitConfig) || ((CustomUnitConfig) unitType).showInEditor)) {
                 if (unitType != editorOrBuilder) {
                     OrderableUnit orderableUnit = (OrderableUnit) baseUnitFindTurretPosition;
                     boolean z = false;
@@ -2104,11 +2241,11 @@ public enum UnitTypeEnum implements UnitType {
                         }
                     }
                     if (!z) {
-                        String str3 = ((((((str + "\n") + "<div class=\"unit\">\n") + "<img src=\"unit:" + unitType.getUnitTypeDescriptionShort() + "\" />\n") + "<h4>" + unitType.getUnitName() + "</h4>\n") + "<p>" + unitType.f().replace("\n", "<br/>") + "</p>\n") + "<pre>") + formatStringWithThreeStrings("Price", "$" + unitType.c(), VariableScope.nullOrMissingString);
+                        String str3 = ((((((str + "\n") + "<div class=\"unit\">\n") + "<img src=\"unit:" + unitType.getUnitTypeDescriptionShort() + "\" />\n") + "<h4>" + unitType.getUnitName() + "</h4>\n") + "<p>" + unitType.getUnitDescription().replace("\n", "<br/>") + "</p>\n") + "<pre>") + formatStringWithThreeStrings("Price", "$" + unitType.getPriceCredits(), VariableScope.nullOrMissingString);
                         int unitCountByUnit2 = getUnitCountByUnit(orderableUnit);
                         if (unitCountByUnit2 > 0) {
                             str3 = str3 + formatStringWithThreeStrings("T2 Upgrade Price", "$" + unitCountByUnit2, VariableScope.nullOrMissingString);
-                            OrderableUnit orderableUnit2 = (OrderableUnit) unitType.a();
+                            OrderableUnit orderableUnit2 = (OrderableUnit) unitType.createUnitInstance();
                             orderableUnit2.a(2);
                             if (orderableUnit2.getUpgradeLevel() == 2 && (unitCountByUnit = getUnitCountByUnit(orderableUnit2)) > 0) {
                                 str3 = str3 + formatStringWithThreeStrings("T3 Upgrade Price", "$" + unitCountByUnit, VariableScope.nullOrMissingString);
@@ -2165,7 +2302,7 @@ public enum UnitTypeEnum implements UnitType {
         for (UnitTypeEnum unitTypeEnum : values()) {
             unitTypeEnum.name();
             unitTypeEnum.getUnitName();
-            unitTypeEnum.f();
+            unitTypeEnum.getUnitDescription();
         }
     }
 
@@ -2321,8 +2458,9 @@ public enum UnitTypeEnum implements UnitType {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public int b(int i) {
-        int iC = c();
+    /* JADX INFO: renamed from: b */
+    public int getPriceCreditsForLevel(int i) {
+        int iC = getPriceCredits();
         if (i >= 2) {
             iC += getUpgradeCost(2);
         }
@@ -2338,49 +2476,57 @@ public enum UnitTypeEnum implements UnitType {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public UnitPrice u() {
-        int iC = c();
+    /* JADX INFO: renamed from: u */
+    public UnitPrice getPrice() {
+        int iC = getPriceCredits();
         if (iC == 0) {
-            return UnitPrice.a;
+            return UnitPrice.ZERO;
         }
-        if (this.ah == null || this.ah.a() != iC) {
-            this.ah = UnitPrice.a(iC);
+        if (this.ah == null || this.ah.getCredits() != iC) {
+            this.ah = UnitPrice.fromCredits(iC);
         }
         return this.ah;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public UnitPrice d(int i) {
-        return UnitPrice.a(b(i));
+    /* JADX INFO: renamed from: d */
+    public UnitPrice getPriceForLevel(int i) {
+        return UnitPrice.fromCredits(getPriceCreditsForLevel(i));
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public String v() {
+    /* JADX INFO: renamed from: v */
+    public String getUnitTypeId() {
         return name();
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public boolean w() {
+    /* JADX INFO: renamed from: w */
+    public boolean isLocked() {
         return false;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public AnimationSet x() {
+    /* JADX INFO: renamed from: x */
+    public AnimationSet getAnimationSet() {
         return null;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public boolean y() {
+    /* JADX INFO: renamed from: y */
+    public boolean hasCreditResourceCost() {
         return true;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public Texture z() {
+    /* JADX INFO: renamed from: z */
+    public Texture getBuildIconTexture() {
         return null;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public int a(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public int getExtraBuildRange(BaseUnit baseUnit) {
         return 0;
     }
 
@@ -2390,7 +2536,8 @@ public enum UnitTypeEnum implements UnitType {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public UnitPrice B() {
+    /* JADX INFO: renamed from: B */
+    public UnitPrice getStreamingCost() {
         return null;
     }
 }

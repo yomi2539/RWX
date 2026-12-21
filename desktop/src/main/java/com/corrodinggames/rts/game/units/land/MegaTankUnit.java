@@ -26,11 +26,13 @@ public class MegaTankUnit extends LandUnit {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.megaTank;
     }
 
-    public static void f() {
+    /* JADX INFO: renamed from: f */
+    public static void initTextures() {
         GameEngine gameEngine = GameEngine.getInstance();
         b = gameEngine.renderGraphicsEngine.a(R.drawable.mega_tank);
         a = gameEngine.renderGraphicsEngine.a(R.drawable.mega_tank_dead);
@@ -59,8 +61,8 @@ public class MegaTankUnit extends LandUnit {
     public MegaTankUnit(boolean z) {
         super(z);
         this.e = new Rect();
-        T(20);
-        U(25);
+        setWidth(20);
+        setHeight(25);
         this.radius = 12.0f;
         this.displayRadius = this.radius + 1.0f;
         this.maxHealth = 550.0f;
@@ -73,7 +75,7 @@ public class MegaTankUnit extends LandUnit {
         GameEngine gameEngine = GameEngine.getInstance();
         gameEngine.effectManager.createSmallExplosion(this.posX, this.posY, this.posZ);
         this.baseTexture = a;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         gameEngine.soundEngine.playSound(SoundEngine.unitExplodeSound, 0.8f, this.posX, this.posY);
         bq();

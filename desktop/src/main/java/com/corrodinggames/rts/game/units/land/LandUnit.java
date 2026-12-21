@@ -32,7 +32,8 @@ public abstract class LandUnit extends MovableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public Texture v() {
+    /* JADX INFO: renamed from: v */
+    public Texture getUnitIconTexture() {
         if (this.team.teamId == -1) {
             return null;
         }

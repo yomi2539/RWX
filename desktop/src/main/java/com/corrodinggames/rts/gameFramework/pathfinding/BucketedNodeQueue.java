@@ -14,48 +14,52 @@ public final class BucketedNodeQueue extends NodeQueue {
     int currentBucketScore;
 
     @Override // com.corrodinggames.rts.gameFramework.pathfinding.NodeQueue
-    public void a(PathOpenListNode pathOpenListNode) {
+    /* JADX INFO: renamed from: a */
+    public void add(PathOpenListNode pathOpenListNode) {
         int i = pathOpenListNode.score;
         if (i <= this.currentBucketScore) {
             if (i == this.currentBucketScore) {
-                this.currentBucket.b(pathOpenListNode);
+                this.currentBucket.addDirect(pathOpenListNode);
                 return;
             }
-            c();
+            moveCurrentToOverflow();
             this.currentBucketScore = i;
             this.currentBucket.add(pathOpenListNode);
             return;
         }
-        this.overflowBucket.b(pathOpenListNode);
+        this.overflowBucket.addDirect(pathOpenListNode);
     }
 
     @Override // com.corrodinggames.rts.gameFramework.pathfinding.NodeQueue
-    public PathOpenListNode a() {
+    /* JADX INFO: renamed from: a */
+    public PathOpenListNode poll() {
         if (this.currentBucket.size > 0) {
-            return this.currentBucket.b();
+            return this.currentBucket.removeLastNode();
         }
         if (this.overflowBucket.size == 0) {
             this.currentBucketScore = Integer.MAX_VALUE;
             return null;
         }
-        d();
-        return this.currentBucket.b();
+        moveMinScoreToCurrent();
+        return this.currentBucket.removeLastNode();
     }
 
     @Override // com.corrodinggames.rts.gameFramework.pathfinding.NodeQueue
-    public void b() {
-        a((PathOpenListPool) null);
+    /* JADX INFO: renamed from: b */
+    public void clear() {
+        clearIntoPool((PathOpenListPool) null);
     }
 
-    public void a(PathOpenListPool pathOpenListPool) {
+    /* JADX INFO: renamed from: a */
+    public void clearIntoPool(PathOpenListPool pathOpenListPool) {
         if (pathOpenListPool != null) {
-            PathOpenListNode[] pathOpenListNodeArrA = this.currentBucket.a();
+            PathOpenListNode[] pathOpenListNodeArrA = this.currentBucket.getElementsArray();
             for (int i = this.currentBucket.size - 1; i >= 0; i--) {
-                pathOpenListPool.a(pathOpenListNodeArrA[i]);
+                pathOpenListPool.releaseNode(pathOpenListNodeArrA[i]);
             }
-            PathOpenListNode[] pathOpenListNodeArrA2 = this.overflowBucket.a();
+            PathOpenListNode[] pathOpenListNodeArrA2 = this.overflowBucket.getElementsArray();
             for (int i2 = this.overflowBucket.size - 1; i2 >= 0; i2--) {
-                pathOpenListPool.a(pathOpenListNodeArrA2[i2]);
+                pathOpenListPool.releaseNode(pathOpenListNodeArrA2[i2]);
             }
         }
         this.currentBucket.clear();
@@ -64,8 +68,9 @@ public final class BucketedNodeQueue extends NodeQueue {
         this.isCleared = true;
     }
 
-    private void c() {
-        PathOpenListNode[] pathOpenListNodeArrA = this.currentBucket.a();
+    /* JADX INFO: renamed from: c */
+    private void moveCurrentToOverflow() {
+        PathOpenListNode[] pathOpenListNodeArrA = this.currentBucket.getElementsArray();
         int i = this.currentBucket.size;
         for (int i2 = 0; i2 < i; i2++) {
             this.overflowBucket.add(pathOpenListNodeArrA[i2]);
@@ -73,10 +78,11 @@ public final class BucketedNodeQueue extends NodeQueue {
         this.currentBucket.clear();
     }
 
-    private void d() {
+    /* JADX INFO: renamed from: d */
+    private void moveMinScoreToCurrent() {
         int i = Integer.MAX_VALUE;
         DirectAccessPathNodeArrayList directAccessPathNodeArrayList = this.overflowBucket;
-        PathOpenListNode[] pathOpenListNodeArrA = directAccessPathNodeArrayList.a();
+        PathOpenListNode[] pathOpenListNodeArrA = directAccessPathNodeArrayList.getElementsArray();
         for (int i2 = directAccessPathNodeArrayList.size - 1; i2 >= 0; i2--) {
             int i3 = pathOpenListNodeArrA[i2].score;
             if (i3 < i) {

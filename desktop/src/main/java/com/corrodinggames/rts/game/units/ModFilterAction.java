@@ -21,7 +21,8 @@ class ModFilterAction extends NoneAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public boolean b(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: b */
+    public boolean isEnabled(BaseUnit baseUnit) {
         EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
         return editorOrBuilderL == null || editorOrBuilderL.G == EditorTab.modded;
     }
@@ -46,7 +47,8 @@ class ModFilterAction extends NoneAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public String d() {
+    /* JADX INFO: renamed from: d */
+    public String getSelectionDisplayText() {
         if (!this.isInfoOnly) {
             if (this.isPrevious) {
                 return "<-";

@@ -28,13 +28,15 @@ public class AndroidMusicTrack extends MusicTrack {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public void a(Music music) {
+    /* JADX INFO: renamed from: a */
+    public void setMusic(Music music) {
         this.factory = (AndroidMusic) music;
     }
 
     /* JADX WARN: Finally extract failed */
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public void a(boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void prepare(boolean z) {
         try {
             MediaPlayer mediaPlayer = this.music;
             mediaPlayer.reset();
@@ -103,29 +105,34 @@ public class AndroidMusicTrack extends MusicTrack {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void pause() {
         this.music.pause();
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public void b() {
+    /* JADX INFO: renamed from: b */
+    public void resume() {
         this.music.start();
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public boolean c() {
+    /* JADX INFO: renamed from: c */
+    public boolean isPlaying() {
         return this.music.isPlaying();
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public void d() {
+    /* JADX INFO: renamed from: d */
+    public void stop() {
         if (this.music != null) {
             this.music.stop();
         }
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public void e() {
+    /* JADX INFO: renamed from: e */
+    public void release() {
         if (this.music != null) {
             this.music.stop();
         }
@@ -135,7 +142,8 @@ public class AndroidMusicTrack extends MusicTrack {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public void a(float f) {
+    /* JADX INFO: renamed from: a */
+    public void setVolume(float f) {
         this.music.setVolume(f, f);
     }
 }

@@ -677,8 +677,8 @@ public class SlickGameHandler extends BasicGame {
         } else {
             this.X = 0;
         }
-        boolean zA = this.e.inputController.ae.a();
-        boolean z2 = this.e.isDebugTempMode && this.e.inputController.af.a();
+        boolean zA = this.e.inputController.ae.isJustPressed();
+        boolean z2 = this.e.isDebugTempMode && this.e.inputController.af.isJustPressed();
         if (z2) {
             zA = true;
         }

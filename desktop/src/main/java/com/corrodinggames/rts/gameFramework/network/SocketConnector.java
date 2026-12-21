@@ -38,7 +38,8 @@ public class SocketConnector implements Runnable {
         this.onComplete = runnable;
     }
 
-    public boolean a() {
+    /* JADX INFO: renamed from: a */
+    public boolean cancel() {
         if (!this.isConnecting) {
             return false;
         }
@@ -46,7 +47,8 @@ public class SocketConnector implements Runnable {
         return true;
     }
 
-    public void b() {
+    /* JADX INFO: renamed from: b */
+    public void startConnection() {
         this.isConnecting = true;
         this.connectorThread = new Thread(this);
         this.connectorThread.start();

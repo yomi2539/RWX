@@ -7,13 +7,15 @@ import com.corrodinggames.rts.game.units.custom.CustomUnit;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.b.b */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/b/b.class */
 public class AutoRepairRenderHook extends CustomUnitRenderHook {
-    public static final CustomUnitRenderHook a = new AutoRepairRenderHook();
+    /* JADX INFO: renamed from: a */
+    public static final CustomUnitRenderHook INSTANCE = new AutoRepairRenderHook();
 
     @Override // com.corrodinggames.rts.game.units.custom.hooks.CustomUnitRenderHook
-    public void b(CustomUnit customUnit, float f) {
-        customUnit.u += f;
-        if (customUnit.u > 40.0f && customUnit.hasNoCurrentWaypoint()) {
-            customUnit.u = 0.0f;
+    /* JADX INFO: renamed from: b */
+    public void onUpdateActive(CustomUnit customUnit, float f) {
+        customUnit.autoRepairTimer += f;
+        if (customUnit.autoRepairTimer > 40.0f && customUnit.hasNoCurrentWaypoint()) {
+            customUnit.autoRepairTimer = 0.0f;
             RepairBay.a((OrderableUnit) customUnit, f, 0.0f, false);
         }
     }

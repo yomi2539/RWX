@@ -15,7 +15,8 @@ public class ShaderUniform {
     /* JADX INFO: renamed from: e */
     public float[] floatValues = new float[1];
 
-    public void a(float f) {
+    /* JADX INFO: renamed from: a */
+    public void setFloat(float f) {
         if (this.floatValues.length != 1) {
             this.floatValues = new float[1];
         }
@@ -26,7 +27,8 @@ public class ShaderUniform {
         this.isDirty = true;
     }
 
-    public void a(float f, float f2) {
+    /* JADX INFO: renamed from: a */
+    public void setFloat2(float f, float f2) {
         if (this.floatValues.length != 2) {
             this.floatValues = new float[2];
         }
@@ -38,7 +40,8 @@ public class ShaderUniform {
         this.isDirty = true;
     }
 
-    public void a(float f, float f2, float f3, float f4) {
+    /* JADX INFO: renamed from: a */
+    public void setFloat4(float f, float f2, float f3, float f4) {
         if (this.floatValues.length != 4) {
             this.floatValues = new float[4];
         }
@@ -52,14 +55,16 @@ public class ShaderUniform {
         this.isDirty = true;
     }
 
-    public void a(Texture texture) {
+    /* JADX INFO: renamed from: a */
+    public void setTexture(Texture texture) {
         if (this.texture != texture) {
             this.texture = texture;
             this.isDirty = true;
         }
     }
 
-    public void b(Texture texture) {
+    /* JADX INFO: renamed from: b */
+    public void setTextureSize(Texture texture) {
         this.g = true;
         if (this.texture != texture) {
             this.texture = texture;

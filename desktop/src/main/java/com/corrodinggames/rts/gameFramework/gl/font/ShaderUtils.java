@@ -6,13 +6,14 @@ import android.util.Log;
 /* JADX INFO: renamed from: com.corrodinggames.rts.gameFramework.b.a.f */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/gameFramework/b/a/f.class */
 public class ShaderUtils {
-    public static int a(int i, int i2, ShaderAttributeType[] shaderAttributeTypeArr) {
+    /* JADX INFO: renamed from: a */
+    public static int createProgram(int i, int i2, ShaderAttributeType[] shaderAttributeTypeArr) {
         int iGlCreateProgram = GLES20.glCreateProgram();
         if (iGlCreateProgram != 0) {
             GLES20.glAttachShader(iGlCreateProgram, i);
             GLES20.glAttachShader(iGlCreateProgram, i2);
             for (ShaderAttributeType shaderAttributeType : shaderAttributeTypeArr) {
-                GLES20.glBindAttribLocation(iGlCreateProgram, shaderAttributeType.a(), shaderAttributeType.b());
+                GLES20.glBindAttribLocation(iGlCreateProgram, shaderAttributeType.getLocation(), shaderAttributeType.getName());
             }
             GLES20.glLinkProgram(iGlCreateProgram);
             int[] iArr = new int[1];
@@ -29,7 +30,8 @@ public class ShaderUtils {
         return iGlCreateProgram;
     }
 
-    public static int a(int i, String str) {
+    /* JADX INFO: renamed from: a */
+    public static int compileShader(int i, String str) {
         int iGlCreateShader = GLES20.glCreateShader(i);
         if (iGlCreateShader != 0) {
             GLES20.glShaderSource(iGlCreateShader, str);

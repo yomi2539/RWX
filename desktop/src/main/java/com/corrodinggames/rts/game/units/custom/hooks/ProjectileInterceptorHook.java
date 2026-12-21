@@ -15,37 +15,41 @@ import com.corrodinggames.rts.gameFramework.Utility;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.b.k */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/b/k.class */
 public class ProjectileInterceptorHook extends CustomUnitRenderHook {
-    public static final CustomUnitRenderHook a = new ProjectileInterceptorHook();
-    static final PointF b = new PointF();
+    /* JADX INFO: renamed from: a */
+    public static final CustomUnitRenderHook INSTANCE = new ProjectileInterceptorHook();
+    /* JADX INFO: renamed from: b */
+    static final PointF targetPoint = new PointF();
 
     @Override // com.corrodinggames.rts.game.units.custom.hooks.CustomUnitRenderHook
-    public void b(CustomUnit customUnit, float f) {
+    /* JADX INFO: renamed from: b */
+    public void onUpdateActive(CustomUnit customUnit, float f) {
         CustomUnitConfig customUnitConfig = customUnit.unitConfig;
         int techLevel = customUnit.getTechLevel();
         for (int i = 0; i < techLevel; i++) {
             TurretConfig turretConfig = customUnitConfig.turrets[i];
-            if (turretConfig.laserDefenceEnergyUse != null && customUnit.currentEnergy > 0.0f && !customUnit.v) {
+            if (turretConfig.laserDefenceEnergyUse != null && customUnit.currentEnergy > 0.0f && !customUnit.needsEnergyRecharge) {
                 float fFloatValue = turretConfig.laserDefenceEnergyUse.floatValue();
-                b.a(customUnit.E(i));
+                targetPoint.a(customUnit.E(i));
                 float fM = customUnit.m();
                 if (turretConfig.limitingRange < 99999.0f) {
                     fM = turretConfig.limitingRange;
                 }
-                if (LaserDefense.attackTarget(customUnit, b.x, b.y, customUnit.posZ, fM, fFloatValue)) {
+                if (LaserDefense.attackTarget(customUnit, targetPoint.x, targetPoint.y, customUnit.posZ, fM, fFloatValue)) {
                 }
                 if (customUnit.currentEnergy < 0.0f) {
                     customUnit.currentEnergy = 0.0f;
-                    customUnit.v = true;
+                    customUnit.needsEnergyRecharge = true;
                 }
             }
             if (turretConfig.interceptProjectilesWithTags != null) {
-                a(customUnit, turretConfig);
+                interceptProjectiles(customUnit, turretConfig);
             }
         }
     }
 
-    public static void a(CustomUnit customUnit, TurretConfig turretConfig) {
-        if (!customUnit.a(turretConfig)) {
+    /* JADX INFO: renamed from: a */
+    public static void interceptProjectiles(CustomUnit customUnit, TurretConfig turretConfig) {
+        if (!customUnit.canAffordTurret(turretConfig)) {
             return;
         }
         float f = turretConfig.interceptProjectilesAndTargetingGroundUnderDistance;
@@ -57,19 +61,20 @@ public class ProjectileInterceptorHook extends CustomUnitRenderHook {
         int i = Projectile.a.size;
         for (int i2 = 0; i2 < i; i2++) {
             Projectile projectile2 = (Projectile) objArrA[i2];
-            if (projectile2.animationSet != null && projectile2.posZ > f3 && AnimationTag.a(projectile2.animationSet, animationSet) && Utility.distanceSq(customUnit.posX, customUnit.posY, projectile2.posX, projectile2.posY) < f2 * f2 && ((Utility.distanceSq(customUnit.posX, customUnit.posY, projectile2.targetX, projectile2.targetY) < f * f || f < 0.0f) && ((projectile2.sourceUnit == null || (!projectile2.sourceUnit.team.d(customUnit.team) && projectile2.sourceUnit.team != customUnit.team)) && projectile2.lifeTimer > 0.0f && !a(projectile2)))) {
+            if (projectile2.animationSet != null && projectile2.posZ > f3 && AnimationTag.intersects(projectile2.animationSet, animationSet) && Utility.distanceSq(customUnit.posX, customUnit.posY, projectile2.posX, projectile2.posY) < f2 * f2 && ((Utility.distanceSq(customUnit.posX, customUnit.posY, projectile2.targetX, projectile2.targetY) < f * f || f < 0.0f) && ((projectile2.sourceUnit == null || (!projectile2.sourceUnit.team.d(customUnit.team) && projectile2.sourceUnit.team != customUnit.team)) && projectile2.lifeTimer > 0.0f && !hasInterceptor(projectile2)))) {
                 projectile = projectile2;
             }
         }
         if (projectile != null) {
-            customUnit.b(turretConfig);
-            Projectile projectileA = customUnit.a((BaseUnit) null, projectile.posX, projectile.posY, turretConfig.turretIndex, (CustomProjectileTemplate) null, 0);
+            customUnit.payTurretCost(turretConfig);
+            Projectile projectileA = customUnit.fireTurretProjectile((BaseUnit) null, projectile.posX, projectile.posY, turretConfig.turretIndex, (CustomProjectileTemplate) null, 0);
             projectileA.fliesToPosition = true;
             projectileA.parentProjectile = projectile;
         }
     }
 
-    public static boolean a(Projectile projectile) {
+    /* JADX INFO: renamed from: a */
+    public static boolean hasInterceptor(Projectile projectile) {
         Object[] objArrA = Projectile.a.getElements();
         int i = Projectile.a.size;
         for (int i2 = 0; i2 < i; i2++) {

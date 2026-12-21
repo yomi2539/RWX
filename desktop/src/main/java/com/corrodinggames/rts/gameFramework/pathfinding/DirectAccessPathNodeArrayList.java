@@ -35,7 +35,8 @@ public final class DirectAccessPathNodeArrayList extends AbstractList<PathOpenLi
         this.elements = a;
     }
 
-    public PathOpenListNode[] a() {
+    /* JADX INFO: renamed from: a */
+    public PathOpenListNode[] getElementsArray() {
         return this.elements;
     }
 
@@ -56,7 +57,8 @@ public final class DirectAccessPathNodeArrayList extends AbstractList<PathOpenLi
         return true;
     }
 
-    public void b(PathOpenListNode pathOpenListNode) {
+    /* JADX INFO: renamed from: b */
+    public void addDirect(PathOpenListNode pathOpenListNode) {
         PathOpenListNode[] pathOpenListNodeArr = this.elements;
         int i = this.size;
         if (i == pathOpenListNodeArr.length) {
@@ -80,7 +82,7 @@ public final class DirectAccessPathNodeArrayList extends AbstractList<PathOpenLi
         if (i2 < pathOpenListNodeArr.length) {
             System.arraycopy(pathOpenListNodeArr, i, pathOpenListNodeArr, i + 1, i2 - i);
         } else {
-            PathOpenListNode[] pathOpenListNodeArr2 = new PathOpenListNode[c(i2)];
+            PathOpenListNode[] pathOpenListNodeArr2 = new PathOpenListNode[growCapacity(i2)];
             System.arraycopy(pathOpenListNodeArr, 0, pathOpenListNodeArr2, 0, i);
             System.arraycopy(pathOpenListNodeArr, i, pathOpenListNodeArr2, i + 1, i2 - i);
             pathOpenListNodeArr = pathOpenListNodeArr2;
@@ -91,7 +93,8 @@ public final class DirectAccessPathNodeArrayList extends AbstractList<PathOpenLi
         this.modCount++;
     }
 
-    private static int c(int i) {
+    /* JADX INFO: renamed from: c */
+    private static int growCapacity(int i) {
         return i + (i < 6 ? 12 : i >> 1);
     }
 
@@ -106,7 +109,7 @@ public final class DirectAccessPathNodeArrayList extends AbstractList<PathOpenLi
         int i = this.size;
         int i2 = i + length;
         if (i2 > pathOpenListNodeArr2.length) {
-            PathOpenListNode[] pathOpenListNodeArr3 = new PathOpenListNode[c(i2 - 1)];
+            PathOpenListNode[] pathOpenListNodeArr3 = new PathOpenListNode[growCapacity(i2 - 1)];
             System.arraycopy(pathOpenListNodeArr2, 0, pathOpenListNodeArr3, 0, i);
             pathOpenListNodeArr2 = pathOpenListNodeArr3;
             this.elements = pathOpenListNodeArr3;
@@ -133,7 +136,7 @@ public final class DirectAccessPathNodeArrayList extends AbstractList<PathOpenLi
         if (i3 <= pathOpenListNodeArr2.length) {
             System.arraycopy(pathOpenListNodeArr2, i, pathOpenListNodeArr2, i + length, i2 - i);
         } else {
-            PathOpenListNode[] pathOpenListNodeArr3 = new PathOpenListNode[c(i3 - 1)];
+            PathOpenListNode[] pathOpenListNodeArr3 = new PathOpenListNode[growCapacity(i3 - 1)];
             System.arraycopy(pathOpenListNodeArr2, 0, pathOpenListNodeArr3, 0, i);
             System.arraycopy(pathOpenListNodeArr2, i, pathOpenListNodeArr3, i + length, i2 - i);
             pathOpenListNodeArr2 = pathOpenListNodeArr3;
@@ -263,7 +266,8 @@ public final class DirectAccessPathNodeArrayList extends AbstractList<PathOpenLi
         return pathOpenListNode;
     }
 
-    public PathOpenListNode b() {
+    /* JADX INFO: renamed from: b */
+    public PathOpenListNode removeLastNode() {
         PathOpenListNode[] pathOpenListNodeArr = this.elements;
         int i = this.size - 1;
         PathOpenListNode pathOpenListNode = pathOpenListNodeArr[i];

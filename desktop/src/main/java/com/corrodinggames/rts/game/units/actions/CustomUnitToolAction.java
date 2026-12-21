@@ -76,7 +76,8 @@ public abstract class CustomUnitToolAction extends AbstractUnitAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public String d() {
+    /* JADX INFO: renamed from: d */
+    public String getSelectionDisplayText() {
         return getDisplayName();
     }
 

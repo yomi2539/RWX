@@ -14,9 +14,12 @@ public final class AnimationTag {
 
     /* JADX INFO: renamed from: a */
     final String tagName;
-    public static ArrayList<AnimationTag> b = new ArrayList();
-    public static final AnimationTag[] c = new AnimationTag[0];
-    public static final AnimationSet d = new AnimationSet(c);
+    /* JADX INFO: renamed from: b */
+    public static ArrayList<AnimationTag> allTags = new ArrayList();
+    /* JADX INFO: renamed from: c */
+    public static final AnimationTag[] EMPTY_TAGS = new AnimationTag[0];
+    /* JADX INFO: renamed from: d */
+    public static final AnimationSet EMPTY_SET = new AnimationSet(EMPTY_TAGS);
 
     private AnimationTag(String str) {
         this.tagName = str;
@@ -26,11 +29,13 @@ public final class AnimationTag {
         return this.tagName;
     }
 
-    public static AnimationSet a(String str) {
-        return a(str, (AnimationSet) null);
+    /* JADX INFO: renamed from: a */
+    public static AnimationSet parse(String str) {
+        return parse(str, (AnimationSet) null);
     }
 
-    public static AnimationSet a(String str, AnimationSet animationSet) {
+    /* JADX INFO: renamed from: a */
+    public static AnimationSet parse(String str, AnimationSet animationSet) {
         if (str == null) {
             return animationSet;
         }
@@ -41,7 +46,7 @@ public final class AnimationTag {
         for (String str2 : str.split(",")) {
             String strTrim = str2.trim();
             if (!strTrim.equals(VariableScope.nullOrMissingString)) {
-                AnimationTag animationTagC = c(strTrim);
+                AnimationTag animationTagC = getOrCreate(strTrim);
                 if (!arrayList.contains(animationTagC)) {
                     arrayList.add(animationTagC);
                 }
@@ -53,38 +58,41 @@ public final class AnimationTag {
         return new AnimationSet((AnimationTag[]) arrayList.toArray(new AnimationTag[0]));
     }
 
-    public static AnimationTag b(String str) throws ConfigParseException {
+    /* JADX INFO: renamed from: b */
+    public static AnimationTag parseSingle(String str) throws ConfigParseException {
         String strTrim = str.trim();
         if (strTrim.contains(",")) {
             throw new ConfigParseException("Expected single tag, got:" + strTrim);
         }
-        return c(strTrim);
+        return getOrCreate(strTrim);
     }
 
-    public static AnimationTag c(String str) {
+    /* JADX INFO: renamed from: c */
+    public static AnimationTag getOrCreate(String str) {
         String lowerCase = str.trim().toLowerCase(Locale.ROOT);
-        for (AnimationTag animationTag : b) {
+        for (AnimationTag animationTag : allTags) {
             if (animationTag.tagName.equals(lowerCase)) {
                 return animationTag;
             }
         }
         AnimationTag animationTag2 = new AnimationTag(lowerCase);
-        b.add(animationTag2);
+        allTags.add(animationTag2);
         return animationTag2;
     }
 
-    public static void a(AnimationSet animationSet, GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public static void write(AnimationSet animationSet, GameOutputStream gameOutputStream) throws IOException {
         if (animationSet == null) {
             gameOutputStream.writeStringNullable((String) null);
             return;
         }
-        if (animationSet.a.length == 0) {
+        if (animationSet.tags.length == 0) {
             gameOutputStream.writeStringNullable(VariableScope.nullOrMissingString);
             return;
         }
         StringBuilder sb = new StringBuilder();
         boolean z = true;
-        for (AnimationTag animationTag : animationSet.a) {
+        for (AnimationTag animationTag : animationSet.tags) {
             if (!z) {
                 sb.append(",");
             }
@@ -94,20 +102,22 @@ public final class AnimationTag {
         gameOutputStream.writeStringNullable(sb.toString());
     }
 
-    public static AnimationSet a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public static AnimationSet read(GameInputStream gameInputStream) throws IOException {
         String nullableString = gameInputStream.readNullableString();
         if (nullableString == null) {
             return null;
         }
-        return a(nullableString, d);
+        return parse(nullableString, EMPTY_SET);
     }
 
-    public static boolean a(AnimationSet animationSet, AnimationSet animationSet2) {
+    /* JADX INFO: renamed from: a */
+    public static boolean intersects(AnimationSet animationSet, AnimationSet animationSet2) {
         if (animationSet2 == null) {
             return false;
         }
-        AnimationTag[] animationTagArr = animationSet.a;
-        AnimationTag[] animationTagArr2 = animationSet2.a;
+        AnimationTag[] animationTagArr = animationSet.tags;
+        AnimationTag[] animationTagArr2 = animationSet2.tags;
         for (AnimationTag animationTag : animationTagArr) {
             for (AnimationTag animationTag2 : animationTagArr2) {
                 if (animationTag == animationTag2) {
@@ -118,11 +128,12 @@ public final class AnimationTag {
         return false;
     }
 
-    public static boolean a(AnimationTag animationTag, AnimationSet animationSet) {
+    /* JADX INFO: renamed from: a */
+    public static boolean containsTag(AnimationTag animationTag, AnimationSet animationSet) {
         if (animationSet == null) {
             return false;
         }
-        for (AnimationTag animationTag2 : animationSet.a) {
+        for (AnimationTag animationTag2 : animationSet.tags) {
             if (animationTag2 == animationTag) {
                 return true;
             }
@@ -130,15 +141,16 @@ public final class AnimationTag {
         return false;
     }
 
-    public static boolean b(AnimationSet animationSet, AnimationSet animationSet2) {
+    /* JADX INFO: renamed from: b */
+    public static boolean isSubsetOf(AnimationSet animationSet, AnimationSet animationSet2) {
         if (animationSet2 == null) {
-            if (animationSet == null || animationSet.b() == 0) {
+            if (animationSet == null || animationSet.size() == 0) {
                 return true;
             }
             return false;
         }
-        AnimationTag[] animationTagArr = animationSet.a;
-        AnimationTag[] animationTagArr2 = animationSet2.a;
+        AnimationTag[] animationTagArr = animationSet.tags;
+        AnimationTag[] animationTagArr2 = animationSet2.tags;
         int length = animationTagArr2.length;
         for (AnimationTag animationTag : animationTagArr) {
             boolean z = false;

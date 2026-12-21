@@ -90,7 +90,8 @@ public class ResourceExtractor extends FactoryWithQueue {
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.PopupQueueAction
-        public float K() {
+        /* JADX INFO: renamed from: K */
+        public float getProgressPerTick() {
             return 6.0E-4f;
         }
 
@@ -144,7 +145,8 @@ public class ResourceExtractor extends FactoryWithQueue {
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.PopupQueueAction
-        public float K() {
+        /* JADX INFO: renamed from: K */
+        public float getProgressPerTick() {
             return 3.0E-4f;
         }
 
@@ -175,15 +177,17 @@ public class ResourceExtractor extends FactoryWithQueue {
     static ArrayList level1Actions = new ArrayList();
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeFloat(this.resourceGenerationTimer);
         gameOutputStream.writeBoolean(this.extractorLevel > 1);
         gameOutputStream.writeInt(this.extractorLevel);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         this.resourceGenerationTimer = gameInputStream.readFloat();
         int i = 1;
         if (gameInputStream.readBoolean()) {
@@ -195,12 +199,13 @@ public class ResourceExtractor extends FactoryWithQueue {
         if (i != 1) {
             a(i);
         }
-        super.a(gameInputStream);
+        super.readFromInputStream(gameInputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.extractor;
     }
 
@@ -247,8 +252,8 @@ public class ResourceExtractor extends FactoryWithQueue {
         this.j = new Rect();
         this.k = new Rect();
         this.baseTexture = level1Textures[9];
-        T(37);
-        U(56);
+        setWidth(37);
+        setHeight(56);
         this.radius = 18.0f;
         this.displayRadius = this.radius;
         this.maxHealth = 800.0f;
@@ -308,7 +313,7 @@ public class ResourceExtractor extends FactoryWithQueue {
         gameEngine.effectManager.createExplosion(this.posX, this.posY, this.posZ);
         this.baseTexture = deadTexture;
         this.overlayTexture = null;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         gameEngine.soundEngine.playSound(SoundEngine.buildingExplodeSound, 0.8f, this.posX, this.posY);
         EffectEmitter.createDefaultFireEmitter(this.posX, this.posY).startColorOverride = -6684775;

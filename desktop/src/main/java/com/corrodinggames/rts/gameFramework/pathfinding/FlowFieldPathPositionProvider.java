@@ -18,16 +18,17 @@ public class FlowFieldPathPositionProvider extends PathPositionProvider {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.pathfinding.PathPositionProvider
-    public PositionData a(BaseUnit baseUnit) {
-        PositionData positionDataA = a(baseUnit.posX, baseUnit.posY);
+    /* JADX INFO: renamed from: a */
+    public PositionData getCurrentPathPosition(BaseUnit baseUnit) {
+        PositionData positionDataA = getCellPositionAt(baseUnit.posX, baseUnit.posY);
         if (positionDataA == null) {
             return null;
         }
-        PositionData positionDataA2 = a(positionDataA.posX, positionDataA.posY);
+        PositionData positionDataA2 = getCellPositionAt(positionDataA.posX, positionDataA.posY);
         if (positionDataA2 == null) {
             return positionDataA;
         }
-        PositionData positionDataA3 = a(positionDataA2.posX, positionDataA2.posY);
+        PositionData positionDataA3 = getCellPositionAt(positionDataA2.posX, positionDataA2.posY);
         if (positionDataA3 == null) {
             return positionDataA2;
         }
@@ -35,26 +36,27 @@ public class FlowFieldPathPositionProvider extends PathPositionProvider {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.pathfinding.PathPositionProvider
-    public void d(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: d */
+    public void debugDraw(BaseUnit baseUnit) {
         if (this.a != null) {
-            this.a.d();
+            this.a.debugDraw();
         }
         GameEngine gameEngine = GameEngine.getInstance();
         float f = gameEngine.viewpointXSnapped;
         float f2 = gameEngine.viewpointYSnapped;
-        PositionData positionDataE = e(baseUnit);
+        PositionData positionDataE = getCurrentCellPosition(baseUnit);
         if (positionDataE != null) {
             float f3 = positionDataE.posX;
             float f4 = positionDataE.posY;
             DynamicUnitPath.c.b(-16776961);
             gameEngine.renderGraphicsEngine.a(baseUnit.posX - f, baseUnit.posY - f2, f3 - f, f4 - f2, DynamicUnitPath.c);
-            PositionData positionDataB = b(baseUnit);
+            PositionData positionDataB = getNextPathPosition(baseUnit);
             if (positionDataB != null) {
                 DynamicUnitPath.c.b(-7829368);
                 gameEngine.renderGraphicsEngine.a(f3 - f, f4 - f2, positionDataB.posX - f, positionDataB.posY - f2, DynamicUnitPath.c);
             }
         }
-        PositionData positionDataA = a(baseUnit);
+        PositionData positionDataA = getCurrentPathPosition(baseUnit);
         if (positionDataA != null) {
             float f5 = positionDataA.posX;
             float f6 = positionDataA.posY;
@@ -63,24 +65,28 @@ public class FlowFieldPathPositionProvider extends PathPositionProvider {
         }
     }
 
-    public PositionData e(BaseUnit baseUnit) {
-        return a(baseUnit.posX, baseUnit.posY);
+    /* JADX INFO: renamed from: e */
+    public PositionData getCurrentCellPosition(BaseUnit baseUnit) {
+        return getCellPositionAt(baseUnit.posX, baseUnit.posY);
     }
 
     @Override // com.corrodinggames.rts.gameFramework.pathfinding.PathPositionProvider
-    public PositionData b(BaseUnit baseUnit) {
-        PositionData positionDataA = a(baseUnit.posX, baseUnit.posY);
+    /* JADX INFO: renamed from: b */
+    public PositionData getNextPathPosition(BaseUnit baseUnit) {
+        PositionData positionDataA = getCellPositionAt(baseUnit.posX, baseUnit.posY);
         if (positionDataA == null) {
             return null;
         }
-        return a(positionDataA.posX, positionDataA.posY);
+        return getCellPositionAt(positionDataA.posX, positionDataA.posY);
     }
 
     @Override // com.corrodinggames.rts.gameFramework.pathfinding.PathPositionProvider
-    public void c(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: c */
+    public void advancePathPosition(BaseUnit baseUnit) {
     }
 
-    public PositionData a(float f, float f2) {
+    /* JADX INFO: renamed from: a */
+    public PositionData getCellPositionAt(float f, float f2) {
         byte bA;
         if (this.a.flowField == null) {
             return null;
@@ -88,10 +94,10 @@ public class FlowFieldPathPositionProvider extends PathPositionProvider {
         TileMap tileMap = GameEngine.getInstance().tileMap;
         int i = (int) (f * tileMap.tileScaleX);
         int i2 = (int) (f2 * tileMap.tileScaleY);
-        if (!tileMap.isInBounds(i, i2) || (bA = this.a.a(i, i2)) == 0) {
+        if (!tileMap.isInBounds(i, i2) || (bA = this.a.getDirectionAt(i, i2)) == 0) {
             return null;
         }
-        DynamicUnitPath.a(bA, c);
+        DynamicUnitPath.directionToDelta(bA, c);
         int i3 = i - c.worldX;
         int i4 = i2 - c.worldY;
         this.b.posX = (i3 * tileMap.tileWorldSizeX) + tileMap.halfTileWorldSizeX;

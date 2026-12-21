@@ -17,13 +17,15 @@ public class CustomUnitAnimationReference {
         this.customUnitConfig = customUnitConfig;
     }
 
-    public void a() {
-        if (this.animationName != null && b() == null) {
+    /* JADX INFO: renamed from: a */
+    public void validate() {
+        if (this.animationName != null && getAnimationConfig() == null) {
             throw new RuntimeException("Failed to find animation:" + this.animationName);
         }
     }
 
-    public AnimationConfig b() {
+    /* JADX INFO: renamed from: b */
+    public AnimationConfig getAnimationConfig() {
         if (this.animationName == null) {
             return null;
         }

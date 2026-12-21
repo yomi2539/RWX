@@ -7,10 +7,16 @@ import com.corrodinggames.rts.gameFramework.graphics.Texture;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.c.a */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/c/a.class */
 public class AnimationTrackingEntry extends AnimationTrackingTarget {
-    public AnimationSet a;
-    public boolean b = false;
-    public boolean c = false;
-    public int d;
-    Texture e;
-    public Paint f;
+    /* JADX INFO: renamed from: a */
+    public AnimationSet animationSet;
+    /* JADX INFO: renamed from: b */
+    public boolean trackAllies = false;
+    /* JADX INFO: renamed from: c */
+    public boolean trackEnemies = false;
+    /* JADX INFO: renamed from: d */
+    public int maxConnections;
+    /* JADX INFO: renamed from: e */
+    Texture connectionTexture;
+    /* JADX INFO: renamed from: f */
+    public Paint connectionPaint;
 }

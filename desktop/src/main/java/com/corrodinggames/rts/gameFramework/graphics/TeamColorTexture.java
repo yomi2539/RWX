@@ -31,15 +31,15 @@ public class TeamColorTexture extends Texture {
         try {
             GameEngine.log("Loading team shaders...");
             x = new TeamColorShader("assets/shaders/pureGreenTeamColor.frag", true);
-            x.a("teamColor", -1);
-            x.c();
+            x.setUniformColor("teamColor", -1);
+            x.disable();
             y = new TeamColorShader("assets/shaders/hueAddTeamColor.frag", false);
-            y.a("teamColorAmount", 0.15f);
-            y.a("teamColor", -1);
-            y.c();
+            y.setUniformFloat("teamColorAmount", 0.15f);
+            y.setUniformColor("teamColor", -1);
+            y.disable();
             z = new TeamColorShader("assets/shaders/hueShiftTeamColor.frag", false);
-            z.a("teamColor", -1);
-            z.c();
+            z.setUniformColor("teamColor", -1);
+            z.disable();
             A = true;
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -103,14 +103,14 @@ public class TeamColorTexture extends Texture {
                 return;
             }
         }
-        long jA = PerformanceProfiler.a();
+        long jA = PerformanceProfiler.getCurrentTimeNanos();
         this.H.i();
         this.I = this.H.clone();
         this.I.j();
         Texture[] textureArr = {this.I};
         int[] iArr = {this.D};
         int[] iArr2 = {this.E};
-        long jA2 = PerformanceProfiler.a();
+        long jA2 = PerformanceProfiler.getCurrentTimeNanos();
         if (this.F == ColorMode.hueAdd) {
             PlayerTeam.b(this.H, textureArr, iArr);
         } else if (this.F == ColorMode.hueShift) {
@@ -118,14 +118,14 @@ public class TeamColorTexture extends Texture {
         } else {
             PlayerTeam.a(this.H, textureArr, iArr);
         }
-        double dA = PerformanceProfiler.a(jA2);
+        double dA = PerformanceProfiler.getElapsedMillisSince(jA2);
         this.I.p();
         this.I.s();
         this.H.q();
         this.H = null;
-        double dA2 = PerformanceProfiler.a(jA);
+        double dA2 = PerformanceProfiler.getElapsedMillisSince(jA);
         if (dA2 > 1.0d) {
-            GameEngine.log((this.F == ColorMode.pureGreen ? "Standard " : "Hue ") + "Colouring took:" + PerformanceProfiler.a(dA2) + " (" + PerformanceProfiler.a(dA) + ")");
+            GameEngine.log((this.F == ColorMode.pureGreen ? "Standard " : "Hue ") + "Colouring took:" + PerformanceProfiler.formatMillis(dA2) + " (" + PerformanceProfiler.formatMillis(dA) + ")");
         }
         G = (float) (((double) G) + dA2);
     }

@@ -46,17 +46,19 @@ public abstract class BaseBuilding extends OrderableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeInt(this.buildingAnimationState);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         if (gameInputStream.getProtocolVersion() >= 15) {
             setBuildingAnimationState(gameInputStream.readInt());
         }
-        super.a(gameInputStream);
+        super.readFromInputStream(gameInputStream);
     }
 
     /* JADX INFO: renamed from: a */
@@ -81,14 +83,16 @@ public abstract class BaseBuilding extends OrderableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public Texture v() {
+    /* JADX INFO: renamed from: v */
+    public Texture getUnitIconTexture() {
         if (this.team.teamId == -1) {
             return null;
         }
         return teamColoredIconTextures[this.team.getTeamColorIndex()];
     }
 
-    public static void dt() {
+    /* JADX INFO: renamed from: dt */
+    public static void initBuildingIconTextures() {
         buildingIconTexture = GameEngine.getInstance().renderGraphicsEngine.a(R.drawable.unit_icon_building);
         teamColoredIconTextures = PlayerTeam.getTeamColorTextures(buildingIconTexture);
     }
@@ -104,7 +108,8 @@ public abstract class BaseBuilding extends OrderableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public void f_() {
+    /* JADX INFO: renamed from: f_ */
+    public void updateAliveState() {
         this.isAlive = false;
     }
 
@@ -116,7 +121,7 @@ public abstract class BaseBuilding extends OrderableUnit {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     public boolean e() {
-        GameEngine.getInstance().pathfindingEngine.a(this);
+        GameEngine.getInstance().pathfindingEngine.updateCostsForUnit(this);
         if (this.buildProgress < 1.0f) {
             a(UnitSize.verysmall);
             return false;
@@ -126,16 +131,19 @@ public abstract class BaseBuilding extends OrderableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public Rect cd() {
+    /* JADX INFO: renamed from: cd */
+    public Rect getConstructionFootprint() {
         return this.buildingVelocityRect;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public Rect cc() {
+    /* JADX INFO: renamed from: cc */
+    public Rect getFootprint() {
         return this.buildingTargetRect;
     }
 
-    public static boolean a(OrderableUnit orderableUnit, UnitType unitType, UnitMovementType unitMovementType, int i, int i2, int i3) {
+    /* JADX INFO: renamed from: a */
+    public static boolean canPlaceBuildingAtTile(OrderableUnit orderableUnit, UnitType unitType, UnitMovementType unitMovementType, int i, int i2, int i3) {
         GameEngine gameEngine = GameEngine.getInstance();
         TileMap tileMap = gameEngine.tileMap;
         if (!tileMap.isInBounds(i, i2)) {
@@ -148,8 +156,8 @@ public abstract class BaseBuilding extends OrderableUnit {
             }
             z = gameEngine.playerTeam.fogOfWarData[i][i2] >= 5;
         }
-        if (a(orderableUnit, unitType, unitMovementType, i, i2, z)) {
-            if (unitType.p()) {
+        if (canPlaceBuildingAtTile(orderableUnit, unitType, unitMovementType, i, i2, z)) {
+            if (unitType.placeOnlyOnResourcePool()) {
                 MapTile pathingOverrideTileAt = tileMap.getPathingOverrideTileAt(i, i2);
                 if (pathingOverrideTileAt != null && pathingOverrideTileAt.isResourcePool) {
                     return true;
@@ -164,29 +172,31 @@ public abstract class BaseBuilding extends OrderableUnit {
         return false;
     }
 
-    public static boolean a(OrderableUnit orderableUnit, UnitType unitType, UnitMovementType unitMovementType, int i, int i2, boolean z) {
-        return a(orderableUnit, unitType, unitMovementType, i, i2, z, null) == null;
+    /* JADX INFO: renamed from: a */
+    public static boolean canPlaceBuildingAtTile(OrderableUnit orderableUnit, UnitType unitType, UnitMovementType unitMovementType, int i, int i2, boolean z) {
+        return getBuildingPlacementError(orderableUnit, unitType, unitMovementType, i, i2, z, null) == null;
     }
 
-    public static String a(OrderableUnit orderableUnit, UnitType unitType, UnitMovementType unitMovementType, int i, int i2, boolean z, PlayerTeam playerTeam) {
+    /* JADX INFO: renamed from: a */
+    public static String getBuildingPlacementError(OrderableUnit orderableUnit, UnitType unitType, UnitMovementType unitMovementType, int i, int i2, boolean z, PlayerTeam playerTeam) {
         String strA;
         GameEngine gameEngine = GameEngine.getInstance();
         if (!gameEngine.tileMap.isInBounds(i, i2)) {
             return "{0}";
         }
-        PlacementRules placementRulesQ = unitType.q();
-        if (placementRulesQ != null && (strA = placementRulesQ.a(orderableUnit, i, i2)) != null) {
+        PlacementRules placementRulesQ = unitType.getPlacementRules();
+        if (placementRulesQ != null && (strA = placementRulesQ.checkTile(orderableUnit, i, i2)) != null) {
             return strA;
         }
         if (unitType == UnitTypeEnum.seaFactory || unitMovementType == UnitMovementType.WATER) {
-            if (!gameEngine.pathfindingEngine.a(gameEngine.pathfindingEngine.airCostMap, i, i2)) {
+            if (!gameEngine.pathfindingEngine.isTileBlocked(gameEngine.pathfindingEngine.airCostMap, i, i2)) {
                 return null;
             }
             return "{3}";
         }
         MapTile pathingOverrideTileAt = gameEngine.tileMap.getPathingOverrideTileAt(i, i2);
         if (pathingOverrideTileAt != null && pathingOverrideTileAt.isResourcePool) {
-            if (unitType.p()) {
+            if (unitType.placeOnlyOnResourcePool()) {
                 return null;
             }
             return "{0}";
@@ -195,24 +205,24 @@ public abstract class BaseBuilding extends OrderableUnit {
             return null;
         }
         if (unitMovementType == UnitMovementType.HOVER) {
-            if (!gameEngine.pathfindingEngine.a(gameEngine.pathfindingEngine.C, i, i2)) {
+            if (!gameEngine.pathfindingEngine.isTileBlocked(gameEngine.pathfindingEngine.C, i, i2)) {
                 return null;
             }
             return "{0}";
         }
         if (unitMovementType == UnitMovementType.OVER_CLIFF) {
-            if (!gameEngine.pathfindingEngine.a(gameEngine.pathfindingEngine.D, i, i2)) {
+            if (!gameEngine.pathfindingEngine.isTileBlocked(gameEngine.pathfindingEngine.D, i, i2)) {
                 return null;
             }
             return "{0}";
         }
         if (unitMovementType == UnitMovementType.OVER_CLIFF_WATER) {
-            if (!gameEngine.pathfindingEngine.a(gameEngine.pathfindingEngine.E, i, i2)) {
+            if (!gameEngine.pathfindingEngine.isTileBlocked(gameEngine.pathfindingEngine.E, i, i2)) {
                 return null;
             }
             return "{0}";
         }
-        if (gameEngine.pathfindingEngine.a(gameEngine.pathfindingEngine.buildingCostMap, i, i2, z)) {
+        if (gameEngine.pathfindingEngine.isTileBlocked(gameEngine.pathfindingEngine.buildingCostMap, i, i2, z)) {
             boolean z2 = false;
             if (playerTeam != null && !gameEngine.tileMap.isTileVisibleForTeam(i, i2, playerTeam)) {
                 z2 = true;
@@ -225,7 +235,8 @@ public abstract class BaseBuilding extends OrderableUnit {
         return null;
     }
 
-    public static BaseUnit b(int i, int i2) {
+    /* JADX INFO: renamed from: b */
+    public static BaseUnit findBuildingAtTile(int i, int i2) {
         GameEngine gameEngine = GameEngine.getInstance();
         gameEngine.tileMap.setCursorTileIndexFromTileIndex(i, i2);
         float f = gameEngine.tileMap.cursorTileX + gameEngine.tileMap.halfTileWorldSizeX;
@@ -246,11 +257,12 @@ public abstract class BaseBuilding extends OrderableUnit {
         if (unitType == null) {
             throw new RuntimeException("type is null");
         }
-        return unitType.a();
+        return unitType.createUnitInstance();
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean I() {
+    /* JADX INFO: renamed from: I */
+    public boolean isMovableUnit() {
         return false;
     }
 
@@ -265,7 +277,8 @@ public abstract class BaseBuilding extends OrderableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean Q() {
+    /* JADX INFO: renamed from: Q */
+    public boolean isSubmerged() {
         return false;
     }
 

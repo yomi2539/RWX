@@ -31,7 +31,8 @@ public class ConvertResourceAction extends LogicAction {
     /* JADX INFO: renamed from: e */
     float convertResourceMultiplyAmountBy;
 
-    public static void a(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, CustomActionDef customActionDef, String str3, boolean z) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public static void loadAction(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, CustomActionDef customActionDef, String str3, boolean z) throws ConfigParseException {
         Resource attachmentData = iniFile.getAttachmentData(customUnitConfig, str, "convertResource_from", (Resource) null, true);
         Resource attachmentData2 = iniFile.getAttachmentData(customUnitConfig, str, "convertResource_to", (Resource) null, true);
         if ((attachmentData != null || attachmentData2 != null) && (attachmentData == null || attachmentData2 == null)) {
@@ -60,11 +61,11 @@ public class ConvertResourceAction extends LogicAction {
     @Override // com.corrodinggames.rts.game.units.custom.logic.LogicAction
     /* JADX INFO: renamed from: a */
     public boolean doAction(CustomUnit customUnit, AbstractUnitAction abstractUnitAction, PointF pointF, BaseUnit baseUnit, int i) {
-        double dA = this.convertResourceFrom.a(customUnit);
+        double dA = this.convertResourceFrom.getAmount(customUnit);
         if (dA > this.convertResourceMinAmount) {
             double dMin = Utility.min(dA, this.convertResourceMaxAmount);
-            this.convertResourceFrom.b(customUnit, -dMin);
-            this.convertResourceTo.b(customUnit, dMin * ((double) this.convertResourceMultiplyAmountBy));
+            this.convertResourceFrom.addAmount(customUnit, -dMin);
+            this.convertResourceTo.addAmount(customUnit, dMin * ((double) this.convertResourceMultiplyAmountBy));
             return true;
         }
         return true;

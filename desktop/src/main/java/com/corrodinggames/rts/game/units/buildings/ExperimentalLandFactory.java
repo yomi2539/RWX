@@ -64,7 +64,8 @@ public class ExperimentalLandFactory extends FactoryWithQueue {
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.PopupQueueAction
-        public float K() {
+        /* JADX INFO: renamed from: K */
+        public float getProgressPerTick() {
             return 5.0E-4f;
         }
 
@@ -92,22 +93,25 @@ public class ExperimentalLandFactory extends FactoryWithQueue {
     };
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeBoolean(this.isUpgraded);
         gameOutputStream.writeByte(0);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         if (gameInputStream.readBoolean()) {
             M();
         }
         gameInputStream.readByte();
-        super.a(gameInputStream);
+        super.readFromInputStream(gameInputStream);
     }
 
-    public static void b() {
+    /* JADX INFO: renamed from: b */
+    public static void initTextures() {
         GameEngine gameEngine = GameEngine.getInstance();
         sharedBaseTexture = gameEngine.renderGraphicsEngine.a(R.drawable.experimental_unit_factory_front);
         backgroundTexture = gameEngine.renderGraphicsEngine.a(R.drawable.experimental_unit_factory_base);
@@ -117,7 +121,8 @@ public class ExperimentalLandFactory extends FactoryWithQueue {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: K, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.experimentalLandFactory;
     }
 
@@ -125,12 +130,12 @@ public class ExperimentalLandFactory extends FactoryWithQueue {
         super(z);
         super.baseTexture = sharedBaseTexture;
         this.overlayTexture = backgroundTexture;
-        b(super.baseTexture);
+        setSizeFromTexture(super.baseTexture);
         this.radius = 55.0f;
         this.displayRadius = this.radius;
         this.maxHealth = 3200.0f;
         this.currentHealth = this.maxHealth;
-        S(4);
+        setDrawLayer(4);
         this.buildingTargetRect.a(-2, -2, 2, 2);
         this.buildingVelocityRect.a(-2, -2, 2, 4);
     }
@@ -174,7 +179,7 @@ public class ExperimentalLandFactory extends FactoryWithQueue {
         GameEngine.getInstance();
         this.overlayTexture = null;
         super.baseTexture = deadTexture;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         a(UnitSize.verylargeBuilding);
         return true;
@@ -210,7 +215,7 @@ public class ExperimentalLandFactory extends FactoryWithQueue {
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: N */
     public ArrayList getAvailableActions() {
-        return r().a(getUpgradeLevel());
+        return getUnitType().getActionsForLevel(getUpgradeLevel());
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit

@@ -1356,7 +1356,8 @@ public final class Utility {
         return abs(f2 - f3) < 1.0E-7f;
     }
 
-    public static boolean b(double d2, double d3) {
+    /* JADX INFO: renamed from: b */
+    public static boolean approximatelyEqualDouble(double d2, double d3) {
         return abs(d2 - d3) < 1.0000000116860974E-7d;
     }
 

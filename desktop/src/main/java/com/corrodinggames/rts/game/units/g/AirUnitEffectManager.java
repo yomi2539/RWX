@@ -10,7 +10,8 @@ import java.io.IOException;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.g.c */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/g/c.class */
 public final class AirUnitEffectManager {
-    public static void a(OrderableUnit orderableUnit, float f) {
+    /* JADX INFO: renamed from: a */
+    public static void update(OrderableUnit orderableUnit, float f) {
         FastArrayList fastArrayList = orderableUnit.activeStatusEffects;
         if (fastArrayList == null) {
             return;
@@ -22,12 +23,13 @@ public final class AirUnitEffectManager {
             if (airUnitEffect.effectId <= i) {
                 fastArrayList.remove(i2);
             } else {
-                airUnitEffect.a(orderableUnit, f);
+                airUnitEffect.update(orderableUnit, f);
             }
         }
     }
 
-    public static void a(OrderableUnit orderableUnit, AirUnitEffect airUnitEffect) {
+    /* JADX INFO: renamed from: a */
+    public static void addEffect(OrderableUnit orderableUnit, AirUnitEffect airUnitEffect) {
         if (orderableUnit.activeStatusEffects == null) {
             orderableUnit.activeStatusEffects = new FastArrayList();
         }
@@ -38,7 +40,8 @@ public final class AirUnitEffectManager {
         }
     }
 
-    public static void a(OrderableUnit orderableUnit, GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public static void writeState(OrderableUnit orderableUnit, GameOutputStream gameOutputStream) throws IOException {
         int size;
         FastArrayList fastArrayList = orderableUnit.activeStatusEffects;
         if (fastArrayList == null) {
@@ -54,13 +57,14 @@ public final class AirUnitEffectManager {
         Object[] objArrA = fastArrayList.getElements();
         for (int i = 0; i < fastArrayList.size; i++) {
             AirUnitEffect airUnitEffect = (AirUnitEffect) objArrA[i];
-            gameOutputStream.writeEnumOrdinal(airUnitEffect.b());
-            airUnitEffect.a(orderableUnit, gameOutputStream);
+            gameOutputStream.writeEnumOrdinal(airUnitEffect.getType());
+            airUnitEffect.writeState(orderableUnit, gameOutputStream);
         }
         gameOutputStream.endBlock("s");
     }
 
-    public static void a(OrderableUnit orderableUnit, GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public static void readState(OrderableUnit orderableUnit, GameInputStream gameInputStream) throws IOException {
         short shortValue = gameInputStream.readShortValue();
         if (shortValue <= 0) {
             orderableUnit.activeStatusEffects = null;
@@ -78,10 +82,10 @@ public final class AirUnitEffectManager {
             if (airUnitEffectType == null) {
                 throw new IOException("Unknown status effect type");
             }
-            AirUnitEffect airUnitEffectA = airUnitEffectType.a();
-            airUnitEffectA.a(orderableUnit, gameInputStream);
+            AirUnitEffect airUnitEffectA = airUnitEffectType.createEffect();
+            airUnitEffectA.readState(orderableUnit, gameInputStream);
             fastArrayList.add(airUnitEffectA);
         }
-        gameInputStream.d("s");
+        gameInputStream.endBlock("s");
     }
 }

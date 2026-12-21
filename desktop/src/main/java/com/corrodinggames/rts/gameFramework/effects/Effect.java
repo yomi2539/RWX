@@ -229,7 +229,7 @@ public final class Effect {
                     f2 += this.parentObject.posY;
                     f3 += this.parentObject.posZ;
                 }
-                this.template.alsoEmitEffectsOnDeath.a(f, f2, f3, this.rotation, this.parentObject, 0, this.emitRecursionDepth);
+                this.template.alsoEmitEffectsOnDeath.spawn(f, f2, f3, this.rotation, this.parentObject, 0, this.emitRecursionDepth);
             }
         }
     }
@@ -449,7 +449,7 @@ public final class Effect {
                         f3 += this.parentObject.posY;
                         f4 += this.parentObject.posZ;
                     }
-                    this.template.trailEffect.a(f2, f3, f4, this.rotation, this.parentObject, 0, this.emitRecursionDepth);
+                    this.template.trailEffect.spawn(f2, f3, f4, this.rotation, this.parentObject, 0, this.emitRecursionDepth);
                 }
             }
         }
@@ -629,10 +629,10 @@ public final class Effect {
             }
             if (this.effectManager.texture != null) {
                 ShaderProgram shaderProgram = EffectManager.shader;
-                shaderProgram.a("screenBase", this.effectManager.texture);
-                shaderProgram.b("screenBaseSize", this.effectManager.texture);
-                shaderProgram.a("u_resolution", gameEngine.screenWidth, gameEngine.screenHeight);
-                shaderProgram.a("u_offsetBy", 0.12f * gameEngine.zoom);
+                shaderProgram.setUniformTexture("screenBase", this.effectManager.texture);
+                shaderProgram.setUniformTextureSize("screenBaseSize", this.effectManager.texture);
+                shaderProgram.setUniformFloat2("u_resolution", gameEngine.screenWidth, gameEngine.screenHeight);
+                shaderProgram.setUniformFloat("u_offsetBy", 0.12f * gameEngine.zoom);
                 this.colorPaint.a(shaderProgram);
                 z4 = true;
             }

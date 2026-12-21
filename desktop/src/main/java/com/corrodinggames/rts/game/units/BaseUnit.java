@@ -338,7 +338,8 @@ public abstract class BaseUnit extends SizedObject {
 
     public abstract boolean i();
 
-    public abstract boolean Q();
+    /* JADX INFO: renamed from: Q */
+    public abstract boolean isSubmerged();
 
     /* JADX INFO: renamed from: aj */
     public abstract boolean canUnitAttack();
@@ -349,7 +350,8 @@ public abstract class BaseUnit extends SizedObject {
     /* JADX INFO: renamed from: s_ */
     public abstract boolean isVisibleOnScreen();
 
-    public abstract UnitType r();
+    /* JADX INFO: renamed from: r */
+    public abstract UnitType getUnitType();
 
     /* JADX INFO: renamed from: l */
     public abstract boolean canAttack();
@@ -408,7 +410,7 @@ public abstract class BaseUnit extends SizedObject {
             a.queueAdd(this);
         }
         this.timeAliveStamp = GameEngine.getInstance().gameTimeMillis;
-        this.unitType = r();
+        this.unitType = getUnitType();
     }
 
     /* JADX INFO: renamed from: c */
@@ -556,15 +558,16 @@ public abstract class BaseUnit extends SizedObject {
         return a;
     }
 
-    public static void bG() {
+    /* JADX INFO: renamed from: bG */
+    public static void commitPendingUnitChanges() {
         a.commit();
     }
 
     /* JADX INFO: renamed from: bH */
     public static void loadAllUnits() {
         LandUnit.loadTextures();
-        BaseBuilding.dt();
-        HoverLandUnit.K();
+        BaseBuilding.initBuildingIconTextures();
+        HoverLandUnit.initIconTextures();
         WaterUnit.loadTextures();
         AirUnit.loadAirUnitTextures();
         if (GameEngine.getInstance().usesCoreUnitTypes()) {
@@ -576,7 +579,7 @@ public abstract class BaseUnit extends SizedObject {
             BuilderUnit.loadTextures();
             LaserDefense.initializeTextures();
             RepairBay.initializeTextures();
-            Tree.b();
+            Tree.initTextures();
         }
         UnitTypeEnum.loadUnitTypeSounds();
     }
@@ -627,11 +630,12 @@ public abstract class BaseUnit extends SizedObject {
         return getPrototypeForUnitType(unitType);
     }
 
-    public static int bM() {
+    /* JADX INFO: renamed from: bM */
+    public static int computeAllUnitsChecksum() {
         int iBw = 0;
         if (GameEngine.getInstance().usesCoreUnitTypes()) {
             for (UnitTypeEnum unitTypeEnum : EnumSet.allOf(UnitTypeEnum.class)) {
-                iBw = (iBw * 31) + findTurretPosition(unitTypeEnum).bw();
+                iBw = (iBw * 31) + findTurretPosition(unitTypeEnum).computeUnitChecksum();
             }
         }
         return iBw;
@@ -647,7 +651,8 @@ public abstract class BaseUnit extends SizedObject {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeBoolean(this.isActive);
         gameOutputStream.writeUnitIdOrNullBaseUnit(this.targetUnit);
         gameOutputStream.writeUnitIdOrNullBaseUnit(this.attackTargetUnit);
@@ -727,26 +732,27 @@ public abstract class BaseUnit extends SizedObject {
         gameOutputStream.writeInt(this.unitCounter);
         gameOutputStream.writeBoolean(this.isBuilder);
         gameOutputStream.writeBoolean(this.isTargetable);
-        this.unitCustomEffects.a(gameOutputStream);
-        this.unitCustomComponents.a(gameOutputStream);
+        this.unitCustomEffects.write(gameOutputStream);
+        this.unitCustomComponents.writeState(gameOutputStream);
         gameOutputStream.writeUnitIdIfAlive((BaseUnit) this.parentEntity);
         short sA = -1;
         if (this.parentEntity != null && this.attachmentData != null) {
-            sA = this.attachmentData.a();
+            sA = this.attachmentData.getSlotIndex();
         }
         gameOutputStream.writeShort(sA);
         gameOutputStream.writeInt(this.attachmentStartTimeMillis);
         VariableScope.writeOutUnitOrPlaceholder(gameOutputStream, this.unitTarget2);
         VariableScope.writeOutUnitOrPlaceholder(gameOutputStream, this.unitTarget3);
         VariableScope.writeOut(gameOutputStream, this.unitVariables);
-        UnitPrice.a(gameOutputStream, this.price);
-        UnitPrice.a(gameOutputStream, this.additionalCost);
+        UnitPrice.writeNullable(gameOutputStream, this.price);
+        UnitPrice.writeNullable(gameOutputStream, this.additionalCost);
         gameOutputStream.writeFloat(this.paidBuildProgress);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override // com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         AttachmentSlotDefinition attachmentSlotDefinitionA;
         this.isActive = gameInputStream.readBoolean();
         this.targetUnit = gameInputStream.readBaseUnit();
@@ -768,7 +774,7 @@ public abstract class BaseUnit extends SizedObject {
         this.buildProgress = gameInputStream.readFloat();
         this.isUnitParalyzed = gameInputStream.readBoolean();
         this.isUnitDisabled = gameInputStream.readBoolean();
-        o(gameInputStream.readFloat());
+        setHealth(gameInputStream.readFloat());
         this.maxHealth = gameInputStream.readFloat();
         this.isMoving = gameInputStream.readBoolean();
         this.movementLevels[0].targetX = gameInputStream.readFloat();
@@ -858,8 +864,8 @@ public abstract class BaseUnit extends SizedObject {
             this.isTargetable = gameInputStream.readBoolean();
         }
         if (b >= 19) {
-            this.unitCustomEffects.a(gameInputStream);
-            this.unitCustomComponents.a(this, gameInputStream);
+            this.unitCustomEffects.read(gameInputStream);
+            this.unitCustomComponents.readState(this, gameInputStream);
         }
         if (b >= 20) {
             OrderableUnit unitEntity = gameInputStream.readOrderableUnit();
@@ -888,8 +894,8 @@ public abstract class BaseUnit extends SizedObject {
             this.unitVariables = VariableScope.readIn(gameInputStream);
         }
         if (b >= 25) {
-            this.price = UnitPrice.a(gameInputStream);
-            this.additionalCost = UnitPrice.a(gameInputStream);
+            this.price = UnitPrice.readNullable(gameInputStream);
+            this.additionalCost = UnitPrice.readNullable(gameInputStream);
         }
         if (b >= 26) {
             this.paidBuildProgress = gameInputStream.readFloat();
@@ -899,7 +905,7 @@ public abstract class BaseUnit extends SizedObject {
             bE.remove(this);
             gameEngine.unitSpatialIndex.a(this);
         }
-        super.a(gameInputStream);
+        super.readFromInputStream(gameInputStream);
     }
 
     @Override // com.corrodinggames.rts.gameFramework.SizedObject, com.corrodinggames.rts.gameFramework.GameObject
@@ -940,7 +946,7 @@ public abstract class BaseUnit extends SizedObject {
         int i = 1;
         if (i()) {
             i = 3;
-        } else if (Q()) {
+        } else if (isSubmerged()) {
             i = 2;
         }
         if (this.transportContainer != null) {
@@ -952,7 +958,8 @@ public abstract class BaseUnit extends SizedObject {
         this.collisionGroup = i;
     }
 
-    public void o(float f) {
+    /* JADX INFO: renamed from: o */
+    public void setHealth(float f) {
         this.currentHealth = f;
     }
 
@@ -1003,7 +1010,8 @@ public abstract class BaseUnit extends SizedObject {
         return this.transportContainer == null && this.buildProgress >= 1.0f;
     }
 
-    public float x() {
+    /* JADX INFO: renamed from: x */
+    public float getHealthFraction() {
         if (this.currentHealth < this.maxHealth) {
             return this.currentHealth / this.maxHealth;
         }
@@ -1014,7 +1022,8 @@ public abstract class BaseUnit extends SizedObject {
         return true;
     }
 
-    public float bV() {
+    /* JADX INFO: renamed from: bV */
+    public float getProgressBarFraction() {
         if (this.buildProgress < 1.0f) {
             if (this.parentEntity == null || this.parentEntity.buildProgress >= 1.0f) {
                 return this.buildProgress;
@@ -1061,14 +1070,14 @@ public abstract class BaseUnit extends SizedObject {
         }
         boolean z2 = false;
         int transportedUnitsWeight = getTransportedUnitsWeight();
-        if (bV() >= 0.0f) {
+        if (getProgressBarFraction() >= 0.0f) {
             z2 = true;
         }
         if (getSecondaryBarProgress() >= 0.0f) {
             z2 = true;
         }
         if (this.isSelected || gameEngine.settingsEngine.showHp) {
-            if (x() >= 0.0f) {
+            if (getHealthFraction() >= 0.0f) {
                 z2 = true;
             }
             if (transportedUnitsWeight >= 0) {
@@ -1097,13 +1106,13 @@ public abstract class BaseUnit extends SizedObject {
         }
         float f8 = 3.0f;
         if (this.isSelected || gameEngine.settingsEngine.showHp) {
-            if (x() >= 0.0f) {
+            if (getHealthFraction() >= 0.0f) {
                 boolean z3 = false;
                 boolean z4 = false;
                 AttachmentSlotDefinition attachmentSlotDefinitionDn = dn();
                 if (attachmentSlotDefinitionDn != null) {
-                    z3 = attachmentSlotDefinitionDn.p;
-                    z4 = attachmentSlotDefinitionDn.q;
+                    z3 = attachmentSlotDefinitionDn.showMiniHp;
+                    z4 = attachmentSlotDefinitionDn.hideHp;
                 }
                 if (!z4) {
                     if (gameEngine.playerTeam.c(this.team)) {
@@ -1119,12 +1128,12 @@ public abstract class BaseUnit extends SizedObject {
                     if (z3) {
                         i2 = 1;
                     }
-                    dr.a(f4 - f3, f5 + f6, (f4 - f3) + (f7 * x()), f5 + f6 + i2);
+                    dr.a(f4 - f3, f5 + f6, (f4 - f3) + (f7 * getHealthFraction()), f5 + f6 + i2);
                     gameEngine.renderGraphicsEngine.a(dr, paintA);
                     dr.a(f4 - f3, f5 + f6, (f4 - f3) + f7, f5 + f6 + i2);
                     gameEngine.renderGraphicsEngine.a(dr, paintA2);
                     if (this.accumulatedHpChange != 0.0f && bU() && gameEngine.settingsEngine.showHpChanges) {
-                        float fX = x();
+                        float fX = getHealthFraction();
                         float f9 = fX + ((-this.accumulatedHpChange) / this.maxHealth);
                         if (f9 < 0.0f) {
                             f9 = 0.0f;
@@ -1178,9 +1187,9 @@ public abstract class BaseUnit extends SizedObject {
             f8 += 2;
             i = 4;
         }
-        if (bV() >= 0.0f) {
+        if (getProgressBarFraction() >= 0.0f) {
             int i5 = i + 1;
-            dr.a(f4 - f3, f5 + f6 + i5 + f8, (f4 - f3) + (f7 * bV()), f5 + f6 + i5 + i + f8);
+            dr.a(f4 - f3, f5 + f6 + i5 + f8, (f4 - f3) + (f7 * getProgressBarFraction()), f5 + f6 + i5 + i + f8);
             gameEngine.renderGraphicsEngine.a(dr, GameViewUtils.getPaintArgb(200, 0, 0, 150, Paint.Style.FILL));
             dr.a(f4 - f3, f5 + f6 + i5 + f8, (f4 - f3) + f7, f5 + f6 + i5 + i + f8);
             gameEngine.renderGraphicsEngine.a(dr, GameViewUtils.getPaintArgb(120, 0, 0, SlickToAndroidKeycodes.AndroidCodes.KEYCODE_TV_DATA_SERVICE, Paint.Style.STROKE));
@@ -1258,7 +1267,7 @@ public abstract class BaseUnit extends SizedObject {
                     float targetX = waypointAt.getTargetX();
                     float targetY = waypointAt.getTargetY();
                     BaseUnit targetUnit = waypointAt.getTargetUnit();
-                    if (targetUnit != null && waypointAt.isUnitTargetCommand() && !targetUnit.bI() && !targetUnit.d(gameEngine.playerTeam)) {
+                    if (targetUnit != null && waypointAt.isUnitTargetCommand() && !targetUnit.bI() && !targetUnit.isVisibleToTeam(gameEngine.playerTeam)) {
                         float angleBetweenPoints = Utility.getAngleBetweenPoints(f, f2, targetX, targetY);
                         targetX = f + (Utility.fastCos(angleBetweenPoints) * 400.0f);
                         targetY = f2 + (Utility.fastSin(angleBetweenPoints) * 400.0f);
@@ -1358,27 +1367,30 @@ public abstract class BaseUnit extends SizedObject {
         return true;
     }
 
-    public Rect cc() {
+    /* JADX INFO: renamed from: cc */
+    public Rect getFootprint() {
         return dw;
     }
 
-    public Rect cd() {
+    /* JADX INFO: renamed from: cd */
+    public Rect getConstructionFootprint() {
         return dw;
     }
 
     /* JADX INFO: renamed from: ce */
     public Rect getDisplayFootprint() {
-        return cc();
+        return getFootprint();
     }
 
-    public Texture v() {
+    /* JADX INFO: renamed from: v */
+    public Texture getUnitIconTexture() {
         return null;
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject
     public boolean f(float f) {
         Paint paint;
-        Texture textureV = v();
+        Texture textureV = getUnitIconTexture();
         if (textureV == null) {
             return false;
         }
@@ -1403,26 +1415,29 @@ public abstract class BaseUnit extends SizedObject {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject
-    public boolean a(GameEngine gameEngine) {
+    /* JADX INFO: renamed from: a */
+    public boolean shouldDraw(GameEngine gameEngine) {
         if (!gameEngine.bufferedVisibleWorldRectF.b(this.posX, this.posY) || this.transportContainer != null) {
             return false;
         }
-        if ((this.attachmentData != null && (this.attachmentData.I || this.attachmentData.C)) || !d(gameEngine.playerTeam)) {
+        if ((this.attachmentData != null && (this.attachmentData.hidden || this.attachmentData.C)) || !isVisibleToTeam(gameEngine.playerTeam)) {
             return false;
         }
         return true;
     }
 
-    public boolean c_() {
+    /* JADX INFO: renamed from: c_ */
+    public boolean shouldShowOnMinimap() {
         return true;
     }
 
     /* JADX INFO: renamed from: cf */
     public final boolean isVisibleToLocalPlayer() {
-        return d(GameEngine.getInstance().playerTeam);
+        return isVisibleToTeam(GameEngine.getInstance().playerTeam);
     }
 
-    public boolean d(PlayerTeam playerTeam) {
+    /* JADX INFO: renamed from: d */
+    public boolean isVisibleToTeam(PlayerTeam playerTeam) {
         TileMap tileMap = GameEngine.getInstance().tileMap;
         if ((this.team != playerTeam || this.parentEntity != null) && tileMap.fogEnabled && playerTeam.fogOfWarData != null) {
             tileMap.setCursorTileIndexFromWorldPoint(this.posX, this.posY);
@@ -1441,7 +1456,8 @@ public abstract class BaseUnit extends SizedObject {
         return true;
     }
 
-    public void f_() {
+    /* JADX INFO: renamed from: f_ */
+    public void updateAliveState() {
         if (this.isDead) {
             this.isAlive = false;
         } else {
@@ -1535,10 +1551,10 @@ public abstract class BaseUnit extends SizedObject {
             float f7 = f2 * f5;
             float f8 = this.maxHealth - this.currentHealth;
             if (f8 > f7) {
-                o(this.currentHealth + f7);
+                setHealth(this.currentHealth + f7);
                 return 0.0f;
             }
-            o(this.maxHealth);
+            setHealth(this.maxHealth);
             float f9 = f2 - f8;
             return 0.0f;
         }
@@ -1585,10 +1601,10 @@ public abstract class BaseUnit extends SizedObject {
             if (this.currentHealth < f8) {
                 f5 -= this.currentHealth;
                 float f9 = f6 + this.currentHealth;
-                o(0.0f);
+                setHealth(0.0f);
                 this.accumulatedHpChange += this.currentHealth;
             } else {
-                o(this.currentHealth - f8);
+                setHealth(this.currentHealth - f8);
                 float f10 = f6 + f8;
                 f5 -= f8;
                 this.accumulatedHpChange -= f8;
@@ -1614,11 +1630,12 @@ public abstract class BaseUnit extends SizedObject {
     /* JADX INFO: renamed from: ch */
     public void checkDeathOnZeroHp() {
         if (!this.isDead && this.currentHealth <= 0.0f) {
-            bv();
+            destroyUnit();
         }
     }
 
-    public void n() {
+    /* JADX INFO: renamed from: n */
+    public void initializeAfterPlacement() {
     }
 
     public boolean e() {
@@ -1626,10 +1643,12 @@ public abstract class BaseUnit extends SizedObject {
         return false;
     }
 
-    public void bt() {
+    /* JADX INFO: renamed from: bt */
+    public void cleanupAfterRemoval() {
     }
 
-    public void bu() {
+    /* JADX INFO: renamed from: bu */
+    public void markDestroyed() {
         GameEngine gameEngine = GameEngine.getInstance();
         gameEngine.gameUI.deselectUnit(this);
         PlayerTeam.a(this);
@@ -1651,9 +1670,9 @@ public abstract class BaseUnit extends SizedObject {
 
     /* JADX INFO: renamed from: ci */
     public void removeFromGame() {
-        bu();
+        markDestroyed();
         remove();
-        bt();
+        cleanupAfterRemoval();
     }
 
     /* JADX INFO: renamed from: cj */
@@ -1661,12 +1680,13 @@ public abstract class BaseUnit extends SizedObject {
         this.currentHealth = -1.0f;
     }
 
-    public void bv() {
-        bu();
+    /* JADX INFO: renamed from: bv */
+    public void destroyUnit() {
+        markDestroyed();
         if (!e()) {
             remove();
         }
-        bt();
+        cleanupAfterRemoval();
     }
 
     /* JADX INFO: renamed from: a */
@@ -1826,7 +1846,7 @@ public abstract class BaseUnit extends SizedObject {
     public final int getAvailableActionCount() {
         int i = 0;
         for (AbstractUnitAction abstractUnitAction : getAvailableActions()) {
-            if (abstractUnitAction.b(this) || abstractUnitAction.isWaitingForTarget()) {
+            if (abstractUnitAction.isEnabled(this) || abstractUnitAction.isWaitingForTarget()) {
                 i++;
             }
         }
@@ -1839,17 +1859,19 @@ public abstract class BaseUnit extends SizedObject {
         OrderableUnit orderableUnit = baseUnit.parentEntity;
         baseUnit.transportContainer = null;
         baseUnit.parentEntity = null;
-        boolean zD = d(baseUnit, z);
+        boolean zD = canLoadUnit(baseUnit, z);
         baseUnit.transportContainer = baseUnit2;
         baseUnit.parentEntity = orderableUnit;
         return zD;
     }
 
-    public boolean d(BaseUnit baseUnit, boolean z) {
+    /* JADX INFO: renamed from: d */
+    public boolean canLoadUnit(BaseUnit baseUnit, boolean z) {
         return false;
     }
 
-    public boolean e(BaseUnit baseUnit, boolean z) {
+    /* JADX INFO: renamed from: e */
+    public boolean loadUnit(BaseUnit baseUnit, boolean z) {
         return false;
     }
 
@@ -1878,7 +1900,8 @@ public abstract class BaseUnit extends SizedObject {
         return false;
     }
 
-    public boolean P() {
+    /* JADX INFO: renamed from: P */
+    public boolean isUntransportable() {
         return false;
     }
 
@@ -1887,21 +1910,22 @@ public abstract class BaseUnit extends SizedObject {
         return 1;
     }
 
-    public int y() {
+    /* JADX INFO: renamed from: y */
+    public int getBaseBuildRange() {
         return 85;
     }
 
     public float f(UnitType unitType) {
-        return unitType.a(this) + y();
+        return unitType.getExtraBuildRange(this) + getBaseBuildRange();
     }
 
     /* JADX INFO: renamed from: u */
     public int getRepairRange(BaseUnit baseUnit) {
-        return y() + baseUnit.r().a(this);
+        return getBaseBuildRange() + baseUnit.getUnitType().getExtraBuildRange(this);
     }
 
     public int v(BaseUnit baseUnit) {
-        return y() + baseUnit.r().a(this);
+        return getBaseBuildRange() + baseUnit.getUnitType().getExtraBuildRange(this);
     }
 
     public boolean w(BaseUnit baseUnit) {
@@ -1951,26 +1975,26 @@ public abstract class BaseUnit extends SizedObject {
     public StoredResources getResourceGenerationRates() {
         float fCy = getCreditIncomeRate();
         if (fCy == 0.0f) {
-            return StoredResources.a;
+            return StoredResources.EMPTY;
         }
         StoredResources storedResources = new StoredResources();
-        storedResources.b(Resource.D, fCy);
+        storedResources.addAmount(Resource.CREDITS, fCy);
         return storedResources;
     }
 
     /* JADX INFO: renamed from: cA */
     public StoredResources getGlobalCustomResourceGenerationRates() {
-        return StoredResources.a;
+        return StoredResources.EMPTY;
     }
 
     /* JADX INFO: renamed from: cB */
     public String getUnitDebugName() {
-        return r().getUnitTypeDescriptionShort() + "(id:" + this.objectId + ")";
+        return getUnitType().getUnitTypeDescriptionShort() + "(id:" + this.objectId + ")";
     }
 
     public static String f(BaseUnit baseUnit, boolean z) {
         if (baseUnit != null) {
-            return baseUnit.r().getUnitName();
+            return baseUnit.getUnitType().getUnitName();
         }
         return "No unit";
     }
@@ -1985,7 +2009,7 @@ public abstract class BaseUnit extends SizedObject {
 
     /* JADX INFO: renamed from: c */
     public String getUnitShortName() {
-        String str = r().getUnitTypeDescriptionShort() + "(pos:" + ((int) this.posX) + "," + ((int) this.posY) + " id:" + this.objectId + VariableScope.nullOrMissingString;
+        String str = getUnitType().getUnitTypeDescriptionShort() + "(pos:" + ((int) this.posX) + "," + ((int) this.posY) + " id:" + this.objectId + VariableScope.nullOrMissingString;
         if (this.team != null) {
             str = str + " t:" + this.team.teamId;
         }
@@ -2000,7 +2024,7 @@ public abstract class BaseUnit extends SizedObject {
 
     /* JADX INFO: renamed from: cC */
     public String getUnitDebugDetails() {
-        String str = (r().getUnitTypeDescriptionShort() + "(pos:" + ((int) this.posX) + "," + ((int) this.posY) + " id:" + this.objectId + VariableScope.nullOrMissingString) + ", hp:" + this.currentHealth + ", dead:" + this.isDead + ", deleted:" + this.isDead + " tags:" + getTags();
+        String str = (getUnitType().getUnitTypeDescriptionShort() + "(pos:" + ((int) this.posX) + "," + ((int) this.posY) + " id:" + this.objectId + VariableScope.nullOrMissingString) + ", hp:" + this.currentHealth + ", dead:" + this.isDead + ", deleted:" + this.isDead + " tags:" + getTags();
         if (this.team != null) {
             str = str + " t:" + this.team.teamId;
         }
@@ -2096,17 +2120,19 @@ public abstract class BaseUnit extends SizedObject {
         return GameViewUtils.isOverLiquid(this.posX, this.posY);
     }
 
-    public int bw() {
+    /* JADX INFO: renamed from: bw */
+    public int computeUnitChecksum() {
         return (((0 * 31) + ((int) getPushMass())) * 31) + ((int) this.maxHealth);
     }
 
-    public int cL() {
-        return r().b(getUpgradeLevel());
+    /* JADX INFO: renamed from: cL */
+    public int getCreditsPrice() {
+        return getUnitType().getPriceCreditsForLevel(getUpgradeLevel());
     }
 
     /* JADX INFO: renamed from: cM */
     public UnitPrice getBuildPrice() {
-        return r().d(getUpgradeLevel());
+        return getUnitType().getPriceForLevel(getUpgradeLevel());
     }
 
     /* JADX INFO: renamed from: cN */
@@ -2143,11 +2169,13 @@ public abstract class BaseUnit extends SizedObject {
         return dE;
     }
 
-    public boolean o() {
+    /* JADX INFO: renamed from: o */
+    public boolean shouldStayNeutral() {
         return false;
     }
 
-    public boolean p() {
+    /* JADX INFO: renamed from: p */
+    public boolean shouldCreateNeutral() {
         return false;
     }
 
@@ -2156,8 +2184,9 @@ public abstract class BaseUnit extends SizedObject {
         return false;
     }
 
-    public void f(PlayerTeam playerTeam) {
-        if (p()) {
+    /* JADX INFO: renamed from: f */
+    public void assignTeam(PlayerTeam playerTeam) {
+        if (shouldCreateNeutral()) {
             setUnitTeam(PlayerTeam.TEAM_ALL);
         } else {
             setUnitTeam(playerTeam);
@@ -2191,12 +2220,14 @@ public abstract class BaseUnit extends SizedObject {
         return null;
     }
 
-    public boolean g(BaseUnit baseUnit, boolean z) {
+    /* JADX INFO: renamed from: g */
+    public boolean canReclaimUnit(BaseUnit baseUnit, boolean z) {
         return false;
     }
 
-    public boolean h(BaseUnit baseUnit, boolean z) {
-        return g(baseUnit, z);
+    /* JADX INFO: renamed from: h */
+    public boolean canReclaimResource(BaseUnit baseUnit, boolean z) {
+        return canReclaimUnit(baseUnit, z);
     }
 
     /* JADX INFO: renamed from: cS */
@@ -2204,15 +2235,17 @@ public abstract class BaseUnit extends SizedObject {
         return 500;
     }
 
-    public boolean c(OrderableUnit orderableUnit) {
+    /* JADX INFO: renamed from: c */
+    public boolean hasReachedMaxReclaimers(OrderableUnit orderableUnit) {
         int unitTypeName = getMaxConcurrentReclaimers();
-        if (unitTypeName < Integer.MAX_VALUE && d(orderableUnit) >= unitTypeName) {
+        if (unitTypeName < Integer.MAX_VALUE && countReclaimers(orderableUnit) >= unitTypeName) {
             return true;
         }
         return false;
     }
 
-    public int d(OrderableUnit orderableUnit) {
+    /* JADX INFO: renamed from: d */
+    public int countReclaimers(OrderableUnit orderableUnit) {
         UnitCommand currentWaypoint;
         int i = 0;
         PlayerTeam playerTeam = orderableUnit.team;
@@ -2227,7 +2260,8 @@ public abstract class BaseUnit extends SizedObject {
         return i;
     }
 
-    public int e(OrderableUnit orderableUnit) {
+    /* JADX INFO: renamed from: e */
+    public int countRepairers(OrderableUnit orderableUnit) {
         UnitCommand currentWaypoint;
         int i = 0;
         PlayerTeam playerTeam = orderableUnit.team;
@@ -2247,27 +2281,29 @@ public abstract class BaseUnit extends SizedObject {
         return 1;
     }
 
-    public boolean u() {
+    /* JADX INFO: renamed from: u */
+    public boolean isExcludedFromUnitLogic() {
         return false;
     }
 
     /* JADX INFO: renamed from: cT */
     public boolean isExcludedFromDefeatCheck() {
-        return u() || this.buildProgress < 1.0f || this.team == PlayerTeam.TEAM_UNKNOWN;
+        return isExcludedFromUnitLogic() || this.buildProgress < 1.0f || this.team == PlayerTeam.TEAM_UNKNOWN;
     }
 
     /* JADX INFO: renamed from: cU */
     public boolean isIncludedInUnitValue() {
-        return !u();
+        return !isExcludedFromUnitLogic();
     }
 
-    public boolean t() {
+    /* JADX INFO: renamed from: t */
+    public boolean isUnselectable() {
         return false;
     }
 
     /* JADX INFO: renamed from: cV */
     public boolean isUnselectableAsTarget() {
-        return t();
+        return isUnselectable();
     }
 
     /* JADX INFO: renamed from: cW */
@@ -2288,13 +2324,13 @@ public abstract class BaseUnit extends SizedObject {
         }
         UnitEffectData unitEffectData = this.unitEffects[playerTeam.teamId];
         if (this.isDead) {
-            if (unitEffectData.isActive && d(playerTeam)) {
+            if (unitEffectData.isActive && isVisibleToTeam(playerTeam)) {
                 unitEffectData.isActive = false;
                 return;
             }
             return;
         }
-        if (d(playerTeam)) {
+        if (isVisibleToTeam(playerTeam)) {
             unitEffectData.isActive = true;
             unitEffectData.unitLevel = getUpgradeLevel();
         }
@@ -2308,17 +2344,17 @@ public abstract class BaseUnit extends SizedObject {
             if (unitEffectData.buildPreview != null && unitEffectData.buildPreview.isDead) {
                 unitEffectData.buildPreview = null;
             }
-            if (unitEffectData.buildPreview == null && unitEffectData.isActive && !d(gameEngine.playerTeam)) {
+            if (unitEffectData.buildPreview == null && unitEffectData.isActive && !isVisibleToTeam(gameEngine.playerTeam)) {
                 BuildPreview buildPreview = new BuildPreview();
                 unitEffectData.buildPreview = buildPreview;
-                buildPreview.unitType = r();
+                buildPreview.unitType = getUnitType();
                 buildPreview.worldX = this.posX;
                 buildPreview.worldY = this.posY;
                 buildPreview.isBuilding = false;
                 buildPreview.team = this.team;
                 buildPreview.previewUnitLevel = unitEffectData.unitLevel;
                 buildPreview.placingTeam = gameEngine.playerTeam;
-                buildPreview.isVisibleOnMinimap = c_();
+                buildPreview.isVisibleOnMinimap = shouldShowOnMinimap();
                 buildPreview.attachedUnit = this;
             }
         }
@@ -2356,7 +2392,7 @@ public abstract class BaseUnit extends SizedObject {
         tileMap.setCursorTileIndexFromTileIndex((int) (((this.posX - getTileOffsetX()) + 1.0f) * tileMap.tileScaleX), (int) (((this.posY - getTileOffsetY()) + 1.0f) * tileMap.tileScaleY));
         float f = tileMap.cursorTileX;
         float f2 = tileMap.cursorTileY;
-        Rect rectCd = cd();
+        Rect rectCd = getConstructionFootprint();
         rectF.a(f + (rectCd.a * tileMap.tileWorldSizeX), f2 + (rectCd.b * tileMap.tileWorldSizeY), f + ((rectCd.c + 1) * tileMap.tileWorldSizeX), f2 + ((rectCd.d + 1) * tileMap.tileWorldSizeY));
         return rectF;
     }
@@ -2370,7 +2406,8 @@ public abstract class BaseUnit extends SizedObject {
         return false;
     }
 
-    public boolean q() {
+    /* JADX INFO: renamed from: q */
+    public boolean isUnrepairable() {
         return false;
     }
 
@@ -2385,7 +2422,7 @@ public abstract class BaseUnit extends SizedObject {
     }
 
     public double a(Resource resource) {
-        return this.unitCustomEffects.a(resource);
+        return this.unitCustomEffects.getAmount(resource);
     }
 
     /* JADX INFO: renamed from: dg */
@@ -2427,7 +2464,7 @@ public abstract class BaseUnit extends SizedObject {
     }
 
     public String toString() {
-        return "unit(id=" + this.objectId + ",type=" + r().getUnitTypeDescriptionShort() + ")";
+        return "unit(id=" + this.objectId + ",type=" + getUnitType().getUnitTypeDescriptionShort() + ")";
     }
 
     public void r(float f) {
@@ -2460,7 +2497,8 @@ public abstract class BaseUnit extends SizedObject {
     public void a(UnitEventType unitEventType, BaseUnit baseUnit, AnimationSet animationSet, VariableScope variableScope) {
     }
 
-    public void h(float f) {
+    /* JADX INFO: renamed from: h */
+    public void setRotation(float f) {
         this.rotationSpeed = f;
     }
 

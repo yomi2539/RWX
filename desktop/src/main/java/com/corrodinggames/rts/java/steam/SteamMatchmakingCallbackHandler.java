@@ -23,7 +23,7 @@ public class SteamMatchmakingCallbackHandler implements SteamMatchmakingCallback
     @Override // com.codedisaster.steamworks.SteamMatchmakingCallback
     public void onLobbyInvite(SteamID steamID, SteamID steamID2, long j) {
         GameEngine.log("onLobbyInvite");
-        new SteamGameInviteHandler(this.a, steamID, steamID2, j).a();
+        new SteamGameInviteHandler(this.a, steamID, steamID2, j).showInvite();
     }
 
     @Override // com.codedisaster.steamworks.SteamMatchmakingCallback
@@ -32,7 +32,7 @@ public class SteamMatchmakingCallbackHandler implements SteamMatchmakingCallback
         if (z) {
             GameEngine.log("onLobbyEnter blocked: " + chatRoomEnterResponse);
         }
-        this.a.c(steamID);
+        this.a.connectTo(steamID);
     }
 
     @Override // com.codedisaster.steamworks.SteamMatchmakingCallback
@@ -53,7 +53,7 @@ public class SteamMatchmakingCallbackHandler implements SteamMatchmakingCallback
     @Override // com.codedisaster.steamworks.SteamMatchmakingCallback
     public void onLobbyGameCreated(SteamID steamID, SteamID steamID2, int i, short s) {
         GameEngine.log("onLobbyGameCreated");
-        this.a.a(steamID);
+        this.a.setActiveLobby(steamID);
     }
 
     @Override // com.codedisaster.steamworks.SteamMatchmakingCallback
@@ -69,7 +69,7 @@ public class SteamMatchmakingCallbackHandler implements SteamMatchmakingCallback
     @Override // com.codedisaster.steamworks.SteamMatchmakingCallback
     public void onLobbyCreated(SteamResult steamResult, SteamID steamID) {
         GameEngine.log("onLobbyCreated");
-        this.a.a(steamID);
+        this.a.setActiveLobby(steamID);
     }
 
     @Override // com.codedisaster.steamworks.SteamMatchmakingCallback

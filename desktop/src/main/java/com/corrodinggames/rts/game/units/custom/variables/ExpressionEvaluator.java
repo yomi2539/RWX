@@ -9,30 +9,35 @@ import java.util.regex.Matcher;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.f.b */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/f/b.class */
 public class ExpressionEvaluator {
-    public VariableMap a;
-    public VariableMap b;
+    /* JADX INFO: renamed from: a */
+    public VariableMap globalVariables;
+    /* JADX INFO: renamed from: b */
+    public VariableMap localVariables;
 
     public ExpressionEvaluator() {
-        this.a = new VariableMap();
-        this.b = new VariableMap();
+        this.globalVariables = new VariableMap();
+        this.localVariables = new VariableMap();
     }
 
     public ExpressionEvaluator(VariableMap variableMap, VariableMap variableMap2) {
-        this.a = variableMap;
-        this.b = variableMap2;
+        this.globalVariables = variableMap;
+        this.localVariables = variableMap2;
     }
 
-    public void a() {
-        this.a.a();
-        this.b.a();
+    /* JADX INFO: renamed from: a */
+    public void clear() {
+        this.globalVariables.clear();
+        this.localVariables.clear();
     }
 
-    public ExpressionEvaluator b() {
-        return new ExpressionEvaluator(this.a, new VariableMap());
+    /* JADX INFO: renamed from: b */
+    public ExpressionEvaluator createLocalScope() {
+        return new ExpressionEvaluator(this.globalVariables, new VariableMap());
     }
 
     /* JADX WARN: Type inference failed for: r0v0, types: [com.corrodinggames.rts.game.units.custom.f.b$1] */
-    public static double a(final String str) {
+    /* JADX INFO: renamed from: a */
+    public static double evaluateMathExpression(final String str) {
         return new Object() { // from class: com.corrodinggames.rts.game.units.custom.f.b.1
             int a = -1;
             int b;
@@ -146,16 +151,18 @@ public class ExpressionEvaluator {
         }.b();
     }
 
-    public boolean b(String str) {
+    /* JADX INFO: renamed from: b */
+    public boolean isMathExpression(String str) {
         return str.contains("*") || str.contains("/") || str.contains("+") || str.contains("-") || str.contains("(") || str.contains(")") || str.contains("^") || str.contains("%");
     }
 
-    public String a(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public String resolveValue(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2) throws ConfigParseException {
         String strTrim = str2.trim();
-        boolean zB = b(strTrim);
+        boolean zB = isMathExpression(strTrim);
         int i = 0;
         StringBuffer stringBuffer = new StringBuffer();
-        Matcher matcher = VariableSubstitutionParser.b.matcher(strTrim);
+        Matcher matcher = VariableSubstitutionParser.VARIABLE_NAME_PATTERN.matcher(strTrim);
         while (matcher.find()) {
             i++;
             if (i > 100) {
@@ -163,7 +170,7 @@ public class ExpressionEvaluator {
             }
             String strGroup = matcher.group(0);
             if (!Utility.isNumeric(strGroup) && !strGroup.equals("int") && !strGroup.equals("cos") && !strGroup.equals("sin") && !strGroup.equals("sqrt")) {
-                String strB = b(customUnitConfig, iniFile, str, strGroup);
+                String strB = resolveVariable(customUnitConfig, iniFile, str, strGroup);
                 if (zB && !Utility.isNumeric(strB)) {
                     throw new ConfigParseException("Cannot do maths on '" + strB + "' from " + strGroup + " (not a number)");
                 }
@@ -173,12 +180,13 @@ public class ExpressionEvaluator {
         matcher.appendTail(stringBuffer);
         String string = stringBuffer.toString();
         if (zB) {
-            string = Utility.formatNumber(a(string));
+            string = Utility.formatNumber(evaluateMathExpression(string));
         }
         return string;
     }
 
-    public String b(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2) throws ConfigParseException {
+    /* JADX INFO: renamed from: b */
+    public String resolveVariable(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2) throws ConfigParseException {
         if (str2.contains(".")) {
             String[] strArrSplitByChar = Utility.splitByChar(str2, '.');
             if (strArrSplitByChar.length != 2) {
@@ -201,11 +209,11 @@ public class ExpressionEvaluator {
             }
             return string;
         }
-        String strA = this.b.a(str2);
+        String strA = this.localVariables.get(str2);
         if (strA != null) {
             return strA;
         }
-        String strA2 = this.a.a(str2);
+        String strA2 = this.globalVariables.get(str2);
         if (strA2 != null) {
             return strA2;
         }

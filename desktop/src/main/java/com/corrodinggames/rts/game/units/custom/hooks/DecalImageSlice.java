@@ -5,37 +5,44 @@ import com.corrodinggames.rts.gameFramework.graphics.Texture;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.b.e */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/b/e.class */
 public class DecalImageSlice {
-    public Texture a;
-    public Texture[] b;
-    public int c;
-    public int d;
-    public int e = 1;
-    public int f = 1;
+    /* JADX INFO: renamed from: a */
+    public Texture texture;
+    /* JADX INFO: renamed from: b */
+    public Texture[] teamTextures;
+    /* JADX INFO: renamed from: c */
+    public int frameWidth;
+    /* JADX INFO: renamed from: d */
+    public int frameHeight;
+    /* JADX INFO: renamed from: e */
+    public int frameCountY = 1;
+    /* JADX INFO: renamed from: f */
+    public int frameCountX = 1;
 
-    public void a(DecalDefinition decalDefinition) {
-        int i = this.a.p;
-        int i2 = this.a.q;
-        this.c = i;
-        this.d = i2;
-        if (decalDefinition.K > 0) {
-            this.c = decalDefinition.K;
-        } else if (decalDefinition.J > 0) {
-            this.c = i / decalDefinition.J;
+    /* JADX INFO: renamed from: a */
+    public void updateFromDefinition(DecalDefinition decalDefinition) {
+        int i = this.texture.p;
+        int i2 = this.texture.q;
+        this.frameWidth = i;
+        this.frameHeight = i2;
+        if (decalDefinition.frameWidth > 0) {
+            this.frameWidth = decalDefinition.frameWidth;
+        } else if (decalDefinition.totalFrames > 0) {
+            this.frameWidth = i / decalDefinition.totalFrames;
         }
-        if (decalDefinition.L > 0) {
-            this.d = decalDefinition.L;
+        if (decalDefinition.frameHeight > 0) {
+            this.frameHeight = decalDefinition.frameHeight;
         }
-        if (this.c > 0) {
-            this.f = i / this.c;
+        if (this.frameWidth > 0) {
+            this.frameCountX = i / this.frameWidth;
         }
-        if (this.d > 0) {
-            this.e = i2 / this.d;
+        if (this.frameHeight > 0) {
+            this.frameCountY = i2 / this.frameHeight;
         }
-        if (this.f <= 0) {
-            this.f = 1;
+        if (this.frameCountX <= 0) {
+            this.frameCountX = 1;
         }
-        if (this.e <= 0) {
-            this.e = 1;
+        if (this.frameCountY <= 0) {
+            this.frameCountY = 1;
         }
     }
 }

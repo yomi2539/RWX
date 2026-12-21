@@ -20,56 +20,63 @@ public class KeyBinding {
 
     public ArrayList d = new ArrayList();
 
-    public boolean a() {
+    /* JADX INFO: renamed from: a */
+    public boolean isJustPressed() {
         for (InputBinding inputBinding : this.bindings) {
-            if (inputBinding.a == -1 && inputBinding.a()) {
+            if (inputBinding.a == -1 && inputBinding.isJustPressed()) {
                 return true;
             }
         }
         return false;
     }
 
-    public boolean b() {
+    /* JADX INFO: renamed from: b */
+    public boolean isPressed() {
         for (InputBinding inputBinding : this.bindings) {
-            if (inputBinding != null && inputBinding.a == -1 && inputBinding.b()) {
+            if (inputBinding != null && inputBinding.a == -1 && inputBinding.isPressed()) {
                 return true;
             }
         }
         return false;
     }
 
-    public String c() {
+    /* JADX INFO: renamed from: c */
+    public String getDisplayName() {
         for (InputBinding inputBinding : this.bindings) {
             if (inputBinding != null) {
-                return inputBinding.c().toUpperCase();
+                return inputBinding.getDisplayName().toUpperCase();
             }
         }
         return VariableScope.nullOrMissingString;
     }
 
-    public InputBinding a(int i) {
+    /* JADX INFO: renamed from: a */
+    public InputBinding getBinding(int i) {
         if (this.bindings.size() > i) {
             return (InputBinding) this.bindings.get(i);
         }
         return null;
     }
 
-    public String b(int i) {
+    /* JADX INFO: renamed from: b */
+    public String getBindingDisplayName(int i) {
         if (this.bindings.size() > i) {
             InputBinding inputBinding = (InputBinding) this.bindings.get(i);
             if (inputBinding == null) {
                 return "<null>";
             }
-            return inputBinding.c().toUpperCase();
+            return inputBinding.getDisplayName().toUpperCase();
         }
         return VariableScope.nullOrMissingString;
     }
 
-    public KeyBinding c(int i) {
-        return a(i, 0, 0, false);
+    /* JADX INFO: renamed from: c */
+    public KeyBinding bindKey(int i) {
+        return setKeyboardBinding(i, 0, 0, false);
     }
 
-    public KeyBinding a(int i, int i2, int i3, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public KeyBinding setKeyboardBinding(int i, int i2, int i3, boolean z) {
         KeyboardBinding keyboardBinding = new KeyboardBinding();
         keyboardBinding.keyCode = i;
         keyboardBinding.a = -1;
@@ -87,18 +94,21 @@ public class KeyBinding {
         return this;
     }
 
-    public KeyBinding a(String str) {
-        return a(str, -1);
+    /* JADX INFO: renamed from: a */
+    public KeyBinding bindKeyFromName(String str) {
+        return bindKeyFromNameAt(str, -1);
     }
 
-    public KeyBinding a(String str, int i) {
+    /* JADX INFO: renamed from: a */
+    public KeyBinding bindKeyFromNameAt(String str, int i) {
         if (str == null) {
             throw new RuntimeException("key==null");
         }
-        return a(-1, str, i);
+        return addKeyboardBindingFromSpec(-1, str, i);
     }
 
-    public KeyBinding a(int i, String str, int i2) {
+    /* JADX INFO: renamed from: a */
+    public KeyBinding addKeyboardBindingFromSpec(int i, String str, int i2) {
         if (str == null) {
             throw new RuntimeException("key==null");
         }
@@ -119,7 +129,7 @@ public class KeyBinding {
             keyboardBinding.modifierFlags += 2;
         }
         try {
-            keyboardBinding.keyCode = InputController.d(lowerCase);
+            keyboardBinding.keyCode = InputController.getKeyCodeFromName(lowerCase);
             if (i2 == -1) {
                 this.bindings.add(keyboardBinding);
             } else {
@@ -141,14 +151,15 @@ public class KeyBinding {
         return this;
     }
 
-    public KeyBinding b(int i, int i2, int i3, boolean z) {
+    /* JADX INFO: renamed from: b */
+    public KeyBinding addAxisBinding(int i, int i2, int i3, boolean z) {
         ControllerBinding controllerBinding = new ControllerBinding();
         controllerBinding.a = i;
         controllerBinding.controllerId = i2;
         controllerBinding.axisId = i3;
         controllerBinding.invertAxis = z;
         try {
-            controllerBinding.lastAxisValue = controllerBinding.a(true);
+            controllerBinding.lastAxisValue = controllerBinding.readAxisValue(true);
             this.bindings.add(controllerBinding);
             return this;
         } catch (IndexOutOfBoundsException e) {
@@ -157,11 +168,13 @@ public class KeyBinding {
         }
     }
 
-    public boolean d() {
+    /* JADX INFO: renamed from: d */
+    public boolean isAlwaysActive() {
         return false;
     }
 
-    public String e() {
+    /* JADX INFO: renamed from: e */
+    public String getNormalizedName() {
         return this.name.replace("-", VariableScope.nullOrMissingString).replace("  ", " ").replace("  ", " ").replace(" ", "_").toLowerCase(Locale.ENGLISH);
     }
 }

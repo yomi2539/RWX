@@ -87,7 +87,8 @@ public class LaserDefense extends FactoryWithQueue {
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.PopupQueueAction
-        public float K() {
+        /* JADX INFO: renamed from: K */
+        public float getProgressPerTick() {
             return 3.0E-4f;
         }
 
@@ -102,7 +103,8 @@ public class LaserDefense extends FactoryWithQueue {
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-        public boolean b(BaseUnit baseUnit) {
+        /* JADX INFO: renamed from: b */
+        public boolean isEnabled(BaseUnit baseUnit) {
             if (((LaserDefense) baseUnit).isUpgraded) {
                 return false;
             }
@@ -130,27 +132,30 @@ public class LaserDefense extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeBoolean(this.isUpgraded);
         gameOutputStream.writeFloat(this.currentEnergy);
         gameOutputStream.writeBoolean(this.isRecharging);
         gameOutputStream.writeFloat(this.laserEffectTimer);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         this.isUpgraded = gameInputStream.readBoolean();
         this.currentEnergy = gameInputStream.readFloat();
         this.isRecharging = gameInputStream.readBoolean();
         if (gameInputStream.getProtocolVersion() >= 38) {
             this.laserEffectTimer = gameInputStream.readFloat();
         }
-        super.a(gameInputStream);
+        super.readFromInputStream(gameInputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.BaseUnit
-    public Texture v() {
+    /* JADX INFO: renamed from: v */
+    public Texture getUnitIconTexture() {
         if (this.team.teamId == -1) {
             return null;
         }
@@ -175,7 +180,7 @@ public class LaserDefense extends FactoryWithQueue {
         super(z);
         this.laserOriginPoint = new PointF();
         this.drawRect = new Rect();
-        a(level1Textures[0], 2);
+        setSizeFromTextureFrames(level1Textures[0], 2);
         this.currentEnergy = 1.0f;
         this.radius = 19.0f;
         this.displayRadius = this.radius;
@@ -211,7 +216,7 @@ public class LaserDefense extends FactoryWithQueue {
         GameEngine gameEngine = GameEngine.getInstance();
         gameEngine.effectManager.createExplosion(this.posX, this.posY, this.posZ);
         this.baseTexture = deadTexture;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         gameEngine.soundEngine.playSound(SoundEngine.buildingExplodeSound, 0.8f, this.posX, this.posY);
         return true;
@@ -351,7 +356,8 @@ public class LaserDefense extends FactoryWithQueue {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: K, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.laserDefence;
     }
 

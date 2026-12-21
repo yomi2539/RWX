@@ -21,106 +21,111 @@ import java.util.Iterator;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.b.m */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/b/m.class */
 public final class AttachmentManagerHook extends CustomUnitRenderHook {
-    public static final AttachmentManagerHook a = new AttachmentManagerHook();
+    /* JADX INFO: renamed from: a */
+    public static final AttachmentManagerHook INSTANCE = new AttachmentManagerHook();
 
-    public static void a(CustomUnitConfig customUnitConfig, IniFile iniFile) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public static void load(CustomUnitConfig customUnitConfig, IniFile iniFile) throws ConfigParseException {
         FastArrayList<String> sectionsStartingWith = iniFile.getSectionsStartingWith("attachment_");
         if (sectionsStartingWith.size() > 0) {
-            customUnitConfig.a(a);
+            customUnitConfig.addOnCreateListener(INSTANCE);
             short s = 0;
             for (String str : sectionsStartingWith) {
                 String strSubstring = str.substring("attachment_".length());
                 AttachmentSlotDefinition attachmentSlotDefinition = new AttachmentSlotDefinition();
-                a(attachmentSlotDefinition, customUnitConfig, iniFile, str, strSubstring);
-                attachmentSlotDefinition.b = strSubstring;
-                attachmentSlotDefinition.a = s;
+                parseSlot(attachmentSlotDefinition, customUnitConfig, iniFile, str, strSubstring);
+                attachmentSlotDefinition.slotName = strSubstring;
+                attachmentSlotDefinition.slotIndex = s;
                 s = (short) (s + 1);
                 customUnitConfig.attachmentSlotDefinitions.add(attachmentSlotDefinition);
             }
         }
     }
 
-    public static void a(AttachmentSlotDefinition attachmentSlotDefinition, CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2) throws ConfigParseException {
-        attachmentSlotDefinition.c = iniFile.getFloatStrictRaw(str, "x");
-        attachmentSlotDefinition.d = iniFile.getFloatStrictRaw(str, "y");
-        attachmentSlotDefinition.e = iniFile.getFloat(str, "height", Float.valueOf(attachmentSlotDefinition.e)).floatValue();
-        attachmentSlotDefinition.i = iniFile.getBoolean(str, "lockDir", Boolean.valueOf(attachmentSlotDefinition.i)).booleanValue();
-        attachmentSlotDefinition.j = iniFile.getBoolean(str, "redirectDamageToParent", Boolean.valueOf(attachmentSlotDefinition.j)).booleanValue();
-        attachmentSlotDefinition.k = iniFile.getBoolean(str, "redirectDamageToParent_shieldOnly", Boolean.valueOf(attachmentSlotDefinition.k)).booleanValue();
-        if (!attachmentSlotDefinition.j && attachmentSlotDefinition.k) {
+    /* JADX INFO: renamed from: a */
+    public static void parseSlot(AttachmentSlotDefinition attachmentSlotDefinition, CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2) throws ConfigParseException {
+        attachmentSlotDefinition.offsetX = iniFile.getFloatStrictRaw(str, "x");
+        attachmentSlotDefinition.offsetY = iniFile.getFloatStrictRaw(str, "y");
+        attachmentSlotDefinition.height = iniFile.getFloat(str, "height", Float.valueOf(attachmentSlotDefinition.height)).floatValue();
+        attachmentSlotDefinition.lockDir = iniFile.getBoolean(str, "lockDir", Boolean.valueOf(attachmentSlotDefinition.lockDir)).booleanValue();
+        attachmentSlotDefinition.redirectDamageToParent = iniFile.getBoolean(str, "redirectDamageToParent", Boolean.valueOf(attachmentSlotDefinition.redirectDamageToParent)).booleanValue();
+        attachmentSlotDefinition.redirectDamageToParentShieldOnly = iniFile.getBoolean(str, "redirectDamageToParent_shieldOnly", Boolean.valueOf(attachmentSlotDefinition.redirectDamageToParentShieldOnly)).booleanValue();
+        if (!attachmentSlotDefinition.redirectDamageToParent && attachmentSlotDefinition.redirectDamageToParentShieldOnly) {
             throw new ConfigParseException("[" + str + "] redirectDamageToParent_shieldOnly requires redirectDamageToParent");
         }
-        attachmentSlotDefinition.l = iniFile.getBoolean(str, "canBeAttackedAndDamaged", Boolean.valueOf(attachmentSlotDefinition.l)).booleanValue();
-        attachmentSlotDefinition.m = iniFile.getBoolean(str, "isUnselectable", Boolean.valueOf(attachmentSlotDefinition.m)).booleanValue();
-        attachmentSlotDefinition.n = iniFile.getBoolean(str, "isUnselectableAsTarget", Boolean.valueOf(attachmentSlotDefinition.m)).booleanValue();
-        attachmentSlotDefinition.o = iniFile.getBoolean(str, "isVisible", Boolean.valueOf(attachmentSlotDefinition.o)).booleanValue();
-        attachmentSlotDefinition.p = iniFile.getBoolean(str, "showMiniHp", Boolean.valueOf(attachmentSlotDefinition.p)).booleanValue();
-        attachmentSlotDefinition.q = iniFile.getBoolean(str, "hideHp", Boolean.valueOf(attachmentSlotDefinition.q)).booleanValue();
-        attachmentSlotDefinition.N = iniFile.getLogicBoolean(customUnitConfig, str, "showAllActionsFrom", (LogicBoolean) null);
-        if (LogicBoolean.isStaticFalse(attachmentSlotDefinition.N)) {
-            attachmentSlotDefinition.N = null;
+        attachmentSlotDefinition.canBeAttackedAndDamaged = iniFile.getBoolean(str, "canBeAttackedAndDamaged", Boolean.valueOf(attachmentSlotDefinition.canBeAttackedAndDamaged)).booleanValue();
+        attachmentSlotDefinition.isUnselectable = iniFile.getBoolean(str, "isUnselectable", Boolean.valueOf(attachmentSlotDefinition.isUnselectable)).booleanValue();
+        attachmentSlotDefinition.isUnselectableAsTarget = iniFile.getBoolean(str, "isUnselectableAsTarget", Boolean.valueOf(attachmentSlotDefinition.isUnselectable)).booleanValue();
+        attachmentSlotDefinition.isVisible = iniFile.getBoolean(str, "isVisible", Boolean.valueOf(attachmentSlotDefinition.isVisible)).booleanValue();
+        attachmentSlotDefinition.showMiniHp = iniFile.getBoolean(str, "showMiniHp", Boolean.valueOf(attachmentSlotDefinition.showMiniHp)).booleanValue();
+        attachmentSlotDefinition.hideHp = iniFile.getBoolean(str, "hideHp", Boolean.valueOf(attachmentSlotDefinition.hideHp)).booleanValue();
+        attachmentSlotDefinition.showAllActionsFrom = iniFile.getLogicBoolean(customUnitConfig, str, "showAllActionsFrom", (LogicBoolean) null);
+        if (LogicBoolean.isStaticFalse(attachmentSlotDefinition.showAllActionsFrom)) {
+            attachmentSlotDefinition.showAllActionsFrom = null;
         }
         Float f = iniFile.getFloat(str, "idleDir", (Float) null);
         Float f2 = iniFile.getFloat(str, "idleDirReversing", (Float) null);
         if (f != null) {
-            attachmentSlotDefinition.f = f.floatValue();
-            attachmentSlotDefinition.g = f.floatValue();
+            attachmentSlotDefinition.idleDir = f.floatValue();
+            attachmentSlotDefinition.idleDirReversing = f.floatValue();
         }
         if (f2 != null) {
-            attachmentSlotDefinition.g = f2.floatValue();
+            attachmentSlotDefinition.idleDirReversing = f2.floatValue();
         } else {
-            attachmentSlotDefinition.g = attachmentSlotDefinition.f;
+            attachmentSlotDefinition.idleDirReversing = attachmentSlotDefinition.idleDir;
         }
-        attachmentSlotDefinition.h = iniFile.getBoolean(str, "resetRotationWhenNotAttacking", (Boolean) false).booleanValue();
-        attachmentSlotDefinition.r = iniFile.getBoolean(str, "rotateWithParent", Boolean.valueOf(attachmentSlotDefinition.r)).booleanValue();
-        attachmentSlotDefinition.s = iniFile.getBoolean(str, "lockLegMovement", Boolean.valueOf(attachmentSlotDefinition.s)).booleanValue();
-        attachmentSlotDefinition.t = iniFile.getBoolean(str, "freezeLegMovement", Boolean.valueOf(attachmentSlotDefinition.t)).booleanValue();
-        attachmentSlotDefinition.u = iniFile.getBoolean(str, "lockRotation", Boolean.valueOf(attachmentSlotDefinition.u)).booleanValue();
-        if (attachmentSlotDefinition.u && attachmentSlotDefinition.h) {
+        attachmentSlotDefinition.resetRotationWhenNotAttacking = iniFile.getBoolean(str, "resetRotationWhenNotAttacking", (Boolean) false).booleanValue();
+        attachmentSlotDefinition.rotateWithParent = iniFile.getBoolean(str, "rotateWithParent", Boolean.valueOf(attachmentSlotDefinition.rotateWithParent)).booleanValue();
+        attachmentSlotDefinition.lockLegMovement = iniFile.getBoolean(str, "lockLegMovement", Boolean.valueOf(attachmentSlotDefinition.lockLegMovement)).booleanValue();
+        attachmentSlotDefinition.freezeLegMovement = iniFile.getBoolean(str, "freezeLegMovement", Boolean.valueOf(attachmentSlotDefinition.freezeLegMovement)).booleanValue();
+        attachmentSlotDefinition.lockRotation = iniFile.getBoolean(str, "lockRotation", Boolean.valueOf(attachmentSlotDefinition.lockRotation)).booleanValue();
+        if (attachmentSlotDefinition.lockRotation && attachmentSlotDefinition.resetRotationWhenNotAttacking) {
             throw new ConfigParseException("[" + str + "] Cannot use lockRotation and resetRotationWhenIdle at same time");
         }
-        attachmentSlotDefinition.v = iniFile.getBoolean(str, "keepAliveWhenParentDies", Boolean.valueOf(attachmentSlotDefinition.v)).booleanValue();
-        attachmentSlotDefinition.w = UnitSpawner.b(customUnitConfig, iniFile, str, "onCreateSpawnUnitOf");
-        if (attachmentSlotDefinition.w.b()) {
-            attachmentSlotDefinition.w = null;
+        attachmentSlotDefinition.keepAliveWhenParentDies = iniFile.getBoolean(str, "keepAliveWhenParentDies", Boolean.valueOf(attachmentSlotDefinition.keepAliveWhenParentDies)).booleanValue();
+        attachmentSlotDefinition.spawnUnit = UnitSpawner.loadSingle(customUnitConfig, iniFile, str, "onCreateSpawnUnitOf");
+        if (attachmentSlotDefinition.spawnUnit.isEmpty()) {
+            attachmentSlotDefinition.spawnUnit = null;
         }
-        attachmentSlotDefinition.x = iniFile.getBoolean(str, "createIncompleteIfParentIs", Boolean.valueOf(attachmentSlotDefinition.x)).booleanValue();
-        attachmentSlotDefinition.y = iniFile.getBoolean(str, "onConvertKeepExistingUnitInSameSlot", Boolean.valueOf(attachmentSlotDefinition.y)).booleanValue();
-        attachmentSlotDefinition.z = iniFile.getBoolean(str, "onParentTeamChangeKeepCurrentTeam", Boolean.valueOf(attachmentSlotDefinition.z)).booleanValue();
-        attachmentSlotDefinition.B = iniFile.getBoolean(str, "setDrawLayerOnBottom", Boolean.valueOf(attachmentSlotDefinition.B)).booleanValue();
-        if (attachmentSlotDefinition.B) {
-            attachmentSlotDefinition.A = false;
+        attachmentSlotDefinition.createIncompleteIfParentIs = iniFile.getBoolean(str, "createIncompleteIfParentIs", Boolean.valueOf(attachmentSlotDefinition.createIncompleteIfParentIs)).booleanValue();
+        attachmentSlotDefinition.onConvertKeepExistingUnitInSameSlot = iniFile.getBoolean(str, "onConvertKeepExistingUnitInSameSlot", Boolean.valueOf(attachmentSlotDefinition.onConvertKeepExistingUnitInSameSlot)).booleanValue();
+        attachmentSlotDefinition.onParentTeamChangeKeepCurrentTeam = iniFile.getBoolean(str, "onParentTeamChangeKeepCurrentTeam", Boolean.valueOf(attachmentSlotDefinition.onParentTeamChangeKeepCurrentTeam)).booleanValue();
+        attachmentSlotDefinition.setDrawLayerOnBottom = iniFile.getBoolean(str, "setDrawLayerOnBottom", Boolean.valueOf(attachmentSlotDefinition.setDrawLayerOnBottom)).booleanValue();
+        if (attachmentSlotDefinition.setDrawLayerOnBottom) {
+            attachmentSlotDefinition.setDrawLayerOnTop = false;
         }
-        attachmentSlotDefinition.A = iniFile.getBoolean(str, "setDrawLayerOnTop", Boolean.valueOf(attachmentSlotDefinition.A)).booleanValue();
-        if (attachmentSlotDefinition.A && attachmentSlotDefinition.B) {
+        attachmentSlotDefinition.setDrawLayerOnTop = iniFile.getBoolean(str, "setDrawLayerOnTop", Boolean.valueOf(attachmentSlotDefinition.setDrawLayerOnTop)).booleanValue();
+        if (attachmentSlotDefinition.setDrawLayerOnTop && attachmentSlotDefinition.setDrawLayerOnBottom) {
             throw new ConfigParseException("[" + str + "] Cannot use setDrawLayerOnTop and setDrawLayerOnBottom at same time");
         }
-        attachmentSlotDefinition.D = iniFile.getBoolean(str, "addTransportedUnits", Boolean.valueOf(attachmentSlotDefinition.D)).booleanValue();
-        attachmentSlotDefinition.E = iniFile.getBoolean(str, "unloadInCurrentPosition", Boolean.valueOf(attachmentSlotDefinition.E)).booleanValue();
-        attachmentSlotDefinition.F = iniFile.getBoolean(str, "smoothlyBlendPositionWhenExistingUnitAdded", Boolean.valueOf(attachmentSlotDefinition.F)).booleanValue();
-        if (attachmentSlotDefinition.F) {
-            attachmentSlotDefinition.G = 500.0f;
+        attachmentSlotDefinition.addTransportedUnits = iniFile.getBoolean(str, "addTransportedUnits", Boolean.valueOf(attachmentSlotDefinition.addTransportedUnits)).booleanValue();
+        attachmentSlotDefinition.unloadInCurrentPosition = iniFile.getBoolean(str, "unloadInCurrentPosition", Boolean.valueOf(attachmentSlotDefinition.unloadInCurrentPosition)).booleanValue();
+        attachmentSlotDefinition.smoothlyBlendPositionWhenExistingUnitAdded = iniFile.getBoolean(str, "smoothlyBlendPositionWhenExistingUnitAdded", Boolean.valueOf(attachmentSlotDefinition.smoothlyBlendPositionWhenExistingUnitAdded)).booleanValue();
+        if (attachmentSlotDefinition.smoothlyBlendPositionWhenExistingUnitAdded) {
+            attachmentSlotDefinition.smoothBlendPositionTimeMillis = 500.0f;
         } else {
-            attachmentSlotDefinition.G = 0.0f;
+            attachmentSlotDefinition.smoothBlendPositionTimeMillis = 0.0f;
         }
-        attachmentSlotDefinition.H = iniFile.getBoolean(str, "deattachIfWantingToMove", Boolean.valueOf(attachmentSlotDefinition.H)).booleanValue();
-        attachmentSlotDefinition.I = iniFile.getBoolean(str, "hidden", Boolean.valueOf(attachmentSlotDefinition.I)).booleanValue();
-        attachmentSlotDefinition.J = iniFile.getBoolean(str, "prioritizeParentsMainTarget", Boolean.valueOf(attachmentSlotDefinition.J)).booleanValue();
-        attachmentSlotDefinition.K = iniFile.getBoolean(str, "onlyAttackParentsMainTarget", Boolean.valueOf(attachmentSlotDefinition.K)).booleanValue();
-        attachmentSlotDefinition.L = iniFile.getBoolean(str, "alwaysAllowedToAttackParentsMainTarget", Boolean.valueOf(attachmentSlotDefinition.L)).booleanValue();
-        attachmentSlotDefinition.M = iniFile.getBoolean(str, "canAttack", Boolean.valueOf(attachmentSlotDefinition.M)).booleanValue();
-        attachmentSlotDefinition.O = iniFile.getBoolean(str, "keepWaypointsNeedingMovement", Boolean.valueOf(attachmentSlotDefinition.O)).booleanValue();
-        if (attachmentSlotDefinition.D) {
+        attachmentSlotDefinition.detachIfWantingToMove = iniFile.getBoolean(str, "deattachIfWantingToMove", Boolean.valueOf(attachmentSlotDefinition.detachIfWantingToMove)).booleanValue();
+        attachmentSlotDefinition.hidden = iniFile.getBoolean(str, "hidden", Boolean.valueOf(attachmentSlotDefinition.hidden)).booleanValue();
+        attachmentSlotDefinition.prioritizeParentsMainTarget = iniFile.getBoolean(str, "prioritizeParentsMainTarget", Boolean.valueOf(attachmentSlotDefinition.prioritizeParentsMainTarget)).booleanValue();
+        attachmentSlotDefinition.onlyAttackParentsMainTarget = iniFile.getBoolean(str, "onlyAttackParentsMainTarget", Boolean.valueOf(attachmentSlotDefinition.onlyAttackParentsMainTarget)).booleanValue();
+        attachmentSlotDefinition.alwaysAllowedToAttackParentsMainTarget = iniFile.getBoolean(str, "alwaysAllowedToAttackParentsMainTarget", Boolean.valueOf(attachmentSlotDefinition.alwaysAllowedToAttackParentsMainTarget)).booleanValue();
+        attachmentSlotDefinition.canAttack = iniFile.getBoolean(str, "canAttack", Boolean.valueOf(attachmentSlotDefinition.canAttack)).booleanValue();
+        attachmentSlotDefinition.keepWaypointsNeedingMovement = iniFile.getBoolean(str, "keepWaypointsNeedingMovement", Boolean.valueOf(attachmentSlotDefinition.keepWaypointsNeedingMovement)).booleanValue();
+        if (attachmentSlotDefinition.addTransportedUnits) {
             customUnitConfig.attachmentBool = true;
         }
     }
 
     @Override // com.corrodinggames.rts.game.units.custom.hooks.CustomUnitRenderHook
-    public void a(CustomUnit customUnit, float f) {
-        b(customUnit, f);
+    /* JADX INFO: renamed from: a */
+    public void onInactiveUpdate(CustomUnit customUnit, float f) {
+        onUpdateActive(customUnit, f);
     }
 
-    public static AttachmentSlotDefinition a(CustomUnit customUnit, short s) {
+    /* JADX INFO: renamed from: a */
+    public static AttachmentSlotDefinition getSlotDefinition(CustomUnit customUnit, short s) {
         FastArrayList fastArrayList = customUnit.unitConfig.attachmentSlotDefinitions;
         if (fastArrayList.size <= s) {
             return null;
@@ -128,9 +133,10 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
         return (AttachmentSlotDefinition) fastArrayList.get(s);
     }
 
-    public static boolean a(CustomUnit customUnit, AttachmentSlotDefinition attachmentSlotDefinition, OrderableUnit orderableUnit) {
+    /* JADX INFO: renamed from: a */
+    public static boolean setAttachedUnit(CustomUnit customUnit, AttachmentSlotDefinition attachmentSlotDefinition, OrderableUnit orderableUnit) {
         CustomUnitConfig customUnitConfig = customUnit.unitConfig;
-        short s = attachmentSlotDefinition.a;
+        short s = attachmentSlotDefinition.slotIndex;
         if (customUnitConfig.attachmentSlotDefinitions.size <= s && orderableUnit != null) {
             GameEngine.logColored("setAttachedUnitLookup: slot:" + ((int) s) + " larger than max slot size:" + customUnitConfig.attachmentSlotDefinitions.size);
             return false;
@@ -140,7 +146,7 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
         }
         FastArrayList fastArrayList = customUnit.C;
         if (fastArrayList.size() == 0) {
-            customUnit.D = customUnit.rotationSpeed;
+            customUnit.previousRotationSpeed = customUnit.rotationSpeed;
         }
         if (orderableUnit == null && s >= fastArrayList.size()) {
             return true;
@@ -153,17 +159,20 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
     }
 
     @Override // com.corrodinggames.rts.game.units.custom.hooks.CustomUnitRenderHook
-    public void b(CustomUnit customUnit) {
-        a(customUnit, true);
+    /* JADX INFO: renamed from: b */
+    public void onDestroyed(CustomUnit customUnit) {
+        detachAttachments(customUnit, true);
     }
 
     @Override // com.corrodinggames.rts.game.units.custom.hooks.CustomUnitRenderHook
-    public void c(CustomUnit customUnit) {
-        a(customUnit, true);
+    /* JADX INFO: renamed from: c */
+    public void onRemoved(CustomUnit customUnit) {
+        detachAttachments(customUnit, true);
     }
 
     @Override // com.corrodinggames.rts.game.units.custom.hooks.CustomUnitRenderHook
-    public void b(CustomUnit customUnit, float f) {
+    /* JADX INFO: renamed from: b */
+    public void onUpdateActive(CustomUnit customUnit, float f) {
         float f2;
         GameEngine gameEngine = GameEngine.getInstance();
         CustomUnitConfig customUnitConfig = customUnit.unitConfig;
@@ -175,7 +184,7 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
             Object[] objArrA = fastArrayList.getElements();
             for (int i = 0; i < fastArrayList.size; i++) {
                 AttachmentSlotDefinition attachmentSlotDefinition = (AttachmentSlotDefinition) objArrA[i];
-                if (attachmentSlotDefinition.D && customUnit.transportedUnits.size > 0 && a(customUnit, attachmentSlotDefinition) == null) {
+                if (attachmentSlotDefinition.addTransportedUnits && customUnit.transportedUnits.size > 0 && getAttachedUnit(customUnit, attachmentSlotDefinition) == null) {
                     Iterator it = customUnit.transportedUnits.iterator();
                     while (it.hasNext()) {
                         BaseUnit baseUnit = (BaseUnit) it.next();
@@ -191,8 +200,8 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
         if (fastArrayList2 == null) {
             return;
         }
-        float f3 = customUnit.rotationSpeed - customUnit.D;
-        customUnit.D = customUnit.rotationSpeed;
+        float f3 = customUnit.rotationSpeed - customUnit.previousRotationSpeed;
+        customUnit.previousRotationSpeed = customUnit.rotationSpeed;
         Object[] objArrA2 = fastArrayList2.getElements();
         for (int i2 = fastArrayList2.size - 1; i2 >= 0; i2--) {
             OrderableUnit orderableUnit = (OrderableUnit) objArrA2[i2];
@@ -212,12 +221,12 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
                     AttachmentSlotDefinition attachmentSlotDefinition2 = (AttachmentSlotDefinition) fastArrayList.get(i2);
                     float fFastCos = Utility.fastCos(customUnit.rotationSpeed);
                     float fFastSin = Utility.fastSin(customUnit.rotationSpeed);
-                    float f4 = (fFastCos * attachmentSlotDefinition2.d) - (fFastSin * attachmentSlotDefinition2.c);
-                    float f5 = (fFastSin * attachmentSlotDefinition2.d) + (fFastCos * attachmentSlotDefinition2.c);
+                    float f4 = (fFastCos * attachmentSlotDefinition2.offsetY) - (fFastSin * attachmentSlotDefinition2.offsetX);
+                    float f5 = (fFastSin * attachmentSlotDefinition2.offsetY) + (fFastCos * attachmentSlotDefinition2.offsetX);
                     float f6 = f4 + customUnit.posX;
                     float f7 = f5 + customUnit.posY;
-                    float f8 = customUnit.posZ + attachmentSlotDefinition2.e;
-                    if (GameViewUtils.isTimeActive(orderableUnit.attachmentStartTimeMillis, (int) attachmentSlotDefinition2.G)) {
+                    float f8 = customUnit.posZ + attachmentSlotDefinition2.height;
+                    if (GameViewUtils.isTimeActive(orderableUnit.attachmentStartTimeMillis, (int) attachmentSlotDefinition2.smoothBlendPositionTimeMillis)) {
                         orderableUnit.posX += (f6 - orderableUnit.posX) * 0.05f;
                         orderableUnit.posY += (f7 - orderableUnit.posY) * 0.05f;
                         orderableUnit.posZ += (f8 - orderableUnit.posZ) * 0.05f;
@@ -226,11 +235,11 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
                         orderableUnit.posY = f7;
                         orderableUnit.posZ = f8;
                     }
-                    if (orderableUnit.buildProgress < 1.0f && attachmentSlotDefinition2.x) {
+                    if (orderableUnit.buildProgress < 1.0f && attachmentSlotDefinition2.createIncompleteIfParentIs) {
                         orderableUnit.r(customUnit.buildProgress);
                         orderableUnit.paidBuildProgress = customUnit.buildProgress;
                     }
-                    if (attachmentSlotDefinition2.A) {
+                    if (attachmentSlotDefinition2.setDrawLayerOnTop) {
                         if (orderableUnit.drawLayer <= customUnit.drawLayer) {
                             int i3 = 0;
                             if (orderableUnit instanceof CustomUnit) {
@@ -239,37 +248,37 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
                             orderableUnit.drawLayer = customUnit.drawLayer;
                             orderableUnit.drawOrder = customUnit.drawOrder + 1 + i3;
                         }
-                    } else if (attachmentSlotDefinition2.B && orderableUnit.drawLayer >= customUnit.drawLayer) {
+                    } else if (attachmentSlotDefinition2.setDrawLayerOnBottom && orderableUnit.drawLayer >= customUnit.drawLayer) {
                         orderableUnit.drawLayer = customUnit.drawLayer;
                         orderableUnit.drawOrder = customUnit.drawOrder - 1;
                     }
                     if (customUnit.isRotating) {
-                        f2 = customUnit.rotationSpeed + attachmentSlotDefinition2.g;
+                        f2 = customUnit.rotationSpeed + attachmentSlotDefinition2.idleDirReversing;
                     } else {
-                        f2 = customUnit.rotationSpeed + attachmentSlotDefinition2.f;
+                        f2 = customUnit.rotationSpeed + attachmentSlotDefinition2.idleDir;
                     }
                     if (!orderableUnit.bI()) {
-                        if (attachmentSlotDefinition2.u) {
-                            orderableUnit.h(f2);
+                        if (attachmentSlotDefinition2.lockRotation) {
+                            orderableUnit.setRotation(f2);
                         } else {
-                            if (f3 != 0.0f && attachmentSlotDefinition2.r) {
+                            if (f3 != 0.0f && attachmentSlotDefinition2.rotateWithParent) {
                                 orderableUnit.addRotation(f3);
                             }
-                            if (attachmentSlotDefinition2.h && orderableUnit.attackTarget == null) {
+                            if (attachmentSlotDefinition2.resetRotationWhenNotAttacking && orderableUnit.attackTarget == null) {
                                 orderableUnit.faceTowardPosition(f, f2);
                             }
                         }
                     }
-                    if (attachmentSlotDefinition2.K) {
+                    if (attachmentSlotDefinition2.onlyAttackParentsMainTarget) {
                         orderableUnit.attackTarget = customUnit.attackTarget;
                         orderableUnit.turretRotation = 5.0f;
                     }
-                    if (attachmentSlotDefinition2.L && orderableUnit.attackTarget == null) {
+                    if (attachmentSlotDefinition2.alwaysAllowedToAttackParentsMainTarget && orderableUnit.attackTarget == null) {
                         orderableUnit.attackTarget = customUnit.attackTarget;
                     }
-                    if (attachmentSlotDefinition2.J && customUnit.attackTarget != null && orderableUnit.attackTarget != customUnit.attackTarget) {
+                    if (attachmentSlotDefinition2.prioritizeParentsMainTarget && customUnit.attackTarget != null && orderableUnit.attackTarget != customUnit.attackTarget) {
                         boolean z = false;
-                        if (attachmentSlotDefinition2.L) {
+                        if (attachmentSlotDefinition2.alwaysAllowedToAttackParentsMainTarget) {
                             z = true;
                         }
                         if (orderableUnit.a(customUnit.attackTarget, z)) {
@@ -279,10 +288,10 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
                     }
                     if (orderableUnit instanceof CustomUnit) {
                         CustomUnit customUnit2 = (CustomUnit) orderableUnit;
-                        if (attachmentSlotDefinition2.s) {
-                            customUnit2.dP = customUnit2.posX;
-                            customUnit2.dP = customUnit2.posY;
-                            customUnit2.dR = customUnit2.posZ;
+                        if (attachmentSlotDefinition2.lockLegMovement) {
+                            customUnit2.previousLegX = customUnit2.posX;
+                            customUnit2.previousLegX = customUnit2.posY;
+                            customUnit2.previousLegZ = customUnit2.posZ;
                         }
                     }
                 }
@@ -290,7 +299,8 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
         }
     }
 
-    public void a(CustomUnit customUnit, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void detachAttachments(CustomUnit customUnit, boolean z) {
         FastArrayList fastArrayList = customUnit.C;
         if (fastArrayList == null) {
             return;
@@ -303,7 +313,7 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
                 AttachmentSlotDefinition attachmentSlotDefinition = (AttachmentSlotDefinition) fastArrayList2.get(i);
                 orderableUnit.bx();
                 objArrA[i] = null;
-                if (z && !attachmentSlotDefinition.v) {
+                if (z && !attachmentSlotDefinition.keepAliveWhenParentDies) {
                     orderableUnit.removeFromGame();
                 }
             }
@@ -311,17 +321,18 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
     }
 
     @Override
-    public void a(CustomUnit j) {
+    /* JADX INFO: renamed from: a */
+    public void onCreated(CustomUnit j) {
         boolean var2 = false;
         FastArrayList var3 = j.unitConfig.attachmentSlotDefinitions;
         Object[] var4 = var3.getElements();
 
         for (int var5 = var3.size - 1; var5 >= 0; var5--) {
             AttachmentSlotDefinition var6 = (AttachmentSlotDefinition) var4[var5];
-            if (var6.w != null) {
-                OrderableUnit var7 = a(j, var6);
+            if (var6.spawnUnit != null) {
+                OrderableUnit var7 = getAttachedUnit(j, var6);
                 if (var7 != null) {
-                    if (var6.y) {
+                    if (var6.onConvertKeepExistingUnitInSameSlot) {
                         continue;
                     }
 
@@ -329,7 +340,7 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
                 }
 
                 FastArrayList var8 = new FastArrayList();
-                var6.w.a(var8, j.team, j, true);
+                var6.spawnUnit.spawn(var8, j.team, j, true);
                 if (var8.size() > 1) {
                     GameEngine.logColored("onCreateSpawnUnitOf: created an extra " + (var8.size() - 1) + " units");
 
@@ -343,13 +354,13 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
                 } else {
                     BaseUnit var11 = (BaseUnit) var8.get(0);
                     if (!(var11 instanceof OrderableUnit)) {
-                        GameEngine.logColored("onCreateSpawnUnitOf: Warning " + var11.r().getUnitTypeDescriptionShort() + " not an orderable unit type, cannot attach");
+                        GameEngine.logColored("onCreateSpawnUnitOf: Warning " + var11.getUnitType().getUnitTypeDescriptionShort() + " not an orderable unit type, cannot attach");
                         var11.removeFromGame();
                     } else {
                         OrderableUnit var10 = (OrderableUnit) var11;
                         if (j.a(var10, var6)) {
                             var10.attachmentStartTimeMillis = -9999;
-                            if (j.buildProgress < 1.0F && var6.x) {
+                            if (j.buildProgress < 1.0F && var6.createIncompleteIfParentIs) {
                                 var10.r(j.buildProgress);
                                 var10.paidBuildProgress = j.buildProgress;
                             }
@@ -362,21 +373,23 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
         }
 
         if (var2) {
-            this.b(j, 0.0F);
+            this.onUpdateActive(j, 0.0F);
         }
     }
 
-    public static OrderableUnit a(CustomUnit customUnit, AttachmentSlotDefinition attachmentSlotDefinition) {
+    /* JADX INFO: renamed from: a */
+    public static OrderableUnit getAttachedUnit(CustomUnit customUnit, AttachmentSlotDefinition attachmentSlotDefinition) {
         short s;
         FastArrayList fastArrayList = customUnit.C;
-        if (fastArrayList == null || fastArrayList.size <= (s = attachmentSlotDefinition.a)) {
+        if (fastArrayList == null || fastArrayList.size <= (s = attachmentSlotDefinition.slotIndex)) {
             return null;
         }
         return (OrderableUnit) fastArrayList.get(s);
     }
 
     @Override // com.corrodinggames.rts.game.units.custom.hooks.CustomUnitRenderHook
-    public void a(CustomUnit customUnit, CustomUnitConfig customUnitConfig) {
+    /* JADX INFO: renamed from: a */
+    public void onConfigChanged(CustomUnit customUnit, CustomUnitConfig customUnitConfig) {
         FastArrayList fastArrayList = customUnit.C;
         FastArrayList fastArrayList2 = customUnit.unitConfig.attachmentSlotDefinitions;
         if (fastArrayList2.size() == 0) {
@@ -401,18 +414,19 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
         }
     }
 
-    public static void a(CustomUnit customUnit, FastArrayList fastArrayList, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public static void addAttachedUnitActions(CustomUnit customUnit, FastArrayList fastArrayList, boolean z) {
         AttachmentSlotDefinition attachmentSlotDefinitionDn;
         boolean zA;
         FastArrayList<BaseUnit> fastArrayList2 = customUnit.C;
         if (fastArrayList2 != null) {
             for (BaseUnit baseUnit : fastArrayList2) {
-                if (baseUnit != null && (baseUnit instanceof OrderableUnit) && (attachmentSlotDefinitionDn = baseUnit.dn()) != null && attachmentSlotDefinitionDn.N != null) {
+                if (baseUnit != null && (baseUnit instanceof OrderableUnit) && (attachmentSlotDefinitionDn = baseUnit.dn()) != null && attachmentSlotDefinitionDn.showAllActionsFrom != null) {
                     for (AbstractUnitAction abstractUnitAction : baseUnit.getAvailableActions()) {
                         if (z) {
-                            zA = LagHidingManager.readLogicBooleanWithSnapshot(attachmentSlotDefinitionDn.N, customUnit);
+                            zA = LagHidingManager.readLogicBooleanWithSnapshot(attachmentSlotDefinitionDn.showAllActionsFrom, customUnit);
                         } else {
-                            zA = attachmentSlotDefinitionDn.N.read(customUnit);
+                            zA = attachmentSlotDefinitionDn.showAllActionsFrom.read(customUnit);
                         }
                         if (zA) {
                             fastArrayList.add(new WrapperUnitAction(abstractUnitAction, (OrderableUnit) baseUnit, abstractUnitAction.getActionId()));

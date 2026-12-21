@@ -356,7 +356,8 @@ public final class AIController extends PlayerTeam {
     }
 
     @Override // com.corrodinggames.rts.game.PlayerTeam, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         int i;
         gameOutputStream.writeBoolean(this.aiEnabled);
         gameOutputStream.writeFloat(this.attackTimerEasy);
@@ -388,7 +389,7 @@ public final class AIController extends PlayerTeam {
         }
         for (AIStrategyNode aIStrategyNode2 : this.strategyNodes) {
             gameOutputStream.writeInt(aIStrategyNode2.strategyId);
-            aIStrategyNode2.a(gameOutputStream);
+            aIStrategyNode2.writeTo(gameOutputStream);
         }
         gameOutputStream.writeByte(9);
         gameOutputStream.writeInt(this.nextStrategyId);
@@ -409,10 +410,10 @@ public final class AIController extends PlayerTeam {
         for (int i2 = 0; i2 < this.aiBehaviors.size; i2++) {
             AIBehavior aIBehavior = (AIBehavior) this.aiBehaviors.get(i2);
             gameOutputStream.writeEnumOrdinal(aIBehavior.getBehaviorType());
-            aIBehavior.a(gameOutputStream);
+            aIBehavior.writeTo(gameOutputStream);
         }
         gameOutputStream.writeMagicShort();
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     /* JADX INFO: renamed from: l */
@@ -503,7 +504,7 @@ public final class AIController extends PlayerTeam {
             this.aiFlags = gameInputStream.readInt();
         }
         if (b >= 9) {
-            gameInputStream.a("ai-c s");
+            gameInputStream.verifyMark("ai-c s");
             this.aiBehaviors.clear();
             int i4 = gameInputStream.readInt();
             for (int i5 = 0; i5 < i4; i5++) {
@@ -511,7 +512,7 @@ public final class AIController extends PlayerTeam {
                 a.readFromInputStream(gameInputStream);
                 addAIBehavior(a);
             }
-            gameInputStream.a("ai-c e");
+            gameInputStream.verifyMark("ai-c e");
         }
         super.readExtendedTeamState(gameInputStream);
         updateUnitCounts();
@@ -651,7 +652,7 @@ public final class AIController extends PlayerTeam {
                     if ((unitType instanceof CustomUnitConfig) && ((CustomUnitConfig) unitType).disableUse) {
                         return false;
                     }
-                    if (unitType.o() == UnitMovementType.AIR || unitType.o() == UnitMovementType.HOVER || unitType.o() == UnitMovementType.OVER_CLIFF_WATER) {
+                    if (unitType.getMovementType() == UnitMovementType.AIR || unitType.getMovementType() == UnitMovementType.HOVER || unitType.getMovementType() == UnitMovementType.OVER_CLIFF_WATER) {
                         return true;
                     }
                     return false;
@@ -663,7 +664,7 @@ public final class AIController extends PlayerTeam {
             @Override // com.corrodinggames.rts.game.ai.UnitBuildStrategy
             /* JADX INFO: renamed from: a */
             public boolean canBuildUnit(UnitType unitType) {
-                if (AIController.this.antiNukeUnitBuildStrategy.canBuildUnit(unitType) && unitType.o() == UnitMovementType.AIR) {
+                if (AIController.this.antiNukeUnitBuildStrategy.canBuildUnit(unitType) && unitType.getMovementType() == UnitMovementType.AIR) {
                     return true;
                 }
                 return false;
@@ -673,7 +674,7 @@ public final class AIController extends PlayerTeam {
             @Override // com.corrodinggames.rts.game.ai.UnitBuildStrategy
             /* JADX INFO: renamed from: a */
             public boolean canBuildUnit(UnitType unitType) {
-                if (AIController.this.antiNukeUnitBuildStrategy.canBuildUnit(unitType) && unitType.o() != UnitMovementType.AIR) {
+                if (AIController.this.antiNukeUnitBuildStrategy.canBuildUnit(unitType) && unitType.getMovementType() != UnitMovementType.AIR) {
                     return true;
                 }
                 return false;
@@ -683,8 +684,8 @@ public final class AIController extends PlayerTeam {
             @Override // com.corrodinggames.rts.game.ai.UnitBuildStrategy
             /* JADX INFO: renamed from: a */
             public boolean canBuildUnit(UnitType unitType) {
-                if (unitType.m()) {
-                    if ((!(unitType instanceof CustomUnitConfig) || !((CustomUnitConfig) unitType).disableUse) && unitType.o() != UnitMovementType.WATER) {
+                if (unitType.canUnitAttack()) {
+                    if ((!(unitType instanceof CustomUnitConfig) || !((CustomUnitConfig) unitType).disableUse) && unitType.getMovementType() != UnitMovementType.WATER) {
                         return true;
                     }
                     return false;
@@ -697,8 +698,8 @@ public final class AIController extends PlayerTeam {
             /* JADX INFO: renamed from: a */
             public boolean canBuildUnit(UnitType unitType) {
                 BaseUnit.findAttackDamageSource(unitType);
-                if (unitType.n()) {
-                    if ((!(unitType instanceof CustomUnitConfig) || !((CustomUnitConfig) unitType).disableUse) && unitType.o() != UnitMovementType.WATER) {
+                if (unitType.isHarvester()) {
+                    if ((!(unitType instanceof CustomUnitConfig) || !((CustomUnitConfig) unitType).disableUse) && unitType.getMovementType() != UnitMovementType.WATER) {
                         return true;
                     }
                     return false;
@@ -710,7 +711,7 @@ public final class AIController extends PlayerTeam {
             @Override // com.corrodinggames.rts.game.ai.UnitBuildStrategy
             /* JADX INFO: renamed from: a */
             public boolean canBuildUnit(UnitType unitType) {
-                if (BaseUnit.findAttackDamageSource(unitType).bI() && unitType.p()) {
+                if (BaseUnit.findAttackDamageSource(unitType).bI() && unitType.placeOnlyOnResourcePool()) {
                     if ((unitType instanceof CustomUnitConfig) && ((CustomUnitConfig) unitType).disableUse) {
                         return false;
                     }
@@ -760,7 +761,7 @@ public final class AIController extends PlayerTeam {
                     for (AbstractUnitAction abstractUnitAction : baseUnitFindAttackDamageSource.getAvailableActions()) {
                         if (abstractUnitAction != null && (abstractUnitAction instanceof PopupQueueAction)) {
                             PopupQueueAction popupQueueAction = (PopupQueueAction) abstractUnitAction;
-                            if (!popupQueueAction.isDisplayOnly() && (unitTypeI = popupQueueAction.getUnitType()) != null && !unitTypeI.isBuildingUnit() && unitTypeI.m()) {
+                            if (!popupQueueAction.isDisplayOnly() && (unitTypeI = popupQueueAction.getUnitType()) != null && !unitTypeI.isBuildingUnit() && unitTypeI.canUnitAttack()) {
                                 z2 = true;
                             }
                         }
@@ -1042,7 +1043,7 @@ public final class AIController extends PlayerTeam {
         if (baseUnit instanceof OrderableUnit) {
             OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
             if (orderableUnit.canTransportUnits()) {
-                UnitType unitTypeR = orderableUnit.r();
+                UnitType unitTypeR = orderableUnit.getUnitType();
                 if ((unitTypeR instanceof CustomUnitConfig) && !((CustomUnitConfig) unitTypeR).useAsTransport) {
                     return false;
                 }
@@ -1058,7 +1059,7 @@ public final class AIController extends PlayerTeam {
         if (baseUnit instanceof OrderableUnit) {
             OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
             if (!orderableUnit.bI() && orderableUnit.canAttack() && !isNonCombatCustomUnit(orderableUnit) && !orderableUnit.canUnitAttack()) {
-                UnitType unitTypeR = orderableUnit.r();
+                UnitType unitTypeR = orderableUnit.getUnitType();
                 if ((unitTypeR instanceof CustomUnitConfig) && !((CustomUnitConfig) unitTypeR).useAsAttacker) {
                     return false;
                 }
@@ -1074,14 +1075,14 @@ public final class AIController extends PlayerTeam {
         if (this.isTeamObserver) {
             if (baseUnit instanceof OrderableUnit) {
                 OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
-                if (orderableUnit.hasNoCurrentWaypoint() && PathfindingUtils.a(orderableUnit, baseUnit2)) {
+                if (orderableUnit.hasNoCurrentWaypoint() && PathfindingUtils.canAttackTarget(orderableUnit, baseUnit2)) {
                     return true;
                 }
                 return false;
             }
             return false;
         }
-        if (isCombatCustomUnit(baseUnit) && (baseUnit instanceof OrderableUnit) && PathfindingUtils.a((OrderableUnit) baseUnit, baseUnit2)) {
+        if (isCombatCustomUnit(baseUnit) && (baseUnit instanceof OrderableUnit) && PathfindingUtils.canAttackTarget((OrderableUnit) baseUnit, baseUnit2)) {
             return true;
         }
         return false;
@@ -1145,10 +1146,10 @@ public final class AIController extends PlayerTeam {
                         str4 = str4 + "\nlastAttemptedBuilding: " + baseZone.lastBuiltUnitType.getUnitTypeDescriptionShort();
                     }
                     if (baseZone.lastBuiltCustomUnit != null) {
-                        str4 = str4 + "\nlastAttemptedBuilding-cannotAffordPrice: " + baseZone.lastBuiltCustomUnit.a(false, true, 4, true);
+                        str4 = str4 + "\nlastAttemptedBuilding-cannotAffordPrice: " + baseZone.lastBuiltCustomUnit.format(false, true, 4, true);
                     }
                     if (baseZone.lastBuiltCustomUnit2 != null) {
-                        str4 = str4 + "\nlastAttemptedBuilding-cannotAffordBy: " + baseZone.lastBuiltCustomUnit2.a(false, true, 4, true);
+                        str4 = str4 + "\nlastAttemptedBuilding-cannotAffordBy: " + baseZone.lastBuiltCustomUnit2.format(false, true, 4, true);
                     }
                     String str5 = ((((str4 + "\nlastAttemptedBuildingCount: " + baseZone.numberOfLandUnits) + "\nlastAttemptedBuildingFailed: " + baseZone.numberOfAirUnits) + "\nlastUnitAttempt: " + baseZone.debugText + " (" + baseZone.numberOfWaterUnits + " - " + baseZone.numberOfBuildings + ")") + "\nbuildBuildingDelay: " + baseZone.defensiveScore) + "\ncredits: " + Utility.formatNumberWithTwoDecimals(this.credits) + " (x" + Utility.padString(getSpectatorEnergyFactor()) + ")";
                     if (baseZone.stage == BaseZoneStage.Pre) {
@@ -1397,7 +1398,7 @@ public final class AIController extends PlayerTeam {
                     if (commandOrAttackTarget != null && orderableUnit.isWithinEngagementRange(commandOrAttackTarget)) {
                         z = !commandOrAttackTarget.isTouchingWater();
                     }
-                    boolean z2 = !orderableUnit.Q();
+                    boolean z2 = !orderableUnit.isSubmerged();
                     if (z && z != z2) {
                         issueCommand(orderableUnit, AttackSubmarine.j.getActionId());
                     }
@@ -1409,9 +1410,9 @@ public final class AIController extends PlayerTeam {
                     boolean z3 = true;
                     BaseUnit commandOrAttackTarget2 = orderableUnit.getCommandOrAttackTarget();
                     if (commandOrAttackTarget2 != null && orderableUnit.isWithinEngagementRange(commandOrAttackTarget2)) {
-                        z3 = !commandOrAttackTarget2.Q();
+                        z3 = !commandOrAttackTarget2.isSubmerged();
                     }
-                    boolean z4 = !orderableUnit.Q();
+                    boolean z4 = !orderableUnit.isSubmerged();
                     if (z3 && z3 != z4) {
                         issueCommand(orderableUnit, AmphibiousJet.y.getActionId());
                     }
@@ -1485,7 +1486,7 @@ public final class AIController extends PlayerTeam {
         int size = BaseUnit.bE.size();
         for (int i2 = 0; i2 < size; i2++) {
             BaseUnit baseUnit = baseUnitArrA[i2];
-            if (baseUnit.team == this && !baseUnit.u()) {
+            if (baseUnit.team == this && !baseUnit.isExcludedFromUnitLogic()) {
                 i++;
                 if (baseUnit instanceof OrderableUnit) {
                     OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
@@ -1499,7 +1500,7 @@ public final class AIController extends PlayerTeam {
                         if (orderableUnit.aC != null && baseZone != orderableUnit.aC) {
                             if (orderableUnit.bI()) {
                                 orderableUnit.aD = isPathPossibleBetweenPoints(baseUnit.posX, baseUnit.posY, orderableUnit.aC.posX, orderableUnit.aC.posY, UnitMovementType.LAND);
-                                if (!orderableUnit.aD && orderableUnit.r().p()) {
+                                if (!orderableUnit.aD && orderableUnit.getUnitType().placeOnlyOnResourcePool()) {
                                     orderableUnit.aD = isPathPossibleBetweenPoints(baseUnit.posX, baseUnit.posY + 15.0f, orderableUnit.aC.posX, orderableUnit.aC.posY, UnitMovementType.LAND);
                                 }
                             } else {
@@ -1620,7 +1621,7 @@ public final class AIController extends PlayerTeam {
                             i6++;
                         }
                     }
-                    if (baseUnit4.r().p()) {
+                    if (baseUnit4.getUnitType().placeOnlyOnResourcePool()) {
                         i8++;
                         if (AbstractUnitAction.isActionIdSpecified(baseUnit4.cm())) {
                             i9++;
@@ -1671,7 +1672,7 @@ public final class AIController extends PlayerTeam {
                                     f2 -= 4.0f;
                                 }
                                 if (!z) {
-                                    if (baseUnit6.r().p() && i9 > 0) {
+                                    if (baseUnit6.getUnitType().placeOnlyOnResourcePool() && i9 > 0) {
                                         f2 = 50.0f;
                                     }
                                     if (i7 > 0 && i6 == 0) {
@@ -1702,7 +1703,7 @@ public final class AIController extends PlayerTeam {
                                         if (abstractUnitActionA.getActionType() == ActionType.targetGround) {
                                             z4 = true;
                                         }
-                                        if (!abstractUnitActionA.b(orderableUnit5)) {
+                                        if (!abstractUnitActionA.isEnabled(orderableUnit5)) {
                                             z4 = true;
                                         }
                                         if (!abstractUnitActionA.canAfford((BaseUnit) orderableUnit5, false)) {
@@ -1750,7 +1751,7 @@ public final class AIController extends PlayerTeam {
     /* JADX INFO: renamed from: a */
     public boolean issueUnitAction(OrderableUnit orderableUnit, AbstractUnitAction abstractUnitAction) {
         GameEngine gameEngine = GameEngine.getInstance();
-        if (abstractUnitAction.b(orderableUnit) && abstractUnitAction.canAfford((BaseUnit) orderableUnit, false)) {
+        if (abstractUnitAction.isEnabled(orderableUnit) && abstractUnitAction.canAfford((BaseUnit) orderableUnit, false)) {
             Command commandNewCommandForTeam = gameEngine.commandController.newCommandForTeam(this);
             commandNewCommandForTeam.addUnitToCommand(orderableUnit);
             commandNewCommandForTeam.setActionId(abstractUnitAction.getQueueId());
@@ -1762,7 +1763,7 @@ public final class AIController extends PlayerTeam {
     /* JADX INFO: renamed from: a */
     public boolean pathCheck(OrderableUnit orderableUnit, AbstractUnitAction abstractUnitAction, PointF pointF, BaseUnit baseUnit) {
         GameEngine gameEngine = GameEngine.getInstance();
-        if (abstractUnitAction.b(orderableUnit) && abstractUnitAction.canAfford((BaseUnit) orderableUnit, false)) {
+        if (abstractUnitAction.isEnabled(orderableUnit) && abstractUnitAction.canAfford((BaseUnit) orderableUnit, false)) {
             Command commandNewCommandForTeam = gameEngine.commandController.newCommandForTeam(this);
             commandNewCommandForTeam.addUnitToCommand(orderableUnit);
             commandNewCommandForTeam.setActionTarget(abstractUnitAction.getQueueId(), pointF, baseUnit);
@@ -1885,7 +1886,7 @@ public final class AIController extends PlayerTeam {
                         break;
                     }
                     BaseUnit baseUnit2 = (BaseUnit) it5.next();
-                    if (baseUnit2.team == this && this.fabricatorUnitBuildStrategy.hasUnitPriority(baseUnit2.r())) {
+                    if (baseUnit2.team == this && this.fabricatorUnitBuildStrategy.hasUnitPriority(baseUnit2.getUnitType())) {
                         BaseZone baseZone2 = new BaseZone(this, baseUnit2.posX, baseUnit2.posY);
                         baseZone2.radius = 420.0f;
                         baseZone2.stage = BaseZoneStage.Active;
@@ -2106,7 +2107,7 @@ public final class AIController extends PlayerTeam {
 
     /* JADX INFO: renamed from: i */
     public boolean isEligibleUnitForRandomSelection(BaseUnit baseUnit) {
-        if (baseUnit.u() || baseUnit.t() || baseUnit.canNotBeGivenOrdersByPlayer() || baseUnit.isAIUnit) {
+        if (baseUnit.isExcludedFromUnitLogic() || baseUnit.isUnselectable() || baseUnit.canNotBeGivenOrdersByPlayer() || baseUnit.isAIUnit) {
             return false;
         }
         return true;
@@ -2151,7 +2152,7 @@ public final class AIController extends PlayerTeam {
         int size = BaseUnit.bE.size();
         for (int i2 = 0; i2 < size; i2++) {
             BaseUnit baseUnit2 = baseUnitArrA[i2];
-            if (!baseUnit2.isDead && baseUnit2.transportContainer == null && !baseUnit2.u() && c(baseUnit2.team) && isUnitAllowedForSelection(baseUnit2)) {
+            if (!baseUnit2.isDead && baseUnit2.transportContainer == null && !baseUnit2.isExcludedFromUnitLogic() && c(baseUnit2.team) && isUnitAllowedForSelection(baseUnit2)) {
                 i++;
             }
         }
@@ -2163,7 +2164,7 @@ public final class AIController extends PlayerTeam {
                 break;
             }
             BaseUnit baseUnit3 = (BaseUnit) it.next();
-            if (!baseUnit3.isDead && baseUnit3.transportContainer == null && !baseUnit3.u() && c(baseUnit3.team) && isUnitAllowedForSelection(baseUnit3)) {
+            if (!baseUnit3.isDead && baseUnit3.transportContainer == null && !baseUnit3.isExcludedFromUnitLogic() && c(baseUnit3.team) && isUnitAllowedForSelection(baseUnit3)) {
                 if (i3 == iRandom) {
                     baseUnit = baseUnit3;
                     break;
@@ -2182,7 +2183,7 @@ public final class AIController extends PlayerTeam {
         int size = BaseUnit.bE.size();
         for (int i2 = 0; i2 < size; i2++) {
             BaseUnit baseUnit2 = baseUnitArrA[i2];
-            if (!baseUnit2.isDead && baseUnit2.transportContainer == null && !baseUnit2.u() && c(baseUnit2.team) && isUnitAllowedForSelection(baseUnit2)) {
+            if (!baseUnit2.isDead && baseUnit2.transportContainer == null && !baseUnit2.isExcludedFromUnitLogic() && c(baseUnit2.team) && isUnitAllowedForSelection(baseUnit2)) {
                 i++;
             }
         }
@@ -2194,7 +2195,7 @@ public final class AIController extends PlayerTeam {
                 break;
             }
             BaseUnit baseUnit3 = (BaseUnit) it.next();
-            if (!baseUnit3.isDead && baseUnit3.transportContainer == null && !baseUnit3.u() && c(baseUnit3.team) && isUnitAllowedForSelection(baseUnit3)) {
+            if (!baseUnit3.isDead && baseUnit3.transportContainer == null && !baseUnit3.isExcludedFromUnitLogic() && c(baseUnit3.team) && isUnitAllowedForSelection(baseUnit3)) {
                 if (i3 == iRandom) {
                     baseUnit = baseUnit3;
                     break;
@@ -2338,7 +2339,7 @@ public final class AIController extends PlayerTeam {
 
     /* JADX INFO: renamed from: a */
     public boolean canUnitReachPoint(UnitPrice unitPrice, BaseUnit baseUnit, boolean z) {
-        return unitPrice.b(baseUnit);
+        return unitPrice.canAfford(baseUnit);
     }
 
     /* JADX INFO: renamed from: a */

@@ -33,7 +33,8 @@ public class JavaSteamEngine extends DisabledSteamEngine {
     boolean o;
     SteamID p;
 
-    public SteamWorkshopManager n() {
+    /* JADX INFO: renamed from: n */
+    public SteamWorkshopManager getWorkshopManager() {
         return this.g;
     }
 
@@ -61,7 +62,7 @@ public class JavaSteamEngine extends DisabledSteamEngine {
             this.h = new SteamNetworking(this.f, SteamNetworking.API.Client);
             this.g = new SteamWorkshopManager(this);
             try {
-                this.g.a(new SteamUGC(this.g.a()));
+                this.g.setSteamUGC(new SteamUGC(this.g.getUgcCallback()));
                 this.i = new SteamUtilsCallbackHandler(this);
                 this.j = new SteamUtils(this.i);
             } catch (RuntimeException e) {
@@ -106,7 +107,7 @@ public class JavaSteamEngine extends DisabledSteamEngine {
                             steamSocket = null;
                         }
                         if (steamSocket == null) {
-                            b(steamID);
+                            addPeer(steamID);
                             steamSocket = (SteamSocket) this.l.get(steamID);
                         }
                         if (steamSocket == null) {
@@ -114,7 +115,7 @@ public class JavaSteamEngine extends DisabledSteamEngine {
                         } else {
                             byte[] bArr = new byte[this.m.limit()];
                             this.m.get(bArr);
-                            steamSocket.c.a(bArr);
+                            steamSocket.c.receiveData(bArr);
                         }
                     } catch (Exception/*SteamException*/ e) {
                         e.printStackTrace();
@@ -151,30 +152,34 @@ public class JavaSteamEngine extends DisabledSteamEngine {
         return false;
     }
 
-    public void a(String str) {
+    /* JADX INFO: renamed from: a */
+    public void log(String str) {
         GameEngine.log("Steam: " + str);
     }
 
-    public void b(String str) {
+    /* JADX INFO: renamed from: b */
+    public void logColored(String str) {
         GameEngine.logColored("Steam: " + str);
     }
 
     @Override // com.corrodinggames.rts.gameFramework.steam.DisabledSteamEngine
     /* JADX INFO: renamed from: i */
     public void createLobby() {
-        a("createLobby");
+        log("createLobby");
         if (this.n != null) {
-            b("createLobby: activeLobby!=null");
+            logColored("createLobby: activeLobby!=null");
         }
         this.d.createLobby(SteamMatchmaking.LobbyType.FriendsOnly, 10);
     }
 
-    public synchronized void a(SteamID steamID) {
+    /* JADX INFO: renamed from: a */
+    public synchronized void setActiveLobby(SteamID steamID) {
         GameEngine.getInstance();
         this.n = steamID;
     }
 
-    public NetworkConnection b(SteamID steamID) {
+    /* JADX INFO: renamed from: b */
+    public NetworkConnection addPeer(SteamID steamID) {
         GameEngine.log("addPeer: " + steamID);
         GameEngine gameEngine = GameEngine.getInstance();
         SteamSocket steamSocket = (SteamSocket) this.l.get(steamID);
@@ -182,7 +187,7 @@ public class JavaSteamEngine extends DisabledSteamEngine {
             if (steamSocket.isClosed()) {
                 this.l.remove(steamID);
             } else {
-                b("addPeer, user already exists");
+                logColored("addPeer, user already exists");
                 steamSocket.close();
             }
         }
@@ -202,14 +207,15 @@ public class JavaSteamEngine extends DisabledSteamEngine {
         }
     }
 
-    public void c(final SteamID steamID) {
+    /* JADX INFO: renamed from: c */
+    public void connectTo(final SteamID steamID) {
         GameEngine.log("connectTo: " + steamID);
         SteamSocket steamSocket = (SteamSocket) this.l.get(steamID);
         if (steamSocket != null) {
             if (steamSocket.isClosed()) {
                 this.l.remove(steamID);
             } else {
-                b("connectTo, user already exists");
+                logColored("connectTo, user already exists");
                 steamSocket.close();
             }
         }
@@ -220,7 +226,7 @@ public class JavaSteamEngine extends DisabledSteamEngine {
                 public void run() {
                     GameEngine gameEngine = GameEngine.getInstance();
                     try {
-                        JavaSteamEngine.this.a("connectTo runnable start");
+                        JavaSteamEngine.this.log("connectTo runnable start");
                         Root root = ScriptEngine.getInstance().getRoot();
                         gameEngine.networkEngine.disconnectNetworking("starting new");
                         JavaSteamEngine.this.n = steamID;
@@ -238,9 +244,9 @@ public class JavaSteamEngine extends DisabledSteamEngine {
                         while (it.hasNext()) {
                             ((NetworkConnection) it.next()).isSteam = true;
                         }
-                        JavaSteamEngine.this.a("connected");
+                        JavaSteamEngine.this.log("connected");
                         root.showBattleroom();
-                        JavaSteamEngine.this.a("connectTo runnable end");
+                        JavaSteamEngine.this.log("connectTo runnable end");
                     } catch (IOException e2) {
                         gameEngine.showMessageBox(e2.getMessage(), "Connection failed");
                         e2.printStackTrace();
@@ -248,21 +254,21 @@ public class JavaSteamEngine extends DisabledSteamEngine {
                 }
             });
         } else {
-            a("connectTo as server?");
-            b(steamID);
+            log("connectTo as server?");
+            addPeer(steamID);
         }
     }
 
     @Override // com.corrodinggames.rts.gameFramework.steam.DisabledSteamEngine
     /* JADX INFO: renamed from: j */
     public void stopLobby() {
-        a("stopLobby");
+        log("stopLobby");
         if (this.n == null) {
-            b("stopLobby: activeLobby==null");
+            logColored("stopLobby: activeLobby==null");
         } else {
             this.d.leaveLobby(this.n);
         }
-        a("stopLobby: activeSteamSockets:" + this.l.size());
+        log("stopLobby: activeSteamSockets:" + this.l.size());
         Iterator it = this.l.values().iterator();
         while (it.hasNext()) {
             ((SteamSocket) it.next()).close();
@@ -288,7 +294,7 @@ public class JavaSteamEngine extends DisabledSteamEngine {
     /* JADX INFO: renamed from: k */
     public void updateWorkshopSubscriptions() {
         try {
-            this.g.c();
+            this.g.refreshSubscribedItems();
         } catch (IOException ex) {
             throw new RuntimeException(ex);
         }
@@ -298,7 +304,7 @@ public class JavaSteamEngine extends DisabledSteamEngine {
     /* JADX INFO: renamed from: l */
     public void loadWorkshopMods() {
         try {
-            this.g.d();
+            this.g.loadWorkshopMods();
         } catch (IOException ex) {
             throw new RuntimeException(ex);
         }
@@ -307,24 +313,24 @@ public class JavaSteamEngine extends DisabledSteamEngine {
     @Override // com.corrodinggames.rts.gameFramework.steam.DisabledSteamEngine
     /* JADX INFO: renamed from: m */
     public void showWorkshop() {
-        n().b();
+        getWorkshopManager().showWorkshop();
     }
 
     @Override // com.corrodinggames.rts.gameFramework.steam.DisabledSteamEngine
     /* JADX INFO: renamed from: a */
     public void showWorkshopMod(ModInfo modInfo) {
-        n().c(modInfo);
+        getWorkshopManager().showWorkshopMod(modInfo);
     }
 
     @Override // com.corrodinggames.rts.gameFramework.steam.DisabledSteamEngine
     /* JADX INFO: renamed from: b */
     public void publishWorkshopMod(ModInfo modInfo) {
-        n().b(modInfo);
+        getWorkshopManager().publishMod(modInfo);
     }
 
     @Override // com.corrodinggames.rts.gameFramework.steam.DisabledSteamEngine
     /* JADX INFO: renamed from: a */
     public void uploadWorkshopMod(ModInfo modInfo, boolean z, String str) {
-        n().a(modInfo, z, str);
+        getWorkshopManager().uploadMod(modInfo, z, str);
     }
 }

@@ -6,19 +6,23 @@ public enum ShaderAttributeType {
     A_Position(1, "a_Position"),
     A_TexCoordinate(2, "a_TexCoordinate");
 
-    private int c;
-    private String d;
+    /* JADX INFO: renamed from: c */
+    private int location;
+    /* JADX INFO: renamed from: d */
+    private String name;
 
     ShaderAttributeType(int i, String str) {
-        this.c = i;
-        this.d = str;
+        this.location = i;
+        this.name = str;
     }
 
-    public int a() {
-        return this.c;
+    /* JADX INFO: renamed from: a */
+    public int getLocation() {
+        return this.location;
     }
 
-    public String b() {
-        return this.d;
+    /* JADX INFO: renamed from: b */
+    public String getName() {
+        return this.name;
     }
 }

@@ -68,8 +68,10 @@ public class TakeResourcesAction extends LogicAction {
 
     /* JADX INFO: renamed from: r */
     public boolean takeResources_keepResourcesOnTarget;
-    public static final FastArrayList t = new FastArrayList();
-    public static final ResourceUnitSearchCallback u = new ResourceUnitSearchCallback();
+    /* JADX INFO: renamed from: t */
+    public static final FastArrayList foundUnits = new FastArrayList();
+    /* JADX INFO: renamed from: u */
+    public static final ResourceUnitSearchCallback searchCallback = new ResourceUnitSearchCallback();
 
     /* JADX INFO: renamed from: d */
     public float takeResources_includeUnitsWithinRange = -1.0f;
@@ -83,20 +85,21 @@ public class TakeResourcesAction extends LogicAction {
     /* JADX INFO: renamed from: s */
     public boolean takeResources_directTransferStoppingAtZero = false;
 
-    public static void a(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, CustomActionDef customActionDef, String str3, boolean z) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public static void loadAction(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, CustomActionDef customActionDef, String str3, boolean z) throws ConfigParseException {
         boolean zBooleanValue = iniFile.getBoolean(str, str2 + "takeResources_includeUnitsInTransport", (Boolean) false).booleanValue();
         boolean zBooleanValue2 = iniFile.getBoolean(str, str2 + "takeResources_includeParent", (Boolean) false).booleanValue();
         LogicBoolean logicBoolean = iniFile.getInt(customUnitConfig, str, str2 + "takeResources_includeReference", null);
         float fFloatValue = iniFile.getFloat(str, str2 + "takeResources_includeUnitsWithinRange", Float.valueOf(-1.0f)).floatValue();
         boolean zBooleanValue3 = iniFile.getBoolean(str, str2 + "takeResources_searchOnly", (Boolean) false).booleanValue();
-        UnitPrice unitPriceA = UnitPrice.a(customUnitConfig, iniFile, str, str2 + "takeResources", true);
-        if (zBooleanValue3 && unitPriceA != null && !unitPriceA.c()) {
+        UnitPrice unitPriceA = UnitPrice.load(customUnitConfig, iniFile, str, str2 + "takeResources", true);
+        if (zBooleanValue3 && unitPriceA != null && !unitPriceA.isZero()) {
             throw new ConfigParseException("[" + str + "]takeResources not supported with takeResources_searchOnly");
         }
         boolean zBooleanValue4 = iniFile.getBoolean(str, str2 + "takeResources_saveFirstUnitToCustomTarget1", (Boolean) false).booleanValue();
         boolean zBooleanValue5 = iniFile.getBoolean(str, str2 + "takeResources_saveFirstUnitToCustomTarget2", (Boolean) false).booleanValue();
         if (!zBooleanValue && !zBooleanValue2 && fFloatValue < 0.0f && logicBoolean == null) {
-            if (unitPriceA != null && !unitPriceA.c()) {
+            if (unitPriceA != null && !unitPriceA.isZero()) {
                 throw new ConfigParseException("[" + str + "]takeResources requires an include (eg: takeResources_includeUnitsWithinRange, takeResources_includeUnitsInTransport) otherwise no results would be found");
             }
             if (zBooleanValue3) {
@@ -135,12 +138,12 @@ public class TakeResourcesAction extends LogicAction {
         if (zBooleanValue3 && (!takeResourcesAction.takeResources_discardCollected || !takeResourcesAction.takeResources_keepResourcesOnTarget)) {
             throw new ConfigParseException("[" + str + "]takeResources_searchOnly shortcut expects takeResources_discardCollected and takeResources_keepResourcesOnTarget to be true");
         }
-        takeResourcesAction.takeResources_excludeUnitsWithTheseResources = UnitPrice.a(customUnitConfig, iniFile, str, str2 + "takeResources_excludeUnitsWithTheseResources", true);
-        if (takeResourcesAction.takeResources_excludeUnitsWithTheseResources != null && takeResourcesAction.takeResources_excludeUnitsWithTheseResources.c()) {
+        takeResourcesAction.takeResources_excludeUnitsWithTheseResources = UnitPrice.load(customUnitConfig, iniFile, str, str2 + "takeResources_excludeUnitsWithTheseResources", true);
+        if (takeResourcesAction.takeResources_excludeUnitsWithTheseResources != null && takeResourcesAction.takeResources_excludeUnitsWithTheseResources.isZero()) {
             takeResourcesAction.takeResources_excludeUnitsWithTheseResources = null;
         }
         if (takeResourcesAction.takeResources_directTransferStoppingAtZero) {
-            if (takeResourcesAction.takeResources.e()) {
+            if (takeResourcesAction.takeResources.hasDirectCost()) {
                 throw new ConfigParseException("[" + str + "]takeResources_directTransferStoppingAtZero:true only supports custom resources right now");
             }
             if (takeResourcesAction.takeResources_excludeUnitsWithoutAllResources) {
@@ -159,7 +162,7 @@ public class TakeResourcesAction extends LogicAction {
     /* JADX INFO: renamed from: a */
     public boolean doAction(CustomUnit customUnit, AbstractUnitAction abstractUnitAction, PointF pointF, BaseUnit baseUnit, int i) {
         BaseUnit unit;
-        FastArrayList fastArrayList = t;
+        FastArrayList fastArrayList = foundUnits;
         fastArrayList.clear();
         if (this.takeResources_includeUnitsInTransport) {
             for (BaseUnit baseUnit2 : customUnit.transportedUnits) {
@@ -175,30 +178,30 @@ public class TakeResourcesAction extends LogicAction {
             fastArrayList.add(unit);
         }
         if (this.takeResources_includeUnitsWithinRange > 0.0f) {
-            u.rangeSq = this.takeResources_includeUnitsWithinRange * this.takeResources_includeUnitsWithinRange;
-            u.tags = this.takeResources_excludeUnitsWithoutTags;
-            u.includeDead = true;
-            u.teamFilter = this.takeResources_includeUnitsWithinRange_team;
-            u.foundUnits = fastArrayList;
-            GameEngine.getInstance().unitSpatialIndex.a(customUnit.posX, customUnit.posY, this.takeResources_includeUnitsWithinRange, customUnit, 0.0f, u);
+            searchCallback.rangeSq = this.takeResources_includeUnitsWithinRange * this.takeResources_includeUnitsWithinRange;
+            searchCallback.tags = this.takeResources_excludeUnitsWithoutTags;
+            searchCallback.includeDead = true;
+            searchCallback.teamFilter = this.takeResources_includeUnitsWithinRange_team;
+            searchCallback.foundUnits = fastArrayList;
+            GameEngine.getInstance().unitSpatialIndex.a(customUnit.posX, customUnit.posY, this.takeResources_includeUnitsWithinRange, customUnit, 0.0f, searchCallback);
         }
         if (this.takeResources_excludeUnitsWithoutTags != null) {
             for (int size = fastArrayList.size() - 1; size >= 0; size--) {
-                if (!AnimationTag.a(this.takeResources_excludeUnitsWithoutTags, ((BaseUnit) fastArrayList.get(size)).getTags())) {
+                if (!AnimationTag.intersects(this.takeResources_excludeUnitsWithoutTags, ((BaseUnit) fastArrayList.get(size)).getTags())) {
                     fastArrayList.remove(size);
                 }
             }
         }
         if (this.takeResources_excludeUnitsWithoutAllResources) {
             for (int size2 = fastArrayList.size() - 1; size2 >= 0; size2--) {
-                if (!this.takeResources.b((BaseUnit) fastArrayList.get(size2))) {
+                if (!this.takeResources.canAfford((BaseUnit) fastArrayList.get(size2))) {
                     fastArrayList.remove(size2);
                 }
             }
         }
         if (this.takeResources_excludeUnitsWithTheseResources != null) {
             for (int size3 = fastArrayList.size() - 1; size3 >= 0; size3--) {
-                if (this.takeResources_excludeUnitsWithTheseResources.b((BaseUnit) fastArrayList.get(size3))) {
+                if (this.takeResources_excludeUnitsWithTheseResources.canAfford((BaseUnit) fastArrayList.get(size3))) {
                     fastArrayList.remove(size3);
                 }
             }
@@ -224,19 +227,19 @@ public class TakeResourcesAction extends LogicAction {
                 baseUnit4 = baseUnit5;
             }
             if (this.takeResources_directTransferStoppingAtZero) {
-                if (!this.takeResources.a(baseUnit5, customUnit)) {
+                if (!this.takeResources.transferResources(baseUnit5, customUnit)) {
                     continue;
                 }
             } else {
                 if (!this.takeResources_keepResourcesOnTarget) {
-                    this.takeResources.a(baseUnit5);
+                    this.takeResources.pay(baseUnit5);
                 }
                 if (!this.takeResources_discardCollected) {
-                    this.takeResources.h(customUnit);
+                    this.takeResources.addResources(customUnit);
                 }
             }
             if (this.takeResources_triggerActionForEach != null && baseUnit5 != null) {
-                this.takeResources_triggerActionForEach.a(customUnit, new PointF(baseUnit5.posX, baseUnit5.posY), baseUnit5, i + 1, i3);
+                this.takeResources_triggerActionForEach.triggerActions(customUnit, new PointF(baseUnit5.posX, baseUnit5.posY), baseUnit5, i + 1, i3);
                 i3++;
             }
             z = true;
@@ -255,10 +258,10 @@ public class TakeResourcesAction extends LogicAction {
         }
         if (z) {
             if (this.takeResources_triggerActionIfAnyCollected != null) {
-                this.takeResources_triggerActionIfAnyCollected.a(customUnit, pointF, baseUnit, i + 1, 0);
+                this.takeResources_triggerActionIfAnyCollected.triggerActions(customUnit, pointF, baseUnit, i + 1, 0);
             }
         } else if (this.takeResources_triggerActionIfNoneCollected != null) {
-            this.takeResources_triggerActionIfNoneCollected.a(customUnit, pointF, baseUnit, i + 1, 0);
+            this.takeResources_triggerActionIfNoneCollected.triggerActions(customUnit, pointF, baseUnit, i + 1, 0);
         }
         fastArrayList.clear();
         return true;

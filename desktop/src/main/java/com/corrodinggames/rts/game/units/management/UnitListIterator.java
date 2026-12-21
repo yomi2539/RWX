@@ -36,7 +36,8 @@ public class UnitListIterator implements Iterable<BaseUnit>, Iterator<BaseUnit> 
         return this;
     }
 
-    public void a(UnitList unitList) {
+    /* JADX INFO: renamed from: a */
+    public void setUnitList(UnitList unitList) {
         this.elements = unitList.getElements();
         this.remaining = unitList.size;
     }

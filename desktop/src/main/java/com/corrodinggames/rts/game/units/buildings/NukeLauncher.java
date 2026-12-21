@@ -137,7 +137,8 @@ public class NukeLauncher extends FactoryWithQueue {
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.PopupQueueAction
-        public float K() {
+        /* JADX INFO: renamed from: K */
+        public float getProgressPerTick() {
             return 3.0E-4f;
         }
 
@@ -173,26 +174,30 @@ public class NukeLauncher extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeInt(this.nukeCount);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         this.nukeCount = gameInputStream.readInt();
-        super.a(gameInputStream);
+        super.readFromInputStream(gameInputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.BaseUnit
-    public Texture v() {
+    /* JADX INFO: renamed from: v */
+    public Texture getUnitIconTexture() {
         if (this.team.teamId == -1) {
             return null;
         }
         return teamIconTextures[this.team.getTeamColorIndex()];
     }
 
-    public static void b() {
+    /* JADX INFO: renamed from: b */
+    public static void initTextures() {
         GameEngine gameEngine = GameEngine.getInstance();
         deadTexture = gameEngine.renderGraphicsEngine.a(R.drawable.nuke_launcher_dead);
         Texture textureA = gameEngine.renderGraphicsEngine.a(R.drawable.nuke_launcher);
@@ -212,7 +217,7 @@ public class NukeLauncher extends FactoryWithQueue {
         this.tempPoint = new PointF();
         this.drawRect = new Rect();
         this.baseTexture = teamTextures[teamTextures.length - 1];
-        b(this.baseTexture);
+        setSizeFromTexture(this.baseTexture);
         this.radius = 40.0f;
         this.displayRadius = this.radius;
         this.maxHealth = 1500.0f;
@@ -241,7 +246,7 @@ public class NukeLauncher extends FactoryWithQueue {
 
     public static Projectile a(BaseUnit baseUnit, float f, float f2, float f3, float f4) {
         Projectile projectileA = Projectile.a(baseUnit, f, f2);
-        projectileA.S(10);
+        projectileA.setDrawLayer(10);
         projectileA.textureFrame = (short) 0;
         projectileA.frameIndex = (short) 1;
         projectileA.textureType = (short) 1;
@@ -318,7 +323,8 @@ public class NukeLauncher extends FactoryWithQueue {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: K, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.NukeLaucher;
     }
 
@@ -334,8 +340,9 @@ public class NukeLauncher extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.BaseUnit
-    public float bV() {
-        return super.bV();
+    /* JADX INFO: renamed from: bV */
+    public float getProgressBarFraction() {
+        return super.getProgressBarFraction();
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.BaseBuilding
@@ -343,7 +350,7 @@ public class NukeLauncher extends FactoryWithQueue {
     public boolean onDeath() {
         GameEngine gameEngine = GameEngine.getInstance();
         this.baseTexture = deadTexture;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         a(UnitSize.verylargeBuilding);
         float f = this.posX;

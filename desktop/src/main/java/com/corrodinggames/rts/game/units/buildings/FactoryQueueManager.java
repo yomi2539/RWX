@@ -38,12 +38,13 @@ public class FactoryQueueManager {
         this.a = orderableUnit;
     }
 
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeToStream(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeFloat(this.e);
         gameOutputStream.writeInt(this.c.size());
         Iterator it = this.c.iterator();
         while (it.hasNext()) {
-            ((Serializable) it.next()).a(gameOutputStream);
+            ((Serializable) it.next()).writeTo(gameOutputStream);
         }
         gameOutputStream.writeBoolean(this.b != null);
         if (this.b != null) {
@@ -52,7 +53,8 @@ public class FactoryQueueManager {
         }
     }
 
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromStream(GameInputStream gameInputStream) throws IOException {
         this.e = gameInputStream.readFloat();
         int i = gameInputStream.readInt();
         this.c.clear();
@@ -61,7 +63,7 @@ public class FactoryQueueManager {
             projectile.readFromStream(gameInputStream);
             if (AbstractUnitAction.isActionIdSpecified(projectile.j)) {
                 if (this.a.validateActionId(projectile.j) == null) {
-                    GameEngine.log("Factory", this.a.r() + " no longer has the action:" + projectile.j);
+                    GameEngine.log("Factory", this.a.getUnitType() + " no longer has the action:" + projectile.j);
                 } else {
                     this.c.add(projectile);
                 }
@@ -82,7 +84,8 @@ public class FactoryQueueManager {
         }
     }
 
-    public BaseUnit a(Projectile projectile, float f, boolean z, float f2) {
+    /* JADX INFO: renamed from: a */
+    public BaseUnit spawnUnitFromProjectile(Projectile projectile, float f, boolean z, float f2) {
         AbstractUnitAction abstractUnitActionA = this.a.validateActionId(projectile.j);
         if (abstractUnitActionA == null) {
             NetworkEngine.reportDesyncVerbose("specialAction=null on completeQueueItem for item.uIndex:" + projectile.j + " id:" + this.a.objectId, true);
@@ -93,10 +96,11 @@ public class FactoryQueueManager {
             NetworkEngine.reportDesyncVerbose("unitType=null on completeQueueItem for item.uIndex:" + projectile.j + " id:" + this.a.objectId, false);
             return null;
         }
-        return a(unitType, f, z, f2);
+        return spawnUnit(unitType, f, z, f2);
     }
 
-    public void a(BaseUnit baseUnit, float f, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void setupSpawnedUnitExit(BaseUnit baseUnit, float f, boolean z) {
         baseUnit.spawnExitLockTimer = 30.0f;
         if (this.a instanceof ExperimentalLandFactory) {
             baseUnit.spawnExitLockTimer += 40.0f;
@@ -128,14 +132,15 @@ public class FactoryQueueManager {
         }
     }
 
-    public BaseUnit a(UnitType unitType, float f, boolean z, float f2) {
-        BaseUnit baseUnitA = unitType.a();
+    /* JADX INFO: renamed from: a */
+    public BaseUnit spawnUnit(UnitType unitType, float f, boolean z, float f2) {
+        BaseUnit baseUnitA = unitType.createUnitInstance();
         baseUnitA.posX = this.a.posX;
         baseUnitA.posY = this.a.posY + 5.0f;
         baseUnitA.rotationSpeed = 90.0f + f2;
-        baseUnitA.f(this.a.team);
+        baseUnitA.assignTeam(this.a.team);
         baseUnitA.setCommandTargetUnit(this.a);
-        a(baseUnitA, f, z);
+        setupSpawnedUnitExit(baseUnitA, f, z);
         GameEngine gameEngine = GameEngine.getInstance();
         if (baseUnitA.team == gameEngine.playerTeam) {
             gameEngine.gameUI.warLogDisplay.logUnitCreated(baseUnitA);
@@ -143,15 +148,18 @@ public class FactoryQueueManager {
         return baseUnitA;
     }
 
-    public final boolean a() {
+    /* JADX INFO: renamed from: a */
+    public final boolean isEmptyQueue() {
         return this.c.size == 0;
     }
 
-    public Projectile a(PopupQueueAction popupQueueAction, boolean z) {
-        return a(popupQueueAction, z, (PointF) null, (BaseUnit) null);
+    /* JADX INFO: renamed from: a */
+    public Projectile queueUnit(PopupQueueAction popupQueueAction, boolean z) {
+        return queueUnit(popupQueueAction, z, (PointF) null, (BaseUnit) null);
     }
 
-    public Projectile a(PopupQueueAction popupQueueAction, boolean z, PointF pointF, BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public Projectile queueUnit(PopupQueueAction popupQueueAction, boolean z, PointF pointF, BaseUnit baseUnit) {
         Projectile projectile = new Projectile();
         projectile.j = popupQueueAction.getActionId();
         projectile.targetPoint = pointF;
@@ -160,7 +168,7 @@ public class FactoryQueueManager {
             throw new RuntimeException("item.uIndex==null??");
         }
         projectile.launchDelay = 1;
-        projectile.b = popupQueueAction.K();
+        projectile.b = popupQueueAction.getProgressPerTick();
         projectile.c = popupQueueAction.getPrice();
         projectile.d = popupQueueAction.getAdditionalCost();
         projectile.e = popupQueueAction.getAnimationSet();
@@ -187,10 +195,11 @@ public class FactoryQueueManager {
         return projectile;
     }
 
-    public Projectile b(PopupQueueAction popupQueueAction, boolean z) {
+    /* JADX INFO: renamed from: b */
+    public Projectile removeQueuedUnit(PopupQueueAction popupQueueAction, boolean z) {
         if (z) {
-            if (a(popupQueueAction.getActionId(), true) > 0) {
-                Projectile projectileA = a(popupQueueAction, true);
+            if (getQueuedActionCount(popupQueueAction.getActionId(), true) > 0) {
+                Projectile projectileA = queueUnit(popupQueueAction, true);
                 projectileA.k = true;
                 return projectileA;
             }
@@ -210,32 +219,37 @@ public class FactoryQueueManager {
         return null;
     }
 
-    public void a(Projectile projectile) {
+    /* JADX INFO: renamed from: a */
+    public void setCurrentProjectile(Projectile projectile) {
         this.f = projectile;
         this.a.updateUnitMovement();
     }
 
-    public Projectile b() {
+    /* JADX INFO: renamed from: b */
+    public Projectile getCurrentProjectile() {
         return this.f;
     }
 
-    public UnitPrice c() {
+    /* JADX INFO: renamed from: c */
+    public UnitPrice getQueuedActionPriceDelta() {
         if (this.f == null || this.f.d == null) {
             return null;
         }
-        return UnitPrice.a(this.f.d, -(this.f.b * this.a.getNanoFactorySpeed() * 60.0f));
+        return UnitPrice.multiply(this.f.d, -(this.f.b * this.a.getNanoFactorySpeed() * 60.0f));
     }
 
-    public AbstractUnitAction d() {
+    /* JADX INFO: renamed from: d */
+    public AbstractUnitAction getCurrentAction() {
         if (this.f != null) {
             return this.a.validateActionId(this.f.j);
         }
         return null;
     }
 
-    public void a(float f) {
-        if (!a()) {
-            Projectile projectile = (Projectile) f().get(0);
+    /* JADX INFO: renamed from: a */
+    public void update(float f) {
+        if (!isEmptyQueue()) {
+            Projectile projectile = (Projectile) getQueueList().get(0);
             if (this.f != projectile) {
                 if (projectile.m < 0.0f) {
                     projectile.m = 0.0f;
@@ -244,7 +258,7 @@ public class FactoryQueueManager {
                 if (this.f != null) {
                     this.e = projectile.m;
                 }
-                a(projectile);
+                setCurrentProjectile(projectile);
             }
             float fCx = projectile.b * this.a.getNanoFactorySpeed() * f;
             boolean z = false;
@@ -261,14 +275,14 @@ public class FactoryQueueManager {
                     d2 = ((double) ((int) (d / 0.009999999776482582d))) * 0.009999999776482582d;
                 }
                 boolean z2 = false;
-                if (d2 > 0.0d && this.a.team.resourceShortageTracker.a(projectile.d)) {
+                if (d2 > 0.0d && this.a.team.resourceShortageTracker.hasMissing(projectile.d)) {
                     z2 = true;
                 }
-                if (!z2 && (d2 <= 0.0d || projectile.d.c(this.a, d2))) {
+                if (!z2 && (d2 <= 0.0d || projectile.d.tryPayScaled(this.a, d2))) {
                     projectile.n += d2;
                 } else {
                     if (!z2) {
-                        this.a.team.resourceShortageTracker.a(projectile.d, this.a, d2);
+                        this.a.team.resourceShortageTracker.recordMissing(projectile.d, this.a, d2);
                     }
                     fCx = 0.0f;
                     z = false;
@@ -288,7 +302,7 @@ public class FactoryQueueManager {
                 this.e = 0.0f;
                 projectile.launchDelay--;
                 if (projectile.launchDelay <= 0) {
-                    List listF = f();
+                    List listF = getQueueList();
                     if (listF.size() == 0) {
                         GameEngine.logColored("-------------buildQueue empty for:" + projectile.j);
                         GameEngine.logColored("-------------");
@@ -302,7 +316,7 @@ public class FactoryQueueManager {
             }
             return;
         }
-        a((Projectile) null);
+        setCurrentProjectile((Projectile) null);
         this.e = 0.0f;
         if (this.d.size > 0) {
             Projectile projectile2 = (Projectile) this.d.get(0);
@@ -316,43 +330,47 @@ public class FactoryQueueManager {
         }
     }
 
-    public void e() {
+    /* JADX INFO: renamed from: e */
+    public void removeInvalidQueuedItems() {
         Iterator it = this.c.iterator();
         while (it.hasNext()) {
             Projectile projectile = (Projectile) it.next();
             if (this.a.validateActionId(projectile.j) == null) {
-                b(projectile);
+                refundProjectile(projectile);
                 c(projectile);
                 it.remove();
             }
         }
     }
 
-    public void a(boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void clearQueue(boolean z) {
         Iterator it = this.c.iterator();
         while (it.hasNext()) {
             Projectile projectile = (Projectile) it.next();
             if (z) {
-                b(projectile);
+                refundProjectile(projectile);
             }
             c(projectile);
             it.remove();
         }
     }
 
-    private void b(Projectile projectile) {
+    /* JADX INFO: renamed from: b */
+    private void refundProjectile(Projectile projectile) {
         if (((FactoryQueueInterface) this.a).c(projectile)) {
             if (projectile.d != null && projectile.n > 0.0d) {
-                projectile.d.a((BaseUnit) this.a, projectile.n, true);
+                projectile.d.addResourcesScaled((BaseUnit) this.a, projectile.n, true);
             }
-            projectile.c.h(this.a);
+            projectile.c.addResources(this.a);
         }
     }
 
     private void c(Projectile projectile) {
     }
 
-    public int a(UnitType unitType) {
+    /* JADX INFO: renamed from: a */
+    public int getQueuedUnitCount(UnitType unitType) {
         int i = 0;
         int i2 = this.c.size;
         if (i2 != 0) {
@@ -367,25 +385,28 @@ public class FactoryQueueManager {
         return i;
     }
 
-    public int a(ActionId actionId, boolean z) {
-        return a(actionId, z, false);
+    /* JADX INFO: renamed from: a */
+    public int getQueuedActionCount(ActionId actionId, boolean z) {
+        return getQueuedActionCount(actionId, z, false);
     }
 
-    public int a(AnimationTag animationTag) {
+    /* JADX INFO: renamed from: a */
+    public int getQueuedActionCount(AnimationTag animationTag) {
         if (animationTag == null) {
             return this.c.size;
         }
         int i = 0;
         Iterator it = this.c.iterator();
         while (it.hasNext()) {
-            if (AnimationTag.a(animationTag, ((Projectile) it.next()).e)) {
+            if (AnimationTag.containsTag(animationTag, ((Projectile) it.next()).e)) {
                 i++;
             }
         }
         return i;
     }
 
-    public int a(ActionId actionId, boolean z, boolean z2) {
+    /* JADX INFO: renamed from: a */
+    public int getQueuedActionCount(ActionId actionId, boolean z, boolean z2) {
         int i = 0;
         if (this.c.size != 0) {
             for (Projectile projectile : this.c) {
@@ -412,7 +433,8 @@ public class FactoryQueueManager {
         return i;
     }
 
-    public AbstractUnitAction b(UnitType unitType) {
+    /* JADX INFO: renamed from: b */
+    public AbstractUnitAction findQueueActionForUnitType(UnitType unitType) {
         ArrayList arrayListN = this.a.getAvailableActions();
         int size = arrayListN.size();
         for (int i = 0; i < size; i++) {
@@ -427,21 +449,22 @@ public class FactoryQueueManager {
         return null;
     }
 
-    public Projectile a(AbstractUnitAction abstractUnitAction, boolean z, PointF pointF, BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public Projectile toggleQueueAction(AbstractUnitAction abstractUnitAction, boolean z, PointF pointF, BaseUnit baseUnit) {
         if (abstractUnitAction instanceof PopupQueueAction) {
             PopupQueueAction popupQueueAction = (PopupQueueAction) abstractUnitAction;
             if (!z) {
-                if (abstractUnitAction.canAfford((BaseUnit) this.a, false) && abstractUnitAction.b(this.a)) {
-                    if ((!popupQueueAction.isHighPriority() || this.a.team.getNonBuildingUnitCountIncludingQueued() < this.a.team.getUnitCap()) && popupQueueAction.getPrice().c(this.a)) {
-                        return a(popupQueueAction, false, pointF, baseUnit);
+                if (abstractUnitAction.canAfford((BaseUnit) this.a, false) && abstractUnitAction.isEnabled(this.a)) {
+                    if ((!popupQueueAction.isHighPriority() || this.a.team.getNonBuildingUnitCountIncludingQueued() < this.a.team.getUnitCap()) && popupQueueAction.getPrice().tryPay(this.a)) {
+                        return queueUnit(popupQueueAction, false, pointF, baseUnit);
                     }
                     return null;
                 }
                 return null;
             }
-            Projectile projectileB = b(popupQueueAction, false);
+            Projectile projectileB = removeQueuedUnit(popupQueueAction, false);
             if (projectileB != null) {
-                b(projectileB);
+                refundProjectile(projectileB);
                 c(projectileB);
                 return projectileB;
             }
@@ -450,26 +473,28 @@ public class FactoryQueueManager {
         return null;
     }
 
-    public void a(AbstractUnitAction abstractUnitAction, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void togglePendingQueueAction(AbstractUnitAction abstractUnitAction, boolean z) {
         if (abstractUnitAction instanceof PopupQueueAction) {
             PopupQueueAction popupQueueAction = (PopupQueueAction) abstractUnitAction;
             if (!z) {
                 if (abstractUnitAction.canAfford((BaseUnit) this.a, true)) {
-                    if ((!popupQueueAction.isHighPriority() || this.a.team.getNonBuildingUnitCountIncludingQueued() < this.a.team.getUnitCap()) && popupQueueAction.getPrice().b(this.a, abstractUnitAction.usesExtraLagHidingInUI())) {
-                        a(popupQueueAction, true);
+                    if ((!popupQueueAction.isHighPriority() || this.a.team.getNonBuildingUnitCountIncludingQueued() < this.a.team.getUnitCap()) && popupQueueAction.getPrice().tryPay(this.a, abstractUnitAction.usesExtraLagHidingInUI())) {
+                        queueUnit(popupQueueAction, true);
                         return;
                     }
                     return;
                 }
                 return;
             }
-            if (b(popupQueueAction, true) != null) {
-                popupQueueAction.getPrice().e(this.a, abstractUnitAction.usesExtraLagHidingInUI());
+            if (removeQueuedUnit(popupQueueAction, true) != null) {
+                popupQueueAction.getPrice().refundWithLag(this.a, abstractUnitAction.usesExtraLagHidingInUI());
             }
         }
     }
 
-    public void a(AbstractUnitAction abstractUnitAction) {
+    /* JADX INFO: renamed from: a */
+    public void removePendingQueueAction(AbstractUnitAction abstractUnitAction) {
         if (this.d.size() != 0) {
             Projectile projectile = null;
             for (Projectile projectile2 : this.d) {
@@ -479,20 +504,22 @@ public class FactoryQueueManager {
             }
             if (projectile != null) {
                 if (!projectile.k) {
-                    projectile.c.e(this.a, abstractUnitAction.usesExtraLagHidingInUI());
+                    projectile.c.refundWithLag(this.a, abstractUnitAction.usesExtraLagHidingInUI());
                 } else {
-                    projectile.c.d(this.a, abstractUnitAction.usesExtraLagHidingInUI());
+                    projectile.c.payWithLag(this.a, abstractUnitAction.usesExtraLagHidingInUI());
                 }
                 this.d.remove(projectile);
             }
         }
     }
 
-    public List f() {
+    /* JADX INFO: renamed from: f */
+    public List getQueueList() {
         return this.c;
     }
 
-    public FastArrayList g() {
+    /* JADX INFO: renamed from: g */
+    public FastArrayList getQueueFastList() {
         return this.c;
     }
 }

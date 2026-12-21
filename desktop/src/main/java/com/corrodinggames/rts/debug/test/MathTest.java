@@ -70,7 +70,7 @@ public class MathTest extends Test {
         }
         int i2 = 0;
         GameEngine.log("=== cos/sin tests (runs:5)");
-        Long lValueOf = Long.valueOf(PerformanceProfiler.a());
+        Long lValueOf = Long.valueOf(PerformanceProfiler.getCurrentTimeNanos());
         for (int i3 = 0; i3 < 5; i3++) {
             for (int i4 = 0; i4 < 2000; i4++) {
                 if (Utility.fastCos(i4) == 0.0f) {
@@ -81,7 +81,7 @@ public class MathTest extends Test {
                 }
             }
         }
-        double dA = PerformanceProfiler.a(lValueOf.longValue(), Long.valueOf(PerformanceProfiler.a()).longValue());
+        double dA = PerformanceProfiler.millisBetween(lValueOf.longValue(), Long.valueOf(PerformanceProfiler.getCurrentTimeNanos()).longValue());
         this.dummyValue += i2;
         GameEngine.log("Took: " + dA);
     }

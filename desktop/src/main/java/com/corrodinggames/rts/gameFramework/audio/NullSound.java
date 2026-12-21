@@ -25,11 +25,13 @@ public class NullSound extends SoundFactory {
         return new com.corrodinggames.rts.gameFramework.sound.NullSound(str, this);
     }
 
-    public static Sound b() {
+    /* JADX INFO: renamed from: b */
+    public static Sound createOutOfMemorySound() {
         return new com.corrodinggames.rts.gameFramework.sound.NullSound("Null (from out of memory)", null);
     }
 
-    public static Sound a(String str) {
+    /* JADX INFO: renamed from: a */
+    public static Sound createUnavailableSound(String str) {
         return new com.corrodinggames.rts.gameFramework.sound.NullSound("Null sound - " + str, null);
     }
 }

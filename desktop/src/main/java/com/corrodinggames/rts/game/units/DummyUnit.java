@@ -8,7 +8,8 @@ import com.corrodinggames.rts.gameFramework.graphics.Texture;
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/x.class */
 public abstract class DummyUnit extends OrderableUnit {
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public Texture v() {
+    /* JADX INFO: renamed from: v */
+    public Texture getUnitIconTexture() {
         return null;
     }
 
@@ -34,8 +35,8 @@ public abstract class DummyUnit extends OrderableUnit {
 
     public DummyUnit(boolean z) {
         super(z);
-        T(20);
-        U(20);
+        setWidth(20);
+        setHeight(20);
         this.radius = 1.0f;
         this.displayRadius = this.radius;
         this.isAlive = false;
@@ -45,7 +46,8 @@ public abstract class DummyUnit extends OrderableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public void f_() {
+    /* JADX INFO: renamed from: f_ */
+    public void updateAliveState() {
         this.isAlive = false;
     }
 
@@ -156,7 +158,8 @@ public abstract class DummyUnit extends OrderableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean u() {
+    /* JADX INFO: renamed from: u */
+    public boolean isExcludedFromUnitLogic() {
         return true;
     }
 
@@ -166,7 +169,8 @@ public abstract class DummyUnit extends OrderableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean I() {
+    /* JADX INFO: renamed from: I */
+    public boolean isMovableUnit() {
         return false;
     }
 
@@ -183,12 +187,14 @@ public abstract class DummyUnit extends OrderableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean P() {
+    /* JADX INFO: renamed from: P */
+    public boolean isUntransportable() {
         return true;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean Q() {
+    /* JADX INFO: renamed from: Q */
+    public boolean isSubmerged() {
         return false;
     }
 

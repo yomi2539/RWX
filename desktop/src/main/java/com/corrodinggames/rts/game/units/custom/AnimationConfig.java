@@ -13,29 +13,45 @@ public class AnimationConfig {
 
     /* JADX INFO: renamed from: a */
     public String animationName;
-    public int b;
-    public int c;
-    public float d;
-    public float e;
-    public float f;
-    public boolean g;
-    public float h;
-    public float i;
-    public LogicBoolean j;
-    public CustomUnitDirectionConfig k;
-    public float n;
-    public boolean o;
-    public float q;
-    public FastArrayList<CustomUnitAnimationSet> l = new FastArrayList();
+    /* JADX INFO: renamed from: b */
+    public int start;
+    /* JADX INFO: renamed from: c */
+    public int end;
+    /* JADX INFO: renamed from: d */
+    public float scaleStart;
+    /* JADX INFO: renamed from: e */
+    public float scaleEnd;
+    /* JADX INFO: renamed from: f */
+    public float speed;
+    /* JADX INFO: renamed from: g */
+    public boolean pingPong;
+    /* JADX INFO: renamed from: h */
+    public float blendIn;
+    /* JADX INFO: renamed from: i */
+    public float blendOut;
+    /* JADX INFO: renamed from: j */
+    public LogicBoolean playbackRate;
+    /* JADX INFO: renamed from: k */
+    public CustomUnitDirectionConfig directionConfig;
+    /* JADX INFO: renamed from: n */
+    public float maxTime;
+    /* JADX INFO: renamed from: o */
+    public boolean hasKeyframes;
+    /* JADX INFO: renamed from: q */
+    public float onActionsQueuedUnitPlayAt;
+    /* JADX INFO: renamed from: l */
+    public FastArrayList<CustomUnitAnimationSet> animationSets = new FastArrayList();
     public boolean m = true;
-    public ArrayList p = new ArrayList();
+    /* JADX INFO: renamed from: p */
+    public ArrayList onActions = new ArrayList();
 
     public AnimationConfig(String str) {
         this.animationName = str;
     }
 
-    public void a(CustomUnitConfig customUnitConfig) throws ConfigParseException {
-        for (CustomUnitAnimationSet customUnitAnimationSet : this.l) {
+    /* JADX INFO: renamed from: a */
+    public void validate(CustomUnitConfig customUnitConfig) throws ConfigParseException {
+        for (CustomUnitAnimationSet customUnitAnimationSet : this.animationSets) {
             if (customUnitAnimationSet.animationType == CustomUnitAnimationType.legX || customUnitAnimationSet.animationType == CustomUnitAnimationType.legY || customUnitAnimationSet.animationType == CustomUnitAnimationType.legHeight || customUnitAnimationSet.animationType == CustomUnitAnimationType.legDir || customUnitAnimationSet.animationType == CustomUnitAnimationType.legAlpha) {
                 boolean z = false;
                 LegConfig[] legConfigArr = customUnitConfig.legConfig;
@@ -46,10 +62,10 @@ public class AnimationConfig {
                         break;
                     }
                     LegConfig legConfig = legConfigArr[i];
-                    if (!customUnitAnimationSet.animationName.equals(legConfig.b)) {
+                    if (!customUnitAnimationSet.animationName.equals(legConfig.legName)) {
                         i++;
                     } else {
-                        customUnitAnimationSet.animationId = legConfig.a;
+                        customUnitAnimationSet.animationId = legConfig.legIndex;
                         z = true;
                         break;
                     }
@@ -64,8 +80,9 @@ public class AnimationConfig {
         }
     }
 
-    public boolean a(CustomUnitAction customUnitAction) {
-        Iterator it = this.p.iterator();
+    /* JADX INFO: renamed from: a */
+    public boolean containsAction(CustomUnitAction customUnitAction) {
+        Iterator it = this.onActions.iterator();
         while (it.hasNext()) {
             if (((CustomUnitAction) it.next()) == customUnitAction) {
                 return true;
@@ -74,11 +91,13 @@ public class AnimationConfig {
         return false;
     }
 
-    public boolean a() {
-        return this.o;
+    /* JADX INFO: renamed from: a */
+    public boolean hasKeyframes() {
+        return this.hasKeyframes;
     }
 
-    public void a(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public void parse(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2) throws ConfigParseException {
         boolean z = false;
         String str3 = null;
         String string = iniFile.getString(str, str2 + "onActions", (String) null);
@@ -86,7 +105,7 @@ public class AnimationConfig {
             for (String str4 : string.split(",")) {
                 String strTrim = str4.trim();
                 if (!strTrim.equals(VariableScope.nullOrMissingString)) {
-                    CustomUnitAction customUnitActionA = CustomUnitAction.a(strTrim);
+                    CustomUnitAction customUnitActionA = CustomUnitAction.parse(strTrim);
                     if (customUnitActionA == null) {
                         throw new ConfigParseException("Unknown action type: " + strTrim + " on animation:" + this.animationName);
                     }
@@ -94,54 +113,54 @@ public class AnimationConfig {
                     if (animationConfigFindAnimationForAction != null) {
                         throw new ConfigParseException("Cannot add action: " + strTrim + " to:" + this.animationName + " it already exists on:" + animationConfigFindAnimationForAction.animationName);
                     }
-                    this.p.add(customUnitActionA);
+                    this.onActions.add(customUnitActionA);
                 }
             }
         }
-        this.q = iniFile.getFloat(str, str2 + "onActionsQueuedUnitPlayAt", Float.valueOf(0.0f)).floatValue();
-        this.b = iniFile.getInt(str, str2 + "start", (Integer) 0).intValue();
-        this.c = iniFile.getInt(str, str2 + "end", (Integer) (-1)).intValue();
-        if (this.c != -1 && this.c < this.b) {
+        this.onActionsQueuedUnitPlayAt = iniFile.getFloat(str, str2 + "onActionsQueuedUnitPlayAt", Float.valueOf(0.0f)).floatValue();
+        this.start = iniFile.getInt(str, str2 + "start", (Integer) 0).intValue();
+        this.end = iniFile.getInt(str, str2 + "end", (Integer) (-1)).intValue();
+        if (this.end != -1 && this.end < this.start) {
             throw new RuntimeException("animationEnd cannot before animationStart on animation:" + this.animationName);
         }
-        this.k = CustomUnitDirectionConfig.a(customUnitConfig, iniFile, str, VariableScope.nullOrMissingString, true);
-        this.h = iniFile.getInvertedTime(str, str2 + "blendIn", Float.valueOf(-1.0f)).floatValue();
-        this.i = iniFile.getInvertedTime(str, str2 + "blendOut", Float.valueOf(-1.0f)).floatValue();
-        this.j = iniFile.getLogicBooleanWithReturnType(customUnitConfig, str, str2 + "playbackRate", (LogicBoolean) null, LogicBoolean.ReturnType.number);
-        this.d = iniFile.getFloat(str, str2 + "scale_start", Float.valueOf(1.0f)).floatValue();
-        this.e = iniFile.getFloat(str, str2 + "scale_end", Float.valueOf(1.0f)).floatValue();
+        this.directionConfig = CustomUnitDirectionConfig.parse(customUnitConfig, iniFile, str, VariableScope.nullOrMissingString, true);
+        this.blendIn = iniFile.getInvertedTime(str, str2 + "blendIn", Float.valueOf(-1.0f)).floatValue();
+        this.blendOut = iniFile.getInvertedTime(str, str2 + "blendOut", Float.valueOf(-1.0f)).floatValue();
+        this.playbackRate = iniFile.getLogicBooleanWithReturnType(customUnitConfig, str, str2 + "playbackRate", (LogicBoolean) null, LogicBoolean.ReturnType.number);
+        this.scaleStart = iniFile.getFloat(str, str2 + "scale_start", Float.valueOf(1.0f)).floatValue();
+        this.scaleEnd = iniFile.getFloat(str, str2 + "scale_end", Float.valueOf(1.0f)).floatValue();
         Float f = iniFile.getFloat(str, str2 + "speed", (Float) null);
         if (f != null) {
-            this.f = f.floatValue();
+            this.speed = f.floatValue();
             z = true;
             str3 = "speed";
         } else {
-            this.f = 40.0f;
+            this.speed = 40.0f;
         }
-        this.g = iniFile.getBoolean(str, str2 + "pingPong", (Boolean) false).booleanValue();
-        float f2 = 1.0f * this.f;
+        this.pingPong = iniFile.getBoolean(str, str2 + "pingPong", (Boolean) false).booleanValue();
+        float f2 = 1.0f * this.speed;
         float fFloatValue = iniFile.getFloat(str, str2 + "KeyframeTimeScale", Float.valueOf(1.0f)).floatValue();
-        if (this.c != -1) {
+        if (this.end != -1) {
             z = true;
             str3 = "animationEnd";
             CustomUnitAnimationSet customUnitAnimationSet = new CustomUnitAnimationSet();
             customUnitAnimationSet.animationType = CustomUnitAnimationType.frame;
-            this.l.add(customUnitAnimationSet);
-            f2 *= (this.c - this.b) + 1;
-            customUnitAnimationSet.a(0.0f, this.b);
-            customUnitAnimationSet.a(f2, this.c + 0.99f);
+            this.animationSets.add(customUnitAnimationSet);
+            f2 *= (this.end - this.start) + 1;
+            customUnitAnimationSet.addKeyframe(0.0f, this.start);
+            customUnitAnimationSet.addKeyframe(f2, this.end + 0.99f);
         }
-        if (this.d != 1.0f || this.e != 1.0f) {
+        if (this.scaleStart != 1.0f || this.scaleEnd != 1.0f) {
             z = true;
             str3 = "animationScaleX";
             CustomUnitAnimationSet customUnitAnimationSet2 = new CustomUnitAnimationSet();
             customUnitAnimationSet2.animationType = CustomUnitAnimationType.scale;
-            this.l.add(customUnitAnimationSet2);
-            customUnitAnimationSet2.a(0.0f, this.d);
-            customUnitAnimationSet2.a(f2, this.e);
+            this.animationSets.add(customUnitAnimationSet2);
+            customUnitAnimationSet2.addKeyframe(0.0f, this.scaleStart);
+            customUnitAnimationSet2.addKeyframe(f2, this.scaleEnd);
         }
         if (z) {
-            this.n = f2;
+            this.maxTime = f2;
         }
         FastArrayList<String> keysStartingWithTwoPrefixes = iniFile.getKeysStartingWithTwoPrefixes(str, str2 + "leg", str2 + "arm");
         keysStartingWithTwoPrefixes.addAll(iniFile.getKeysStartingWith(str, str2 + "turret"));
@@ -152,29 +171,30 @@ public class AnimationConfig {
                 if (z) {
                     throw new ConfigParseException("Cannot mix new (" + str5 + ") and old style (" + str3 + ") animations on:" + this.animationName);
                 }
-                a(customUnitConfig, iniFile, str, str2, str5);
+                parseKeyValue(customUnitConfig, iniFile, str, str2, str5);
             }
         }
         FastArrayList fastArrayList = new FastArrayList();
         this.m = false;
-        for (CustomUnitAnimationSet customUnitAnimationSet3 : this.l) {
-            customUnitAnimationSet3.a(fFloatValue);
-            customUnitAnimationSet3.c();
-            if (this.n < customUnitAnimationSet3.maxTime) {
-                this.n = customUnitAnimationSet3.maxTime;
+        for (CustomUnitAnimationSet customUnitAnimationSet3 : this.animationSets) {
+            customUnitAnimationSet3.scaleKeyframes(fFloatValue);
+            customUnitAnimationSet3.finalizeKeyframes();
+            if (this.maxTime < customUnitAnimationSet3.maxTime) {
+                this.maxTime = customUnitAnimationSet3.maxTime;
             }
-            if (customUnitAnimationSet3.e.length > 0) {
-                this.o = true;
+            if (customUnitAnimationSet3.values.length > 0) {
+                this.hasKeyframes = true;
                 if (customUnitAnimationSet3.animationType != CustomUnitAnimationType.frame && customUnitAnimationSet3.animationType != CustomUnitAnimationType.scale) {
                     this.m = true;
                 }
                 fastArrayList.add(customUnitAnimationSet3);
             }
         }
-        this.l = fastArrayList;
+        this.animationSets = fastArrayList;
     }
 
-    public CustomUnitAnimationSet a(String str, String str2) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public CustomUnitAnimationSet getOrCreateAnimationSet(String str, String str2) throws ConfigParseException {
         int i;
         CustomUnitAnimationType customUnitAnimationType;
         if (str2.startsWith("leg") || str2.startsWith("arm")) {
@@ -217,7 +237,7 @@ public class AnimationConfig {
         } else {
             throw new ConfigParseException("Unknown animation target:" + str2 + " on animation:" + this.animationName);
         }
-        for (CustomUnitAnimationSet customUnitAnimationSet : this.l) {
+        for (CustomUnitAnimationSet customUnitAnimationSet : this.animationSets) {
             if (customUnitAnimationSet.animationType == customUnitAnimationType && str2.equals(customUnitAnimationSet.animationName)) {
                 return customUnitAnimationSet;
             }
@@ -226,11 +246,12 @@ public class AnimationConfig {
         customUnitAnimationSet2.animationType = customUnitAnimationType;
         customUnitAnimationSet2.animationId = i;
         customUnitAnimationSet2.animationName = str2;
-        this.l.add(customUnitAnimationSet2);
+        this.animationSets.add(customUnitAnimationSet2);
         return customUnitAnimationSet2;
     }
 
-    public void a(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, String str3) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public void parseKeyValue(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, String str3) throws ConfigParseException {
         String str4 = str3.substring(str2.length()).split("_")[0];
         String strSubstring = str3.substring((str2 + str4 + "_").length());
         try {
@@ -248,21 +269,21 @@ public class AnimationConfig {
                 }
                 String strTrim = strArrSplit[0].trim();
                 String strTrim2 = strArrSplit[1].trim();
-                CustomUnitAnimationSet customUnitAnimationSetA = a(strTrim, str4);
+                CustomUnitAnimationSet customUnitAnimationSetA = getOrCreateAnimationSet(strTrim, str4);
                 if (customUnitAnimationSet != customUnitAnimationSetA) {
                     if (customUnitAnimationSet != null) {
-                        customUnitAnimationSet.b();
+                        customUnitAnimationSet.finalizeLastEvent();
                     }
                     customUnitAnimationSet = customUnitAnimationSetA;
                 }
                 try {
-                    customUnitAnimationSetA.a(customUnitConfig, unitValue, strTrim, strTrim2);
+                    customUnitAnimationSetA.parseKey(customUnitConfig, unitValue, strTrim, strTrim2);
                 } catch (ConfigParseException e) {
                     throw new ConfigParseException(e.getMessage() + " (as part of key:" + str3 + " section:" + str + ")", e);
                 }
             }
             if (customUnitAnimationSet != null) {
-                customUnitAnimationSet.b();
+                customUnitAnimationSet.finalizeLastEvent();
             }
         } catch (NumberFormatException e2) {
             throw new ConfigParseException("Failed to read time:" + strSubstring + " in key:" + str3 + " section:" + str + " expected a float with optional 's' or 'ms' postfix");

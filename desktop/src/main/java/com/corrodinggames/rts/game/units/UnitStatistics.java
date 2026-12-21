@@ -10,7 +10,8 @@ public class UnitStatistics {
     /* JADX INFO: renamed from: d */
     public int count = 1;
 
-    public float a() {
+    /* JADX INFO: renamed from: a */
+    public float getAveragePerSecond() {
         return (this.b + this.c) / 60.0f;
     }
 }

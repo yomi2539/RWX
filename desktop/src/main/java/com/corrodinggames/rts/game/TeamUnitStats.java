@@ -50,24 +50,25 @@ public final class TeamUnitStats {
     public AnimationTagList q = new AnimationTagList();
 
     /* JADX WARN: Multi-variable type inference failed */
-    public void a(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public void addUnit(BaseUnit baseUnit) {
         this.totalUnitCount++;
         if (baseUnit.buildProgress < 1.0f) {
             this.incompleteUnitCount++;
         } else {
             this.completedUnitCount++;
         }
-        UnitType unitTypeR = baseUnit.r();
-        if (!unitTypeR.k()) {
+        UnitType unitTypeR = baseUnit.getUnitType();
+        if (!unitTypeR.isIgnoredInUnitCount()) {
             this.unitCount++;
         }
-        if (!this.hasAdvancedUnit && !baseUnit.u() && baseUnit.r().y()) {
+        if (!this.hasAdvancedUnit && !baseUnit.isExcludedFromUnitLogic() && baseUnit.getUnitType().hasCreditResourceCost()) {
             this.hasAdvancedUnit = true;
         }
         UnitPrice unitPriceDq = baseUnit.dq();
         if (unitPriceDq != null) {
-            this.k.a(unitPriceDq, 0.0d, Double.MAX_VALUE);
-            this.l.a(unitPriceDq, -1.7976931348623157E308d, 0.0d);
+            this.k.addPriceInRange(unitPriceDq, 0.0d, Double.MAX_VALUE);
+            this.l.addPriceInRange(unitPriceDq, -1.7976931348623157E308d, 0.0d);
         }
         if (baseUnit instanceof FactoryQueueInterface) {
             FactoryQueueInterface factoryQueueInterface = (FactoryQueueInterface) baseUnit;
@@ -75,25 +76,25 @@ public final class TeamUnitStats {
             this.unitCount += iF;
             this.factoryQueueCount += iF;
             if (iF != 0) {
-                a(factoryQueueInterface);
+                addQueuedProjectileTags(factoryQueueInterface);
             }
         }
-        c(baseUnit);
+        addUnitTags(baseUnit);
         float fCy = baseUnit.getCreditIncomeRate();
         if (fCy != 0.0f && baseUnit.buildProgress >= 1.0f) {
             this.creditIncomeRate = (int) (this.creditIncomeRate + fCy);
         }
         StoredResources unitRotationData = baseUnit.getGlobalCustomResourceGenerationRates();
-        if (!unitRotationData.c() && baseUnit.buildProgress >= 1.0f) {
-            this.h.b(unitRotationData);
-            this.i.a(unitRotationData, 0.0d, Double.MAX_VALUE);
-            this.j.a(unitRotationData, -1.7976931348623157E308d, 0.0d);
+        if (!unitRotationData.isEmpty() && baseUnit.buildProgress >= 1.0f) {
+            this.h.addAll(unitRotationData);
+            this.i.addAllInRange(unitRotationData, 0.0d, Double.MAX_VALUE);
+            this.j.addAllInRange(unitRotationData, -1.7976931348623157E308d, 0.0d);
         }
         if (baseUnit.isIncludedInUnitValue()) {
-            int iB = baseUnit.getBuildPrice().b();
-            UnitPrice unitPriceB = unitTypeR.B();
+            int iB = baseUnit.getBuildPrice().getTotalCredits();
+            UnitPrice unitPriceB = unitTypeR.getStreamingCost();
             if (unitPriceB != null) {
-                iB += unitPriceB.b();
+                iB += unitPriceB.getTotalCredits();
             }
             if (unitTypeR.isBuildingUnit()) {
                 this.buildingUnitValue += iB;
@@ -104,21 +105,22 @@ public final class TeamUnitStats {
     }
 
     /* JADX WARN: Multi-variable type inference failed */
-    public void b(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: b */
+    public void removeUnit(BaseUnit baseUnit) {
         this.totalUnitCount--;
         if (baseUnit.buildProgress < 1.0f) {
             this.incompleteUnitCount--;
         } else {
             this.completedUnitCount--;
         }
-        UnitType unitTypeR = baseUnit.r();
-        if (!unitTypeR.k()) {
+        UnitType unitTypeR = baseUnit.getUnitType();
+        if (!unitTypeR.isIgnoredInUnitCount()) {
             this.unitCount--;
         }
         UnitPrice unitPriceDq = baseUnit.dq();
         if (unitPriceDq != null) {
-            this.k.b(unitPriceDq, 0.0d, Double.MAX_VALUE);
-            this.l.b(unitPriceDq, -1.7976931348623157E308d, 0.0d);
+            this.k.subtractPriceInRange(unitPriceDq, 0.0d, Double.MAX_VALUE);
+            this.l.subtractPriceInRange(unitPriceDq, -1.7976931348623157E308d, 0.0d);
         }
         if (baseUnit instanceof FactoryQueueInterface) {
             FactoryQueueInterface factoryQueueInterface = (FactoryQueueInterface) baseUnit;
@@ -126,25 +128,25 @@ public final class TeamUnitStats {
             this.unitCount -= iF;
             this.factoryQueueCount -= iF;
             if (iF != 0) {
-                b(factoryQueueInterface);
+                removeQueuedProjectileTags(factoryQueueInterface);
             }
         }
-        d(baseUnit);
+        removeUnitTags(baseUnit);
         float fCy = baseUnit.getCreditIncomeRate();
         if (fCy != 0.0f && baseUnit.buildProgress >= 1.0f) {
             this.creditIncomeRate = (int) (this.creditIncomeRate - fCy);
         }
         StoredResources unitRotationData = baseUnit.getGlobalCustomResourceGenerationRates();
-        if (!unitRotationData.c() && baseUnit.buildProgress >= 1.0f) {
-            this.h.c(unitRotationData);
-            this.i.b(unitRotationData, 0.0d, Double.MAX_VALUE);
-            this.j.b(unitRotationData, -1.7976931348623157E308d, 0.0d);
+        if (!unitRotationData.isEmpty() && baseUnit.buildProgress >= 1.0f) {
+            this.h.subtractAll(unitRotationData);
+            this.i.subtractAllInRange(unitRotationData, 0.0d, Double.MAX_VALUE);
+            this.j.subtractAllInRange(unitRotationData, -1.7976931348623157E308d, 0.0d);
         }
         if (baseUnit.isIncludedInUnitValue()) {
-            int iB = baseUnit.getBuildPrice().b();
-            UnitPrice unitPriceB = unitTypeR.B();
+            int iB = baseUnit.getBuildPrice().getTotalCredits();
+            UnitPrice unitPriceB = unitTypeR.getStreamingCost();
             if (unitPriceB != null) {
-                iB += unitPriceB.b();
+                iB += unitPriceB.getTotalCredits();
             }
             if (unitTypeR.isBuildingUnit()) {
                 this.buildingUnitValue -= iB;
@@ -154,11 +156,12 @@ public final class TeamUnitStats {
         }
     }
 
-    private final void c(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: c */
+    private final void addUnitTags(BaseUnit baseUnit) {
         AnimationSet unitCombatAnimation = baseUnit.getTags();
         if (unitCombatAnimation != null) {
-            for (AnimationTag animationTag : unitCombatAnimation.a) {
-                AnimationTagEntry animationTagEntryA = a(animationTag);
+            for (AnimationTag animationTag : unitCombatAnimation.tags) {
+                AnimationTagEntry animationTagEntryA = getOrCreateTagEntry(animationTag);
                 if (baseUnit.buildProgress < 1.0f) {
                     animationTagEntryA.c++;
                 } else {
@@ -168,11 +171,12 @@ public final class TeamUnitStats {
         }
     }
 
-    private final void d(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: d */
+    private final void removeUnitTags(BaseUnit baseUnit) {
         AnimationSet unitCombatAnimation = baseUnit.getTags();
         if (unitCombatAnimation != null) {
-            for (AnimationTag animationTag : unitCombatAnimation.a) {
-                AnimationTagEntry animationTagEntryA = a(animationTag);
+            for (AnimationTag animationTag : unitCombatAnimation.tags) {
+                AnimationTagEntry animationTagEntryA = getOrCreateTagEntry(animationTag);
                 if (baseUnit.buildProgress < 1.0f) {
                     animationTagEntryA.c--;
                 } else {
@@ -182,37 +186,40 @@ public final class TeamUnitStats {
         }
     }
 
-    private final void a(FactoryQueueInterface factoryQueueInterface) {
+    /* JADX INFO: renamed from: a */
+    private final void addQueuedProjectileTags(FactoryQueueInterface factoryQueueInterface) {
         UnitType unitType;
         AnimationSet animationSetX;
         FastArrayList<Projectile> fastArrayListDx = factoryQueueInterface.dx();
         if (fastArrayListDx.size != 0) {
             for (Projectile projectile : fastArrayListDx) {
-                if (projectile.f && (unitType = projectile.unitType) != null && (animationSetX = unitType.x()) != null) {
-                    for (AnimationTag animationTag : animationSetX.a) {
-                        a(animationTag).d += projectile.launchDelay;
+                if (projectile.f && (unitType = projectile.unitType) != null && (animationSetX = unitType.getAnimationSet()) != null) {
+                    for (AnimationTag animationTag : animationSetX.tags) {
+                        getOrCreateTagEntry(animationTag).d += projectile.launchDelay;
                     }
                 }
             }
         }
     }
 
-    private final void b(FactoryQueueInterface factoryQueueInterface) {
+    /* JADX INFO: renamed from: b */
+    private final void removeQueuedProjectileTags(FactoryQueueInterface factoryQueueInterface) {
         UnitType unitType;
         AnimationSet animationSetX;
         FastArrayList<Projectile> fastArrayListDx = factoryQueueInterface.dx();
         if (fastArrayListDx.size != 0) {
             for (Projectile projectile : fastArrayListDx) {
-                if (projectile.f && (unitType = projectile.unitType) != null && (animationSetX = unitType.x()) != null) {
-                    for (AnimationTag animationTag : animationSetX.a) {
-                        a(animationTag).d -= projectile.launchDelay;
+                if (projectile.f && (unitType = projectile.unitType) != null && (animationSetX = unitType.getAnimationSet()) != null) {
+                    for (AnimationTag animationTag : animationSetX.tags) {
+                        getOrCreateTagEntry(animationTag).d -= projectile.launchDelay;
                     }
                 }
             }
         }
     }
 
-    public final AnimationTagEntry a(AnimationTag animationTag) {
+    /* JADX INFO: renamed from: a */
+    public final AnimationTagEntry getOrCreateTagEntry(AnimationTag animationTag) {
         AnimationTagEntry[] animationTagEntryArr = this.q.b;
         int i = this.q.c;
         for (int i2 = 0; i2 < i; i2++) {
@@ -227,7 +234,7 @@ public final class TeamUnitStats {
         }
         AnimationTagEntry animationTagEntry2 = new AnimationTagEntry();
         animationTagEntry2.a = animationTag;
-        this.q.a(animationTagEntry2);
+        this.q.add(animationTagEntry2);
         return animationTagEntry2;
     }
 }

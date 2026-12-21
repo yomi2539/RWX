@@ -32,7 +32,8 @@ public class GunBoat extends WaterUnit {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.gunBoat;
     }
 
@@ -42,7 +43,8 @@ public class GunBoat extends WaterUnit {
         return 1500.0f;
     }
 
-    public static void f() {
+    /* JADX INFO: renamed from: f */
+    public static void initTextures() {
         GameEngine gameEngine = GameEngine.getInstance();
         gunBoatTexture = gameEngine.renderGraphicsEngine.a(R.drawable.gun_boat);
         gunBoatTexture_dead = gameEngine.renderGraphicsEngine.a(R.drawable.gun_boat_dead);
@@ -89,8 +91,8 @@ public class GunBoat extends WaterUnit {
     public GunBoat(boolean z) {
         super(z);
         this.e = new Rect();
-        T(15);
-        U(27);
+        setWidth(15);
+        setHeight(27);
         this.radius = 12.0f;
         this.displayRadius = this.radius - 2.0f;
         this.maxHealth = 170.0f;
@@ -102,7 +104,7 @@ public class GunBoat extends WaterUnit {
     public boolean e() {
         GameEngine.getInstance().effectManager.createSmallExplosion(this.posX, this.posY, this.posZ);
         this.baseTexture = gunBoatTexture_dead;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         return true;
     }

@@ -37,11 +37,13 @@ public class ExperimentalHoverTank extends HoverLandUnit {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.experimentalHoverTank;
     }
 
-    public static void f() {
+    /* JADX INFO: renamed from: f */
+    public static void initTextures() {
         GameEngine gameEngine = GameEngine.getInstance();
         Texture textureA = gameEngine.renderGraphicsEngine.a(R.drawable.experimental_hovertank);
         f = PlayerTeam.getTeamColorTextures(textureA);
@@ -57,7 +59,7 @@ public class ExperimentalHoverTank extends HoverLandUnit {
         this.bobPhase = 0.0f;
         this.j = new Rect();
         this.paint = GameViewUtils.createRenderPaint();
-        a(f[7], 1);
+        setSizeFromTextureFrames(f[7], 1);
         this.radius = 30.0f;
         this.displayRadius = this.radius + 1.0f;
         this.maxHealth = 3500.0f;
@@ -68,12 +70,13 @@ public class ExperimentalHoverTank extends HoverLandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         if (this.chargedProjectile != null && this.chargedProjectile.isDestroyed) {
             this.chargedProjectile = null;
         }
         gameOutputStream.writeObjectId(this.chargedProjectile);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
@@ -118,16 +121,17 @@ public class ExperimentalHoverTank extends HoverLandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         this.chargedProjectile = (Projectile) gameInputStream.readGameObject(Projectile.class);
-        super.a(gameInputStream);
+        super.readFromInputStream(gameInputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     public boolean e() {
         GameEngine.getInstance();
         this.baseTexture = a;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         a(UnitSize.largeUnit);
         return true;
@@ -151,9 +155,9 @@ public class ExperimentalHoverTank extends HoverLandUnit {
         }
         if (!this.isDead) {
             if (this.spawnExitLockTimer != 0.0f) {
-                S(2);
+                setDrawLayer(2);
             } else {
-                S(4);
+                setDrawLayer(4);
             }
         }
         if (this.isMoving) {

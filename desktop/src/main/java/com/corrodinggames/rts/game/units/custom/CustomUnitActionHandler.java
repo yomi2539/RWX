@@ -27,7 +27,8 @@ public class CustomUnitActionHandler {
     public void a(CustomUnitConfig customUnitConfig) {
     }
 
-    public void b(CustomUnitConfig customUnitConfig) throws ConfigParseException {
+    /* JADX INFO: renamed from: b */
+    public void resolveActions(CustomUnitConfig customUnitConfig) throws ConfigParseException {
         FastArrayList fastArrayList = new FastArrayList();
         for (String str : this.actionNames) {
             AbstractUnitAction abstractUnitActionFindCustomActionByDisplayName = customUnitConfig.findCustomActionByDisplayName(str);
@@ -43,18 +44,20 @@ public class CustomUnitActionHandler {
         this.actions = fastArrayList;
     }
 
-    public void a(CustomUnit customUnit, PointF pointF, BaseUnit baseUnit, int i, int i2) {
+    /* JADX INFO: renamed from: a */
+    public void triggerActions(CustomUnit customUnit, PointF pointF, BaseUnit baseUnit, int i, int i2) {
         if (this.actions == null) {
-            NetworkEngine.reportDesync("Action on " + customUnit.r().getUnitTypeDescriptionShort() + " has not been linked");
+            NetworkEngine.reportDesync("Action on " + customUnit.getUnitType().getUnitTypeDescriptionShort() + " has not been linked");
             return;
         }
         Iterator it = this.actions.iterator();
         while (it.hasNext()) {
-            customUnit.a((AbstractUnitAction) it.next(), pointF, baseUnit, i, i2);
+            customUnit.triggerActionWithContext((AbstractUnitAction) it.next(), pointF, baseUnit, i, i2);
         }
     }
 
-    public FastArrayList a() {
+    /* JADX INFO: renamed from: a */
+    public FastArrayList getActions() {
         if (this.actions == null) {
             NetworkEngine.reportDesync("Action on [" + this.actionDescription + "]" + this.actionName + " has not been linked");
             return new FastArrayList();
@@ -62,14 +65,15 @@ public class CustomUnitActionHandler {
         return this.actions;
     }
 
-    public void a(CustomUnit customUnit, PointF pointF, BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public void queueActions(CustomUnit customUnit, PointF pointF, BaseUnit baseUnit) {
         if (this.actions == null) {
-            NetworkEngine.reportDesync("Action on " + customUnit.r().getUnitTypeDescriptionShort() + " has not been linked");
+            NetworkEngine.reportDesync("Action on " + customUnit.getUnitType().getUnitTypeDescriptionShort() + " has not been linked");
             return;
         }
         Iterator it = this.actions.iterator();
         while (it.hasNext()) {
-            customUnit.factoryQueueManager.a((PopupQueueAction) ((AbstractUnitAction) it.next()), false, pointF, baseUnit);
+            customUnit.factoryQueueManager.queueUnit((PopupQueueAction) ((AbstractUnitAction) it.next()), false, pointF, baseUnit);
         }
     }
 }

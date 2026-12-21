@@ -26,7 +26,7 @@ public class PlacementFinder {
         for (int i6 = i4 - i3; i6 <= i4 + i3; i6++) {
             for (int i7 = i5 - i3; i7 <= i5 + i3; i7++) {
                 if (gameEngine.tileMap.isInBounds(i6, i7) && (pathingOverrideTileAt = gameEngine.tileMap.getPathingOverrideTileAt(i6, i7)) != null && pathingOverrideTileAt.isResourcePool) {
-                    BaseUnit baseUnitB = BaseBuilding.b(i6, i7);
+                    BaseUnit baseUnitB = BaseBuilding.findBuildingAtTile(i6, i7);
                     if (baseUnitB != null && !baseUnitB.isVisibleToLocalPlayer()) {
                         baseUnitB = null;
                     }

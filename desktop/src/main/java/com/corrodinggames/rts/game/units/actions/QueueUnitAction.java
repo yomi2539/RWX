@@ -18,11 +18,11 @@ public class QueueUnitAction extends PopupQueueAction {
     }
 
     public QueueUnitAction(UnitType unitType, float f) {
-        super("u_" + unitType.v());
-        UnitType unitTypeC = CustomUnitConfig.c(unitType);
+        super("u_" + unitType.getUnitTypeId());
+        UnitType unitTypeC = CustomUnitConfig.getUnitTypeOverride(unitType);
         if (unitTypeC != null) {
             unitType = unitTypeC;
-            setActionId("u_" + unitType.v());
+            setActionId("u_" + unitType.getUnitTypeId());
         }
         this.sortOrder = f;
         this.unitType = unitType;
@@ -31,7 +31,7 @@ public class QueueUnitAction extends PopupQueueAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: a */
     public String getDescription() {
-        return this.unitType.f() + "\n\n" + GameInterfaceRenderer.clearMessageIfSame(BaseUnit.getPrototypeForUnitType(this.unitType), false, false, true);
+        return this.unitType.getUnitDescription() + "\n\n" + GameInterfaceRenderer.clearMessageIfSame(BaseUnit.getPrototypeForUnitType(this.unitType), false, false, true);
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
@@ -43,27 +43,27 @@ public class QueueUnitAction extends PopupQueueAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: c */
     public int getCostAmount() {
-        return getPrice().a();
+        return getPrice().getCredits();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: B */
     public UnitPrice getPrice() {
-        UnitPrice unitPriceA = this.unitAction.a();
+        UnitPrice unitPriceA = this.unitAction.getBuildCost();
         if (unitPriceA != null) {
             return unitPriceA;
         }
-        return this.unitType.u();
+        return this.unitType.getPrice();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: r_ */
     public UnitPrice getAdditionalCost() {
-        UnitPrice unitPriceB = this.unitAction.b();
+        UnitPrice unitPriceB = this.unitAction.getResourceCost();
         if (unitPriceB != null) {
             return unitPriceB;
         }
-        return this.unitType.B();
+        return this.unitType.getStreamingCost();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
@@ -73,8 +73,9 @@ public class QueueUnitAction extends PopupQueueAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.PopupQueueAction
-    public float K() {
-        return this.unitType.D();
+    /* JADX INFO: renamed from: K */
+    public float getProgressPerTick() {
+        return this.unitType.getBuildSpeed();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
@@ -92,7 +93,7 @@ public class QueueUnitAction extends PopupQueueAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: g */
     public boolean isNotAvailable(BaseUnit baseUnit) {
-        if (getUnitType().w()) {
+        if (getUnitType().isLocked()) {
             return true;
         }
         return super.isNotAvailable(baseUnit);

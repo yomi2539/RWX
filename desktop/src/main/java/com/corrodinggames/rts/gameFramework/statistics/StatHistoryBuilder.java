@@ -28,7 +28,7 @@ public class StatHistoryBuilder {
         ArrayList arrayList2 = new ArrayList();
         Iterator it = arrayList.iterator();
         while (it.hasNext()) {
-            IntLookupTable<Point2i> intLookupTableA = ((TeamHistoryChart) it.next()).teamHistory.a(statisticType);
+            IntLookupTable<Point2i> intLookupTableA = ((TeamHistoryChart) it.next()).teamHistory.getTable(statisticType);
             arrayList2.add(intLookupTableA);
             for (Point2i point2i : intLookupTableA) {
                 if (point2i.y > this.maxValue) {

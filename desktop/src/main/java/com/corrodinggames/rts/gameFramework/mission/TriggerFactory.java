@@ -96,7 +96,7 @@ public class TriggerFactory {
                 }
                 if (mapTrigger.triggerType == TriggerType.event_unitAdd) {
                     try {
-                        mapTrigger.unitSpawner = UnitSpawner.a(mapTrigger.getDescription("spawnUnits"), "<unitAdd>", "spawnUnits");
+                        mapTrigger.unitSpawner = UnitSpawner.parse(mapTrigger.getDescription("spawnUnits"), "<unitAdd>", "spawnUnits");
                         if (mapTrigger.getTeam() == null) {
                             mapTrigger.reportError("No team set");
                         }

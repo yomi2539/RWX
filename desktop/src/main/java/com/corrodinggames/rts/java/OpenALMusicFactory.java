@@ -26,11 +26,11 @@ public class OpenALMusicFactory extends MusicFactory {
             if (this.a) {
                 return;
             }
-            long jA = PerformanceProfiler.a();
+            long jA = PerformanceProfiler.getCurrentTimeNanos();
             this.b.update();
-            double dA = PerformanceProfiler.a(jA);
+            double dA = PerformanceProfiler.getElapsedMillisSince(jA);
             if (dA > 16.0d) {
-                GameEngine.log("music poll took:" + PerformanceProfiler.a(dA));
+                GameEngine.log("music poll took:" + PerformanceProfiler.formatMillis(dA));
             }
             super.update(f);
         }
@@ -46,17 +46,20 @@ public class OpenALMusicFactory extends MusicFactory {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicFactory
-    public Music a(String str) {
+    /* JADX INFO: renamed from: a */
+    public Music createMusic(String str) {
         return new OpenALMusic(str, this);
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicFactory
-    public MusicTrack a() {
+    /* JADX INFO: renamed from: a */
+    public MusicTrack createTrack() {
         return new OpenALMusicTrack(this);
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicFactory
-    public void a(MusicManager musicManager) {
+    /* JADX INFO: renamed from: a */
+    public void initialize(MusicManager musicManager) {
         this.musicManager = musicManager;
     }
 

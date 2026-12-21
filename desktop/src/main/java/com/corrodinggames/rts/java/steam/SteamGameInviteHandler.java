@@ -23,7 +23,8 @@ public class SteamGameInviteHandler implements Runnable {
         this.b = javaSteamEngine.c.getFriendPersonaName(steamID);
     }
 
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void showInvite() {
         if (this.f != null) {
             throw new RuntimeException("already started");
         }

@@ -6,21 +6,24 @@ import com.corrodinggames.rts.gameFramework.GameEngine;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.aa */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/aa.class */
 class FileWatcher {
-    public long a;
-    public String b;
+    /* JADX INFO: renamed from: a */
+    public long lastModified;
+    /* JADX INFO: renamed from: b */
+    public String path;
 
     public FileWatcher(String str) {
-        this.b = str;
-        this.a = a(true);
+        this.path = str;
+        this.lastModified = getLastModified(true);
     }
 
-    public long a(boolean z) {
+    /* JADX INFO: renamed from: a */
+    public long getLastModified(boolean z) {
         if (GameEngine.isNonPCPlatform()) {
             return 0L;
         }
-        long jA = FileChangeEngine.a(this.b, z);
+        long jA = FileChangeEngine.getFileTimestamp(this.path, z);
         if (z && jA == 0) {
-            GameEngine.log("Failed to watch: " + this.b);
+            GameEngine.log("Failed to watch: " + this.path);
         }
         return jA;
     }

@@ -223,11 +223,11 @@ public class SlickTexture extends Texture {
         if (this.x == null) {
             throw new RuntimeException("Cannot buffer pixels, we have no slickImage");
         }
-        long jA = PerformanceProfiler.a();
+        long jA = PerformanceProfiler.getCurrentTimeNanos();
         SlickImageData slickImageData = new SlickImageData(this, this.x);
         this.z = slickImageData;
         this.A = ByteBuffer.wrap(slickImageData.a());
-        GameEngine.log("Recreating image data from texture: " + a() + " (" + PerformanceProfiler.a(PerformanceProfiler.a(jA)) + ")");
+        GameEngine.log("Recreating image data from texture: " + a() + " (" + PerformanceProfiler.formatMillis(PerformanceProfiler.getElapsedMillisSince(jA)) + ")");
     }
 
     @Override // com.corrodinggames.rts.gameFramework.graphics.Texture
@@ -381,7 +381,7 @@ public class SlickTexture extends Texture {
         if (this.C == null) {
             return -2L;
         }
-        return FileChangeEngine.a(this.C, z);
+        return FileChangeEngine.getFileTimestamp(this.C, z);
     }
 
     @Override // com.corrodinggames.rts.gameFramework.graphics.Texture

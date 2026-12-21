@@ -9,15 +9,17 @@ public class KeyboardBinding extends InputBinding {
     int keyCode;
 
     @Override // com.corrodinggames.rts.gameFramework.InputBinding
-    public boolean a(InputBinding inputBinding) {
+    /* JADX INFO: renamed from: a */
+    public boolean matches(InputBinding inputBinding) {
         if (!(inputBinding instanceof KeyboardBinding) || this.keyCode != ((KeyboardBinding) inputBinding).keyCode) {
             return false;
         }
-        return super.a(inputBinding);
+        return super.matches(inputBinding);
     }
 
     @Override // com.corrodinggames.rts.gameFramework.InputBinding
-    public boolean a() {
+    /* JADX INFO: renamed from: a */
+    public boolean isJustPressed() {
         if (InputController.b.a(this.keyCode, this.modifierFlags, false)) {
             if (!this.isPressed) {
                 this.isPressed = true;
@@ -37,12 +39,14 @@ public class KeyboardBinding extends InputBinding {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.InputBinding
-    public boolean b() {
+    /* JADX INFO: renamed from: b */
+    public boolean isPressed() {
         return InputController.b.a(this.keyCode, this.modifierFlags, false);
     }
 
     @Override // com.corrodinggames.rts.gameFramework.InputBinding
-    public String c() {
+    /* JADX INFO: renamed from: c */
+    public String getDisplayName() {
         if (this.keyCode == 0) {
             return VariableScope.nullOrMissingString;
         }
@@ -50,7 +54,8 @@ public class KeyboardBinding extends InputBinding {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.InputBinding
-    public boolean d() {
+    /* JADX INFO: renamed from: d */
+    public boolean isCleared() {
         if (this.keyCode == 0) {
             return true;
         }

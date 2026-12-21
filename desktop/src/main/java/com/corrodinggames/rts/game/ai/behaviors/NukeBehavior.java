@@ -14,7 +14,7 @@ import com.corrodinggames.rts.game.units.custom.logic.ActionType;
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/a/a/d.class */
 public class NukeBehavior extends UnitAIBehavior {
     /* JADX INFO: renamed from: c */
-    static final AnimationTag nukeLauncherTag = AnimationTag.c("nukeLauncher");
+    static final AnimationTag nukeLauncherTag = AnimationTag.getOrCreate("nukeLauncher");
     /* JADX INFO: renamed from: b */
     public final boolean isNukeBehavior = true;
 
@@ -39,7 +39,7 @@ public class NukeBehavior extends UnitAIBehavior {
     public void tryLaunchNuke(AIController aIController, OrderableUnit orderableUnit) {
         AbstractUnitAction abstractUnitActionA = AIUnitActionUtils.findAvailableAction(aIController, orderableUnit, ActionType.launch);
         if (abstractUnitActionA != null) {
-            if (abstractUnitActionA.b(orderableUnit) && abstractUnitActionA.canAfford((BaseUnit) orderableUnit, false)) {
+            if (abstractUnitActionA.isEnabled(orderableUnit) && abstractUnitActionA.canAfford((BaseUnit) orderableUnit, false)) {
                 PointF pointFD = getNukeTargetPosition(aIController, orderableUnit);
                 if (pointFD != null) {
                     aIController.c("nuke: launching at:" + pointFD.x + ", " + pointFD.y);

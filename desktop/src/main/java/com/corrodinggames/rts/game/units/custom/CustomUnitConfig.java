@@ -681,7 +681,7 @@ public final class CustomUnitConfig implements UnitType {
     /* JADX INFO: renamed from: ck */
     public float buildSpeed = 0.001f;
     /* JADX INFO: renamed from: cv */
-    public UnitPrice borrowResourcesWhileAlive = UnitPrice.a;
+    public UnitPrice borrowResourcesWhileAlive = UnitPrice.ZERO;
 
     /* JADX INFO: renamed from: fI */
     public String aiUpgradedFrom;
@@ -689,7 +689,7 @@ public final class CustomUnitConfig implements UnitType {
     /* JADX INFO: renamed from: fJ */
     public boolean hasAiHighPriorityAction;
     /* JADX INFO: renamed from: cw */
-    public UnitPrice borrowResourcesWhileBuilt = UnitPrice.a;
+    public UnitPrice borrowResourcesWhileBuilt = UnitPrice.ZERO;
     /* JADX INFO: renamed from: cI */
     public int drawLayer = -2;
     /* JADX INFO: renamed from: cL */
@@ -873,13 +873,13 @@ public final class CustomUnitConfig implements UnitType {
     boolean splashEffectReverse;
 
     /* JADX INFO: renamed from: co */
-    public UnitPrice generationTemplate = UnitPrice.a;
+    public UnitPrice generationTemplate = UnitPrice.ZERO;
 
     /* JADX INFO: renamed from: cp */
-    public StoredResources generationCondition = StoredResources.a;
+    public StoredResources generationCondition = StoredResources.EMPTY;
 
     /* JADX INFO: renamed from: cq */
-    public StoredResources generationTagTemplate = StoredResources.a;
+    public StoredResources generationTagTemplate = StoredResources.EMPTY;
 
     /* JADX INFO: renamed from: ct */
     public VariableScope.CachedWriter updateUnitMemoryWriter = null;
@@ -1012,13 +1012,13 @@ public final class CustomUnitConfig implements UnitType {
         if (str != null) {
             CustomUnitAnimationReference customUnitAnimationReference2 = new CustomUnitAnimationReference(this);
             customUnitAnimationReference2.animationName = str;
-            customUnitAnimationReference2.a();
+            customUnitAnimationReference2.validate();
             return customUnitAnimationReference2;
         }
         if (customUnitAnimationReference != null) {
             CustomUnitAnimationReference customUnitAnimationReference3 = new CustomUnitAnimationReference(this);
             customUnitAnimationReference3.animationName = customUnitAnimationReference.animationName;
-            customUnitAnimationReference3.a();
+            customUnitAnimationReference3.validate();
             return customUnitAnimationReference3;
         }
         return null;
@@ -1028,7 +1028,7 @@ public final class CustomUnitConfig implements UnitType {
     AnimationConfig resolveAnimationForAction(CustomUnitAction customUnitAction, AnimationConfig animationConfig, boolean z) throws ConfigParseException {
         AnimationConfig animationConfigFindAnimationForAction = findAnimationForAction(customUnitAction);
         if (animationConfigFindAnimationForAction != null) {
-            if (z && animationConfig != null && animationConfig.a()) {
+            if (z && animationConfig != null && animationConfig.hasKeyframes()) {
                 throw new ConfigParseException("Cannot define animation " + customUnitAction.name() + " on graphics and with onAction at same time");
             }
             return animationConfigFindAnimationForAction;
@@ -1048,7 +1048,8 @@ public final class CustomUnitConfig implements UnitType {
         return strTrim;
     }
 
-    public static void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public static void saveAll(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.startBlock("customUnits");
         gameOutputStream.writeInt(1);
         gameOutputStream.writeInt(activeConfigs.size());
@@ -1113,9 +1114,9 @@ public final class CustomUnitConfig implements UnitType {
                 }
                 if (customUnitConfig == null) {
                     if (customUnitConfig2 != null) {
-                        languageValue.d++;
+                        languageValue.mismatchCount++;
                     } else {
-                        languageValue.c++;
+                        languageValue.missingCount++;
                     }
                     UnitCompatibilityReport unitCompatibilityReport = new UnitCompatibilityReport();
                     unitCompatibilityReport.modIdentifier = nullableString;
@@ -1127,7 +1128,7 @@ public final class CustomUnitConfig implements UnitType {
                     arrayList2.add(unitCompatibilityReport);
                     GameEngine.logColored(unitCompatibilityReport.generateErrorMessage());
                 } else {
-                    languageValue.b++;
+                    languageValue.matchedCount++;
                     arrayList.add(customUnitConfig);
                 }
             }
@@ -1140,9 +1141,9 @@ public final class CustomUnitConfig implements UnitType {
                 validateUnitCompatibility((UnitCompatibilityReport) arrayList2.get(0), map);
             }
             validUnitsForSync = arrayList;
-            inputStream.d("customUnits");
+            inputStream.endBlock("customUnits");
         } catch (Throwable th) {
-            inputStream.d("customUnits");
+            inputStream.endBlock("customUnits");
             throw th;
         }
     }
@@ -1158,7 +1159,7 @@ public final class CustomUnitConfig implements UnitType {
             return customUnitSpawnList;
         }
         CustomUnitSpawnList customUnitSpawnList2 = new CustomUnitSpawnList(this, str);
-        customUnitSpawnList2.c();
+        customUnitSpawnList2.resolve();
         return customUnitSpawnList2;
     }
 
@@ -1235,7 +1236,8 @@ public final class CustomUnitConfig implements UnitType {
         throw new ConfigParseException("Failed to find built-in or custom effect with the name:" + str);
     }
 
-    public static CustomUnitConfig a(CustomUnitConfig customUnitConfig) {
+    /* JADX INFO: renamed from: a */
+    public static CustomUnitConfig findActiveConfig(CustomUnitConfig customUnitConfig) {
         for (CustomUnitConfig customUnitConfig2 : activeConfigs) {
             if (customUnitConfig.configPath.equals(customUnitConfig2.configPath)) {
                 return customUnitConfig2;
@@ -1289,7 +1291,7 @@ public final class CustomUnitConfig implements UnitType {
             if (spawnPointType != null) {
                 if (spawnPointType == SpawnPointType.emptyResourcePools_asNeutral || spawnPointType == SpawnPointType.emptyOrOccupiedResourcePools_asNeutral) {
                     for (Point point : gameEngine.tileMap.unitObjects) {
-                        BaseUnit baseUnitA = customUnitConfig.a();
+                        BaseUnit baseUnitA = customUnitConfig.createUnitInstance();
                         baseUnitA.setUnitTeam(PlayerTeam.TEAM_ALL);
                         gameEngine.tileMap.setCursorTileIndexFromTileIndex(point.worldX, point.worldY);
                         baseUnitA.posX = gameEngine.tileMap.cursorTileX;
@@ -1304,7 +1306,7 @@ public final class CustomUnitConfig implements UnitType {
                     }
                 } else if (spawnPointType == SpawnPointType.mapCenter_asNeutral || spawnPointType == SpawnPointType.mapCenter_eachActiveTeam) {
                     if (spawnPointType == SpawnPointType.mapCenter_asNeutral) {
-                        BaseUnit baseUnitA2 = customUnitConfig.a();
+                        BaseUnit baseUnitA2 = customUnitConfig.createUnitInstance();
                         baseUnitA2.setUnitTeam(PlayerTeam.TEAM_ALL);
                         gameEngine.tileMap.updateCursorTileIndexFromWorldPoint(gameEngine.tileMap.getWorldWidth() / 2.0f, gameEngine.tileMap.getWorldHeight() / 2.0f);
                         baseUnitA2.posX = gameEngine.tileMap.cursorTileX;
@@ -1316,7 +1318,7 @@ public final class CustomUnitConfig implements UnitType {
                     if (spawnPointType == SpawnPointType.mapCenter_eachActiveTeam) {
                         for (PlayerTeam playerTeam : PlayerTeam.getTeams()) {
                             if (playerTeam.getUnitCount(true, false) > 0) {
-                                BaseUnit baseUnitA3 = customUnitConfig.a();
+                                BaseUnit baseUnitA3 = customUnitConfig.createUnitInstance();
                                 baseUnitA3.setUnitTeam(playerTeam);
                                 gameEngine.tileMap.updateCursorTileIndexFromWorldPoint(gameEngine.tileMap.getWorldWidth() / 2.0f, gameEngine.tileMap.getWorldHeight() / 2.0f);
                                 baseUnitA3.posX = gameEngine.tileMap.cursorTileX;
@@ -1332,7 +1334,7 @@ public final class CustomUnitConfig implements UnitType {
                         if (playerTeam2.getUnitCount(true, false) > 0) {
                             PointF pointF = new PointF();
                             GameViewUtils.findTeamSpawnPoint(playerTeam2, pointF);
-                            BaseUnit baseUnitA4 = customUnitConfig.a();
+                            BaseUnit baseUnitA4 = customUnitConfig.createUnitInstance();
                             baseUnitA4.setUnitTeam(playerTeam2);
                             gameEngine.tileMap.updateCursorTileIndexFromWorldPoint(pointF.x, pointF.y);
                             baseUnitA4.posX = gameEngine.tileMap.cursorTileX;
@@ -1356,9 +1358,9 @@ public final class CustomUnitConfig implements UnitType {
         ArrayList<LanguageValue> arrayList2 = new ArrayList();
         if (!(report.modIdentifier == null)) {
             for (LanguageValue languageValue : map.values()) {
-                if (languageValue.b == 0 && languageValue.d == 0 && languageValue.c > 0) {
+                if (languageValue.matchedCount == 0 && languageValue.mismatchCount == 0 && languageValue.missingCount > 0) {
                     arrayList.add(languageValue);
-                } else if (languageValue.c > 0 || languageValue.d > 0) {
+                } else if (languageValue.missingCount > 0 || languageValue.mismatchCount > 0) {
                     arrayList2.add(languageValue);
                 }
             }
@@ -1373,12 +1375,12 @@ public final class CustomUnitConfig implements UnitType {
                     } else {
                         str4 = str4 + ", \n";
                     }
-                    str4 = str4 + "'" + languageValue2.a + "'";
+                    str4 = str4 + "'" + languageValue2.modIdentifier + "'";
                 }
                 String strTruncateWithEllipsis = Utility.truncateWithEllipsis(str4, 200);
                 if (arrayList.size() == 1) {
                     str2 = "Missing 1 mod.";
-                    str = "Missing mod: '" + ((LanguageValue) arrayList.get(0)).a + "'";
+                    str = "Missing mod: '" + ((LanguageValue) arrayList.get(0)).modIdentifier + "'";
                 } else {
                     str2 = "Missing " + arrayList.size() + " mods";
                     str = "missing mods: " + strTruncateWithEllipsis;
@@ -1396,7 +1398,7 @@ public final class CustomUnitConfig implements UnitType {
                     } else {
                         str5 = str5 + ", \n";
                     }
-                    str5 = str5 + "'" + languageValue3.a + "'";
+                    str5 = str5 + "'" + languageValue3.modIdentifier + "'";
                 }
                 str2 = "Different mod data.";
                 str3 = "Different mod data for: " + Utility.truncateWithEllipsis(str5, 200) + " \n Check these mods are the same version as the server you are connecting to.";
@@ -1430,7 +1432,7 @@ public final class CustomUnitConfig implements UnitType {
     /* JADX INFO: renamed from: a */
     AnimationConfig findAnimationForAction(CustomUnitAction customUnitAction) {
         for (AnimationConfig animationConfig : this.animations) {
-            if (animationConfig.a(customUnitAction)) {
+            if (animationConfig.containsAction(customUnitAction)) {
                 return animationConfig;
             }
         }
@@ -1443,7 +1445,8 @@ public final class CustomUnitConfig implements UnitType {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public boolean w() {
+    /* JADX INFO: renamed from: w */
+    public boolean isLocked() {
         if (this.isLockedIfGameModeNoNuke) {
             GameEngine gameEngine = GameEngine.getInstance();
             if (gameEngine.isInGameOrLobby() && gameEngine.networkEngine.roomSettings.noNukes) {
@@ -1454,22 +1457,25 @@ public final class CustomUnitConfig implements UnitType {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public BaseUnit a() {
-        return a(false, this);
+    /* JADX INFO: renamed from: a */
+    public BaseUnit createUnitInstance() {
+        return createCustomUnit(false, this);
     }
 
     /* JADX INFO: renamed from: a */
     public BaseUnit createCustomUnit(boolean z) {
-        return a(z, this);
+        return createCustomUnit(z, this);
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public int c() {
-        return this.price.a();
+    /* JADX INFO: renamed from: c */
+    public int getPriceCredits() {
+        return this.price.getCredits();
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public UnitPrice u() {
+    /* JADX INFO: renamed from: u */
+    public UnitPrice getPrice() {
         return this.price;
     }
 
@@ -1479,27 +1485,32 @@ public final class CustomUnitConfig implements UnitType {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public UnitPrice B() {
+    /* JADX INFO: renamed from: B */
+    public UnitPrice getStreamingCost() {
         return this.streamingCost;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public UnitPrice d(int i) {
+    /* JADX INFO: renamed from: d */
+    public UnitPrice getPriceForLevel(int i) {
         return this.price;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public float D() {
+    /* JADX INFO: renamed from: D */
+    public float getBuildSpeed() {
         return this.buildSpeed;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public int g() {
+    /* JADX INFO: renamed from: g */
+    public int getTechLevel() {
         return this.techLevel;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public UnitMovementType o() {
+    /* JADX INFO: renamed from: o */
+    public UnitMovementType getMovementType() {
         return this.movementType;
     }
 
@@ -1519,12 +1530,14 @@ public final class CustomUnitConfig implements UnitType {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public PlacementRules q() {
+    /* JADX INFO: renamed from: q */
+    public PlacementRules getPlacementRules() {
         return this.customUnitMetadata;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public String f() {
+    /* JADX INFO: renamed from: f */
+    public String getUnitDescription() {
         if (this.localeReloadCount != com.corrodinggames.rts.gameFramework.local.Locale.reloadCount || this.cachedDescription == null) {
             this.localeReloadCount = com.corrodinggames.rts.gameFramework.local.Locale.reloadCount;
             String strResolveText = this.displayDescription != null ? this.displayDescription.resolveText() : this.name;
@@ -1538,7 +1551,8 @@ public final class CustomUnitConfig implements UnitType {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public void h() {
+    /* JADX INFO: renamed from: h */
+    public void rebuildActionLists() {
         this.actionIdCache = null;
         this.specialActionLists = new UnitContainer[3];
         for (int i = 1; i <= 3; i++) {
@@ -1549,37 +1563,44 @@ public final class CustomUnitConfig implements UnitType {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public boolean k() {
+    /* JADX INFO: renamed from: k */
+    public boolean isIgnoredInUnitCount() {
         return this.ignoreInUnitCapCalculation;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public boolean m() {
+    /* JADX INFO: renamed from: m */
+    public boolean canUnitAttack() {
         return this.useAsBuilder;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public boolean n() {
+    /* JADX INFO: renamed from: n */
+    public boolean isHarvester() {
         return this.useAsHarvester;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public boolean l() {
+    /* JADX INFO: renamed from: l */
+    public boolean canMove() {
         return this.isBuilder;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public boolean p() {
+    /* JADX INFO: renamed from: p */
+    public boolean placeOnlyOnResourcePool() {
         return this.placeOnlyOnResPool;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public int b(int i) {
-        return c();
+    /* JADX INFO: renamed from: b */
+    public int getPriceCreditsForLevel(int i) {
+        return getPriceCredits();
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public SelectUnitTypeAction d() {
+    /* JADX INFO: renamed from: d */
+    public SelectUnitTypeAction getSelectUnitTypeAction() {
         return this.selectUnitTypeAction;
     }
 
@@ -1603,7 +1624,7 @@ public final class CustomUnitConfig implements UnitType {
         customUnitProjectileReference.sectionName = str3;
         customUnitProjectileReference.unitTypeName = "(known unit:)" + getUnitTypeDescriptionShort();
         customUnitProjectileReference.unitType = this;
-        customUnitProjectileReference.e = true;
+        customUnitProjectileReference.presetUnitType = true;
         customUnitProjectileReference.projectileName = str;
         this.unitTypeReferences.add(customUnitProjectileReference);
         return customUnitProjectileReference;
@@ -1624,18 +1645,20 @@ public final class CustomUnitConfig implements UnitType {
         return customUnitActionHandler;
     }
 
-    public static UnitTypeReference a(UnitType unitType) {
+    /* JADX INFO: renamed from: a */
+    public static UnitTypeReference createReferenceForUnitType(UnitType unitType) {
         if (unitType == null) {
             return null;
         }
         UnitTypeReference unitTypeReference = new UnitTypeReference();
         unitTypeReference.configKey = "known";
         unitTypeReference.unitType = unitType;
-        unitTypeReference.e = true;
+        unitTypeReference.presetUnitType = true;
         return unitTypeReference;
     }
 
-    public static CustomUnitConfig c(int i) {
+    /* JADX INFO: renamed from: c */
+    public static CustomUnitConfig getConfigByUnitTypeId(int i) {
         int i2;
         if (i >= 100 && (i2 = i - 100) < configsById.size()) {
             return (CustomUnitConfig) configsById.get(i2);
@@ -1655,7 +1678,8 @@ public final class CustomUnitConfig implements UnitType {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public AnimationSet x() {
+    /* JADX INFO: renamed from: x */
+    public AnimationSet getAnimationSet() {
         return this.tags;
     }
 
@@ -1697,20 +1721,23 @@ public final class CustomUnitConfig implements UnitType {
         }
     }
 
-    public void a(CustomUnitRenderHook customUnitRenderHook) {
+    /* JADX INFO: renamed from: a */
+    public void addOnCreateListener(CustomUnitRenderHook customUnitRenderHook) {
         if (!this.onCreateListeners.contains(customUnitRenderHook)) {
             this.onCreateListeners.add(customUnitRenderHook);
         }
     }
 
-    public void b(CustomUnitRenderHook customUnitRenderHook) {
+    /* JADX INFO: renamed from: b */
+    public void addOnDestroyListener(CustomUnitRenderHook customUnitRenderHook) {
         if (!this.onDestroyListeners.contains(customUnitRenderHook)) {
             this.onDestroyListeners.add(customUnitRenderHook);
         }
     }
 
-    public void a(UnitPrice unitPrice) {
-        if (unitPrice != null && unitPrice.b != 0) {
+    /* JADX INFO: renamed from: a */
+    public void recordCreditResourceUsage(UnitPrice unitPrice) {
+        if (unitPrice != null && unitPrice.credits != 0) {
             if (this.debugCreditResourceUsage) {
                 GameEngine.logWarningAndStack("usesCreditResources:" + unitPrice);
             }
@@ -1721,7 +1748,7 @@ public final class CustomUnitConfig implements UnitType {
     /* JADX INFO: renamed from: i */
     public AttachmentSlotDefinition findEnergyTransferRuleByName(String str) {
         for (AttachmentSlotDefinition attachmentSlotDefinition : this.attachmentSlotDefinitions) {
-            if (attachmentSlotDefinition.b().equalsIgnoreCase(str)) {
+            if (attachmentSlotDefinition.getSlotName().equalsIgnoreCase(str)) {
                 return attachmentSlotDefinition;
             }
         }
@@ -1730,7 +1757,7 @@ public final class CustomUnitConfig implements UnitType {
 
     /* JADX INFO: renamed from: j */
     public Resource findOrCreateCustomResource(String str) {
-        Resource resourceA = Resource.a(str);
+        Resource resourceA = Resource.getByName(str);
         if (resourceA != null) {
             return resourceA;
         }
@@ -1740,25 +1767,27 @@ public final class CustomUnitConfig implements UnitType {
     /* JADX INFO: renamed from: k */
     public Resource findCustomResourceInList(String str) {
         for (ResourceDefinition resourceDefinition : this.customResourcesList) {
-            if (resourceDefinition.a.equalsIgnoreCase(str)) {
-                return resourceDefinition.b;
+            if (resourceDefinition.name.equalsIgnoreCase(str)) {
+                return resourceDefinition.resource;
             }
         }
         return null;
     }
 
-    public ResourceDefinition a(Resource resource) {
+    /* JADX INFO: renamed from: a */
+    public ResourceDefinition findResourceDefinition(Resource resource) {
         for (ResourceDefinition resourceDefinition : this.customResourcesList) {
-            if (resourceDefinition.b == resource) {
+            if (resourceDefinition.resource == resource) {
                 return resourceDefinition;
             }
         }
         return null;
     }
 
-    public AnimationTrackingEntry a(AnimationTag animationTag) {
+    /* JADX INFO: renamed from: a */
+    public AnimationTrackingEntry findAnimationChannel(AnimationTag animationTag) {
         for (AnimationTrackingEntry animationTrackingEntry : this.animationChannels) {
-            if (animationTrackingEntry.g == animationTag) {
+            if (animationTrackingEntry.animationTag == animationTag) {
                 return animationTrackingEntry;
             }
         }
@@ -1768,7 +1797,7 @@ public final class CustomUnitConfig implements UnitType {
     /* JADX INFO: renamed from: l */
     public AnimationTrackingEntry findAnimationChannelByTagName(String str) {
         for (AnimationTrackingEntry animationTrackingEntry : this.animationChannels) {
-            if (animationTrackingEntry.g.tagName.equals(str)) {
+            if (animationTrackingEntry.animationTag.tagName.equals(str)) {
                 return animationTrackingEntry;
             }
         }
@@ -1776,7 +1805,8 @@ public final class CustomUnitConfig implements UnitType {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public boolean y() {
+    /* JADX INFO: renamed from: y */
+    public boolean hasCreditResourceCost() {
         return this.hasCreditResourceCost;
     }
 
@@ -1789,7 +1819,8 @@ public final class CustomUnitConfig implements UnitType {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public ArrayList<AbstractUnitAction> a(int i) {
+    /* JADX INFO: renamed from: a */
+    public ArrayList<AbstractUnitAction> getActionsForLevel(int i) {
         if (this.specialActionLists == null) {
             GameEngine gameEngine = GameEngine.getInstance();
             throw new RuntimeException("specialActionLists==null for:" + this.name + " t:" + i + " networked:" + gameEngine.isNetworkConnected() + " replay:" + gameEngine.replayEngine.j() + " sandbox:" + gameEngine.isGameStarted + " active: " + activeConfigs.contains(this));
@@ -1802,8 +1833,8 @@ public final class CustomUnitConfig implements UnitType {
         String strLoadData = normalizeLimbName(str);
         GameEngine.log("name:" + strLoadData);
         for (int i = 0; i < this.legConfig.length; i++) {
-            GameEngine.log("checking:" + this.legConfig[i].b);
-            if (strLoadData.equals(this.legConfig[i].b)) {
+            GameEngine.log("checking:" + this.legConfig[i].legName);
+            if (strLoadData.equals(this.legConfig[i].legName)) {
                 GameEngine.log("got");
                 return i;
             }
@@ -1813,7 +1844,7 @@ public final class CustomUnitConfig implements UnitType {
 
     /* JADX INFO: renamed from: r */
     public void rebuildActionIdCache() {
-        ArrayList arrayListA = a(this.techLevel);
+        ArrayList arrayListA = getActionsForLevel(this.techLevel);
         if (arrayListA.size() > 4) {
             this.actionIdCache = new HashMap();
             int size = arrayListA.size();
@@ -1826,7 +1857,8 @@ public final class CustomUnitConfig implements UnitType {
         }
     }
 
-    public void b(UnitType unitType) {
+    /* JADX INFO: renamed from: b */
+    public void addRelatedUnit(UnitType unitType) {
         if (!this.relatedUnits.contains(unitType) && unitType != this) {
             this.relatedUnits.add(unitType);
         }
@@ -1844,7 +1876,7 @@ public final class CustomUnitConfig implements UnitType {
         if (this.actionIdCache != null) {
             return (AbstractUnitAction) this.actionIdCache.get(actionId);
         }
-        ArrayList arrayListA = a(this.techLevel);
+        ArrayList arrayListA = getActionsForLevel(this.techLevel);
         int size = arrayListA.size();
         for (int i = 0; i < size; i++) {
             AbstractUnitAction abstractUnitAction = (AbstractUnitAction) arrayListA.get(i);
@@ -1862,12 +1894,12 @@ public final class CustomUnitConfig implements UnitType {
                 CustomUnit customUnit = (CustomUnit) baseUnit;
                 CustomUnitConfig customUnitConfig = customUnit.unitConfig;
                 if (!activeConfigs.contains(customUnitConfig)) {
-                    CustomUnitConfig customUnitConfigA = a(customUnitConfig);
+                    CustomUnitConfig customUnitConfigA = findActiveConfig(customUnitConfig);
                     if (customUnitConfigA == null) {
                         customUnitConfigA = instance;
                     }
                     if (customUnitConfigA != null) {
-                        customUnit.a(customUnitConfigA, false, true);
+                        customUnit.changeUnitConfig(customUnitConfigA, false, true);
                     }
                 }
             }
@@ -1881,15 +1913,18 @@ public final class CustomUnitConfig implements UnitType {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public String v() {
+    /* JADX INFO: renamed from: v */
+    public String getUnitTypeId() {
         return this.name;
     }
 
-    public Texture a(IniFile iniFile, String str, String str2, boolean z) {
-        return a(this.resourceLoadPath, iniFile.getString(str, str2, (String) null), z, str, str2);
+    /* JADX INFO: renamed from: a */
+    public Texture loadTexture(IniFile iniFile, String str, String str2, boolean z) {
+        return loadTexture(this.resourceLoadPath, iniFile.getString(str, str2, (String) null), z, str, str2);
     }
 
-    public Texture a(String str, String str2, boolean z, String str3, String str4) {
+    /* JADX INFO: renamed from: a */
+    public Texture loadTexture(String str, String str2, boolean z, String str3, String str4) {
         return CustomUnitConfigParser.cacheTexture(str, str2, z, this, str3, str4);
     }
 
@@ -1903,13 +1938,14 @@ public final class CustomUnitConfig implements UnitType {
         return null;
     }
 
-    public static UnitType c(UnitType unitType) {
+    /* JADX INFO: renamed from: c */
+    public static UnitType getUnitTypeOverride(UnitType unitType) {
         return (UnitType) unitTypeOverrides.get(unitType);
     }
 
     /* JADX INFO: renamed from: h */
     public AbstractUnitAction findCustomActionByDisplayName(String str) {
-        for (AbstractUnitAction abstractUnitAction : a(this.techLevel)) {
+        for (AbstractUnitAction abstractUnitAction : getActionsForLevel(this.techLevel)) {
             if (abstractUnitAction instanceof CustomAction) {
                 CustomAction customAction = (CustomAction) abstractUnitAction;
                 if (customAction.actionDef.displayName.equalsIgnoreCase(str)) {
@@ -1920,7 +1956,8 @@ public final class CustomUnitConfig implements UnitType {
         return null;
     }
 
-    public Texture[] a(Texture texture, ColorMode colorMode) {
+    /* JADX INFO: renamed from: a */
+    public Texture[] createTeamColoredTextures(Texture texture, ColorMode colorMode) {
         boolean z = false;
         if ((this.modInfo != null || this.isBug) && !GameEngine.getInstance().settingsEngine.disableModLazyLoad) {
             z = true;
@@ -1938,7 +1975,8 @@ public final class CustomUnitConfig implements UnitType {
         return teamColorTextures;
     }
 
-    public static CustomUnit a(boolean z, CustomUnitConfig customUnitConfig) {
+    /* JADX INFO: renamed from: a */
+    public static CustomUnit createCustomUnit(boolean z, CustomUnitConfig customUnitConfig) {
         return new CustomUnit(z, customUnitConfig);
     }
 
@@ -1985,28 +2023,32 @@ public final class CustomUnitConfig implements UnitType {
         this.modInfo.addWarning(str2);
     }
 
-    public Texture a(IniFile iniFile, String str, String str2) {
-        return a(iniFile, str, str2, this.imageSmoothing);
+    /* JADX INFO: renamed from: a */
+    public Texture loadTexture(IniFile iniFile, String str, String str2) {
+        return loadTexture(iniFile, str, str2, this.imageSmoothing);
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public Texture z() {
+    /* JADX INFO: renamed from: z */
+    public Texture getBuildIconTexture() {
         return this.icon_build;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitType
-    public int a(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public int getExtraBuildRange(BaseUnit baseUnit) {
         int i = 0;
         if (this.extraBuildRangeWhenBuildingThis > 0.0f) {
             return (int) this.extraBuildRangeWhenBuildingThis;
         }
-        if (this.placeOnlyOnResPool && this.isBuildingUnit && baseUnit.y() < 20) {
+        if (this.placeOnlyOnResPool && this.isBuildingUnit && baseUnit.getBaseBuildRange() < 20) {
             i = 0 + 17;
         }
         return i;
     }
 
-    public void a(String str, int i, String str2, String str3) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public void checkModMinVersion(String str, int i, String str2, String str3) throws ConfigParseException {
         if (this.modInfo == null || this.modInfo.customUnitCount >= i || !this.modInfo.dataRefreshed) {
             return;
         }
@@ -2023,10 +2065,11 @@ public final class CustomUnitConfig implements UnitType {
 
     /* JADX INFO: renamed from: s */
     public static UnitType getUnitTypeByName(String str) {
-        return a(str, true);
+        return getUnitTypeByName(str, true);
     }
 
-    public static UnitType a(String str, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public static UnitType getUnitTypeByName(String str, boolean z) {
         UnitType unitTypeByNameWithBoolean = UnitTypeEnum.getUnitTypeByNameWithBoolean(str, z);
         if (unitTypeByNameWithBoolean == UnitTypeEnum.editorOrBuilder) {
             return UnitTypeEnum.builder;

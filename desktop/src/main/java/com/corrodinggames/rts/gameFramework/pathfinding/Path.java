@@ -68,7 +68,8 @@ public class Path {
         this.creationTick = GameEngine.getInstance().currentTick;
     }
 
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeToStream(GameOutputStream gameOutputStream) throws IOException {
         int i;
         if (this.pathPoints == null) {
             gameOutputStream.writeBoolean(false);
@@ -103,12 +104,13 @@ public class Path {
         gameOutputStream.endBlock("p");
     }
 
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromStream(GameInputStream gameInputStream) throws IOException {
         if (!gameInputStream.readBoolean()) {
             this.pathPoints = null;
             return;
         }
-        gameInputStream.a("p", true);
+        gameInputStream.startBlockNamedWithCompression("p", true);
         int i = gameInputStream.readInt();
         if (i > 160000 || i < 0) {
             GameEngine.log("readInCompressedPath: Path too big at:" + i);
@@ -144,11 +146,12 @@ public class Path {
                 }
             }
         }
-        gameInputStream.d("p");
+        gameInputStream.endBlock("p");
     }
 
-    public void e() {
-        PathCostMap pathCostMapA = this.a.a(this.movementType);
+    /* JADX INFO: renamed from: e */
+    public void loadPathCostMap() {
+        PathCostMap pathCostMapA = this.a.getCostMap(this.movementType);
         if (pathCostMapA == null) {
             throw new RuntimeException("Could not get costs for:" + this.movementType.toString());
         }
@@ -159,7 +162,8 @@ public class Path {
         this.C = pathCostMapA.j;
     }
 
-    public void f() {
+    /* JADX INFO: renamed from: f */
+    public void clearPathCostMap() {
         this.y = null;
         this.z = null;
         this.A = null;
@@ -167,7 +171,8 @@ public class Path {
         this.C = null;
     }
 
-    public void a(UnitMovementType unitMovementType, short s, short s2, Float f2, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void setStart(UnitMovementType unitMovementType, short s, short s2, Float f2, boolean z) {
         if (unitMovementType == null) {
             throw new RuntimeException("MovementType is null");
         }
@@ -188,12 +193,13 @@ public class Path {
         if (this.startTileY > this.a.heightTiles - 1) {
             this.startTileY = (short) (this.a.heightTiles - 1);
         }
-        if (this.a.a(unitMovementType) == null) {
+        if (this.a.getCostMap(unitMovementType) == null) {
             throw new RuntimeException("Could not get costs for:" + unitMovementType.toString());
         }
     }
 
-    public void a(short s, short s2, short s3) {
+    /* JADX INFO: renamed from: a */
+    public void setEnd(short s, short s2, short s3) {
         if (s < 0) {
             s = 0;
         }
@@ -211,19 +217,23 @@ public class Path {
         this.n = s3;
     }
 
-    public boolean b() {
+    /* JADX INFO: renamed from: b */
+    public boolean isDynamic() {
         return false;
     }
 
-    public boolean a(Path path) {
+    /* JADX INFO: renamed from: a */
+    public boolean isSamePath(Path path) {
         return this == path;
     }
 
-    public PathPositionProvider a(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public PathPositionProvider getPositionProvider(BaseUnit baseUnit) {
         return null;
     }
 
-    public LinkedList a() {
+    /* JADX INFO: renamed from: a */
+    public LinkedList getPathPoints() {
         GameEngine gameEngine = GameEngine.getInstance();
         if (gameEngine.networkEngine.networkGameActive || gameEngine.replayEngine.i()) {
             if (this.isTimedOut) {
@@ -235,15 +245,18 @@ public class Path {
     }
 
     /* JADX INFO: Access modifiers changed from: protected */
-    public boolean c() {
+    /* JADX INFO: renamed from: c */
+    public boolean hasPathPoints() {
         return this.pathPoints != null;
     }
 
-    protected void a(LinkedList linkedList) {
+    /* JADX INFO: renamed from: a */
+    protected void setPathPoints(LinkedList linkedList) {
         this.pathPoints = linkedList;
     }
 
-    public void g() {
+    /* JADX INFO: renamed from: g */
+    public void debugDrawEndTile() {
         GameEngine gameEngine = GameEngine.getInstance();
         TileMap tileMap = gameEngine.tileMap;
         Paint paint = new Paint();
@@ -254,7 +267,8 @@ public class Path {
         gameEngine.renderGraphicsEngine.a(((this.startTileX * tileMap.tileWorldSizeX) + tileMap.halfTileWorldSizeX) - GameEngine.getInstance().viewpointXInt, ((this.startTileY * tileMap.tileWorldSizeY) + tileMap.halfTileWorldSizeY) - GameEngine.getInstance().viewpointYInt, ((this.endTileX * tileMap.tileWorldSizeX) + tileMap.halfTileWorldSizeX) - GameEngine.getInstance().viewpointXInt, ((this.endTileY * tileMap.tileWorldSizeY) + tileMap.halfTileWorldSizeY) - GameEngine.getInstance().viewpointYInt, paint);
     }
 
-    public void h() {
+    /* JADX INFO: renamed from: h */
+    public void debugDrawPath() {
         if (this.pathPoints != null) {
             GameEngine gameEngine = GameEngine.getInstance();
             TileMap tileMap = gameEngine.tileMap;

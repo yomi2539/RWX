@@ -76,7 +76,8 @@ public class UnitGroupMarker extends Serializable {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         removeDeadUnits();
         gameOutputStream.writeFloat(this.radius);
         gameOutputStream.writeLong(this.lastClickTime);
@@ -88,7 +89,8 @@ public class UnitGroupMarker extends Serializable {
         gameOutputStream.writeByte(0);
     }
 
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         this.radius = gameInputStream.readFloat();
         this.lastClickTime = gameInputStream.readLong();
         this.units.clear();
@@ -121,7 +123,7 @@ public class UnitGroupMarker extends Serializable {
         ArrayList arrayList = new ArrayList();
         Iterator it = this.units.iterator();
         while (it.hasNext()) {
-            BaseUnit baseUnitA = GameObject.a(((BaseUnit) it.next()).objectId, true);
+            BaseUnit baseUnitA = GameObject.getUnitById(((BaseUnit) it.next()).objectId, true);
             if (baseUnitA != null && !baseUnitA.isDead) {
                 arrayList.add(baseUnitA);
             }

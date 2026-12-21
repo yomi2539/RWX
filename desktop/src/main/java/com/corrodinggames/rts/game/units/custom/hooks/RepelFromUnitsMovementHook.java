@@ -10,33 +10,41 @@ import com.corrodinggames.rts.gameFramework.utility.IniFile;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.b.j */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/b/j.class */
 public class RepelFromUnitsMovementHook extends CustomUnitRenderHook {
-    LogicBoolean a;
-    float b;
-    float c;
-    AnimationSet d;
-    boolean e;
+    /* JADX INFO: renamed from: a */
+    LogicBoolean enabled;
+    /* JADX INFO: renamed from: b */
+    float speed;
+    /* JADX INFO: renamed from: c */
+    float maxSpeed;
+    /* JADX INFO: renamed from: d */
+    AnimationSet otherUnitTag;
+    /* JADX INFO: renamed from: e */
+    boolean onlySameTeam;
 
-    public static void a(CustomUnitConfig customUnitConfig, IniFile iniFile) {
+    /* JADX INFO: renamed from: a */
+    public static void load(CustomUnitConfig customUnitConfig, IniFile iniFile) {
         if (iniFile.isSectionNotEmpty("movement_repelFromUnits")) {
             RepelFromUnitsMovementHook repelFromUnitsMovementHook = new RepelFromUnitsMovementHook();
-            repelFromUnitsMovementHook.a(customUnitConfig, iniFile, "movement_repelFromUnits", "movement_repelFromUnits");
-            if (!LogicBoolean.isStaticFalse(repelFromUnitsMovementHook.a)) {
-                customUnitConfig.a(repelFromUnitsMovementHook);
+            repelFromUnitsMovementHook.parse(customUnitConfig, iniFile, "movement_repelFromUnits", "movement_repelFromUnits");
+            if (!LogicBoolean.isStaticFalse(repelFromUnitsMovementHook.enabled)) {
+                customUnitConfig.addOnCreateListener(repelFromUnitsMovementHook);
             }
         }
     }
 
-    public void a(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2) {
-        this.a = iniFile.getLogicBoolean(customUnitConfig, str, "enabled");
-        this.b = iniFile.getFloatStrictRaw(str, "speed");
-        this.c = iniFile.getFloat(str, "maxSpeed", Float.valueOf(5.0f)).floatValue();
-        this.d = AnimationTag.a(iniFile.getString(str, "otherUnitHasTag", (String) null), (AnimationSet) null);
-        this.e = iniFile.getBoolean(str, "onlySameTeam", (Boolean) false).booleanValue();
+    /* JADX INFO: renamed from: a */
+    public void parse(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2) {
+        this.enabled = iniFile.getLogicBoolean(customUnitConfig, str, "enabled");
+        this.speed = iniFile.getFloatStrictRaw(str, "speed");
+        this.maxSpeed = iniFile.getFloat(str, "maxSpeed", Float.valueOf(5.0f)).floatValue();
+        this.otherUnitTag = AnimationTag.parse(iniFile.getString(str, "otherUnitHasTag", (String) null), (AnimationSet) null);
+        this.onlySameTeam = iniFile.getBoolean(str, "onlySameTeam", (Boolean) false).booleanValue();
     }
 
     @Override // com.corrodinggames.rts.game.units.custom.hooks.CustomUnitRenderHook
-    public void b(CustomUnit customUnit, float f) {
-        if (!this.a.read(customUnit)) {
+    /* JADX INFO: renamed from: b */
+    public void onUpdateActive(CustomUnit customUnit, float f) {
+        if (!this.enabled.read(customUnit)) {
         }
     }
 }

@@ -123,13 +123,14 @@ public class EffectTemplate {
         this.name = str;
     }
 
-    public Effect a(float f, float f2, float f3, float f4, GameObject gameObject, int i, short s) {
+    /* JADX INFO: renamed from: a */
+    public Effect spawn(float f, float f2, float f3, float f4, GameObject gameObject, int i, short s) {
         BaseUnit baseUnit;
         Effect effectCreateSmallExplosion;
         GameEngine gameEngine = GameEngine.getInstance();
         if (this.spawnChance < 1.0f && Utility.randomFloatInRange(0.0f, 1.0f) > this.spawnChance) {
             if (i < 5 && this.ifSpawnFailsEmitEffects != null) {
-                this.ifSpawnFailsEmitEffects.a(f, f2, f3, f4, gameObject, i + 1, s);
+                this.ifSpawnFailsEmitEffects.spawn(f, f2, f3, f4, gameObject, i + 1, s);
                 return null;
             }
             return null;
@@ -216,7 +217,7 @@ public class EffectTemplate {
             effectCreateEffectInternal.showInFog = false;
         }
         effectCreateEffectInternal.lifeTimer = this.life;
-        effectCreateEffectInternal.lifeTimer += a(this.lifeRandom);
+        effectCreateEffectInternal.lifeTimer += randomSymmetric(this.lifeRandom);
         effectCreateEffectInternal.lifeMax = effectCreateEffectInternal.lifeTimer;
         effectCreateEffectInternal.stripIndex = this.stripIndex;
         if (this.imageStrip != null) {
@@ -228,29 +229,29 @@ public class EffectTemplate {
                 effectCreateEffectInternal.frameIndex = 0;
             }
         }
-        float fA = f4 + this.pivotOffset + a(this.pivotOffsetRandom);
+        float fA = f4 + this.pivotOffset + randomSymmetric(this.pivotOffsetRandom);
         if (this.alwayStartDirAtZero) {
             effectCreateEffectInternal.rotation = 0.0f;
         } else {
             effectCreateEffectInternal.rotation = fA;
         }
         effectCreateEffectInternal.rotation += this.dirOffset;
-        effectCreateEffectInternal.rotation += a(this.dirOffsetRandom);
+        effectCreateEffectInternal.rotation += randomSymmetric(this.dirOffsetRandom);
         if (this.xOffsetAbsoluteRandom != 0.0f || this.yOffsetAbsoluteRandom != 0.0f || this.xOffsetAbsolute != 0.0f || this.yOffsetAbsolute != 0.0f) {
-            float fA2 = this.xOffsetAbsolute + a(this.xOffsetAbsoluteRandom);
-            float fA3 = this.yOffsetAbsolute + a(this.yOffsetAbsoluteRandom);
+            float fA2 = this.xOffsetAbsolute + randomSymmetric(this.xOffsetAbsoluteRandom);
+            float fA3 = this.yOffsetAbsolute + randomSymmetric(this.yOffsetAbsoluteRandom);
             effectCreateEffectInternal.posX += fA2;
             effectCreateEffectInternal.posY += fA3;
         }
         if (this.xOffsetRelativeRandom != 0.0f || this.yOffsetRelativeRandom != 0.0f || this.xOffsetRelative != 0.0f || this.yOffsetRelative != 0.0f) {
             float fFastCos = Utility.fastCos(fA);
             float fFastSin = Utility.fastSin(fA);
-            float fA4 = this.xOffsetRelative + a(this.xOffsetRelativeRandom);
-            float fA5 = this.yOffsetRelative + a(this.yOffsetRelativeRandom);
+            float fA4 = this.xOffsetRelative + randomSymmetric(this.xOffsetRelativeRandom);
+            float fA5 = this.yOffsetRelative + randomSymmetric(this.yOffsetRelativeRandom);
             effectCreateEffectInternal.posX += (fFastCos * fA5) - (fFastSin * fA4);
             effectCreateEffectInternal.posY += (fFastSin * fA5) + (fFastCos * fA4);
         }
-        effectCreateEffectInternal.posZ += this.hOffset + a(-this.hOffsetRandom, this.hOffsetRandom);
+        effectCreateEffectInternal.posZ += this.hOffset + randomRange(-this.hOffsetRandom, this.hOffsetRandom);
         effectCreateEffectInternal.isCentered = true;
         effectCreateEffectInternal.fadeIn = true;
         effectCreateEffectInternal.drawLayer = this.drawLayer;
@@ -287,23 +288,23 @@ public class EffectTemplate {
         effectCreateEffectInternal.shadow = this.shadow;
         effectCreateEffectInternal.fadeIn = this.fadeOut;
         effectCreateEffectInternal.delayedStartTimer = this.delayedStartTimer;
-        effectCreateEffectInternal.delayedStartTimer += a(-this.delayedStartTimerRandom, this.delayedStartTimerRandom);
+        effectCreateEffectInternal.delayedStartTimer += randomRange(-this.delayedStartTimerRandom, this.delayedStartTimerRandom);
         effectCreateEffectInternal.useGravity = this.atmospheric;
         effectCreateEffectInternal.useBounce = this.physics;
         effectCreateEffectInternal.physicsGravity = this.physicsGravity;
         effectCreateEffectInternal.priority = this.priority;
-        effectCreateEffectInternal.velocityX = this.xSpeedAbsolute + a(this.xSpeedAbsoluteRandom);
-        effectCreateEffectInternal.velocityY = this.ySpeedAbsolute + a(this.ySpeedAbsoluteRandom);
+        effectCreateEffectInternal.velocityX = this.xSpeedAbsolute + randomSymmetric(this.xSpeedAbsoluteRandom);
+        effectCreateEffectInternal.velocityY = this.ySpeedAbsolute + randomSymmetric(this.ySpeedAbsoluteRandom);
         if (this.xSpeedRelative != 0.0f || this.ySpeedRelative != 0.0f || this.xSpeedRelativeRandom != 0.0f || this.ySpeedRelativeRandom != 0.0f) {
             float fFastCos2 = Utility.fastCos(fA);
             float fFastSin2 = Utility.fastSin(fA);
-            float fA6 = this.xSpeedRelative + a(this.xSpeedRelativeRandom);
-            float fA7 = this.ySpeedRelative + a(this.ySpeedRelativeRandom);
+            float fA6 = this.xSpeedRelative + randomSymmetric(this.xSpeedRelativeRandom);
+            float fA7 = this.ySpeedRelative + randomSymmetric(this.ySpeedRelativeRandom);
             effectCreateEffectInternal.velocityX += (fFastCos2 * fA7) - (fFastSin2 * fA6);
             effectCreateEffectInternal.velocityY += (fFastSin2 * fA7) + (fFastCos2 * fA6);
         }
-        effectCreateEffectInternal.velocityZ = this.hSpeed + a(this.hSpeedRandom);
-        effectCreateEffectInternal.rotationSpeed = this.dirSpeed + a(this.dirSpeedRandom);
+        effectCreateEffectInternal.velocityZ = this.hSpeed + randomSymmetric(this.hSpeedRandom);
+        effectCreateEffectInternal.rotationSpeed = this.dirSpeed + randomSymmetric(this.dirSpeedRandom);
         if (this.animateFrameStart != this.animateFrameEnd) {
             effectCreateEffectInternal.animateFrames = true;
         }
@@ -316,34 +317,37 @@ public class EffectTemplate {
         effectCreateEffectInternal.animateFramePingPong = this.animateFramePingPong;
         effectCreateEffectInternal.animateFrameLooping = this.animateFrameLooping;
         effectCreateEffectInternal.animateFrameSpeed = this.animateFrameSpeed;
-        effectCreateEffectInternal.animateFrameSpeed += a(this.animateFrameSpeedRandom);
+        effectCreateEffectInternal.animateFrameSpeed += randomSymmetric(this.animateFrameSpeedRandom);
         if (gameObject != null && this.attachedToUnit) {
             EffectManager.attachEffectToGameObject(effectCreateEffectInternal, gameObject);
         }
         if (this.alsoPlaySound != null) {
-            this.alsoPlaySound.a(f, f2, 1.0f);
+            this.alsoPlaySound.play(f, f2, 1.0f);
         }
         if (i < 5 && this.alsoEmitEffects != null) {
-            this.alsoEmitEffects.a(f, f2, f3, fA, gameObject, i + 1, (short) 0);
+            this.alsoEmitEffects.spawn(f, f2, f3, fA, gameObject, i + 1, (short) 0);
         }
         return effectCreateEffectInternal;
     }
 
-    public final float a(float f) {
+    /* JADX INFO: renamed from: a */
+    public final float randomSymmetric(float f) {
         if (f == 0.0f) {
             return 0.0f;
         }
         return Utility.randomFloatInRange(-f, f);
     }
 
-    public final float a(float f, float f2) {
+    /* JADX INFO: renamed from: a */
+    public final float randomRange(float f, float f2) {
         if (f == f2) {
             return f;
         }
         return Utility.randomFloatInRange(f, f2);
     }
 
-    public void a(CustomUnitConfig customUnitConfig, IniFile iniFile, String str) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public void load(CustomUnitConfig customUnitConfig, IniFile iniFile, String str) throws ConfigParseException {
         GameEngine gameEngine = GameEngine.getInstance();
         this.createWhenOffscreen = iniFile.getBoolean(str, "createWhenOffscreen", (Boolean) false).booleanValue();
         this.createWhenZoomedOut = iniFile.getBoolean(str, "createWhenZoomedOut", (Boolean) true).booleanValue();
@@ -435,7 +439,7 @@ public class EffectTemplate {
         if (iIntValue < 1) {
             throw new ConfigParseException("TOTAL_FRAMES cannot be: " + iIntValue + " (must be 1 or more)");
         }
-        Texture textureA = customUnitConfig.a(iniFile, str, "image");
+        Texture textureA = customUnitConfig.loadTexture(iniFile, str, "image");
         if (textureA != null) {
             this.imageStrip = new SpriteSheet();
             this.imageStrip.texture = textureA;
@@ -479,6 +483,6 @@ public class EffectTemplate {
         this.trailEffect = customUnitConfig.createSpawnList(iniFile.getString(str, "trailEffect", (String) null));
         this.trailEffectRate = iniFile.getTime(str, "trailEffectRate", Float.valueOf(6.0f)).floatValue();
         this.ifSpawnFailsEmitEffects = customUnitConfig.createSpawnList(iniFile.getString(str, "ifSpawnFailsEmitEffects", (String) null));
-        this.alsoPlaySound = SoundList.a(customUnitConfig, iniFile.getString(str, "alsoPlaySound", (String) null), (SoundList) null);
+        this.alsoPlaySound = SoundList.load(customUnitConfig, iniFile.getString(str, "alsoPlaySound", (String) null), (SoundList) null);
     }
 }

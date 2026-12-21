@@ -18,7 +18,8 @@ public class SteamSocketInputStream extends InputStream {
         this.d = steamSocket;
     }
 
-    public void a(byte[] bArr) {
+    /* JADX INFO: renamed from: a */
+    public void receiveData(byte[] bArr) {
         this.a.add(ByteBuffer.wrap(bArr));
     }
 

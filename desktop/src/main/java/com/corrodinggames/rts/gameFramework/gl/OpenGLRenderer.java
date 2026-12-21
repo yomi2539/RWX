@@ -495,8 +495,8 @@ public class OpenGLRenderer implements IGraphicsEngine {
         if (this.v == shaderProgram) {
             return;
         }
-        if (shaderProgram == null && this.v != null && this.v.a()) {
-            if (this.v.b()) {
+        if (shaderProgram == null && this.v != null && this.v.isEnabled()) {
+            if (this.v.applyDefaultUniforms()) {
                 e();
                 o();
                 return;
@@ -535,7 +535,7 @@ public class OpenGLRenderer implements IGraphicsEngine {
                     shaderUniform.b = GLES20.glGetUniformLocation(shaderProgram.n, shaderUniform.name);
                     if (shaderUniform.b == -1 && !shaderUniform.d) {
                         shaderUniform.d = true;
-                        shaderProgram.b("Unknown parameter: " + shaderUniform.name);
+                        shaderProgram.logMessage("Unknown parameter: " + shaderUniform.name);
                         return;
                     }
                 }
@@ -557,7 +557,7 @@ public class OpenGLRenderer implements IGraphicsEngine {
                 } else if (shaderUniform.floatValues.length == 4) {
                     GLES20.glUniform4f(shaderUniform.b, shaderUniform.floatValues[0], shaderUniform.floatValues[1], shaderUniform.floatValues[2], shaderUniform.floatValues[3]);
                 } else {
-                    shaderProgram.b("Unhandled parameter size: " + shaderUniform.name + " - " + shaderUniform.floatValues.length);
+                    shaderProgram.logMessage("Unhandled parameter size: " + shaderUniform.name + " - " + shaderUniform.floatValues.length);
                 }
             }
         }
@@ -572,18 +572,18 @@ public class OpenGLRenderer implements IGraphicsEngine {
         }
         r();
         shaderProgram.m = false;
-        shaderProgram.b("== Compiling shader ==");
+        shaderProgram.logMessage("== Compiling shader ==");
         ShaderLocations shaderLocations = new ShaderLocations();
         shaderProgram.q = shaderLocations;
         try {
             shaderProgram.n = a(shaderLocations.f, this.j.h.a(), shaderProgram.fragmentSource);
         } catch (RuntimeException e) {
-            shaderProgram.c("Failed to compile shader: " + e.getMessage());
+            shaderProgram.logError("Failed to compile shader: " + e.getMessage());
             e.printStackTrace();
             shaderProgram.programStatus = 1;
         }
         if (shaderProgram.programStatus != 0 && shaderProgram.n == 0) {
-            shaderProgram.c("Shader program_handle == 0");
+            shaderProgram.logError("Shader program_handle == 0");
             shaderProgram.programStatus = 1;
         }
         r();
@@ -953,9 +953,9 @@ public class OpenGLRenderer implements IGraphicsEngine {
                 paint.a(Typeface.a(Typeface.c, 1));
             }
             shaderContext.c = new FontRenderer(null);
-            shaderContext.c.a(paint, i, 3, 2);
-            shaderContext.c.a(true);
-            shaderContext.c.a(12);
+            shaderContext.c.init(paint, i, 3, 2);
+            shaderContext.c.setLazyLoading(true);
+            shaderContext.c.setMaxPages(12);
             this.C.add(shaderContext);
             return shaderContext;
         } catch (OutOfMemoryError e) {
@@ -1018,16 +1018,16 @@ public class OpenGLRenderer implements IGraphicsEngine {
         float fK = paint.k();
         if (fK != shaderContextA.a) {
         }
-        fontRenderer.a(fB, fC, fD, fA, this.d);
-        fontRenderer.a(fK / shaderContextA.a);
+        fontRenderer.begin(fB, fC, fD, fA, this.d);
+        fontRenderer.setScale(fK / shaderContextA.a);
         r();
         if (paint.j() == Paint.Align.CENTER) {
-            fontRenderer.a(str, f - ((int) (fontRenderer.a(str) * 0.5f)), this.c - f2);
+            fontRenderer.drawText(str, f - ((int) (fontRenderer.measureTextWidth(str) * 0.5f)), this.c - f2);
         } else {
-            fontRenderer.a(str, f, this.c - f2, 0.0f);
+            fontRenderer.drawText(str, f, this.c - f2, 0.0f);
         }
         r();
-        fontRenderer.d();
+        fontRenderer.flush();
         l();
     }
 

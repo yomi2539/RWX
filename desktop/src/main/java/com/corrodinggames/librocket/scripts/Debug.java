@@ -92,7 +92,7 @@ public class Debug extends ScriptContext {
             this.root.logWarn("Could not find type:" + str);
             return null;
         }
-        BaseUnit baseUnitA = unitTypeByName.a();
+        BaseUnit baseUnitA = unitTypeByName.createUnitInstance();
         baseUnitA.posX = f;
         baseUnitA.posY = f2;
         try {
@@ -114,7 +114,7 @@ public class Debug extends ScriptContext {
 
     public Long createCustomUnitFromTypeId(int i, float f, float f2, int i2, boolean z) {
         GameEngine gameEngine = GameEngine.getInstance();
-        BaseUnit baseUnitA = ((CustomUnitConfig) CustomUnitConfig.activeConfigs.get(i)).a();
+        BaseUnit baseUnitA = ((CustomUnitConfig) CustomUnitConfig.activeConfigs.get(i)).createUnitInstance();
         baseUnitA.posX = f;
         baseUnitA.posY = f2;
         try {
@@ -149,7 +149,7 @@ public class Debug extends ScriptContext {
                 break;
             }
             BaseUnit baseUnit2 = (BaseUnit) it.next();
-            if ((baseUnit2 instanceof BaseUnit) && !(baseUnit2 instanceof Tree) && !baseUnit2.t()) {
+            if ((baseUnit2 instanceof BaseUnit) && !(baseUnit2 instanceof Tree) && !baseUnit2.isUnselectable()) {
                 if (baseUnit == null) {
                     baseUnit = baseUnit2;
                 }
@@ -167,7 +167,7 @@ public class Debug extends ScriptContext {
     }
 
     public void removeAllUnits() {
-        Iterator it = GameObject.dK().iterator();
+        Iterator it = GameObject.commitAndGetGameObjects().iterator();
         while (it.hasNext()) {
             ((GameObject) it.next()).remove();
         }
@@ -584,7 +584,7 @@ public class Debug extends ScriptContext {
         tileMap.setCursorTileIndexFromWorldPoint(f3, f4);
         int i2 = tileMap.cursorTileX;
         int i3 = tileMap.cursorTileY;
-        long jA = PerformanceProfiler.a();
+        long jA = PerformanceProfiler.getCurrentTimeNanos();
         FastNodeQueue.a = 0;
         FastNodeQueue.b = 0;
         FastNodeQueue.c = 0;
@@ -597,25 +597,25 @@ public class Debug extends ScriptContext {
         PathOpenListPool.c = 0;
         FastNodeQueue.u = 0;
         for (int i4 = 0; i4 < i; i4++) {
-            Path pathA = gameEngine.pathfindingEngine.a(false);
+            Path pathA = gameEngine.pathfindingEngine.createPath(false);
             tileMap.setCursorTileIndexFromWorldPoint(f, f2);
-            pathA.a(UnitMovementType.LAND, (short) tileMap.cursorTileX, (short) tileMap.cursorTileY, null, false);
+            pathA.setStart(UnitMovementType.LAND, (short) tileMap.cursorTileX, (short) tileMap.cursorTileY, null, false);
             tileMap.setCursorTileIndexFromWorldPoint(f3, f4);
-            pathA.a((short) tileMap.cursorTileX, (short) tileMap.cursorTileY, (short) 0);
+            pathA.setEnd((short) tileMap.cursorTileX, (short) tileMap.cursorTileY, (short) 0);
             pathA.p = true;
             pathA.q = 0;
             pathA.isLowPriority = false;
-            gameEngine.pathfindingEngine.a(pathA, false, this.forceNonThreaded);
+            gameEngine.pathfindingEngine.requestPath(pathA, false, this.forceNonThreaded);
             arrayList.add(pathA);
         }
         if (!this.forceNonThreaded) {
             return -1.0f;
         }
-        float fA = PerformanceProfiler.a(jA);
+        float fA = PerformanceProfiler.getElapsedMillisSince(jA);
         int i5 = -1;
         Iterator it = arrayList.iterator();
         while (it.hasNext()) {
-            LinkedList<PathPoint> linkedListA = ((Path) it.next()).a();
+            LinkedList<PathPoint> linkedListA = ((Path) it.next()).getPathPoints();
             int i6 = 0;
             for (PathPoint pathPoint : linkedListA) {
                 i6++;
@@ -629,7 +629,7 @@ public class Debug extends ScriptContext {
             }
             i5 = i6;
         }
-        GameEngine.logColored("hotBufferWatermark:" + FastNodeQueue.a + ", nodesAdded:" + FastNodeQueue.d + ", mainQueueWatermark:" + FastNodeQueue.b + ", backlogWatermark:" + FastNodeQueue.c + ", scannedA:" + FastNodeQueue.e + ", scannedB:" + FastNodeQueue.f + ", scannedC:" + FastNodeQueue.g + ", time:" + PerformanceProfiler.a(FastNodeQueue.i) + "/" + PerformanceProfiler.a(FastNodeQueue.h) + ", dirtyPeak:" + FastNodeQueue.u + ", dis:" + i5);
+        GameEngine.logColored("hotBufferWatermark:" + FastNodeQueue.a + ", nodesAdded:" + FastNodeQueue.d + ", mainQueueWatermark:" + FastNodeQueue.b + ", backlogWatermark:" + FastNodeQueue.c + ", scannedA:" + FastNodeQueue.e + ", scannedB:" + FastNodeQueue.f + ", scannedC:" + FastNodeQueue.g + ", time:" + PerformanceProfiler.formatMillis(FastNodeQueue.i) + "/" + PerformanceProfiler.formatMillis(FastNodeQueue.h) + ", dirtyPeak:" + FastNodeQueue.u + ", dis:" + i5);
         if (PathOpenListPool.c != 0) {
             GameEngine.logColored("newNodesCreated:" + PathOpenListPool.c);
         }

@@ -258,13 +258,13 @@ public class SoundEngine {
             return soundFactory.loadSound(str, assetInputStream, z);
         } catch (OutOfMemoryError e) {
             GameEngine.reportOOM(AssetType.gameSound, e);
-            return NullSound.b();
+            return NullSound.createOutOfMemorySound();
         }
     }
 
     /* JADX INFO: renamed from: b */
     public Sound getNullSound(String str) {
-        return NullSound.a(str);
+        return NullSound.createUnavailableSound(str);
     }
 
     /* JADX INFO: renamed from: b */

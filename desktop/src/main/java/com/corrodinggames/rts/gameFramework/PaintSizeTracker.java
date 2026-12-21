@@ -14,7 +14,8 @@ class PaintSizeTracker {
         this.c = gameEngine;
     }
 
-    void a() {
+    /* JADX INFO: renamed from: a */
+    void updatePaintTextSize() {
         float screenPixels = this.c.toScreenPixels(this.textSize);
         if (this.paint.k() != screenPixels) {
             if (this.paint instanceof GamePaint) {

@@ -113,7 +113,7 @@ public abstract class LibRocketManager extends LibRocket {
 
     @Override // com.LibRocket
     public boolean LoadTexture(int i, String str) throws IOException {
-        loadResourcesTimer.a();
+        loadResourcesTimer.start();
         UITextureHolder uITextureHolder = (UITextureHolder) findTextureHolder(i);
         boolean z = false;
         boolean z2 = false;
@@ -151,10 +151,10 @@ public abstract class LibRocketManager extends LibRocket {
         uITextureHolder.unitType = unitTypeByName;
         uITextureHolder.texturePath = strConvertTexturePath;
         if (!z && !uITextureHolder.loadTexture()) {
-            loadResourcesTimer.b();
+            loadResourcesTimer.stop();
             return false;
         }
-        loadResourcesTimer.b();
+        loadResourcesTimer.stop();
         return true;
     }
 
@@ -609,7 +609,7 @@ public abstract class LibRocketManager extends LibRocket {
 
     @Override // com.LibRocket
     public long getFileLastModified(String str) {
-        return FileChangeEngine.a(str, false);
+        return FileChangeEngine.getFileTimestamp(str, false);
     }
 
     @Override // com.LibRocket

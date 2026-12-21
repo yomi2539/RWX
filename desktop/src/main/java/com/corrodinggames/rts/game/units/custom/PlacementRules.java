@@ -9,83 +9,93 @@ import com.corrodinggames.rts.gameFramework.utility.IniFile;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.be */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/be.class */
 public final class PlacementRules {
-    FastArrayList<AnimationTag> a = new FastArrayList();
-    FastArrayList<UnitSearchRule> b = new FastArrayList();
-    boolean c;
-    boolean d;
-    public static final UnitCountCallback e = new UnitCountCallback();
+    /* JADX INFO: renamed from: a */
+    FastArrayList<AnimationTag> groups = new FastArrayList();
+    /* JADX INFO: renamed from: b */
+    FastArrayList<UnitSearchRule> rules = new FastArrayList();
+    /* JADX INFO: renamed from: c */
+    boolean hasUnitPositionRules;
+    /* JADX INFO: renamed from: d */
+    boolean hasTileRules;
+    /* JADX INFO: renamed from: e */
+    public static final UnitCountCallback unitCountCallback = new UnitCountCallback();
 
-    public static PlacementRules a(CustomUnitConfig customUnitConfig, IniFile iniFile) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public static PlacementRules load(CustomUnitConfig customUnitConfig, IniFile iniFile) throws ConfigParseException {
         PlacementRules placementRules = new PlacementRules();
-        placementRules.b(customUnitConfig, iniFile);
-        if (placementRules.b.size() == 0) {
+        placementRules.parse(customUnitConfig, iniFile);
+        if (placementRules.rules.size() == 0) {
             return null;
         }
-        for (AnimationTag animationTag : placementRules.a) {
+        for (AnimationTag animationTag : placementRules.groups) {
             if (animationTag != null) {
                 int i = 0;
                 UnitSearchRule unitSearchRule = null;
-                for (UnitSearchRule unitSearchRule2 : placementRules.b) {
-                    if (unitSearchRule2.b == animationTag) {
+                for (UnitSearchRule unitSearchRule2 : placementRules.rules) {
+                    if (unitSearchRule2.groupTag == animationTag) {
                         i++;
                         unitSearchRule = unitSearchRule2;
                     }
                 }
                 if (i == 1) {
-                    customUnitConfig.logWarningToMod("[placementRule_" + unitSearchRule.a + "]anyRuleInGroup: No other rule with this same group name found");
+                    customUnitConfig.logWarningToMod("[placementRule_" + unitSearchRule.name + "]anyRuleInGroup: No other rule with this same group name found");
                 }
             }
         }
         return placementRules;
     }
 
-    public void b(CustomUnitConfig customUnitConfig, IniFile iniFile) throws ConfigParseException {
+    /* JADX INFO: renamed from: b */
+    public void parse(CustomUnitConfig customUnitConfig, IniFile iniFile) throws ConfigParseException {
         for (String str : iniFile.getSectionsStartingWith("placementRule_")) {
             String strSubstring = str.substring("placementRule_".length());
             UnitSearchRule unitSearchRule = new UnitSearchRule();
-            unitSearchRule.a = strSubstring;
-            unitSearchRule.a(customUnitConfig, iniFile, str);
-            if (unitSearchRule.a()) {
-                if (!this.a.contains(unitSearchRule.b)) {
-                    this.a.add(unitSearchRule.b);
+            unitSearchRule.name = strSubstring;
+            unitSearchRule.parse(customUnitConfig, iniFile, str);
+            if (unitSearchRule.isEnabled()) {
+                if (!this.groups.contains(unitSearchRule.groupTag)) {
+                    this.groups.add(unitSearchRule.groupTag);
                 }
-                if (unitSearchRule.n) {
-                    if (!unitSearchRule.p) {
-                        this.c = true;
+                if (unitSearchRule.blocksPlacement) {
+                    if (!unitSearchRule.checkEachTile) {
+                        this.hasUnitPositionRules = true;
                     } else {
-                        this.d = true;
+                        this.hasTileRules = true;
                     }
                 }
-                this.b.add(unitSearchRule);
+                this.rules.add(unitSearchRule);
             }
         }
     }
 
-    public String a(OrderableUnit orderableUnit, float f, float f2) {
-        if (!this.c) {
+    /* JADX INFO: renamed from: a */
+    public String checkUnitPosition(OrderableUnit orderableUnit, float f, float f2) {
+        if (!this.hasUnitPositionRules) {
             return null;
         }
-        return b(orderableUnit, f, f2);
+        return evaluate(orderableUnit, f, f2);
     }
 
-    public String a(final OrderableUnit y, final int integer2, final int integer3) {
-        if (!this.d) {
+    /* JADX INFO: renamed from: a */
+    public String checkTile(final OrderableUnit y, final int integer2, final int integer3) {
+        if (!this.hasTileRules) {
             return null;
         }
         final TileMap tileMap = GameEngine.getInstance().tileMap;
         tileMap.setCursorTileIndexFromTileIndexCentered(integer2, integer3);
-        return this.b(y, (float)tileMap.cursorTileX, (float)tileMap.cursorTileY);
+        return this.evaluate(y, (float)tileMap.cursorTileX, (float)tileMap.cursorTileY);
     }
 
-    public String b(OrderableUnit orderableUnit, float f, float f2) {
+    /* JADX INFO: renamed from: b */
+    public String evaluate(OrderableUnit orderableUnit, float f, float f2) {
         boolean z;
-        for (AnimationTag animationTag : this.a) {
+        for (AnimationTag animationTag : this.groups) {
             boolean z2 = false;
             boolean z3 = false;
             UnitSearchRule unitSearchRule = null;
-            for (UnitSearchRule unitSearchRule2 : this.b) {
-                if (unitSearchRule2.b == animationTag && unitSearchRule2.n) {
-                    if (!a(orderableUnit, unitSearchRule2, f, f2)) {
+            for (UnitSearchRule unitSearchRule2 : this.rules) {
+                if (unitSearchRule2.groupTag == animationTag && unitSearchRule2.blocksPlacement) {
+                    if (!matchesRule(orderableUnit, unitSearchRule2, f, f2)) {
                         if (unitSearchRule == null) {
                             unitSearchRule = unitSearchRule2;
                         }
@@ -101,8 +111,8 @@ public final class PlacementRules {
                 z = z2;
             }
             if (!z && unitSearchRule != null) {
-                if (unitSearchRule.o != null) {
-                    return unitSearchRule.o.resolveText();
+                if (unitSearchRule.cannotPlaceMessage != null) {
+                    return unitSearchRule.cannotPlaceMessage.resolveText();
                 }
                 return "{0}";
             }
@@ -110,13 +120,14 @@ public final class PlacementRules {
         return null;
     }
 
-    private static boolean a(OrderableUnit orderableUnit, UnitSearchRule unitSearchRule, float f, float f2) {
-        e.a = f + unitSearchRule.g;
-        e.b = f2 + unitSearchRule.h;
-        e.c = unitSearchRule;
-        e.d = 0;
-        GameEngine.getInstance().unitSpatialIndex.a(e.a, e.b, unitSearchRule.e, orderableUnit, 0.0f, e);
-        if (e.d >= unitSearchRule.k && e.d <= unitSearchRule.l) {
+    /* JADX INFO: renamed from: a */
+    private static boolean matchesRule(OrderableUnit orderableUnit, UnitSearchRule unitSearchRule, float f, float f2) {
+        unitCountCallback.searchX = f + unitSearchRule.searchOffsetX;
+        unitCountCallback.searchY = f2 + unitSearchRule.searchOffsetY;
+        unitCountCallback.rule = unitSearchRule;
+        unitCountCallback.count = 0;
+        GameEngine.getInstance().unitSpatialIndex.a(unitCountCallback.searchX, unitCountCallback.searchY, unitSearchRule.searchDistance, orderableUnit, 0.0f, unitCountCallback);
+        if (unitCountCallback.count >= unitSearchRule.minCount && unitCountCallback.count <= unitSearchRule.maxCount) {
             return true;
         }
         return false;

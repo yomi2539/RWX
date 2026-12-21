@@ -79,7 +79,8 @@ public class AttackModeAction extends AbstractUnitAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public void c(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: c */
+    public void onDirectAction(BaseUnit baseUnit) {
         GameEngine gameEngine = GameEngine.getInstance();
         AttackMode attackModeA = toggleAttackMode(resolveAttackMode());
         Command commandCreateCommandForTeam = gameEngine.commandController.createCommandForTeam(baseUnit.team);
@@ -138,12 +139,14 @@ public class AttackModeAction extends AbstractUnitAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public boolean b(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: b */
+    public boolean isEnabled(BaseUnit baseUnit) {
         return true;
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public String d() {
+    /* JADX INFO: renamed from: d */
+    public String getSelectionDisplayText() {
         return getDisplayName();
     }
 

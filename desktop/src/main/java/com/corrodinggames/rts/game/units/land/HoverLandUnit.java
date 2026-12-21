@@ -23,7 +23,8 @@ public abstract class HoverLandUnit extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.land.LandUnit, com.corrodinggames.rts.game.units.BaseUnit
-    public Texture v() {
+    /* JADX INFO: renamed from: v */
+    public Texture getUnitIconTexture() {
         if (this.team.teamId == -1) {
             return null;
         }
@@ -33,7 +34,8 @@ public abstract class HoverLandUnit extends LandUnit {
         return n[this.team.getTeamColorIndex()];
     }
 
-    public static void K() {
+    /* JADX INFO: renamed from: K */
+    public static void initIconTextures() {
         m = GameEngine.getInstance().renderGraphicsEngine.a(R.drawable.unit_icon_hover);
         n = PlayerTeam.getTeamColorTextures(m);
     }

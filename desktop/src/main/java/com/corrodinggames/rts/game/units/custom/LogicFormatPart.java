@@ -13,7 +13,8 @@ public abstract class LogicFormatPart extends LocalePart {
         this.logicBoolean = logicBoolean;
     }
 
-    static LogicFormatPart a(LogicBoolean logicBoolean) {
+    /* JADX INFO: renamed from: a */
+    static LogicFormatPart createPart(LogicBoolean logicBoolean) {
         LogicBoolean.ReturnType returnType = logicBoolean.getReturnType();
         if (returnType == LogicBoolean.ReturnType.number) {
             return new NumberFormatPart(logicBoolean);

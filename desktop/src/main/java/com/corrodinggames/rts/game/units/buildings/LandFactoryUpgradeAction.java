@@ -38,7 +38,8 @@ class LandFactoryUpgradeAction extends PopupQueueAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.PopupQueueAction
-    public float K() {
+    /* JADX INFO: renamed from: K */
+    public float getProgressPerTick() {
         return 4.0E-4f;
     }
 

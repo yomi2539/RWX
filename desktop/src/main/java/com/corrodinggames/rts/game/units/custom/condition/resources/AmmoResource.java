@@ -7,24 +7,27 @@ import com.corrodinggames.rts.game.units.custom.LocaleString;
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/e/a/b.class */
 public class AmmoResource extends AbstractResource {
     public AmmoResource() {
-        this.u = true;
-        this.t = true;
-        this.b = "ammo";
-        this.c = LocaleString.fromRawText("ammo");
+        this.builtIn = true;
+        this.global = true;
+        this.name = "ammo";
+        this.displayName = LocaleString.fromRawText("ammo");
     }
 
     @Override // com.corrodinggames.rts.game.units.custom.resources.Resource
-    public double a(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public double getAmount(BaseUnit baseUnit) {
         return baseUnit.ammo;
     }
 
     @Override // com.corrodinggames.rts.game.units.custom.resources.Resource
-    public void a(BaseUnit baseUnit, double d) {
+    /* JADX INFO: renamed from: a */
+    public void setAmount(BaseUnit baseUnit, double d) {
         baseUnit.ammo = (int) d;
     }
 
     @Override // com.corrodinggames.rts.game.units.custom.resources.Resource
-    public void b(BaseUnit baseUnit, double d) {
+    /* JADX INFO: renamed from: b */
+    public void addAmount(BaseUnit baseUnit, double d) {
         baseUnit.ammo = (int) (((double) baseUnit.ammo) + d);
     }
 }

@@ -31,7 +31,8 @@ public class StatisticsData {
     /* JADX INFO: renamed from: l */
     public TeamHistory teamHistory = new TeamHistory();
 
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeToStream(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeByte(saveVersion);
         gameOutputStream.writeMagicShort();
         gameOutputStream.writeInt(this.a);
@@ -45,12 +46,13 @@ public class StatisticsData {
         gameOutputStream.writeInt(this.i);
         gameOutputStream.writeInt(this.j);
         gameOutputStream.writeLong(this.k);
-        this.teamHistory.a(gameOutputStream);
+        this.teamHistory.writeToStream(gameOutputStream);
     }
 
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromStream(GameInputStream gameInputStream) throws IOException {
         byte b = gameInputStream.readByte();
-        gameInputStream.a("stats start");
+        gameInputStream.verifyMark("stats start");
         this.a = gameInputStream.readInt();
         this.b = gameInputStream.readInt();
         this.killedUnits = gameInputStream.readInt();
@@ -63,7 +65,7 @@ public class StatisticsData {
         this.j = gameInputStream.readInt();
         this.k = gameInputStream.readLong();
         if (b >= SaveGameVersion.v220911_added_history.ordinal()) {
-            this.teamHistory.a(gameInputStream);
+            this.teamHistory.readFromStream(gameInputStream);
         }
     }
 }

@@ -467,8 +467,8 @@ public class SettingsEngine {
             }
             printWriter.println("[keys]");
             for (KeyBinding keyBinding : gameEngine.inputController.al) {
-                if (keyBinding.isDefault && !keyBinding.d()) {
-                    printWriter.println((VariableScope.nullOrMissingString + keyBinding.e()) + ":" + gameEngine.inputController.a(keyBinding));
+                if (keyBinding.isDefault && !keyBinding.isAlwaysActive()) {
+                    printWriter.println((VariableScope.nullOrMissingString + keyBinding.getNormalizedName()) + ":" + gameEngine.inputController.getBindingConfigString(keyBinding));
                 }
             }
             printWriter.close();
@@ -501,18 +501,18 @@ public class SettingsEngine {
                     if (str.startsWith("key.")) {
                         String strReplace = str.replace("key.", VariableScope.nullOrMissingString);
                         GameEngine.log("loading keybind:" + strReplace);
-                        gameEngine.inputController.a(strReplace, string);
+                        gameEngine.inputController.loadKeyBinding(strReplace, string);
                     } else {
                         setValueDynamic(str, string);
                     }
                 }
             }
             for (KeyBinding keyBinding : gameEngine.inputController.al) {
-                if (keyBinding.isDefault && !keyBinding.d()) {
-                    String strE = keyBinding.e();
+                if (keyBinding.isDefault && !keyBinding.isAlwaysActive()) {
+                    String strE = keyBinding.getNormalizedName();
                     String string2 = iniFile.getString("keys", strE, (String) null);
                     if (string2 != null && !VariableScope.nullOrMissingString.equals(string2)) {
-                        gameEngine.inputController.a(strE, string2);
+                        gameEngine.inputController.loadKeyBinding(strE, string2);
                     }
                 }
             }

@@ -22,50 +22,65 @@ import java.util.HashMap;
 /* JADX INFO: renamed from: com.corrodinggames.rts.java.c.g */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/java/c/g.class */
 public class SteamWorkshopManager {
-    JavaSteamEngine b;
-    SteamUGC d;
-    ModInfo e;
-    boolean f;
-    ModInfo g;
-    int k;
-    boolean a = false;
-    ArrayList<WorkshopDownloadRequest> h = new ArrayList();
-    HashMap i = new HashMap();
-    ArrayList j = new ArrayList();
-    SteamUGCCallback c = new SteamUGCCallbackHandler(this);
+    /* JADX INFO: renamed from: b */
+    JavaSteamEngine steamEngine;
+    /* JADX INFO: renamed from: d */
+    SteamUGC steamUGC;
+    /* JADX INFO: renamed from: e */
+    ModInfo pendingCreateMod;
+    /* JADX INFO: renamed from: f */
+    boolean uploadingNewItem;
+    /* JADX INFO: renamed from: g */
+    ModInfo uploadingMod;
+    /* JADX INFO: renamed from: k */
+    int subscribedItemCount;
+    /* JADX INFO: renamed from: a */
+    boolean workshopChanged = false;
+    /* JADX INFO: renamed from: h */
+    ArrayList<WorkshopDownloadRequest> downloadRequests = new ArrayList();
+    /* JADX INFO: renamed from: i */
+    HashMap itemInfos = new HashMap();
+    /* JADX INFO: renamed from: j */
+    ArrayList pendingDetailQueries = new ArrayList();
+    /* JADX INFO: renamed from: c */
+    SteamUGCCallback ugcCallback = new SteamUGCCallbackHandler(this);
 
-    private void e() {
-        if (this.j.size() == 0) {
+    /* JADX INFO: renamed from: e */
+    private void sendPendingDetailQueries() {
+        if (this.pendingDetailQueries.size() == 0) {
             return;
         }
-        SteamUGCQuery steamUGCQueryCreateQueryUGCDetailsRequest = this.d.createQueryUGCDetailsRequest(this.j);
-        this.j.clear();
-        this.d.sendQueryUGCRequest(steamUGCQueryCreateQueryUGCDetailsRequest);
-        this.d.releaseQueryUserUGCRequest(steamUGCQueryCreateQueryUGCDetailsRequest);
+        SteamUGCQuery steamUGCQueryCreateQueryUGCDetailsRequest = this.steamUGC.createQueryUGCDetailsRequest(this.pendingDetailQueries);
+        this.pendingDetailQueries.clear();
+        this.steamUGC.sendQueryUGCRequest(steamUGCQueryCreateQueryUGCDetailsRequest);
+        this.steamUGC.releaseQueryUserUGCRequest(steamUGCQueryCreateQueryUGCDetailsRequest);
         SteamAPI.runCallbacks();
     }
 
-    private void e(SteamPublishedFileID steamPublishedFileID) {
+    /* JADX INFO: renamed from: e */
+    private void queueDetailQuery(SteamPublishedFileID steamPublishedFileID) {
         GameEngine.log("Adding request for workshop details: " + steamPublishedFileID);
-        this.j.add(steamPublishedFileID);
+        this.pendingDetailQueries.add(steamPublishedFileID);
     }
 
-    public WorkshopItemInfo a(SteamPublishedFileID steamPublishedFileID) {
-        WorkshopItemInfo workshopItemInfo = (WorkshopItemInfo) this.i.get(steamPublishedFileID);
+    /* JADX INFO: renamed from: a */
+    public WorkshopItemInfo getOrCreateItemInfo(SteamPublishedFileID steamPublishedFileID) {
+        WorkshopItemInfo workshopItemInfo = (WorkshopItemInfo) this.itemInfos.get(steamPublishedFileID);
         if (workshopItemInfo == null) {
             GameEngine.log("New ItemInfo: " + steamPublishedFileID);
             workshopItemInfo = new WorkshopItemInfo();
             workshopItemInfo.a = steamPublishedFileID;
-            this.i.put(steamPublishedFileID, workshopItemInfo);
+            this.itemInfos.put(steamPublishedFileID, workshopItemInfo);
         }
         return workshopItemInfo;
     }
 
-    public String b(SteamPublishedFileID steamPublishedFileID) {
-        WorkshopItemInfo workshopItemInfoA = a(steamPublishedFileID);
+    /* JADX INFO: renamed from: b */
+    public String getItemTitle(SteamPublishedFileID steamPublishedFileID) {
+        WorkshopItemInfo workshopItemInfoA = getOrCreateItemInfo(steamPublishedFileID);
         if (workshopItemInfoA.b == 0 && !workshopItemInfoA.c) {
             workshopItemInfoA.b = System.currentTimeMillis();
-            e(steamPublishedFileID);
+            queueDetailQuery(steamPublishedFileID);
         }
         if (workshopItemInfoA.c) {
             GameEngine.log("Got data for: " + steamPublishedFileID + " - " + workshopItemInfoA.d);
@@ -75,8 +90,9 @@ public class SteamWorkshopManager {
         return null;
     }
 
-    public WorkshopDownloadRequest c(SteamPublishedFileID steamPublishedFileID) {
-        for (WorkshopDownloadRequest workshopDownloadRequest : this.h) {
+    /* JADX INFO: renamed from: c */
+    public WorkshopDownloadRequest findDownloadRequest(SteamPublishedFileID steamPublishedFileID) {
+        for (WorkshopDownloadRequest workshopDownloadRequest : this.downloadRequests) {
             if (workshopDownloadRequest.a.equals(steamPublishedFileID)) {
                 return workshopDownloadRequest;
             }
@@ -85,80 +101,86 @@ public class SteamWorkshopManager {
     }
 
     public SteamWorkshopManager(JavaSteamEngine javaSteamEngine) {
-        this.b = javaSteamEngine;
+        this.steamEngine = javaSteamEngine;
     }
 
-    public void a(SteamUGC steamUGC) {
-        this.d = steamUGC;
+    /* JADX INFO: renamed from: a */
+    public void setSteamUGC(SteamUGC steamUGC) {
+        this.steamUGC = steamUGC;
     }
 
-    public SteamUGCCallback a() {
-        return this.c;
+    /* JADX INFO: renamed from: a */
+    public SteamUGCCallback getUgcCallback() {
+        return this.ugcCallback;
     }
 
-    public void a(ModInfo modInfo, String str, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void reportMessage(ModInfo modInfo, String str, boolean z) {
         GameEngine.log("workshop: " + str);
         if (z) {
             GameEngine.getInstance().alert(str);
         }
     }
 
-    public boolean a(ModInfo modInfo) {
+    /* JADX INFO: renamed from: a */
+    public boolean validateModForUpload(ModInfo modInfo) {
         if (modInfo.title == null) {
-            a(modInfo, "A title is required in the file 'mod-info.txt'", true);
+            reportMessage(modInfo, "A title is required in the file 'mod-info.txt'", true);
             return false;
         }
         if (!modInfo.dataRefreshed) {
-            a(modInfo, "Please add and setup the file 'mod-info.txt' to this mod before uploading", true);
+            reportMessage(modInfo, "Please add and setup the file 'mod-info.txt' to this mod before uploading", true);
             return false;
         }
         String thumbnail = modInfo.getThumbnail();
         if (thumbnail != null && !FileHelper.fileExists(thumbnail)) {
-            a(modInfo, "Could not find thumbnail file: " + thumbnail + " referenced mod-info.txt", true);
+            reportMessage(modInfo, "Could not find thumbnail file: " + thumbnail + " referenced mod-info.txt", true);
             return false;
         }
         return true;
     }
 
-    public void b(ModInfo modInfo) {
-        if (this.e != null) {
-            a(modInfo, "A mod is already pending publishing", false);
+    /* JADX INFO: renamed from: b */
+    public void publishMod(ModInfo modInfo) {
+        if (this.pendingCreateMod != null) {
+            reportMessage(modInfo, "A mod is already pending publishing", false);
             return;
         }
         if (modInfo.steamId != 0) {
-            a(modInfo, "This mod has already been published", false);
+            reportMessage(modInfo, "This mod has already been published", false);
             return;
         }
-        if (!a(modInfo)) {
+        if (!validateModForUpload(modInfo)) {
             return;
         }
         if (!modInfo.setSteamId(0L)) {
-            a(modInfo, "Failed to write metadata to mod, check file permissions", true);
+            reportMessage(modInfo, "Failed to write metadata to mod, check file permissions", true);
             return;
         }
-        this.e = modInfo;
-        this.d.createItem(this.b.j.getAppID(), SteamRemoteStorage.WorkshopFileType.Community);
+        this.pendingCreateMod = modInfo;
+        this.steamUGC.createItem(this.steamEngine.j.getAppID(), SteamRemoteStorage.WorkshopFileType.Community);
     }
 
-    public void a(ModInfo modInfo, boolean z, String str) {
-        if (!a(modInfo)) {
+    /* JADX INFO: renamed from: a */
+    public void uploadMod(ModInfo modInfo, boolean z, String str) {
+        if (!validateModForUpload(modInfo)) {
             return;
         }
-        SteamUGCUpdateHandle steamUGCUpdateHandleStartItemUpdate = this.d.startItemUpdate(this.b.j.getAppID(), new SteamPublishedFileID(modInfo.steamId));
+        SteamUGCUpdateHandle steamUGCUpdateHandleStartItemUpdate = this.steamUGC.startItemUpdate(this.steamEngine.j.getAppID(), new SteamPublishedFileID(modInfo.steamId));
         if (z) {
             if (modInfo.title != null) {
-                this.d.setItemTitle(steamUGCUpdateHandleStartItemUpdate, modInfo.title);
+                this.steamUGC.setItemTitle(steamUGCUpdateHandleStartItemUpdate, modInfo.title);
             }
             if (modInfo.description != null) {
-                this.d.setItemDescription(steamUGCUpdateHandleStartItemUpdate, modInfo.description);
+                this.steamUGC.setItemDescription(steamUGCUpdateHandleStartItemUpdate, modInfo.description);
             }
         }
         if (z) {
-            this.d.setItemVisibility(steamUGCUpdateHandleStartItemUpdate, SteamRemoteStorage.PublishedFileVisibility.Public);
+            this.steamUGC.setItemVisibility(steamUGCUpdateHandleStartItemUpdate, SteamRemoteStorage.PublishedFileVisibility.Public);
         }
         String thumbnail = modInfo.getThumbnail();
         if (thumbnail != null) {
-            this.d.setItemPreview(steamUGCUpdateHandleStartItemUpdate, thumbnail);
+            this.steamUGC.setItemPreview(steamUGCUpdateHandleStartItemUpdate, thumbnail);
         }
         String modInfoValue = modInfo.getModInfoValue("tags");
         if (modInfoValue != null) {
@@ -167,58 +189,63 @@ public class SteamWorkshopManager {
                 strArrSplit[i] = strArrSplit[i].trim();
                 GameEngine.log("Adding tag:" + strArrSplit[i]);
             }
-            this.d.setItemTags(steamUGCUpdateHandleStartItemUpdate, strArrSplit);
+            this.steamUGC.setItemTags(steamUGCUpdateHandleStartItemUpdate, strArrSplit);
         }
         String absolutePath = modInfo.getAbsolutePath();
         GameEngine.log("convertedAbsolutePath:" + absolutePath);
-        this.d.setItemContent(steamUGCUpdateHandleStartItemUpdate, absolutePath);
+        this.steamUGC.setItemContent(steamUGCUpdateHandleStartItemUpdate, absolutePath);
         modInfo.firstWarning = "Uploading to workshop";
-        this.f = z;
-        this.g = modInfo;
-        this.d.submitItemUpdate(steamUGCUpdateHandleStartItemUpdate, str);
+        this.uploadingNewItem = z;
+        this.uploadingMod = modInfo;
+        this.steamUGC.submitItemUpdate(steamUGCUpdateHandleStartItemUpdate, str);
         GameEngine.log("submitted item update for:" + modInfo.steamId);
     }
 
-    public void b() {
-        this.b.c.activateGameOverlayToWebPage("http://steamcommunity.com/workshop/browse/?appid=" + this.b.j.getAppID());
+    /* JADX INFO: renamed from: b */
+    public void showWorkshop() {
+        this.steamEngine.c.activateGameOverlayToWebPage("http://steamcommunity.com/workshop/browse/?appid=" + this.steamEngine.j.getAppID());
     }
 
-    public void c(ModInfo modInfo) {
-        this.b.c.activateGameOverlayToWebPage("steam://url/CommunityFilePage/" + modInfo.steamId);
+    /* JADX INFO: renamed from: c */
+    public void showWorkshopMod(ModInfo modInfo) {
+        this.steamEngine.c.activateGameOverlayToWebPage("steam://url/CommunityFilePage/" + modInfo.steamId);
     }
 
-    public long d(SteamPublishedFileID steamPublishedFileID) {
+    /* JADX INFO: renamed from: d */
+    public long getNativeHandle(SteamPublishedFileID steamPublishedFileID) {
         return SteamNativeHandle.getNativeHandle(steamPublishedFileID);
     }
 
-    public void c() throws IOException {
-        if (this.a) {
-            this.a = false;
+    /* JADX INFO: renamed from: c */
+    public void refreshSubscribedItems() throws IOException {
+        if (this.workshopChanged) {
+            this.workshopChanged = false;
             GameEngine.getInstance().modManager.triggerStatisticsUpdate();
         }
-        int numSubscribedItems = this.d.getNumSubscribedItems();
-        if (numSubscribedItems != this.k) {
-            GameEngine.log("Number of subscribed items changed from: " + this.k + " to: " + numSubscribedItems);
-            this.k = numSubscribedItems;
+        int numSubscribedItems = this.steamUGC.getNumSubscribedItems();
+        if (numSubscribedItems != this.subscribedItemCount) {
+            GameEngine.log("Number of subscribed items changed from: " + this.subscribedItemCount + " to: " + numSubscribedItems);
+            this.subscribedItemCount = numSubscribedItems;
             GameEngine.getInstance();
-            d();
-            this.a = true;
+            loadWorkshopMods();
+            this.workshopChanged = true;
         }
     }
 
-    public void d() throws IOException {
+    /* JADX INFO: renamed from: d */
+    public void loadWorkshopMods() throws IOException {
         String strB;
         GameEngine gameEngine = GameEngine.getInstance();
         SteamAPI.runCallbacks();
         GameEngine.log("--------------");
         GameEngine.log("Steam: loadWorkshopMods");
-        int numSubscribedItems = this.d.getNumSubscribedItems();
-        this.k = numSubscribedItems;
+        int numSubscribedItems = this.steamUGC.getNumSubscribedItems();
+        this.subscribedItemCount = numSubscribedItems;
         SteamPublishedFileID[] steamPublishedFileIDArr = new SteamPublishedFileID[numSubscribedItems];
-        this.d.getSubscribedItems(steamPublishedFileIDArr);
+        this.steamUGC.getSubscribedItems(steamPublishedFileIDArr);
         for (SteamPublishedFileID steamPublishedFileID : steamPublishedFileIDArr) {
-            Collection<SteamUGC.ItemState> itemState = this.d.getItemState(steamPublishedFileID);
-            long jD = d(steamPublishedFileID);
+            Collection<SteamUGC.ItemState> itemState = this.steamUGC.getItemState(steamPublishedFileID);
+            long jD = getNativeHandle(steamPublishedFileID);
             boolean z = false;
             boolean z2 = false;
             boolean z3 = false;
@@ -253,7 +280,7 @@ public class SteamWorkshopManager {
             GameEngine.log("Found workshop item " + jD + " with state: " + str + VariableScope.nullOrMissingString);
             String str2 = "sw" + jD;
             String str3 = "(Workshop item - " + jD + ")";
-            if (!z && (strB = b(steamPublishedFileID)) != null) {
+            if (!z && (strB = getItemTitle(steamPublishedFileID)) != null) {
                 str3 = strB;
             }
             String folder = null;
@@ -263,7 +290,7 @@ public class SteamWorkshopManager {
             } else {
                 if (z) {
                     SteamUGC.ItemInstallInfo itemInstallInfo = new SteamUGC.ItemInstallInfo();
-                    this.d.getItemInstallInfo(steamPublishedFileID, itemInstallInfo);
+                    this.steamUGC.getItemInstallInfo(steamPublishedFileID, itemInstallInfo);
                     folder = itemInstallInfo.getFolder();
                     GameEngine.log(" Installed at: " + folder);
                 } else {
@@ -277,7 +304,7 @@ public class SteamWorkshopManager {
                     } else if (z2) {
                         str4 = "Steam is downloading files..";
                         final SteamUGC.ItemDownloadInfo itemDownloadInfo = new SteamUGC.ItemDownloadInfo();
-                        if (this.d.getItemDownloadInfo(steamPublishedFileID, new SteamUGC.ItemDownloadInfo())) {
+                        if (this.steamUGC.getItemDownloadInfo(steamPublishedFileID, new SteamUGC.ItemDownloadInfo())) {
                             str4 = str4 + " " + Utility.formatNumberWithTwoDecimals((itemDownloadInfo.getBytesDownloaded() / (double)itemDownloadInfo.getBytesTotal()) * 100.0d) + "%";
                         }
                     }
@@ -302,10 +329,10 @@ public class SteamWorkshopManager {
                 modInfoAddOrUpdateMod.otherErrors = str4;
                 if ((!z || z4) && (!z2 || z3)) {
                     GameEngine.log("Queuing download on: " + steamPublishedFileID);
-                    this.d.downloadItem(steamPublishedFileID, false);
+                    this.steamUGC.downloadItem(steamPublishedFileID, false);
                 }
             }
         }
-        e();
+        sendPendingDetailQueries();
     }
 }

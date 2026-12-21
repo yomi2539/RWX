@@ -137,7 +137,7 @@ public final class GameViewUtils {
         if ((z && ((baseUnit instanceof AirUnit) || (baseUnit instanceof WaterUnit))) || baseUnit.bI()) {
             return false;
         }
-        if ((z && (baseUnit.isWaterUnit() || baseUnit.isAirborne())) || baseUnit.P() || baseUnit.transportContainer != null || baseUnit.parentEntity != null) {
+        if ((z && (baseUnit.isWaterUnit() || baseUnit.isAirborne())) || baseUnit.isUntransportable() || baseUnit.transportContainer != null || baseUnit.parentEntity != null) {
             return false;
         }
         return true;
@@ -229,7 +229,7 @@ public final class GameViewUtils {
     public static short getIsolatedGroupId(float f2, float f3, UnitMovementType unitMovementType) {
         PathEngine pathEngine = GameEngine.getInstance().pathfindingEngine;
         TileMap tileMap = GameEngine.getInstance().tileMap;
-        PathCostMap pathCostMapA = pathEngine.a(unitMovementType);
+        PathCostMap pathCostMapA = pathEngine.getCostMap(unitMovementType);
         if (pathCostMapA.g == null) {
             return (short) -3;
         }
@@ -248,7 +248,7 @@ public final class GameViewUtils {
         if (sB == -3 || sB == -2 || sB == -1 || sB == 0) {
             return 0;
         }
-        Integer num = (Integer) GameEngine.getInstance().pathfindingEngine.a(unitMovementType).h.get(Short.valueOf(sB));
+        Integer num = (Integer) GameEngine.getInstance().pathfindingEngine.getCostMap(unitMovementType).h.get(Short.valueOf(sB));
         if (num == null) {
             GameEngine.logColored("Could not find groupSize for:" + ((int) sB) + " at X:" + f2 + " y:" + f3);
             return 0;

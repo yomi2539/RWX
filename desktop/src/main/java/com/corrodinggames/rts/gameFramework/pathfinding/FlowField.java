@@ -26,27 +26,33 @@ public class FlowField {
         this.flags = new byte[i * i2];
     }
 
-    public final byte a(int i, int i2) {
+    /* JADX INFO: renamed from: a */
+    public final byte getDirection(int i, int i2) {
         return this.flowDirections[(i * this.height) + i2];
     }
 
-    public final byte a(PathPoint pathPoint) {
+    /* JADX INFO: renamed from: a */
+    public final byte getDirection(PathPoint pathPoint) {
         return this.flowDirections[(pathPoint.tileX * this.height) + pathPoint.tileY];
     }
 
-    public boolean b(PathPoint pathPoint) {
-        return a(pathPoint) <= 0;
+    /* JADX INFO: renamed from: b */
+    public boolean hasNoDirection(PathPoint pathPoint) {
+        return getDirection(pathPoint) <= 0;
     }
 
-    public void a(PathPoint pathPoint, byte b) {
+    /* JADX INFO: renamed from: a */
+    public void setDirection(PathPoint pathPoint, byte b) {
         this.flowDirections[(pathPoint.tileX * this.height) + pathPoint.tileY] = b;
     }
 
-    public void a(PathPoint pathPoint, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void setFlag(PathPoint pathPoint, boolean z) {
         this.flags[(pathPoint.tileX * this.height) + pathPoint.tileY] = (byte) (z ? 1 : 0);
     }
 
-    public boolean c(PathPoint pathPoint) {
+    /* JADX INFO: renamed from: c */
+    public boolean isFlagSet(PathPoint pathPoint) {
         return this.flags[(pathPoint.tileX * this.height) + pathPoint.tileY] == 1;
     }
 }

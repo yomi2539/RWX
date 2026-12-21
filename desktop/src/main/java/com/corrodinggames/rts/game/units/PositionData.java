@@ -15,12 +15,14 @@ public class PositionData {
     /* JADX INFO: renamed from: b */
     public float posY;
 
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeToStream(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeFloat(this.posX);
         gameOutputStream.writeFloat(this.posY);
     }
 
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromStream(GameInputStream gameInputStream) throws IOException {
         this.posX = gameInputStream.readFloat();
         this.posY = gameInputStream.readFloat();
     }

@@ -60,10 +60,10 @@ public class NearestUnitFinder extends FilteredUnitCallback {
             if (baseUnit.buildProgress < 1.0f && !this.includeNonGroundUnits) {
                 return;
             }
-            if (this.animationSetFilter != null && !AnimationTag.a(this.animationSetFilter, baseUnit.getTags())) {
+            if (this.animationSetFilter != null && !AnimationTag.intersects(this.animationSetFilter, baseUnit.getTags())) {
                 return;
             }
-            if ((this.checkLineOfSight && !orderableUnit.g(baseUnit, true)) || baseUnit.transportContainer != null) {
+            if ((this.checkLineOfSight && !orderableUnit.canReclaimUnit(baseUnit, true)) || baseUnit.transportContainer != null) {
                 return;
             }
             this.nearestUnit = baseUnit;

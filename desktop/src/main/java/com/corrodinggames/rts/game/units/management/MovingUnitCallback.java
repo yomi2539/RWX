@@ -13,7 +13,8 @@ public final class MovingUnitCallback extends UnitCallback {
     public float e;
 
     @Override // com.corrodinggames.rts.game.units.management.UnitCallback
-    public final boolean a(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public final boolean matches(BaseUnit baseUnit) {
         float f = baseUnit.radius;
         float f2 = baseUnit.posX;
         float f3 = baseUnit.posY;

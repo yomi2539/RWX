@@ -25,7 +25,7 @@ public class SelectUnitTypeAction extends AbstractUnitAction {
     int selectionChangeCounter;
 
     public SelectUnitTypeAction(UnitType unitType) {
-        super("s_" + unitType.v());
+        super("s_" + unitType.getUnitTypeId());
         this.b = new ArrayList();
         this.selectedCount = 0;
         this.selectedUnit = null;
@@ -81,7 +81,7 @@ public class SelectUnitTypeAction extends AbstractUnitAction {
             }
             boolean z2 = false;
             for (BaseUnit baseUnit2 : BaseUnit.bE) {
-                if (baseUnit2.isSelected && baseUnit2.r() != this.unitType) {
+                if (baseUnit2.isSelected && baseUnit2.getUnitType() != this.unitType) {
                     gameEngine.gameUI.deselectUnit(baseUnit2);
                     z2 = true;
                 }
@@ -92,7 +92,7 @@ public class SelectUnitTypeAction extends AbstractUnitAction {
             return true;
         }
         for (BaseUnit baseUnit3 : BaseUnit.bE) {
-            if (baseUnit3.isSelected && baseUnit3.r() == this.unitType) {
+            if (baseUnit3.isSelected && baseUnit3.getUnitType() == this.unitType) {
                 gameEngine.gameUI.deselectUnit(baseUnit3);
             }
         }
@@ -100,7 +100,8 @@ public class SelectUnitTypeAction extends AbstractUnitAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public String d() {
+    /* JADX INFO: renamed from: d */
+    public String getSelectionDisplayText() {
         GameEngine.getInstance();
         if (this.selectedUnit instanceof EditorOrBuilder) {
             return "Editor";
@@ -157,7 +158,7 @@ public class SelectUnitTypeAction extends AbstractUnitAction {
         if (this.hasOtherSelection) {
             str = "(Left click to exclusively select / Right click to unselect)\n";
         }
-        return str + this.unitType.f();
+        return str + this.unitType.getUnitDescription();
     }
 
     /* JADX INFO: renamed from: K */
@@ -177,7 +178,7 @@ public class SelectUnitTypeAction extends AbstractUnitAction {
             if (baseUnit instanceof OrderableUnit) {
                 OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
                 if (orderableUnit.isSelected) {
-                    if (orderableUnit.r() == this.unitType) {
+                    if (orderableUnit.getUnitType() == this.unitType) {
                         this.selectedCount++;
                         if (this.selectedUnit == null) {
                             this.selectedUnit = orderableUnit;

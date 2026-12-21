@@ -5,16 +5,19 @@ package com.corrodinggames.rts.game.units.g;
 enum AirUnitEffectType {
     movementSpeed { // from class: com.corrodinggames.rts.game.units.g.b.1
         @Override // com.corrodinggames.rts.game.units.g.AirUnitEffectType
-        AirUnitEffect a() {
+        /* JADX INFO: renamed from: a */
+        AirUnitEffect createEffect() {
             return new MovementSpeedEffect();
         }
     },
     specialActionBlock { // from class: com.corrodinggames.rts.game.units.g.b.2
         @Override // com.corrodinggames.rts.game.units.g.AirUnitEffectType
-        AirUnitEffect a() {
+        /* JADX INFO: renamed from: a */
+        AirUnitEffect createEffect() {
             return new SpecialActionBlockEffect();
         }
     };
 
-    abstract AirUnitEffect a();
+    /* JADX INFO: renamed from: a */
+    abstract AirUnitEffect createEffect();
 }

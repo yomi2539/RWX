@@ -18,7 +18,8 @@ public class TerrainAutotiler {
     static int c;
     static MapTile d;
 
-    public static void a(EditorTerrainType editorTerrainType, PointF pointF) {
+    /* JADX INFO: renamed from: a */
+    public static void setTerrainType(EditorTerrainType editorTerrainType, PointF pointF) {
         float f = pointF.x;
         float f2 = pointF.y;
         GameEngine gameEngine = GameEngine.getInstance();
@@ -61,7 +62,7 @@ public class TerrainAutotiler {
             }
         }
         try {
-            MapTile orCreateTileFromTilesetIndex = tileMap.getOrCreateTileFromTilesetIndex(editorTerrainType.b(), 0, 0);
+            MapTile orCreateTileFromTilesetIndex = tileMap.getOrCreateTileFromTilesetIndex(editorTerrainType.getTerrainTileset(), 0, 0);
             if (orCreateTileFromTilesetIndex == null) {
                 GameEngine.log("setTerrainType mapTile==null");
                 return;
@@ -82,79 +83,84 @@ public class TerrainAutotiler {
             for (int i3 = 0; i3 <= 4; i3++) {
                 ArrayList arrayList2 = new ArrayList();
                 for (Point point : arrayList) {
-                    a(editorTerrainType, orCreateTileFromTilesetIndex, point.worldX, point.worldY, arrayList2);
+                    collectNeighborUpdates(editorTerrainType, orCreateTileFromTilesetIndex, point.worldX, point.worldY, arrayList2);
                 }
                 arrayList = arrayList2;
             }
             tileMap.invalidateAllLayerCells();
-            gameEngine.pathfindingEngine.a(tileMap, false);
+            gameEngine.pathfindingEngine.setupMapCosts(tileMap, false);
         } catch (MapLoadException e2) {
             e2.printStackTrace();
         }
     }
 
-    public static void a(EditorTerrainType editorTerrainType, MapTile mapTile, int i, int i2, ArrayList arrayList) {
+    /* JADX INFO: renamed from: a */
+    public static void collectNeighborUpdates(EditorTerrainType editorTerrainType, MapTile mapTile, int i, int i2, ArrayList arrayList) {
         String strA;
         TileMap tileMap = GameEngine.getInstance().tileMap;
         for (int i3 = -1; i3 <= 1; i3++) {
             for (int i4 = -1; i4 <= 1; i4++) {
                 int i5 = i + i3;
                 int i6 = i2 + i4;
-                if (tileMap.isInBounds(i5, i6) && ((i3 != 0 || i4 != 0) && (strA = editorTerrainType.a()) != null && a(editorTerrainType, mapTile, i5, i6, i3, i4, strA))) {
+                if (tileMap.isInBounds(i5, i6) && ((i3 != 0 || i4 != 0) && (strA = editorTerrainType.getRidgeTileset()) != null && applyAutotileTile(editorTerrainType, mapTile, i5, i6, i3, i4, strA))) {
                     arrayList.add(new Point(i5, i6));
                 }
             }
         }
     }
 
-    public static void a(int[] iArr, TileCoordinate tileCoordinate) {
+    /* JADX INFO: renamed from: a */
+    public static void registerPattern(int[] iArr, TileCoordinate tileCoordinate) {
         for (int i : iArr) {
             a[i + 128] = tileCoordinate;
         }
     }
 
-    public static void a() {
+    /* JADX INFO: renamed from: a */
+    public static void initTable() {
         a = new TileCoordinate[SlickToAndroidKeycodes.AndroidCodes.KEYCODE_TV_CONTENTS_MENU];
-        a(a(1), new TileCoordinate(2, 2));
-        a(a(2), new TileCoordinate(0, 2));
-        a(a(4), new TileCoordinate(0, 0));
-        a(a(8), new TileCoordinate(2, 0));
-        a(a(16, 1, 2), new TileCoordinate(1, 2));
-        a(a(32, 2, 4), new TileCoordinate(0, 1));
-        a(a(64, 8, 4), new TileCoordinate(1, 0));
-        a(a(-128, 1, 8), new TileCoordinate(2, 1));
-        a(a(16 + 32, 2, 1, 4), new TileCoordinate(0, 6));
-        a(a(32 + 64, 4, 8, 2), new TileCoordinate(0, 4));
-        a(a(64 - 128, 8, 4, 1), new TileCoordinate(2, 4));
-        a(a((-128) + 16, 1, 8, 2), new TileCoordinate(2, 6));
-        a(a(1 + 2), new TileCoordinate(1, 1));
-        a(a(2 + 4), new TileCoordinate(1, 1));
-        a(a(4 + 8), new TileCoordinate(1, 1));
-        a(a(8 + 1), new TileCoordinate(1, 1));
-        a(a(16 + 32 + 64, 1, 2, 4, 8), new TileCoordinate(1, 1));
-        a(a((32 + 64) - 128, 1, 2, 4, 8), new TileCoordinate(1, 1));
-        a(a((64 - 128) + 16, 1, 2, 4, 8), new TileCoordinate(1, 1));
-        a(a((-128) + 16 + 32, 1, 2, 4, 8), new TileCoordinate(1, 1));
-        a(a(16 + 64, 1, 2, 8, 4), new TileCoordinate(1, 1));
-        a(a((-128) + 32, 1, 2, 8, 4), new TileCoordinate(1, 1));
-        a(a(1 + 4), new TileCoordinate(1, 1));
-        a(a(2 + 8), new TileCoordinate(1, 1));
-        a(a(16 + 4, 2, 1), new TileCoordinate(1, 1));
-        a(a(64 + 2, 4, 8), new TileCoordinate(1, 1));
-        a(a((-128) + 2, 1, 8), new TileCoordinate(1, 1));
-        a(a(32 + 1, 2, 4), new TileCoordinate(1, 1));
-        a(a(16 + 4 + 8, 2, 1), new TileCoordinate(1, 1));
-        a(a(64 + 2 + 1, 4, 8), new TileCoordinate(1, 1));
-        a(a((-128) + 2 + 4, 1, 8), new TileCoordinate(1, 1));
-        a(a(32 + 1 + 8, 2, 4), new TileCoordinate(1, 1));
-        a(a(-1), new TileCoordinate(1, 1));
+        registerPattern(singleMask(1), new TileCoordinate(2, 2));
+        registerPattern(singleMask(2), new TileCoordinate(0, 2));
+        registerPattern(singleMask(4), new TileCoordinate(0, 0));
+        registerPattern(singleMask(8), new TileCoordinate(2, 0));
+        registerPattern(expandMasks(16, 1, 2), new TileCoordinate(1, 2));
+        registerPattern(expandMasks(32, 2, 4), new TileCoordinate(0, 1));
+        registerPattern(expandMasks(64, 8, 4), new TileCoordinate(1, 0));
+        registerPattern(expandMasks(-128, 1, 8), new TileCoordinate(2, 1));
+        registerPattern(expandMasks(16 + 32, 2, 1, 4), new TileCoordinate(0, 6));
+        registerPattern(expandMasks(32 + 64, 4, 8, 2), new TileCoordinate(0, 4));
+        registerPattern(expandMasks(64 - 128, 8, 4, 1), new TileCoordinate(2, 4));
+        registerPattern(expandMasks((-128) + 16, 1, 8, 2), new TileCoordinate(2, 6));
+        registerPattern(singleMask(1 + 2), new TileCoordinate(1, 1));
+        registerPattern(singleMask(2 + 4), new TileCoordinate(1, 1));
+        registerPattern(singleMask(4 + 8), new TileCoordinate(1, 1));
+        registerPattern(singleMask(8 + 1), new TileCoordinate(1, 1));
+        registerPattern(expandMasks(16 + 32 + 64, 1, 2, 4, 8), new TileCoordinate(1, 1));
+        registerPattern(expandMasks((32 + 64) - 128, 1, 2, 4, 8), new TileCoordinate(1, 1));
+        registerPattern(expandMasks((64 - 128) + 16, 1, 2, 4, 8), new TileCoordinate(1, 1));
+        registerPattern(expandMasks((-128) + 16 + 32, 1, 2, 4, 8), new TileCoordinate(1, 1));
+        registerPattern(expandMasks(16 + 64, 1, 2, 8, 4), new TileCoordinate(1, 1));
+        registerPattern(expandMasks((-128) + 32, 1, 2, 8, 4), new TileCoordinate(1, 1));
+        registerPattern(singleMask(1 + 4), new TileCoordinate(1, 1));
+        registerPattern(singleMask(2 + 8), new TileCoordinate(1, 1));
+        registerPattern(expandMasks(16 + 4, 2, 1), new TileCoordinate(1, 1));
+        registerPattern(expandMasks(64 + 2, 4, 8), new TileCoordinate(1, 1));
+        registerPattern(expandMasks((-128) + 2, 1, 8), new TileCoordinate(1, 1));
+        registerPattern(expandMasks(32 + 1, 2, 4), new TileCoordinate(1, 1));
+        registerPattern(expandMasks(16 + 4 + 8, 2, 1), new TileCoordinate(1, 1));
+        registerPattern(expandMasks(64 + 2 + 1, 4, 8), new TileCoordinate(1, 1));
+        registerPattern(expandMasks((-128) + 2 + 4, 1, 8), new TileCoordinate(1, 1));
+        registerPattern(expandMasks(32 + 1 + 8, 2, 4), new TileCoordinate(1, 1));
+        registerPattern(singleMask(-1), new TileCoordinate(1, 1));
     }
 
-    private static int[] a(int i) {
+    /* JADX INFO: renamed from: a */
+    private static int[] singleMask(int i) {
         return new int[]{i};
     }
 
-    private static int[] a(int i, int... iArr) {
+    /* JADX INFO: renamed from: a */
+    private static int[] expandMasks(int i, int... iArr) {
         ArrayList arrayList = new ArrayList();
         arrayList.add(Integer.valueOf(i));
         if (iArr.length == 1) {
@@ -198,13 +204,14 @@ public class TerrainAutotiler {
         return iArr2;
     }
 
-    public static boolean a(EditorTerrainType editorTerrainType, MapTile mapTile, int i, int i2, int i3, int i4, String str) {
+    /* JADX INFO: renamed from: a */
+    public static boolean applyAutotileTile(EditorTerrainType editorTerrainType, MapTile mapTile, int i, int i2, int i3, int i4, String str) {
         MapTile orCreateTileFromTilesetIndex;
         boolean z = false;
         TileMap tileMap = GameEngine.getInstance().tileMap;
-        byte b2 = b(editorTerrainType, mapTile, i, i2);
+        byte b2 = computeNeighborMask(editorTerrainType, mapTile, i, i2);
         if (a == null) {
-            a();
+            initTable();
         }
         TileCoordinate tileCoordinate = a[b2 + 128];
         if (tileCoordinate == null) {
@@ -222,17 +229,18 @@ public class TerrainAutotiler {
                 return false;
             }
         }
-        a(editorTerrainType, mapTile, orCreateTileFromTilesetIndex, i, i2);
+        applyTileLayers(editorTerrainType, mapTile, orCreateTileFromTilesetIndex, i, i2);
         return z;
     }
 
-    public static void a(EditorTerrainType editorTerrainType, MapTile mapTile, MapTile mapTile2, int i, int i2) {
+    /* JADX INFO: renamed from: a */
+    public static void applyTileLayers(EditorTerrainType editorTerrainType, MapTile mapTile, MapTile mapTile2, int i, int i2) {
         TileMap tileMap = GameEngine.getInstance().tileMap;
         MapTile tileAt = tileMap.groundLayer.getTileAt(i, i2);
         MapTile tileAt2 = tileMap.groundDetailsLayer.getTileAt(i, i2);
         MapTile tileAt3 = tileMap.groundDetails2Layer.getTileAt(i, i2);
-        EditorTerrainType editorTerrainTypeA = a(tileAt2);
-        EditorTerrainType editorTerrainTypeA2 = a(tileAt3);
+        EditorTerrainType editorTerrainTypeA = findTerrainType(tileAt2);
+        EditorTerrainType editorTerrainTypeA2 = findTerrainType(tileAt3);
         if (editorTerrainTypeA == editorTerrainType) {
             tileMap.groundDetailsLayer.setTileAt(i, i2, null, false);
             tileAt2 = null;
@@ -261,24 +269,26 @@ public class TerrainAutotiler {
         tileMap.groundDetailsLayer.setTileAt(i, i2, mapTile2, false);
     }
 
-    public static EditorTerrainType a(MapTile mapTile) {
+    /* JADX INFO: renamed from: a */
+    public static EditorTerrainType findTerrainType(MapTile mapTile) {
         if (mapTile == null) {
             return null;
         }
         TileMap tileMap = GameEngine.getInstance().tileMap;
         for (EditorTerrainType editorTerrainType : EditorTerrainType.values()) {
             String str = mapTile.tileset.tilesetSource;
-            if (str != null && str.equals(editorTerrainType.b())) {
+            if (str != null && str.equals(editorTerrainType.getTerrainTileset())) {
                 return editorTerrainType;
             }
-            if (str != null && str.equals(editorTerrainType.a())) {
+            if (str != null && str.equals(editorTerrainType.getRidgeTileset())) {
                 return editorTerrainType;
             }
         }
         return null;
     }
 
-    public static boolean a(EditorTerrainType editorTerrainType, MapTile mapTile, int i, int i2) {
+    /* JADX INFO: renamed from: a */
+    public static boolean isSameGroundTile(EditorTerrainType editorTerrainType, MapTile mapTile, int i, int i2) {
         TileMap tileMap = GameEngine.getInstance().tileMap;
         if (tileMap.isInBounds(i, i2) && MapTile.compareTiles(tileMap.groundLayer.getTileAt(i, i2), mapTile)) {
             return true;
@@ -286,38 +296,39 @@ public class TerrainAutotiler {
         return false;
     }
 
-    public static byte b(EditorTerrainType editorTerrainType, MapTile mapTile, int i, int i2) {
+    /* JADX INFO: renamed from: b */
+    public static byte computeNeighborMask(EditorTerrainType editorTerrainType, MapTile mapTile, int i, int i2) {
         byte b2 = 0;
         TileMap tileMap = GameEngine.getInstance().tileMap;
         int i3 = tileMap.tileCountX;
         int i4 = tileMap.tileCountY;
         if (i >= 1) {
-            if (a(editorTerrainType, mapTile, i - 1, i2)) {
+            if (isSameGroundTile(editorTerrainType, mapTile, i - 1, i2)) {
                 b2 = (byte) (0 - 128);
             }
-            if (i2 >= 1 && a(editorTerrainType, mapTile, i - 1, i2 - 1)) {
+            if (i2 >= 1 && isSameGroundTile(editorTerrainType, mapTile, i - 1, i2 - 1)) {
                 b2 = (byte) (b2 + 1);
             }
-            if (i2 < i4 - 1 && a(editorTerrainType, mapTile, i - 1, i2 + 1)) {
+            if (i2 < i4 - 1 && isSameGroundTile(editorTerrainType, mapTile, i - 1, i2 + 1)) {
                 b2 = (byte) (b2 + 8);
             }
         }
         if (i2 >= 1) {
-            if (a(editorTerrainType, mapTile, i, i2 - 1)) {
+            if (isSameGroundTile(editorTerrainType, mapTile, i, i2 - 1)) {
                 b2 = (byte) (b2 + 16);
             }
-            if (i < i3 - 1 && a(editorTerrainType, mapTile, i + 1, i2 - 1)) {
+            if (i < i3 - 1 && isSameGroundTile(editorTerrainType, mapTile, i + 1, i2 - 1)) {
                 b2 = (byte) (b2 + 2);
             }
         }
-        if (i < i3 - 1 && a(editorTerrainType, mapTile, i + 1, i2)) {
+        if (i < i3 - 1 && isSameGroundTile(editorTerrainType, mapTile, i + 1, i2)) {
             b2 = (byte) (b2 + 32);
         }
         if (i2 < i4 - 1) {
-            if (a(editorTerrainType, mapTile, i, i2 + 1)) {
+            if (isSameGroundTile(editorTerrainType, mapTile, i, i2 + 1)) {
                 b2 = (byte) (b2 + 64);
             }
-            if (i < i3 - 1 && a(editorTerrainType, mapTile, i + 1, i2 + 1)) {
+            if (i < i3 - 1 && isSameGroundTile(editorTerrainType, mapTile, i + 1, i2 + 1)) {
                 b2 = (byte) (b2 + 4);
             }
         }

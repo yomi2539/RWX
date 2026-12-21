@@ -40,19 +40,21 @@ public abstract class FactoryWithQueue extends BaseBuilding implements FactoryQu
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeInt(this.buildingAnimationState);
-        this.queueManager.a(gameOutputStream);
-        super.a(gameOutputStream);
+        this.queueManager.writeToStream(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         if (gameInputStream.getProtocolVersion() >= 69) {
             setBuildingAnimationState(gameInputStream.readInt());
         }
-        this.queueManager.a(gameInputStream);
-        super.a(gameInputStream);
+        this.queueManager.readFromStream(gameInputStream);
+        super.readFromInputStream(gameInputStream);
     }
 
     public FactoryQueueManager du() {
@@ -75,7 +77,7 @@ public abstract class FactoryWithQueue extends BaseBuilding implements FactoryQu
         } else {
             f = this.radius * 3.0f;
         }
-        BaseUnit baseUnitA = this.queueManager.a(projectile, f, false, 0.0f);
+        BaseUnit baseUnitA = this.queueManager.spawnUnitFromProjectile(projectile, f, false, 0.0f);
         if (baseUnitA != null) {
             if (baseUnitA.posY - baseUnitA.radius < this.posY + dv()) {
                 baseUnitA.posY = this.posY + dv() + baseUnitA.radius;
@@ -90,23 +92,23 @@ public abstract class FactoryWithQueue extends BaseBuilding implements FactoryQu
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryQueueInterface
     public int f(boolean z) {
-        return this.queueManager.a(AbstractUnitAction.NONE_ACTION_ID, z, true);
+        return this.queueManager.getQueuedActionCount(AbstractUnitAction.NONE_ACTION_ID, z, true);
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryQueueInterface
     public final int a(ActionId actionId, boolean z) {
-        return this.queueManager.a(actionId, z);
+        return this.queueManager.getQueuedActionCount(actionId, z);
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryQueueInterface
     public Projectile dw() {
-        return this.queueManager.b();
+        return this.queueManager.getCurrentProjectile();
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
     /* JADX INFO: renamed from: bD */
     public UnitPrice getQueuedActionPriceDelta() {
-        return this.queueManager.c();
+        return this.queueManager.getQueuedActionPriceDelta();
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryQueueInterface
@@ -116,12 +118,12 @@ public abstract class FactoryWithQueue extends BaseBuilding implements FactoryQu
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryQueueInterface
     public int h(UnitType unitType) {
-        return this.queueManager.a(unitType);
+        return this.queueManager.getQueuedUnitCount(unitType);
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryQueueInterface
     public boolean dy() {
-        return this.queueManager.a();
+        return this.queueManager.isEmptyQueue();
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryQueueInterface
@@ -140,34 +142,35 @@ public abstract class FactoryWithQueue extends BaseBuilding implements FactoryQu
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public float bV() {
-        if (isAlive() && !this.queueManager.a()) {
+    /* JADX INFO: renamed from: bV */
+    public float getProgressBarFraction() {
+        if (isAlive() && !this.queueManager.isEmptyQueue()) {
             return this.queueManager.e;
         }
-        return super.bV();
+        return super.getProgressBarFraction();
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: e */
     public AbstractUnitAction getUnitAction(UnitType unitType) {
-        return this.queueManager.b(unitType);
+        return this.queueManager.findQueueActionForUnitType(unitType);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: a */
     public void performUnitAction(AbstractUnitAction abstractUnitAction, boolean z) {
-        this.queueManager.a(abstractUnitAction, z, (PointF) null, (BaseUnit) null);
+        this.queueManager.toggleQueueAction(abstractUnitAction, z, (PointF) null, (BaseUnit) null);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b */
     public void stopMoving(AbstractUnitAction abstractUnitAction, boolean z) {
-        this.queueManager.a(abstractUnitAction, z);
+        this.queueManager.togglePendingQueueAction(abstractUnitAction, z);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     public void a(AbstractUnitAction abstractUnitAction) {
-        this.queueManager.a(abstractUnitAction);
+        this.queueManager.removePendingQueueAction(abstractUnitAction);
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
@@ -177,7 +180,7 @@ public abstract class FactoryWithQueue extends BaseBuilding implements FactoryQu
         if (!isAlive() || this.isDead) {
             return;
         }
-        this.queueManager.a(f);
+        this.queueManager.update(f);
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
@@ -186,17 +189,18 @@ public abstract class FactoryWithQueue extends BaseBuilding implements FactoryQu
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit
-    public void bv() {
+    /* JADX INFO: renamed from: bv */
+    public void destroyUnit() {
         PlayerTeam.a((BaseUnit) this);
-        this.queueManager.a(true);
-        super.bv();
+        this.queueManager.clearQueue(true);
+        super.destroyUnit();
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.SizedObject, com.corrodinggames.rts.gameFramework.GameObject
     /* JADX INFO: renamed from: a */
     public void remove() {
         PlayerTeam.a((BaseUnit) this);
-        this.queueManager.a(true);
+        this.queueManager.clearQueue(true);
         super.remove();
     }
 
@@ -237,6 +241,6 @@ public abstract class FactoryWithQueue extends BaseBuilding implements FactoryQu
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     public int a(AnimationTag animationTag) {
-        return this.queueManager.a(animationTag);
+        return this.queueManager.getQueuedActionCount(animationTag);
     }
 }

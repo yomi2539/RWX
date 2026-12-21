@@ -9,10 +9,14 @@ import com.corrodinggames.rts.gameFramework.Utility;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.bf */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/bf.class */
 public class UnitCountCallback extends FilteredUnitCallback {
-    public float a;
-    public float b;
-    public UnitSearchRule c;
-    public int d;
+    /* JADX INFO: renamed from: a */
+    public float searchX;
+    /* JADX INFO: renamed from: b */
+    public float searchY;
+    /* JADX INFO: renamed from: c */
+    public UnitSearchRule rule;
+    /* JADX INFO: renamed from: d */
+    public int count;
 
     @Override // com.corrodinggames.rts.game.units.spatial.FilteredUnitCallback
     public void setup(OrderableUnit orderableUnit, float f) {
@@ -39,18 +43,18 @@ public class UnitCountCallback extends FilteredUnitCallback {
             return;
         }
         AnimationSet unitCombatAnimation = baseUnit.getTags();
-        AnimationSet animationSet = this.c.c;
-        if ((animationSet == null || (unitCombatAnimation != null && AnimationTag.a(animationSet, unitCombatAnimation))) && Utility.distanceSq(this.a, this.b, baseUnit.posX, baseUnit.posY) < this.c.f) {
-            if (baseUnit.buildProgress < 1.0f && this.c.i) {
+        AnimationSet animationSet = this.rule.searchTags;
+        if ((animationSet == null || (unitCombatAnimation != null && AnimationTag.intersects(animationSet, unitCombatAnimation))) && Utility.distanceSq(this.searchX, this.searchY, baseUnit.posX, baseUnit.posY) < this.rule.searchDistanceSq) {
+            if (baseUnit.buildProgress < 1.0f && this.rule.excludeIncompleteBuildings) {
                 return;
             }
-            if (this.c.j && !baseUnit.bI()) {
+            if (this.rule.excludeNonBuildings && !baseUnit.bI()) {
                 return;
             }
-            if (this.c.d != null && !orderableUnit.team.a(this.c.d, baseUnit.team)) {
+            if (this.rule.searchTeam != null && !orderableUnit.team.a(this.rule.searchTeam, baseUnit.team)) {
                 return;
             }
-            this.d++;
+            this.count++;
         }
     }
 }

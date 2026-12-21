@@ -45,19 +45,21 @@ public class LandFactory extends FactoryWithQueue {
     static final ActionId upgradeActionId = ActionId.intern(String.valueOf(110));
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeBoolean(this.isUpgraded);
         gameOutputStream.writeByte(0);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         if (gameInputStream.readBoolean()) {
             a(2);
         }
         gameInputStream.readByte();
-        super.a(gameInputStream);
+        super.readFromInputStream(gameInputStream);
     }
 
     /* JADX INFO: renamed from: b */
@@ -73,7 +75,8 @@ public class LandFactory extends FactoryWithQueue {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: K, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.landFactory;
     }
 
@@ -81,12 +84,12 @@ public class LandFactory extends FactoryWithQueue {
         super(z);
         this.baseTexture = level1Texture;
         this.overlayTexture = backgroundTexture;
-        b(this.baseTexture);
+        setSizeFromTexture(this.baseTexture);
         this.radius = 30.0f;
         this.displayRadius = this.radius;
         this.maxHealth = 1200.0f;
         this.currentHealth = this.maxHealth;
-        S(3);
+        setDrawLayer(3);
         this.buildingTargetRect.a(-1, -1, 1, 1);
         this.buildingVelocityRect.a(-1, -1, 1, 3);
     }
@@ -127,7 +130,7 @@ public class LandFactory extends FactoryWithQueue {
         gameEngine.effectManager.createExplosion(this.posX, this.posY, this.posZ);
         this.overlayTexture = null;
         this.baseTexture = deadTexture;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         gameEngine.soundEngine.playSound(SoundEngine.buildingExplodeSound, 0.8f, this.posX, this.posY);
         return true;
@@ -184,7 +187,7 @@ public class LandFactory extends FactoryWithQueue {
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: N */
     public ArrayList getAvailableActions() {
-        return r().a(getUpgradeLevel());
+        return getUnitType().getActionsForLevel(getUpgradeLevel());
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit

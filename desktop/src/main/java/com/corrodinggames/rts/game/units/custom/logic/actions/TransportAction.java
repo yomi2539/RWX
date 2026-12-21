@@ -41,10 +41,11 @@ public class TransportAction extends LogicAction {
     /* JADX INFO: renamed from: g */
     public LogicBoolean transportTargetNow;
 
-    public static void a(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, CustomActionDef customActionDef, String str3, boolean z) throws ConfigParseException {
-        UnitSpawner unitSpawnerA = UnitSpawner.a(customUnitConfig, iniFile, str, str2 + "addUnitsIntoTransport");
+    /* JADX INFO: renamed from: a */
+    public static void loadAction(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, CustomActionDef customActionDef, String str3, boolean z) throws ConfigParseException {
+        UnitSpawner unitSpawnerA = UnitSpawner.load(customUnitConfig, iniFile, str, str2 + "addUnitsIntoTransport");
         int iIntValue = iniFile.getInt(str, str2 + "deleteNumUnitsFromTransport", (Integer) 0).intValue();
-        AnimationSet animationSetA = AnimationTag.a(iniFile.getString(str, "deleteNumUnitsFromTransport_onlyWithTags", (String) null), (AnimationSet) null);
+        AnimationSet animationSetA = AnimationTag.parse(iniFile.getString(str, "deleteNumUnitsFromTransport_onlyWithTags", (String) null), (AnimationSet) null);
         boolean zBooleanValue = iniFile.getBoolean(str, str2 + "startUnloadingTransport", (Boolean) false).booleanValue();
         boolean zBooleanValue2 = iniFile.getBoolean(str, str2 + "forceUnloadTransportNow", (Boolean) false).booleanValue();
         int iIntValue2 = iniFile.getInt(str, str2 + "forceUnloadTransportNow_onlyOnSlot", (Integer) (-1)).intValue();
@@ -52,9 +53,9 @@ public class TransportAction extends LogicAction {
         if (iIntValue2 != -1 && !zBooleanValue2) {
             throw new ConfigParseException("forceUnloadTransportNow_onlyOnSlot expects forceUnloadTransportNow");
         }
-        if (!unitSpawnerA.b() || iIntValue > 0 || zBooleanValue || zBooleanValue2 || logicBoolean != null) {
+        if (!unitSpawnerA.isEmpty() || iIntValue > 0 || zBooleanValue || zBooleanValue2 || logicBoolean != null) {
             TransportAction transportAction = new TransportAction();
-            if (!unitSpawnerA.b()) {
+            if (!unitSpawnerA.isEmpty()) {
                 transportAction.addUnitsIntoTransport = unitSpawnerA;
             }
             if (iIntValue > 0) {
@@ -80,7 +81,7 @@ public class TransportAction extends LogicAction {
                         BaseUnit baseUnit2 = (BaseUnit) customUnit.transportedUnits.get(size);
                         if (baseUnit2 == null) {
                             GameEngine.logColored("deleteNumUnitsFromTransport unit==null");
-                        } else if (this.deleteNumUnitsFromTransport_onlyWithTags == null || AnimationTag.a(this.deleteNumUnitsFromTransport_onlyWithTags, baseUnit2.getTags())) {
+                        } else if (this.deleteNumUnitsFromTransport_onlyWithTags == null || AnimationTag.intersects(this.deleteNumUnitsFromTransport_onlyWithTags, baseUnit2.getTags())) {
                             customUnit.transportedUnits.remove(size);
                             customUnit.unloadTransportedUnit(baseUnit2);
                             if (baseUnit2 != null) {
@@ -93,7 +94,7 @@ public class TransportAction extends LogicAction {
         }
         if (this.addUnitsIntoTransport != null) {
             FastArrayList<BaseUnit> fastArrayList = new FastArrayList();
-            this.addUnitsIntoTransport.a(fastArrayList, customUnit.team, (BaseUnit) customUnit, false);
+            this.addUnitsIntoTransport.spawn(fastArrayList, customUnit.team, (BaseUnit) customUnit, false);
             for (BaseUnit baseUnit3 : fastArrayList) {
                 baseUnit3.posX = customUnit.posX;
                 baseUnit3.posY = customUnit.posY;
@@ -111,7 +112,7 @@ public class TransportAction extends LogicAction {
                 }
             }
         }
-        if (this.transportTargetNow != null && (unit = this.transportTargetNow.readUnit(customUnit)) != null && unit.isHighlighted && customUnit.d(unit, true)) {
+        if (this.transportTargetNow != null && (unit = this.transportTargetNow.readUnit(customUnit)) != null && unit.isHighlighted && customUnit.canLoadUnit(unit, true)) {
             customUnit.loadTransportedUnit(customUnit);
             return true;
         }

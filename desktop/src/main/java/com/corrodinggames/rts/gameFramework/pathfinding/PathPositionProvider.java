@@ -6,11 +6,15 @@ import com.corrodinggames.rts.game.units.PositionData;
 /* JADX INFO: renamed from: com.corrodinggames.rts.gameFramework.k.c */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/gameFramework/k/c.class */
 public abstract class PathPositionProvider {
-    public abstract PositionData a(BaseUnit baseUnit);
+    /* JADX INFO: renamed from: a */
+    public abstract PositionData getCurrentPathPosition(BaseUnit baseUnit);
 
-    public abstract PositionData b(BaseUnit baseUnit);
+    /* JADX INFO: renamed from: b */
+    public abstract PositionData getNextPathPosition(BaseUnit baseUnit);
 
-    public abstract void c(BaseUnit baseUnit);
+    /* JADX INFO: renamed from: c */
+    public abstract void advancePathPosition(BaseUnit baseUnit);
 
-    public abstract void d(BaseUnit baseUnit);
+    /* JADX INFO: renamed from: d */
+    public abstract void debugDraw(BaseUnit baseUnit);
 }

@@ -66,7 +66,8 @@ public class AndroidSound extends Sound {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.audio.Sound
-    public int a() {
+    /* JADX INFO: renamed from: a */
+    public int getBytesUsed() {
         return 0;
     }
 }

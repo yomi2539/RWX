@@ -21,7 +21,8 @@ class ChangeTypeFilterAction extends NoneAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public boolean b(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: b */
+    public boolean isEnabled(BaseUnit baseUnit) {
         EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
         return editorOrBuilderL == null || editorOrBuilderL.G == EditorTab.types;
     }
@@ -33,7 +34,7 @@ class ChangeTypeFilterAction extends NoneAction {
             EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
             if (editorOrBuilderL != null) {
                 if (editorOrBuilderL.F != null) {
-                    return editorOrBuilderL.F.a();
+                    return editorOrBuilderL.F.getFilterName();
                 }
                 return "All types";
             }
@@ -46,7 +47,8 @@ class ChangeTypeFilterAction extends NoneAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public String d() {
+    /* JADX INFO: renamed from: d */
+    public String getSelectionDisplayText() {
         if (!this.isInfoOnly) {
             if (this.isPrevious) {
                 return "<-";
@@ -60,7 +62,7 @@ class ChangeTypeFilterAction extends NoneAction {
         if (editorOrBuilderL.F == null) {
             return "All mods";
         }
-        return editorOrBuilderL.F.a();
+        return editorOrBuilderL.F.getFilterName();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction

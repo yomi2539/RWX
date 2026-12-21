@@ -23,40 +23,50 @@ public final class PerformanceProfiler {
         this.gameEngine = gameEngine;
     }
 
-    public static final long a() {
+    /* JADX INFO: renamed from: a */
+    public static final long getCurrentTimeNanos() {
         return System.nanoTime();
     }
 
-    public static final float a(long j) {
+    /* JADX INFO: renamed from: a */
+    public static final float getElapsedMillisSince(long j) {
         return (System.nanoTime() - j) / 1000000.0f;
     }
 
-    public static final double a(long j, long j2) {
+    /* JADX INFO: renamed from: a */
+    public static final double millisBetween(long j, long j2) {
         return (j2 - j) / 1000000.0d;
     }
 
-    public static final void a(String str, long j) {
-        GameEngine.log(str + VariableScope.nullOrMissingString + a(a(j)));
+    /* JADX INFO: renamed from: a */
+    public static final void logElapsedTime(String str, long j) {
+        GameEngine.log(str + VariableScope.nullOrMissingString + formatMillis(getElapsedMillisSince(j)));
     }
 
-    public final void a(ProfilerSection profilerSection) {
+    /* JADX INFO: renamed from: a */
+    public final void beginSection(ProfilerSection profilerSection) {
     }
 
-    public final void b(ProfilerSection profilerSection) {
+    /* JADX INFO: renamed from: b */
+    public final void endSection(ProfilerSection profilerSection) {
     }
 
-    public static final String a(double d) {
+    /* JADX INFO: renamed from: a */
+    public static final String formatMillis(double d) {
         return VariableScope.nullOrMissingString + Utility.padString(d, 3) + "ms";
     }
 
-    public static final String b(double d) {
+    /* JADX INFO: renamed from: b */
+    public static final String formatNanosAsMillis(double d) {
         return VariableScope.nullOrMissingString + (d / 1000000.0d) + "ms";
     }
 
-    public final void b() {
+    /* JADX INFO: renamed from: b */
+    public final void endFrame() {
     }
 
-    public final void c() {
+    /* JADX INFO: renamed from: c */
+    public final void drawOverlay() {
     }
 
     public final void a(boolean z, boolean z2) {

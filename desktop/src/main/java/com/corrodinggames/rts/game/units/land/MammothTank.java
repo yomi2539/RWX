@@ -30,11 +30,13 @@ public class MammothTank extends LandUnit {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.mammothTank;
     }
 
-    public static void f() {
+    /* JADX INFO: renamed from: f */
+    public static void initTextures() {
         GameEngine gameEngine = GameEngine.getInstance();
         Texture textureA = gameEngine.renderGraphicsEngine.a(R.drawable.mammoth_tank);
         c = PlayerTeam.getTeamColorTextures(textureA);
@@ -83,7 +85,7 @@ public class MammothTank extends LandUnit {
     public MammothTank(boolean z) {
         super(z);
         this.h = new Rect();
-        a(c[7], 2);
+        setSizeFromTextureFrames(c[7], 2);
         this.radius = 21.0f;
         this.displayRadius = this.radius + 1.0f;
         this.maxHealth = 2900.0f;
@@ -95,7 +97,7 @@ public class MammothTank extends LandUnit {
     public boolean e() {
         GameEngine.getInstance();
         this.baseTexture = a;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         a(UnitSize.largeUnit);
         return true;

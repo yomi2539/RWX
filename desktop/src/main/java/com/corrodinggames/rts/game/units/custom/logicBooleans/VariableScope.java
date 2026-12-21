@@ -853,7 +853,7 @@ public class VariableScope {
             float f2 = gameInputStream.readFloat();
             float f3 = gameInputStream.readFloat();
             float f4 = gameInputStream.readFloat();
-            baseUnit = DummyNonUnitWithTeam.a(gameInputStream.readOptionalPlayerTeam());
+            baseUnit = DummyNonUnitWithTeam.createForTeam(gameInputStream.readOptionalPlayerTeam());
             baseUnit.posX = f;
             baseUnit.posY = f2;
             baseUnit.posZ = f3;
@@ -1494,7 +1494,7 @@ public class VariableScope {
             return null;
         }
         if (baseUnit instanceof DummyNonUnitWithTeam) {
-            DummyNonUnitWithTeam dummyNonUnitWithTeamA = DummyNonUnitWithTeam.a(baseUnit.team);
+            DummyNonUnitWithTeam dummyNonUnitWithTeamA = DummyNonUnitWithTeam.createForTeam(baseUnit.team);
             dummyNonUnitWithTeamA.posX = baseUnit.posX;
             dummyNonUnitWithTeamA.posY = baseUnit.posY;
             dummyNonUnitWithTeamA.posZ = baseUnit.posZ;

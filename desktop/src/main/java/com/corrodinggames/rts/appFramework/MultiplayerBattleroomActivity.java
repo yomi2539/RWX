@@ -88,7 +88,7 @@ public class MultiplayerBattleroomActivity extends TaskQueueActivity {
             return;
         }
         GameEngine gameEngine = GameEngine.getInstance();
-        Spanned spannedB = gameEngine.networkEngine.chatLog.b(true);
+        Spanned spannedB = gameEngine.networkEngine.chatLog.getFormattedHtml(true);
         if (this.chatLog == null) {
             throw new RuntimeException("chatLog==null");
         }

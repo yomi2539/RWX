@@ -22,13 +22,15 @@ class FlamethrowerTurret extends TurretImplementation {
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.turrets.TurretImplementation
-    public String c() {
+    /* JADX INFO: renamed from: c */
+    public String getTurretTypeName() {
         return TurretFactory.FLAMETHROWER_TURRET_TYPE;
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.turrets.TurretImplementation
-    public int d() {
-        return UnitTypeEnum.turret.c() + TurretFactory.upgradeToFlamethrowerAction.getCostAmount();
+    /* JADX INFO: renamed from: d */
+    public int getPriceCredits() {
+        return UnitTypeEnum.turret.getPriceCredits() + TurretFactory.upgradeToFlamethrowerAction.getCostAmount();
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.turrets.TurretImplementation

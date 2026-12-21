@@ -23,14 +23,16 @@ public class BlockOutputStream {
     /* JADX INFO: renamed from: c */
     public ByteArrayOutputStream buffer = new ByteArrayOutputStream();
 
-    public void a() throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void flush() throws IOException {
         this.printStream.flush();
         if (this.bufferedStream != null) {
             this.bufferedStream.flush();
         }
     }
 
-    public void b() {
+    /* JADX INFO: renamed from: b */
+    public void close() {
         if (!this.deferClose) {
             this.printStream.close();
         } else {

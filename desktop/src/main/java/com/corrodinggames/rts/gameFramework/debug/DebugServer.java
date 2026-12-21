@@ -50,7 +50,7 @@ public class DebugServer implements Runnable {
         if (createSocketOnStart) {
             createDebugSocket(5677, VariableScope.nullOrMissingString);
         }
-        GameEngine.getInstance().recurringGameThreadTasks.a(new DebugUpdateTask(this));
+        GameEngine.getInstance().recurringGameThreadTasks.addTask(new DebugUpdateTask(this));
     }
 
     /* JADX INFO: renamed from: a */

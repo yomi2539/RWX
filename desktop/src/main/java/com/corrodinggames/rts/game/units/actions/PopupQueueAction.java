@@ -43,7 +43,8 @@ public abstract class PopupQueueAction extends AbstractUnitAction {
         return f;
     }
 
-    public float K() {
+    /* JADX INFO: renamed from: K */
+    public float getProgressPerTick() {
         return 0.01f;
     }
 

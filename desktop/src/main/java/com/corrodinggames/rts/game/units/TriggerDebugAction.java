@@ -18,7 +18,8 @@ public class TriggerDebugAction {
     /* JADX INFO: renamed from: d */
     AbstractUnitAction action;
 
-    public TriggerDebugAction a() {
+    /* JADX INFO: renamed from: a */
+    public TriggerDebugAction reset() {
         this.sourceUnit = null;
         this.targetUnit = null;
         this.isActive = false;

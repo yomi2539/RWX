@@ -116,11 +116,12 @@ public class FilteredUnitAction extends AbstractUnitAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public boolean b(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: b */
+    public boolean isEnabled(BaseUnit baseUnit) {
         if (!this.actionFilter.isAvailable(this, baseUnit)) {
             return false;
         }
-        return this.wrappedAction.b(baseUnit);
+        return this.wrappedAction.isEnabled(baseUnit);
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
@@ -159,8 +160,9 @@ public class FilteredUnitAction extends AbstractUnitAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public String d() {
-        return this.wrappedAction.d();
+    /* JADX INFO: renamed from: d */
+    public String getSelectionDisplayText() {
+        return this.wrappedAction.getSelectionDisplayText();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction

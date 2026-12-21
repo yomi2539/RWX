@@ -31,7 +31,8 @@ public class BuilderShip extends WaterUnit implements UnitPathPoints {
     static AbstractUnitAction i = new ReclaimTargetAction(false);
 
     @Override // com.corrodinggames.rts.game.units.sea.WaterUnit, com.corrodinggames.rts.game.units.BaseUnit
-    public Texture v() {
+    /* JADX INFO: renamed from: v */
+    public Texture getUnitIconTexture() {
         if (this.team.teamId == -1) {
             return null;
         }
@@ -40,7 +41,8 @@ public class BuilderShip extends WaterUnit implements UnitPathPoints {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: f, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.builderShip;
     }
 
@@ -60,7 +62,8 @@ public class BuilderShip extends WaterUnit implements UnitPathPoints {
         return 6000.0f;
     }
 
-    public static void t_() {
+    /* JADX INFO: renamed from: t_ */
+    public static void initTextures() {
         GameEngine gameEngine = GameEngine.getInstance();
         b = gameEngine.renderGraphicsEngine.a(R.drawable.builder_ship);
         a = gameEngine.renderGraphicsEngine.a(R.drawable.builder_ship_dead);
@@ -110,7 +113,7 @@ public class BuilderShip extends WaterUnit implements UnitPathPoints {
         this.f = new PointF[6];
         this.g = new PointF[this.f.length];
         this.h = new Rect();
-        b(b);
+        setSizeFromTexture(b);
         this.radius = 13.0f;
         this.displayRadius = this.radius;
         this.maxHealth = 500.0f;
@@ -126,7 +129,7 @@ public class BuilderShip extends WaterUnit implements UnitPathPoints {
     public boolean e() {
         GameEngine.getInstance().effectManager.createSmallExplosion(this.posX, this.posY, this.posZ);
         this.baseTexture = a;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         return true;
     }
@@ -259,7 +262,7 @@ public class BuilderShip extends WaterUnit implements UnitPathPoints {
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
     /* JADX INFO: renamed from: a */
     public boolean canRepairTarget(BaseUnit baseUnit) {
-        if (!baseUnit.q() && baseUnit.bI()) {
+        if (!baseUnit.isUnrepairable() && baseUnit.bI()) {
             return true;
         }
         return false;
@@ -286,7 +289,7 @@ public class BuilderShip extends WaterUnit implements UnitPathPoints {
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: N */
     public ArrayList getAvailableActions() {
-        return r().a(getUpgradeLevel());
+        return getUnitType().getActionsForLevel(getUpgradeLevel());
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
@@ -294,20 +297,22 @@ public class BuilderShip extends WaterUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public int y() {
+    /* JADX INFO: renamed from: y */
+    public int getBaseBuildRange() {
         return 145;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean g(BaseUnit baseUnit, boolean z) {
+    /* JADX INFO: renamed from: g */
+    public boolean canReclaimUnit(BaseUnit baseUnit, boolean z) {
         return true;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     public float f(UnitType unitType) {
-        int iY = y();
-        int iA = unitType.a(this);
-        if (iA == 0 && unitType.p()) {
+        int iY = getBaseBuildRange();
+        int iA = unitType.getExtraBuildRange(this);
+        if (iA == 0 && unitType.placeOnlyOnResourcePool()) {
             iA = 110;
         }
         return iY + iA;
@@ -316,11 +321,11 @@ public class BuilderShip extends WaterUnit implements UnitPathPoints {
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: u */
     public int getRepairRange(BaseUnit baseUnit) {
-        return (int) f(baseUnit.r());
+        return (int) f(baseUnit.getUnitType());
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     public int v(BaseUnit baseUnit) {
-        return (int) f(baseUnit.r());
+        return (int) f(baseUnit.getUnitType());
     }
 }

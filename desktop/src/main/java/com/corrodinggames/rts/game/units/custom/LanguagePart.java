@@ -18,7 +18,8 @@ public class LanguagePart {
         this.text = str2;
     }
 
-    public void a(String str, String str2) {
+    /* JADX INFO: renamed from: a */
+    public void replaceText(String str, String str2) {
         if (this.text != null) {
             this.text = this.text.replaceAll(str, str2);
         }

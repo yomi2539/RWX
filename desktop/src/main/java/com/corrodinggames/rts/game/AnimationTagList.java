@@ -7,7 +7,8 @@ public class AnimationTagList {
     AnimationTagEntry[] b = a;
     int c = 0;
 
-    public boolean a(AnimationTagEntry animationTagEntry) {
+    /* JADX INFO: renamed from: a */
+    public boolean add(AnimationTagEntry animationTagEntry) {
         AnimationTagEntry[] animationTagEntryArr = this.b;
         int i = this.c;
         if (i == animationTagEntryArr.length) {

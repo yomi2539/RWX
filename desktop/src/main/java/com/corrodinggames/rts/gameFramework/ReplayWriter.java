@@ -34,7 +34,8 @@ class ReplayWriter implements Runnable {
         this.k = replayEngine;
     }
 
-    public synchronized void a(ReplayCommand replayCommand) {
+    /* JADX INFO: renamed from: a */
+    public synchronized void addCommand(ReplayCommand replayCommand) {
         if (this.stopped) {
             GameEngine.log("Replay:addCommand skipped due to stopped recording");
         }
@@ -49,7 +50,8 @@ class ReplayWriter implements Runnable {
         notifyAll();
     }
 
-    public synchronized void a() {
+    /* JADX INFO: renamed from: a */
+    public synchronized void stopRecording() {
         this.running = false;
         GameEngine gameEngine = GameEngine.getInstance();
         ReplayEngine.a("stop requested at:" + gameEngine.currentTick);
@@ -71,7 +73,8 @@ class ReplayWriter implements Runnable {
         notifyAll();
     }
 
-    private synchronized void b() {
+    /* JADX INFO: renamed from: b */
+    private synchronized void waitForCommands() {
         try {
             if (this.running) {
                 wait();
@@ -142,7 +145,7 @@ class ReplayWriter implements Runnable {
                 }
             }
             if (this.commandQueue.size() == 0) {
-                b();
+                waitForCommands();
             }
         }
         try {

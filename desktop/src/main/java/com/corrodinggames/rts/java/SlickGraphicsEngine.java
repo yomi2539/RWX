@@ -327,7 +327,7 @@ public final class SlickGraphicsEngine implements GraphicsEngine {
                 }
             }
             if (currentShader == shaderProgramB) {
-                if (currentShader != null && currentShader.a(paint, texture)) {
+                if (currentShader != null && currentShader.applyUniforms(paint, texture)) {
                     this.slickGraphics.flushBuffer();
                     b(currentShader);
                     return;
@@ -372,18 +372,18 @@ public final class SlickGraphicsEngine implements GraphicsEngine {
                 if (shaderProgramB2 == null) {
                     v();
                 } else {
-                    shaderProgramB2.f();
+                    shaderProgramB2.reloadSourcesIfChanged();
                     if (!c(shaderProgramB2)) {
                         if (currentShader != null) {
                             v();
                         }
                     } else {
-                        shaderProgramB2.a(paint, texture);
+                        shaderProgramB2.applyUniforms(paint, texture);
                         b(shaderProgramB2);
                     }
                 }
                 currentShader = shaderProgramB2;
-            } else if (currentShader != null && currentShader.a(paint, texture)) {
+            } else if (currentShader != null && currentShader.applyUniforms(paint, texture)) {
                 this.slickGraphics.flushBuffer();
                 b(currentShader);
             }
@@ -468,11 +468,11 @@ public final class SlickGraphicsEngine implements GraphicsEngine {
                     shaderUniform.b = GL20.glGetUniformLocation(shaderProgram.n, shaderUniform.name);
                     if (shaderUniform.b == -1 && !shaderUniform.d) {
                         shaderUniform.d = true;
-                        shaderProgram.b("Unknown parameter: " + shaderUniform.name);
+                        shaderProgram.logMessage("Unknown parameter: " + shaderUniform.name);
                         int iGlGetProgrami = GL20.glGetProgrami(shaderProgram.n, 35718);
                         int iGlGetProgrami2 = GL20.glGetProgrami(shaderProgram.n, 35719);
                         for (int i = 0; i < iGlGetProgrami; i++) {
-                            shaderProgram.b("Possible parameter: " + GL20.glGetActiveUniform(shaderProgram.n, i, iGlGetProgrami2));
+                            shaderProgram.logMessage("Possible parameter: " + GL20.glGetActiveUniform(shaderProgram.n, i, iGlGetProgrami2));
                         }
                         return;
                     }
@@ -483,7 +483,7 @@ public final class SlickGraphicsEngine implements GraphicsEngine {
                         GL20.glUniform2f(shaderUniform.b, texture.getTextureWidth(), texture.getTextureHeight());
                     } else {
                         int textureID = texture.getTextureID();
-                        shaderProgram.b("Updating texture to:" + textureID);
+                        shaderProgram.logMessage("Updating texture to:" + textureID);
                         GL20.glUniform1i(shaderUniform.b, 1);
                         GL13.glActiveTexture(33985);
                         GL11.glBindTexture(3553, textureID);
@@ -496,7 +496,7 @@ public final class SlickGraphicsEngine implements GraphicsEngine {
                 } else if (shaderUniform.floatValues.length == 4) {
                     GL20.glUniform4f(shaderUniform.b, shaderUniform.floatValues[0], shaderUniform.floatValues[1], shaderUniform.floatValues[2], shaderUniform.floatValues[3]);
                 } else {
-                    shaderProgram.b("Unhandled parameter size: " + shaderUniform.name + " - " + shaderUniform.floatValues.length);
+                    shaderProgram.logMessage("Unhandled parameter size: " + shaderUniform.name + " - " + shaderUniform.floatValues.length);
                 }
             }
         }
@@ -511,7 +511,7 @@ public final class SlickGraphicsEngine implements GraphicsEngine {
             return true;
         }
         shaderProgram.m = false;
-        shaderProgram.b("Compiling shader");
+        shaderProgram.logMessage("Compiling shader");
         shaderProgram.vertexShaderId = a(shaderProgram, 35633, shaderProgram.vertexSource);
         shaderProgram.fragmentShaderId = a(shaderProgram, 35632, shaderProgram.fragmentSource);
         if (shaderProgram.programStatus != 0) {
@@ -519,7 +519,7 @@ public final class SlickGraphicsEngine implements GraphicsEngine {
         }
         shaderProgram.n = GL20.glCreateProgram();
         if (shaderProgram.n == 0) {
-            shaderProgram.c("could not create program; check ShaderProgram.isSupported()");
+            shaderProgram.logError("could not create program; check ShaderProgram.isSupported()");
             return false;
         }
         GL20.glAttachShader(shaderProgram.n, shaderProgram.vertexShaderId);
@@ -534,7 +534,7 @@ public final class SlickGraphicsEngine implements GraphicsEngine {
             shaderProgram.d = shaderProgram.d.trim();
         }
         if (iGlGetProgrami == 0) {
-            shaderProgram.c(shaderProgram.d.length() != 0 ? shaderProgram.d : "Could not link program");
+            shaderProgram.logError(shaderProgram.d.length() != 0 ? shaderProgram.d : "Could not link program");
             return false;
         }
         GL20.glUseProgram(shaderProgram.n);
@@ -544,7 +544,7 @@ public final class SlickGraphicsEngine implements GraphicsEngine {
     protected int a(ShaderProgram shaderProgram, int i, String str) {
         int iGlCreateShader = GL20.glCreateShader(i);
         if (iGlCreateShader == 0) {
-            shaderProgram.c("could not create shader object; check ShaderProgram.isSupported()");
+            shaderProgram.logError("could not create shader object; check ShaderProgram.isSupported()");
         }
         GL20.glShaderSource(iGlCreateShader, str);
         GL20.glCompileShader(iGlCreateShader);
@@ -556,7 +556,7 @@ public final class SlickGraphicsEngine implements GraphicsEngine {
             shaderProgram.d += strE + " compile log:\n" + strGlGetShaderInfoLog + "\n";
         }
         if (iGlGetShaderi == 0) {
-            shaderProgram.c(shaderProgram.d.length() != 0 ? shaderProgram.d : "Could not compile " + e(i));
+            shaderProgram.logError(shaderProgram.d.length() != 0 ? shaderProgram.d : "Could not compile " + e(i));
         }
         return iGlCreateShader;
     }

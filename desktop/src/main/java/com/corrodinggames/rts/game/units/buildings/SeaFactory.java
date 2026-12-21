@@ -50,19 +50,20 @@ public class SeaFactory extends FactoryWithQueue {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: K, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.seaFactory;
     }
 
     public SeaFactory(boolean z) {
         super(z);
         this.baseTexture = baseFactoryTexture;
-        b(baseFactoryTexture);
+        setSizeFromTexture(baseFactoryTexture);
         this.radius = 45.0f;
         this.displayRadius = this.radius;
         this.maxHealth = 1000.0f;
         this.currentHealth = this.maxHealth;
-        S(2);
+        setDrawLayer(2);
         this.buildingTargetRect.a(-1, -1, 1, 2);
         this.buildingVelocityRect.a(-2, -1, 2, 4);
     }
@@ -91,7 +92,7 @@ public class SeaFactory extends FactoryWithQueue {
     public boolean onDeath() {
         this.overlayTexture = null;
         this.baseTexture = deadFactoryTexture;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         a(UnitSize.large);
         return true;
@@ -155,7 +156,7 @@ public class SeaFactory extends FactoryWithQueue {
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: N */
     public ArrayList getAvailableActions() {
-        return r().a(getUpgradeLevel());
+        return getUnitType().getActionsForLevel(getUpgradeLevel());
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit

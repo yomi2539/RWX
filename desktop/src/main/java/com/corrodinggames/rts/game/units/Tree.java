@@ -40,7 +40,8 @@ public class Tree extends NaturalUnit {
         /* JADX INFO: renamed from: m */
     boolean hasSubType;
 
-    public static void b() {
+    /* JADX INFO: renamed from: b */
+    public static void initTextures() {
         GameEngine gameEngine = GameEngine.getInstance();
         a[0] = gameEngine.renderGraphicsEngine.a(R.drawable.palm_tree);
         a[1] = gameEngine.renderGraphicsEngine.a(R.drawable.trees);
@@ -55,17 +56,18 @@ public class Tree extends NaturalUnit {
         this.textureOffsetY = 0;
         this.scale = 1.0f;
         this.hasSubType = false;
-        b(1, -1);
+        setTreeType(1, -1);
         this.radius = 3.0f;
         this.displayRadius = this.radius + 1.0f;
         this.maxHealth = 100.0f;
         this.currentHealth = this.maxHealth;
         this.rotationSpeed = -90.0f;
-        S(3);
+        setDrawLayer(3);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeInt(this.treeType);
         gameOutputStream.writeInt(this.frameIndex);
         gameOutputStream.writeFloat(this.g);
@@ -74,11 +76,12 @@ public class Tree extends NaturalUnit {
         gameOutputStream.writeByte(2);
         gameOutputStream.writeFloat(this.scale);
         gameOutputStream.writeInt(this.subType);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         this.treeType = gameInputStream.readInt();
         this.frameIndex = gameInputStream.readInt();
         this.g = gameInputStream.readFloat();
@@ -95,8 +98,8 @@ public class Tree extends NaturalUnit {
         } else {
             this.subType = 0;
         }
-        b(this.treeType, this.subType);
-        super.a(gameInputStream);
+        setTreeType(this.treeType, this.subType);
+        super.readFromInputStream(gameInputStream);
         if (this.isDead) {
             this.hasSubType = false;
         }
@@ -104,7 +107,7 @@ public class Tree extends NaturalUnit {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     public boolean e() {
-        k();
+        destroyTree();
         return true;
     }
 
@@ -129,18 +132,19 @@ public class Tree extends NaturalUnit {
             }
         }
         try {
-            b(Integer.parseInt(str), i);
+            setTreeType(Integer.parseInt(str), i);
         } catch (NumberFormatException e2) {
             throw new RuntimeException("Tree type format error:" + str);
         }
     }
 
-    public void b(int i, int i2) {
+    /* JADX INFO: renamed from: b */
+    public void setTreeType(int i, int i2) {
         this.treeType = i;
         this.subType = i2;
         if (this.treeType == 0) {
-            T(27);
-            U(41);
+            setWidth(27);
+            setHeight(41);
             this.textureOffsetX = 1;
             this.textureOffsetY = 1;
             this.texture = a[0];
@@ -153,8 +157,8 @@ public class Tree extends NaturalUnit {
             if (i2 < 0 || i2 > 4) {
                 throw new RuntimeException("Tree subType out of range:" + i2);
             }
-            T(25);
-            U(30);
+            setWidth(25);
+            setHeight(30);
             if (this.treeType == 1) {
                 this.texture = a[1];
             } else {
@@ -246,7 +250,8 @@ public class Tree extends NaturalUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean Q() {
+    /* JADX INFO: renamed from: Q */
+    public boolean isSubmerged() {
         return false;
     }
 
@@ -269,13 +274,15 @@ public class Tree extends NaturalUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean c_() {
+    /* JADX INFO: renamed from: c_ */
+    public boolean shouldShowOnMinimap() {
         return false;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: f, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.tree;
     }
 
@@ -289,7 +296,7 @@ public class Tree extends NaturalUnit {
             this.damageEffectDurationTimer = 1000.0f;
             if (this.currentHealth <= 0.0f) {
                 this.rotationSpeed = Utility.getAngleBetweenPoints(this.posX, this.posY, baseUnit.posX, baseUnit.posY) + 180.0f;
-                k();
+                destroyTree();
             }
             if (!this.h) {
                 return false;
@@ -299,12 +306,13 @@ public class Tree extends NaturalUnit {
         return true;
     }
 
-    public void k() {
+    /* JADX INFO: renamed from: k */
+    public void destroyTree() {
         if (!this.h) {
             GameEngine gameEngine = GameEngine.getInstance();
             this.frameIndex = 2;
             this.g = 0.0f;
-            S(0);
+            setDrawLayer(0);
             this.isAlive = false;
             this.isDead = true;
             this.unitCreationTime = gameEngine.gameTimeMillis;
@@ -373,8 +381,9 @@ public class Tree extends NaturalUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public void n() {
-        super.n();
+    /* JADX INFO: renamed from: n */
+    public void initializeAfterPlacement() {
+        super.initializeAfterPlacement();
         this.rotationSpeed = Utility.normalizeAngle((this.posY * 5.0f) + (this.posX * 3.0f), false);
         if (this.treeType == 0) {
             this.frameIndex = ((int) ((this.posY * 5.0f) + (this.posX * 3.0f))) % 1;
@@ -384,7 +393,8 @@ public class Tree extends NaturalUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public float x() {
+    /* JADX INFO: renamed from: x */
+    public float getHealthFraction() {
         return -1.0f;
     }
 
@@ -406,12 +416,14 @@ public class Tree extends NaturalUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean q() {
+    /* JADX INFO: renamed from: q */
+    public boolean isUnrepairable() {
         return true;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean t() {
+    /* JADX INFO: renamed from: t */
+    public boolean isUnselectable() {
         return true;
     }
 }

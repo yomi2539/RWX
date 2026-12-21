@@ -44,30 +44,35 @@ public class ShaderProgram {
     /* JADX INFO: renamed from: s */
     int compileCount;
 
-    public void a(String str, float f) {
-        a(str).a(f);
+    /* JADX INFO: renamed from: a */
+    public void setUniformFloat(String str, float f) {
+        getOrCreateUniform(str).setFloat(f);
     }
 
-    public void a(String str, float f, float f2) {
-        a(str).a(f, f2);
+    /* JADX INFO: renamed from: a */
+    public void setUniformFloat2(String str, float f, float f2) {
+        getOrCreateUniform(str).setFloat2(f, f2);
     }
 
-    public void a(String str, int i) {
-        a(str).a(((i >> 16) & 255) * 0.003921569f, ((i >> 8) & 255) * 0.003921569f, (i & 255) * 0.003921569f, (i >>> 24) * 0.003921569f);
+    /* JADX INFO: renamed from: a */
+    public void setUniformColor(String str, int i) {
+        getOrCreateUniform(str).setFloat4(((i >> 16) & 255) * 0.003921569f, ((i >> 8) & 255) * 0.003921569f, (i & 255) * 0.003921569f, (i >>> 24) * 0.003921569f);
     }
 
-    public void a(String str, Texture texture) {
-        a(str).a(texture);
+    /* JADX INFO: renamed from: a */
+    public void setUniformTexture(String str, Texture texture) {
+        getOrCreateUniform(str).setTexture(texture);
     }
 
-    public void b(String str, Texture texture) {
-        a(str).b(texture);
+    /* JADX INFO: renamed from: b */
+    public void setUniformTextureSize(String str, Texture texture) {
+        getOrCreateUniform(str).setTextureSize(texture);
     }
 
     public ShaderProgram(String str) throws IOException {
         this.d = VariableScope.nullOrMissingString;
         this.uniforms = new ShaderUniform[0];
-        a(GameEngine.isGDXVersion ? "assets/shaders/plainGDX.vert" : "assets/shaders/plain.vert", str);
+        loadShader(GameEngine.isGDXVersion ? "assets/shaders/plainGDX.vert" : "assets/shaders/plain.vert", str);
     }
 
     public ShaderProgram() {
@@ -77,7 +82,8 @@ public class ShaderProgram {
         this.programStatus = 1;
     }
 
-    public ShaderUniform a(String str) {
+    /* JADX INFO: renamed from: a */
+    public ShaderUniform getOrCreateUniform(String str) {
         for (ShaderUniform shaderUniform : this.uniforms) {
             if (shaderUniform.name.equals(str)) {
                 return shaderUniform;
@@ -91,15 +97,17 @@ public class ShaderProgram {
         return shaderUniform2;
     }
 
-    public void a(String str, String str2) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void loadShader(String str, String str2) throws IOException {
         this.name = Utility.getFileNameWithoutExtension(str2);
         this.vertexPath = str;
         this.fragmentPath = str2;
-        d();
-        e();
+        loadSourceFiles();
+        checkSourceFilesChanged();
     }
 
-    public void d() throws IOException {
+    /* JADX INFO: renamed from: d */
+    public void loadSourceFiles() throws IOException {
         AssetInputStream assetInputStreamOpenFileByPath = FileHelper.openFileByPath(this.vertexPath);
         if (assetInputStreamOpenFileByPath == null) {
             throw new IOException("Cannot find: " + this.vertexPath);
@@ -112,11 +120,13 @@ public class ShaderProgram {
         this.fragmentSource = Utility.readStreamToString(assetInputStreamOpenFileByPath2);
     }
 
-    public void b(String str) {
+    /* JADX INFO: renamed from: b */
+    public void logMessage(String str) {
         GameEngine.log("shader(" + this.name + "): " + str);
     }
 
-    public void c(String str) {
+    /* JADX INFO: renamed from: c */
+    public void logError(String str) {
         if (this.errorCount < 3) {
             this.errorCount++;
             GameEngine.reportNonFatalError("shader(" + this.name + "): " + str);
@@ -125,37 +135,42 @@ public class ShaderProgram {
         this.programStatus = 1;
     }
 
-    public boolean a() {
+    /* JADX INFO: renamed from: a */
+    public boolean isEnabled() {
         return false;
     }
 
-    public boolean b() {
+    /* JADX INFO: renamed from: b */
+    public boolean applyDefaultUniforms() {
         return false;
     }
 
-    public boolean a(Paint paint, Texture texture) {
+    /* JADX INFO: renamed from: a */
+    public boolean applyUniforms(Paint paint, Texture texture) {
         return false;
     }
 
-    public boolean e() {
-        long jA = FileChangeEngine.a(this.vertexPath, false);
-        long jA2 = FileChangeEngine.a(this.fragmentPath, false);
+    /* JADX INFO: renamed from: e */
+    public boolean checkSourceFilesChanged() {
+        long jA = FileChangeEngine.getFileTimestamp(this.vertexPath, false);
+        long jA2 = FileChangeEngine.getFileTimestamp(this.fragmentPath, false);
         boolean z = (jA == this.vertexFileTimestamp && jA2 == this.fragmentFileTimestamp) ? false : true;
         this.vertexFileTimestamp = jA;
         this.fragmentFileTimestamp = jA2;
         return z;
     }
 
-    public void f() {
+    /* JADX INFO: renamed from: f */
+    public void reloadSourcesIfChanged() {
         this.compileCount++;
         if (this.compileCount < 100) {
             return;
         }
         this.compileCount = 0;
-        if (e()) {
-            b("Reloading shader");
+        if (checkSourceFilesChanged()) {
+            logMessage("Reloading shader");
             try {
-                d();
+                loadSourceFiles();
                 this.m = true;
                 this.programStatus = 0;
                 for (ShaderUniform shaderUniform : this.uniforms) {
@@ -168,7 +183,8 @@ public class ShaderProgram {
         }
     }
 
-    public void c() {
+    /* JADX INFO: renamed from: c */
+    public void disable() {
         GameEngine.getInstance().renderGraphicsEngine.a(this);
     }
 }

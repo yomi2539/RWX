@@ -12,7 +12,8 @@ public abstract class AirUnitEffect {
     /* JADX INFO: renamed from: a */
     int effectId;
 
-    public abstract AirUnitEffectType b();
+    /* JADX INFO: renamed from: b */
+    public abstract AirUnitEffectType getType();
 
     public AirUnitEffect() {
     }
@@ -26,14 +27,17 @@ public abstract class AirUnitEffect {
         return this.effectId;
     }
 
-    public void a(OrderableUnit orderableUnit, float f) {
+    /* JADX INFO: renamed from: a */
+    public void update(OrderableUnit orderableUnit, float f) {
     }
 
-    public void a(OrderableUnit orderableUnit, GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeState(OrderableUnit orderableUnit, GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeInt(this.effectId);
     }
 
-    public void a(OrderableUnit orderableUnit, GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readState(OrderableUnit orderableUnit, GameInputStream gameInputStream) throws IOException {
         this.effectId = gameInputStream.readInt();
     }
 }

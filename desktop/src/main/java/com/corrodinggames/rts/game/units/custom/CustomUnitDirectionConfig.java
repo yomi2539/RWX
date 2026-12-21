@@ -21,7 +21,8 @@ public class CustomUnitDirectionConfig {
     /* JADX INFO: renamed from: e */
     public float startingDirection;
 
-    public static CustomUnitDirectionConfig a(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public static CustomUnitDirectionConfig parse(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, boolean z) {
         CustomUnitDirectionConfig customUnitDirectionConfig = new CustomUnitDirectionConfig();
         customUnitDirectionConfig.useMainTurret = iniFile.getBoolean(str, str2 + "direction_useMainTurret", (Boolean) false).booleanValue();
         customUnitDirectionConfig.directionUnits = iniFile.getFloat(str, str2 + "direction_units", Float.valueOf(0.0f)).floatValue();

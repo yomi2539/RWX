@@ -11,142 +11,173 @@ import com.corrodinggames.rts.gameFramework.utility.IniFile;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.e.d */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/e/d.class */
 public class ResourceDefinition {
-    public String a;
-    public Resource b;
-    public float c;
-    public Integer d;
-    public boolean e;
-    public boolean f;
-    public LocaleString g;
-    public LocaleString h;
-    public boolean i;
-    public boolean j;
-    public boolean k;
-    public boolean l;
-    public float m;
-    public boolean n;
-    public boolean o;
-    public boolean p;
-    public boolean q;
-    public DigitGroupingStyle r = DigitGroupingStyle.none;
-    public int s;
-    public LocaleString t;
-    public LocaleString u;
-    public String v;
-    public Resource w;
-    public boolean x;
-    public boolean y;
-    public String z;
-    public Resource A;
-    public Texture B;
-    public boolean C;
+    /* JADX INFO: renamed from: a */
+    public String name;
+    /* JADX INFO: renamed from: b */
+    public Resource resource;
+    /* JADX INFO: renamed from: c */
+    public float priority;
+    /* JADX INFO: renamed from: d */
+    public Integer displayColor;
+    /* JADX INFO: renamed from: e */
+    public boolean displayColorUseInText;
+    /* JADX INFO: renamed from: f */
+    public boolean global;
+    /* JADX INFO: renamed from: g */
+    public LocaleString displayName;
+    /* JADX INFO: renamed from: h */
+    public LocaleString displayNameShort;
+    /* JADX INFO: renamed from: i */
+    public boolean displayNameHideWhenIconShownInHUD;
+    /* JADX INFO: renamed from: j */
+    public boolean displayNameHideWhenIconShownInText;
+    /* JADX INFO: renamed from: k */
+    public boolean stackHorizontal;
+    /* JADX INFO: renamed from: l */
+    public boolean hidden;
+    /* JADX INFO: renamed from: m */
+    public float valueInStats;
+    /* JADX INFO: renamed from: n */
+    public boolean displayWithRounding;
+    /* JADX INFO: renamed from: o */
+    public boolean displayRoundedDown;
+    /* JADX INFO: renamed from: p */
+    public boolean displayWhenZero;
+    /* JADX INFO: renamed from: q */
+    public boolean displayInHud;
+    /* JADX INFO: renamed from: r */
+    public DigitGroupingStyle displayDigitGrouping = DigitGroupingStyle.none;
+    /* JADX INFO: renamed from: s */
+    public int displayPos;
+    /* JADX INFO: renamed from: t */
+    public LocaleString displayTextPrefix;
+    /* JADX INFO: renamed from: u */
+    public LocaleString displayTextPostfix;
+    /* JADX INFO: renamed from: v */
+    public String displayTextAppendResource;
+    /* JADX INFO: renamed from: w */
+    public Resource appendResource;
+    /* JADX INFO: renamed from: x */
+    public boolean displayTextAppendResourceWithGap;
+    /* JADX INFO: renamed from: y */
+    public boolean appendResourceWhenZero;
+    /* JADX INFO: renamed from: z */
+    public String equivalentGlobalResourceForAI;
+    /* JADX INFO: renamed from: A */
+    public Resource equivalentGlobalResource;
+    /* JADX INFO: renamed from: B */
+    public Texture iconImage;
+    /* JADX INFO: renamed from: C */
+    public boolean iconImageUseInText;
 
     public ResourceDefinition(boolean z) {
-        this.f = z;
+        this.global = z;
     }
 
-    public void a(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2) throws ConfigParseException {
-        this.a = str2;
-        this.g = CustomUnitConfigParser.getLocaleString(iniFile, str, "displayName", (String) null);
-        this.h = CustomUnitConfigParser.getLocaleString(iniFile, str, "displayNameShort", (String) null);
-        if (this.h == null) {
-            this.h = this.g;
+    /* JADX INFO: renamed from: a */
+    public void load(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2) throws ConfigParseException {
+        this.name = str2;
+        this.displayName = CustomUnitConfigParser.getLocaleString(iniFile, str, "displayName", (String) null);
+        this.displayNameShort = CustomUnitConfigParser.getLocaleString(iniFile, str, "displayNameShort", (String) null);
+        if (this.displayNameShort == null) {
+            this.displayNameShort = this.displayName;
         }
-        this.i = iniFile.getBoolean(str, "displayNameHideWhenIconShownInHUD", (Boolean) false).booleanValue();
-        this.j = iniFile.getBoolean(str, "displayNameHideWhenIconShownInText", (Boolean) false).booleanValue();
-        this.l = iniFile.getBoolean(str, "hidden", (Boolean) false).booleanValue();
+        this.displayNameHideWhenIconShownInHUD = iniFile.getBoolean(str, "displayNameHideWhenIconShownInHUD", (Boolean) false).booleanValue();
+        this.displayNameHideWhenIconShownInText = iniFile.getBoolean(str, "displayNameHideWhenIconShownInText", (Boolean) false).booleanValue();
+        this.hidden = iniFile.getBoolean(str, "hidden", (Boolean) false).booleanValue();
         float f = 1.0f;
         boolean zBooleanValue = iniFile.getBoolean(str, "includeInStats", (Boolean) true).booleanValue();
         if (!zBooleanValue) {
             f = 0.0f;
         }
-        if (this.l || !this.f) {
+        if (this.hidden || !this.global) {
             f = 0.0f;
         }
-        this.m = iniFile.getFloat(str, "valueInStats", Float.valueOf(f)).floatValue();
-        if (!zBooleanValue && this.m != 0.0f) {
+        this.valueInStats = iniFile.getFloat(str, "valueInStats", Float.valueOf(f)).floatValue();
+        if (!zBooleanValue && this.valueInStats != 0.0f) {
             throw new ConfigParseException("[" + str + "]includeInStats==false expects valueInStats==0");
         }
-        if (this.m < 0.0f) {
-            throw new ConfigParseException("[" + str + "]valueInStats cannot be < 0 (is:" + this.m + ")");
+        if (this.valueInStats < 0.0f) {
+            throw new ConfigParseException("[" + str + "]valueInStats cannot be < 0 (is:" + this.valueInStats + ")");
         }
-        this.k = iniFile.getBoolean(str, "stackHorizontal", (Boolean) false).booleanValue();
-        this.c = iniFile.getFloat(str, "priority", Float.valueOf(0.0f)).floatValue();
-        this.d = iniFile.getColorAsInt(str, "displayColor", (Integer) null);
-        this.e = iniFile.getBoolean(str, "displayColorUseInText", (Boolean) true).booleanValue();
-        this.n = iniFile.getBoolean(str, "displayWithRounding", (Boolean) true).booleanValue();
-        this.o = iniFile.getBoolean(str, "displayRoundedDown", (Boolean) false).booleanValue();
-        this.p = iniFile.getBoolean(str, "displayWhenZero", (Boolean) false).booleanValue();
-        this.q = iniFile.getBoolean(str, "displayInHud", Boolean.valueOf(!this.l && this.f)).booleanValue();
-        if (this.q && !this.f) {
+        this.stackHorizontal = iniFile.getBoolean(str, "stackHorizontal", (Boolean) false).booleanValue();
+        this.priority = iniFile.getFloat(str, "priority", Float.valueOf(0.0f)).floatValue();
+        this.displayColor = iniFile.getColorAsInt(str, "displayColor", (Integer) null);
+        this.displayColorUseInText = iniFile.getBoolean(str, "displayColorUseInText", (Boolean) true).booleanValue();
+        this.displayWithRounding = iniFile.getBoolean(str, "displayWithRounding", (Boolean) true).booleanValue();
+        this.displayRoundedDown = iniFile.getBoolean(str, "displayRoundedDown", (Boolean) false).booleanValue();
+        this.displayWhenZero = iniFile.getBoolean(str, "displayWhenZero", (Boolean) false).booleanValue();
+        this.displayInHud = iniFile.getBoolean(str, "displayInHud", Boolean.valueOf(!this.hidden && this.global)).booleanValue();
+        if (this.displayInHud && !this.global) {
             throw new ConfigParseException("[" + str + "]displayInHud:true currently only supported on global resources");
         }
-        if (this.q && this.l) {
+        if (this.displayInHud && this.hidden) {
             throw new ConfigParseException("[" + str + "]displayInHud:true only supported non-hidden resources");
         }
-        this.s = iniFile.getInt(str, "displayPos", (Integer) 0).intValue();
-        this.r = (DigitGroupingStyle) iniFile.getEnum(str, "displayDigitGrouping", DigitGroupingStyle.none, DigitGroupingStyle.class);
-        this.t = CustomUnitConfigParser.getLocaleString(iniFile, str, "displayTextPrefix", (String) null);
-        this.u = CustomUnitConfigParser.getLocaleString(iniFile, str, "displayTextPostfix", (String) null);
+        this.displayPos = iniFile.getInt(str, "displayPos", (Integer) 0).intValue();
+        this.displayDigitGrouping = (DigitGroupingStyle) iniFile.getEnum(str, "displayDigitGrouping", DigitGroupingStyle.none, DigitGroupingStyle.class);
+        this.displayTextPrefix = CustomUnitConfigParser.getLocaleString(iniFile, str, "displayTextPrefix", (String) null);
+        this.displayTextPostfix = CustomUnitConfigParser.getLocaleString(iniFile, str, "displayTextPostfix", (String) null);
         LocaleString localeStringHandleUnitLoadError = CustomUnitConfigParser.getLocaleString(iniFile, str, "displayPrefixInHUD", (String) null);
         if (localeStringHandleUnitLoadError != null) {
-            if (this.t != null) {
+            if (this.displayTextPrefix != null) {
                 throw new ConfigParseException("[" + str + "]displayPrefixInHUD and displayTextPrefix are aliases, don't use both");
             }
-            this.t = localeStringHandleUnitLoadError;
+            this.displayTextPrefix = localeStringHandleUnitLoadError;
         }
         LocaleString localeStringHandleUnitLoadError2 = CustomUnitConfigParser.getLocaleString(iniFile, str, "displayPostfixInHUD", (String) null);
         if (localeStringHandleUnitLoadError2 != null) {
-            if (this.u != null) {
+            if (this.displayTextPostfix != null) {
                 throw new ConfigParseException("[" + str + "]displayPostfixInHUD and displayTextPostfix are aliases, don't use both");
             }
-            this.u = localeStringHandleUnitLoadError2;
+            this.displayTextPostfix = localeStringHandleUnitLoadError2;
         }
-        this.v = iniFile.getString(str, "displayTextAppendResource", (String) null);
+        this.displayTextAppendResource = iniFile.getString(str, "displayTextAppendResource", (String) null);
         String string = iniFile.getString(str, "appendResourceInHUD", (String) null);
         if (string != null) {
-            if (this.v != null) {
+            if (this.displayTextAppendResource != null) {
                 throw new ConfigParseException("[" + str + "]displayTextAppendResource and appendResourceInHUD are aliases, don't use both");
             }
-            this.v = string;
+            this.displayTextAppendResource = string;
         }
-        this.x = iniFile.getBoolean(str, "displayTextAppendResourceWithGap", (Boolean) false).booleanValue();
-        this.y = iniFile.getBoolean(str, "appendResourceInHUD_whenThisZero", (Boolean) true).booleanValue();
-        this.B = customUnitConfig.a(iniFile, str, "iconImage", true);
-        if (this.B != null && (this.B.m() > 100 || this.B.l() > 100)) {
+        this.displayTextAppendResourceWithGap = iniFile.getBoolean(str, "displayTextAppendResourceWithGap", (Boolean) false).booleanValue();
+        this.appendResourceWhenZero = iniFile.getBoolean(str, "appendResourceInHUD_whenThisZero", (Boolean) true).booleanValue();
+        this.iconImage = customUnitConfig.loadTexture(iniFile, str, "iconImage", true);
+        if (this.iconImage != null && (this.iconImage.m() > 100 || this.iconImage.l() > 100)) {
             throw new ConfigParseException("[" + str + "]iconImage: Image is too big, keep under 100x100");
         }
-        this.C = iniFile.getBoolean(str, "iconImageUseInText", (Boolean) true).booleanValue();
-        if (this.i && this.B == null) {
+        this.iconImageUseInText = iniFile.getBoolean(str, "iconImageUseInText", (Boolean) true).booleanValue();
+        if (this.displayNameHideWhenIconShownInHUD && this.iconImage == null) {
             throw new ConfigParseException("[" + str + "]displayNameHideWhenIconShownInHUD: Cannot use without iconImage");
         }
-        if (this.j && this.B == null) {
+        if (this.displayNameHideWhenIconShownInText && this.iconImage == null) {
             throw new ConfigParseException("[" + str + "]displayNameHideWhenIconShownInText: Cannot use without iconImage");
         }
-        String str3 = (this.f ? "g_" : "l_") + this.a;
-        this.b = Resource.a(str3, false, this.f);
-        if (this.b.u) {
+        String str3 = (this.global ? "g_" : "l_") + this.name;
+        this.resource = Resource.getOrCreate(str3, false, this.global);
+        if (this.resource.builtIn) {
             throw new RuntimeException("Cannot define resource with a built-in name: " + str3);
         }
-        if (!this.f) {
-            this.z = iniFile.getString(str, "equivalentGlobalResourceForAI", (String) null);
+        if (!this.global) {
+            this.equivalentGlobalResourceForAI = iniFile.getString(str, "equivalentGlobalResourceForAI", (String) null);
         }
     }
 
-    public void a(CustomUnitConfig customUnitConfig) throws ConfigParseException {
-        if (this.z != null) {
-            this.A = customUnitConfig.findCustomResourceInList(this.z);
-            if (this.A == null) {
-                throw new ConfigParseException("[resource]equivalentGlobalResourceForAI: Failed to find resource: " + this.z);
+    /* JADX INFO: renamed from: a */
+    public void resolveReferences(CustomUnitConfig customUnitConfig) throws ConfigParseException {
+        if (this.equivalentGlobalResourceForAI != null) {
+            this.equivalentGlobalResource = customUnitConfig.findCustomResourceInList(this.equivalentGlobalResourceForAI);
+            if (this.equivalentGlobalResource == null) {
+                throw new ConfigParseException("[resource]equivalentGlobalResourceForAI: Failed to find resource: " + this.equivalentGlobalResourceForAI);
             }
-            if (!this.A.t) {
-                throw new ConfigParseException("[resource]equivalentGlobalResourceForAI: Expected global resource for: " + this.z);
+            if (!this.equivalentGlobalResource.global) {
+                throw new ConfigParseException("[resource]equivalentGlobalResourceForAI: Expected global resource for: " + this.equivalentGlobalResourceForAI);
             }
         }
-        if (this.v != null) {
-            this.w = customUnitConfig.findCustomResourceInList(this.v);
-            if (this.w == null) {
-                throw new ConfigParseException("[resource]displayTextAppendResource: Failed to find resource: " + this.v);
+        if (this.displayTextAppendResource != null) {
+            this.appendResource = customUnitConfig.findCustomResourceInList(this.displayTextAppendResource);
+            if (this.appendResource == null) {
+                throw new ConfigParseException("[resource]displayTextAppendResource: Failed to find resource: " + this.displayTextAppendResource);
             }
         }
     }

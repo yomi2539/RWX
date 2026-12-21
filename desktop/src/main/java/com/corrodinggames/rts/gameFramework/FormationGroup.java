@@ -38,12 +38,14 @@ public class FormationGroup {
         this.formationEngine = formationEngine;
     }
 
-    public void a(OrderableUnit orderableUnit, UnitCommand unitCommand) {
+    /* JADX INFO: renamed from: a */
+    public void attachUnitCommand(OrderableUnit orderableUnit, UnitCommand unitCommand) {
         unitCommand.transportTarget = this;
         this.isQueued = unitCommand.isQueued;
     }
 
-    public void a(UnitCommand unitCommand) {
+    /* JADX INFO: renamed from: a */
+    public void advanceMatchingWaypoints(UnitCommand unitCommand) {
         UnitCommand currentWaypoint;
         for (OrderableUnit orderableUnit : this.units) {
             if (!orderableUnit.isDead && (currentWaypoint = orderableUnit.getCurrentWaypoint()) != null && currentWaypoint.isSameCommand(unitCommand)) {
@@ -52,7 +54,8 @@ public class FormationGroup {
         }
     }
 
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void refreshUnits() {
         UnitCommand currentWaypoint;
         this.units.clear();
         BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
@@ -61,7 +64,7 @@ public class FormationGroup {
             BaseUnit baseUnit = baseUnitArrA[i];
             if (baseUnit instanceof OrderableUnit) {
                 OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
-                if (orderableUnit.I() && (currentWaypoint = orderableUnit.getCurrentWaypoint()) != null && currentWaypoint.transportTarget == this && orderableUnit.bg()) {
+                if (orderableUnit.isMovableUnit() && (currentWaypoint = orderableUnit.getCurrentWaypoint()) != null && currentWaypoint.transportTarget == this && orderableUnit.bg()) {
                     this.units.add(orderableUnit);
                     this.targetX = currentWaypoint.getTargetX();
                     this.targetY = currentWaypoint.getTargetY();
@@ -70,7 +73,8 @@ public class FormationGroup {
         }
     }
 
-    public void a(OrderableUnit orderableUnit) {
+    /* JADX INFO: renamed from: a */
+    public void syncUnitToGroup(OrderableUnit orderableUnit) {
         orderableUnit.waypointSyncGroupId = this.formationId;
         UnitCommand currentWaypoint = orderableUnit.getCurrentWaypoint();
         if (currentWaypoint != null) {
@@ -78,12 +82,14 @@ public class FormationGroup {
         }
     }
 
-    public void b() {
-        PerformanceProfiler.a();
-        c();
+    /* JADX INFO: renamed from: b */
+    public void update() {
+        PerformanceProfiler.getCurrentTimeNanos();
+        rebuildFormation();
     }
 
-    public OrderableUnit a(FastArrayList fastArrayList, float f, float f2, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public OrderableUnit findNearestUnit(FastArrayList fastArrayList, float f, float f2, boolean z) {
         float f3 = -1.0f;
         OrderableUnit orderableUnit = null;
         Iterator it = fastArrayList.iterator();
@@ -103,24 +109,26 @@ public class FormationGroup {
         return orderableUnit;
     }
 
-    public FastArrayList<OrderableUnit> a(float f, float f2, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public FastArrayList<OrderableUnit> selectUnitsForTarget(float f, float f2, boolean z) {
         FastArrayList fastArrayList = new FastArrayList(1);
         FastArrayList fastArrayList2 = new FastArrayList();
         fastArrayList2.clear();
         fastArrayList2.addAll(this.units);
         while (true) {
-            OrderableUnit orderableUnitA = a(fastArrayList2, f, f2, true);
+            OrderableUnit orderableUnitA = findNearestUnit(fastArrayList2, f, f2, true);
             if (orderableUnitA != null) {
                 fastArrayList.add(orderableUnitA);
                 fastArrayList2.remove(orderableUnitA);
-                fastArrayList2.removeAll(a(fastArrayList2, orderableUnitA, true, z));
+                fastArrayList2.removeAll(findNearbyUnits(fastArrayList2, orderableUnitA, true, z));
             } else {
                 return fastArrayList;
             }
         }
     }
 
-    public FastArrayList<OrderableUnit> a(FastArrayList fastArrayList, OrderableUnit orderableUnit, boolean z, boolean z2) {
+    /* JADX INFO: renamed from: a */
+    public FastArrayList<OrderableUnit> findNearbyUnits(FastArrayList fastArrayList, OrderableUnit orderableUnit, boolean z, boolean z2) {
         FastArrayList fastArrayList2 = new FastArrayList(1);
         fastArrayList2.clear();
         int i = 0;
@@ -156,10 +164,11 @@ public class FormationGroup {
     	at jadx.core.dex.visitors.typeinference.FixTypesVisitor.applyFieldType(FixTypesVisitor.java:309)
     	at jadx.core.dex.visitors.typeinference.FixTypesVisitor.visit(FixTypesVisitor.java:94)
      */
-    public void c() {
+    /* JADX INFO: renamed from: c */
+    public void rebuildFormation() {
         GameEngine gameEngine = GameEngine.getInstance();
-        PerformanceProfiler.a();
-        a();
+        PerformanceProfiler.getCurrentTimeNanos();
+        refreshUnits();
         this.formationEngine.b.a(0.0f, 0.0f);
         for (OrderableUnit orderableUnit : this.units) {
             this.formationEngine.b.b(orderableUnit.posX, orderableUnit.posY);
@@ -182,29 +191,29 @@ public class FormationGroup {
         }
         int i = 0;
         while (true) {
-            PerformanceProfiler.a();
-            OrderableUnit orderableUnitA = a(this.units, this.targetX, this.targetY, false);
+            PerformanceProfiler.getCurrentTimeNanos();
+            OrderableUnit orderableUnitA = findNearestUnit(this.units, this.targetX, this.targetY, false);
             if (orderableUnitA == null) {
                 return;
             }
             orderableUnitA.isTransportAttached = true;
             FormationGroup formationGroupB = null;
             if (i > 0) {
-                formationGroupB = this.formationEngine.b();
+                formationGroupB = this.formationEngine.createFormationGroup();
             }
             if (formationGroupB != null) {
                 formationGroupB.commandTargets = this.commandTargets;
-                formationGroupB.a(orderableUnitA);
+                formationGroupB.syncUnitToGroup(orderableUnitA);
             }
             int i2 = 0;
             float f = 0.0f;
-            for (OrderableUnit orderableUnit3 : a(this.units, orderableUnitA, false, this.isQueued)) {
+            for (OrderableUnit orderableUnit3 : findNearbyUnits(this.units, orderableUnitA, false, this.isQueued)) {
                 if (orderableUnit3.radius > f) {
                     f = orderableUnit3.radius;
                 }
                 orderableUnit3.setTransportParent(orderableUnitA);
                 if (formationGroupB != null) {
-                    formationGroupB.a(orderableUnit3);
+                    formationGroupB.syncUnitToGroup(orderableUnit3);
                 }
                 i2++;
             }
@@ -220,11 +229,11 @@ public class FormationGroup {
                     fastArrayList.add(orderableUnit4);
                 }
             }
-            FastArrayList fastArrayListA = this.formationEngine.a(i2, f, angleBetweenPoints);
-            PerformanceProfiler.a();
-            this.formationEngine.a(fastArrayList, orderableUnitA, fastArrayListA, angleBetweenPoints, i2);
-            PerformanceProfiler.a();
-            this.formationEngine.a(fastArrayList, orderableUnitA);
+            FastArrayList fastArrayListA = this.formationEngine.generateFormationOffsets(i2, f, angleBetweenPoints);
+            PerformanceProfiler.getCurrentTimeNanos();
+            this.formationEngine.assignFormationSlots(fastArrayList, orderableUnitA, fastArrayListA, angleBetweenPoints, i2);
+            PerformanceProfiler.getCurrentTimeNanos();
+            this.formationEngine.rebalanceFormationSlots(fastArrayList, orderableUnitA);
             i++;
         }
     }

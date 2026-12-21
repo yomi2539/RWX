@@ -45,8 +45,8 @@ public class Helicopter extends AirUnit {
         this.bobPhase = 0.0f;
         this.r = new Rect();
         this.s = new Rect();
-        T(26);
-        U(46);
+        setWidth(26);
+        setHeight(46);
         this.radius = 13.0f;
         this.displayRadius = this.radius + 2.0f;
         this.maxHealth = 150.0f;
@@ -56,23 +56,26 @@ public class Helicopter extends AirUnit {
         this.posZ = 0.0f;
         this.rotorSpeed = 0.14f;
         this.rotorPhase = 0.0f;
-        S(5);
+        setDrawLayer(5);
     }
 
     @Override // com.corrodinggames.rts.game.units.air.AirUnit, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeFloat(this.bobPhase);
         gameOutputStream.writeFloat(this.rotorSpeed);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.helicopter;
     }
 
-    public static void f() {
+    /* JADX INFO: renamed from: f */
+    public static void initTextures() {
         GameEngine gameEngine = GameEngine.getInstance();
         b = gameEngine.renderGraphicsEngine.a(R.drawable.helicopter);
         c = gameEngine.renderGraphicsEngine.a(R.drawable.helicopter_blades);
@@ -101,7 +104,8 @@ public class Helicopter extends AirUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.air.AirUnit, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         if (gameInputStream.getProtocolVersion() >= 9) {
             this.bobPhase = gameInputStream.readFloat();
             this.rotorSpeed = gameInputStream.readFloat();
@@ -111,27 +115,29 @@ public class Helicopter extends AirUnit {
         } else {
             this.rotorSpeed = 0.5f;
         }
-        super.a(gameInputStream);
+        super.readFromInputStream(gameInputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.air.AirUnit, com.corrodinggames.rts.game.units.BaseUnit
     public boolean e() {
         GameEngine.getInstance().effectManager.createSmallExplosion(this.posX, this.posY, this.posZ);
         this.baseTexture = a;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         return true;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public void n() {
-        super.n();
+    /* JADX INFO: renamed from: n */
+    public void initializeAfterPlacement() {
+        super.initializeAfterPlacement();
         this.posZ = 20.0f;
         this.rotorSpeed = 0.5f;
     }
 
     @Override // com.corrodinggames.rts.game.units.MovableUnit, com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean I() {
+    /* JADX INFO: renamed from: I */
+    public boolean isMovableUnit() {
         return true;
     }
 

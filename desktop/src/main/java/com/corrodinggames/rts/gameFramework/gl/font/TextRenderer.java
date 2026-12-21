@@ -10,8 +10,10 @@ public class TextRenderer {
     TextMesh b;
     float[] c;
     int e;
-    private float[] h;
-    private int i;
+    /* JADX INFO: renamed from: h */
+    private float[] mvpMatrix;
+    /* JADX INFO: renamed from: i */
+    private int mvpMatrixLocation;
     int g;
     int d = 0;
     int f = 0;
@@ -35,42 +37,45 @@ public class TextRenderer {
             i2 += 6;
             s = (short) (s + 4);
         }
-        this.b.a(sArr, 0, length);
-        this.i = GLES20.glGetUniformLocation(shaderProgramBase.b(), "u_MVPMatrix");
+        this.b.setIndexData(sArr, 0, length);
+        this.mvpMatrixLocation = GLES20.glGetUniformLocation(shaderProgramBase.getProgramId(), "u_MVPMatrix");
     }
 
-    public void a(float[] fArr) {
+    /* JADX INFO: renamed from: a */
+    public void begin(float[] fArr) {
         this.f = 0;
         this.d = 0;
-        this.h = fArr;
+        this.mvpMatrix = fArr;
         this.g = -1;
     }
 
     void a(GlyphInfo glyphInfo) {
-        int i = glyphInfo.b;
+        int i = glyphInfo.pageIndex;
         if (this.g == i) {
             return;
         }
-        a();
-        GLES20.glBindTexture(3553, ((FontPage) this.a.s.get(i)).a);
+        flush();
+        GLES20.glBindTexture(3553, ((FontPage) this.a.pages.get(i)).a);
         this.g = i;
     }
 
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void flush() {
         if (this.f > 0) {
-            GLES20.glUniformMatrix4fv(this.i, 1, false, this.h, 0);
-            this.b.a(this.c, 0, this.d);
-            this.b.a();
-            this.b.a(4, 0, this.f * 6);
-            this.b.b();
+            GLES20.glUniformMatrix4fv(this.mvpMatrixLocation, 1, false, this.mvpMatrix, 0);
+            this.b.setVertexData(this.c, 0, this.d);
+            this.b.bind();
+            this.b.draw(4, 0, this.f * 6);
+            this.b.unbind();
             this.f = 0;
             this.d = 0;
         }
     }
 
-    public void a(float f, float f2, float f3, float f4, GlyphInfo glyphInfo) {
+    /* JADX INFO: renamed from: a */
+    public void addGlyph(float f, float f2, float f3, float f4, GlyphInfo glyphInfo) {
         if (this.f == this.e) {
-            a();
+            flush();
         }
         a(glyphInfo);
         float f5 = f3 / 2.0f;
@@ -90,11 +95,11 @@ public class TextRenderer {
         float[] fArr3 = this.c;
         int i3 = this.d;
         this.d = i3 + 1;
-        fArr3[i3] = glyphInfo.d;
+        fArr3[i3] = glyphInfo.u1;
         float[] fArr4 = this.c;
         int i4 = this.d;
         this.d = i4 + 1;
-        fArr4[i4] = glyphInfo.g;
+        fArr4[i4] = glyphInfo.v2;
         float[] fArr5 = this.c;
         int i5 = this.d;
         this.d = i5 + 1;
@@ -106,11 +111,11 @@ public class TextRenderer {
         float[] fArr7 = this.c;
         int i7 = this.d;
         this.d = i7 + 1;
-        fArr7[i7] = glyphInfo.f;
+        fArr7[i7] = glyphInfo.u2;
         float[] fArr8 = this.c;
         int i8 = this.d;
         this.d = i8 + 1;
-        fArr8[i8] = glyphInfo.g;
+        fArr8[i8] = glyphInfo.v2;
         float[] fArr9 = this.c;
         int i9 = this.d;
         this.d = i9 + 1;
@@ -122,11 +127,11 @@ public class TextRenderer {
         float[] fArr11 = this.c;
         int i11 = this.d;
         this.d = i11 + 1;
-        fArr11[i11] = glyphInfo.f;
+        fArr11[i11] = glyphInfo.u2;
         float[] fArr12 = this.c;
         int i12 = this.d;
         this.d = i12 + 1;
-        fArr12[i12] = glyphInfo.e;
+        fArr12[i12] = glyphInfo.v1;
         float[] fArr13 = this.c;
         int i13 = this.d;
         this.d = i13 + 1;
@@ -138,11 +143,11 @@ public class TextRenderer {
         float[] fArr15 = this.c;
         int i15 = this.d;
         this.d = i15 + 1;
-        fArr15[i15] = glyphInfo.d;
+        fArr15[i15] = glyphInfo.u1;
         float[] fArr16 = this.c;
         int i16 = this.d;
         this.d = i16 + 1;
-        fArr16[i16] = glyphInfo.e;
+        fArr16[i16] = glyphInfo.v1;
         this.f++;
     }
 }

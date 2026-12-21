@@ -39,14 +39,14 @@ public class WarLogDisplay {
 
     /* JADX INFO: renamed from: a */
     public synchronized void logUnitCreated(BaseUnit baseUnit) {
-        UnitCreatedLogEntry unitCreatedLogEntry = new UnitCreatedLogEntry(baseUnit.posX, baseUnit.posY, baseUnit.r());
+        UnitCreatedLogEntry unitCreatedLogEntry = new UnitCreatedLogEntry(baseUnit.posX, baseUnit.posY, baseUnit.getUnitType());
         unitCreatedLogEntry.timestamp = GameEngine.getCurrentTimeMillis();
         addEntry(unitCreatedLogEntry);
     }
 
     /* JADX INFO: renamed from: b */
     public synchronized void logUnitUpgraded(BaseUnit baseUnit) {
-        UnitUpgradedLogEntry unitUpgradedLogEntry = new UnitUpgradedLogEntry(baseUnit.posX, baseUnit.posY, baseUnit.r());
+        UnitUpgradedLogEntry unitUpgradedLogEntry = new UnitUpgradedLogEntry(baseUnit.posX, baseUnit.posY, baseUnit.getUnitType());
         unitUpgradedLogEntry.timestamp = GameEngine.getCurrentTimeMillis();
         addEntry(unitUpgradedLogEntry);
     }

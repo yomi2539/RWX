@@ -24,7 +24,8 @@ public class GameThread extends Thread {
         threadCount++;
     }
 
-    public synchronized void a(boolean z) {
+    /* JADX INFO: renamed from: a */
+    public synchronized void setRunning(boolean z) {
         this.running = z;
     }
 
@@ -35,13 +36,13 @@ public class GameThread extends Thread {
         if (!GameEngine.isNonAndroidVersion) {
             Process.setThreadPriority(-4);
         }
-        a();
+        updateLastFrameTime();
         long j2 = this.lastFrameTime;
         GameEngine gameEngine = GameEngine.getInstance();
         while (this.running) {
             long jNanoTime = System.nanoTime();
             long j3 = this.lastFrameTime;
-            a();
+            updateLastFrameTime();
             try {
                 gameEngine.gameLoop((this.lastFrameTime - j3) * 0.060000002f, (int) (this.lastFrameTime - j3));
             } catch (ConfigParseException e) {
@@ -78,7 +79,8 @@ public class GameThread extends Thread {
         }
     }
 
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void updateLastFrameTime() {
         this.lastFrameTime = System.currentTimeMillis();
     }
 }

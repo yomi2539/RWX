@@ -47,7 +47,8 @@ public class ScorchMark extends GameObject {
     /* JADX INFO: renamed from: g */
     int status = -1;
 
-    public static void b() {
+    /* JADX INFO: renamed from: b */
+    public static void initTextures() {
         GameEngine gameEngine = GameEngine.getInstance();
         k = gameEngine.renderGraphicsEngine.a(R.drawable.scorch_mark, true);
         k.m = true;
@@ -59,16 +60,18 @@ public class ScorchMark extends GameObject {
 
     public ScorchMark() {
         GameEngine gameEngine = GameEngine.getInstance();
-        S(-1);
+        setDrawLayer(-1);
         this.frame = gameEngine.gameTimeMillis;
     }
 
-    public static void a(float f, float f2) {
-        a(f, f2, ExplosionType.normal);
+    /* JADX INFO: renamed from: a */
+    public static void addScorchMark(float f, float f2) {
+        addScorchMark(f, f2, ExplosionType.normal);
     }
 
-    public static void a(float f, float f2, ExplosionType explosionType) {
-        if (!b(f, f2, explosionType)) {
+    /* JADX INFO: renamed from: a */
+    public static void addScorchMark(float f, float f2, ExplosionType explosionType) {
+        if (!canAddScorchMark(f, f2, explosionType)) {
             return;
         }
         ScorchMark scorchMark = new ScorchMark();
@@ -85,13 +88,14 @@ public class ScorchMark extends GameObject {
             scorchMark.height = l.l();
         }
         scorchMark.markType = explosionType;
-        scorchMark.d();
+        scorchMark.enqueueForRendering();
     }
 
-    public static void a(OrderableUnit orderableUnit, int i2) {
+    /* JADX INFO: renamed from: a */
+    public static void addScorchMarkForUnit(OrderableUnit orderableUnit, int i2) {
         if (!orderableUnit.isOverWater()) {
             ExplosionType explosionType = i2 == 2 ? ExplosionType.nuke : ExplosionType.normal;
-            if (!b(orderableUnit.posX, orderableUnit.posY, explosionType)) {
+            if (!canAddScorchMark(orderableUnit.posX, orderableUnit.posY, explosionType)) {
                 return;
             }
             ScorchMark scorchMark = new ScorchMark();
@@ -104,11 +108,12 @@ public class ScorchMark extends GameObject {
             scorchMark.posY = orderableUnit.posY;
             scorchMark.markType = explosionType;
             scorchMark.variant = Utility.getDeterministicRandomInt(scorchMark, 0, 3, 0);
-            scorchMark.d();
+            scorchMark.enqueueForRendering();
         }
     }
 
-    public static boolean b(float f, float f2, ExplosionType explosionType) {
+    /* JADX INFO: renamed from: b */
+    public static boolean canAddScorchMark(float f, float f2, ExplosionType explosionType) {
         int i2 = 0;
         int i3 = 0;
         int i4 = 25;
@@ -136,7 +141,8 @@ public class ScorchMark extends GameObject {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject
-    public boolean a(GameEngine gameEngine) {
+    /* JADX INFO: renamed from: a */
+    public boolean shouldDraw(GameEngine gameEngine) {
         return false;
     }
 
@@ -150,7 +156,8 @@ public class ScorchMark extends GameObject {
         return true;
     }
 
-    public RectF c() {
+    /* JADX INFO: renamed from: c */
+    public RectF getBoundsRect() {
         n.a = this.posX - (this.width * 0.5f);
         n.c = this.posX + (this.width * 0.5f);
         n.b = this.posY - (this.height * 0.5f);
@@ -158,7 +165,8 @@ public class ScorchMark extends GameObject {
         return n;
     }
 
-    public void a(final GraphicsEngine y, final int integer2, final int integer3, final float float4) {
+    /* JADX INFO: renamed from: a */
+    public void draw(final GraphicsEngine y, final int integer2, final int integer3, final float float4) {
         final int a = this.variant * this.width;
         final int b = 0;
         Texture e = null;
@@ -196,7 +204,8 @@ public class ScorchMark extends GameObject {
         y.b(e, i, h, ScorchMark.j);
     }
 
-    private void d() {
+    /* JADX INFO: renamed from: d */
+    private void enqueueForRendering() {
         GameEngine.getInstance().tileMap.enqueueScorchMark(this);
     }
 
@@ -218,7 +227,8 @@ public class ScorchMark extends GameObject {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeFloat(this.posX);
         gameOutputStream.writeFloat(this.posY);
         gameOutputStream.writeInt(this.type);
@@ -227,11 +237,12 @@ public class ScorchMark extends GameObject {
         gameOutputStream.writeInt(this.height);
         gameOutputStream.writeEnumOrdinal(this.markType);
         gameOutputStream.writeInt(this.frame);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         this.posX = gameInputStream.readFloat();
         this.posY = gameInputStream.readFloat();
         this.type = gameInputStream.readInt();
@@ -248,6 +259,6 @@ public class ScorchMark extends GameObject {
                 this.height = l.l();
             }
         }
-        super.a(gameInputStream);
+        super.readFromInputStream(gameInputStream);
     }
 }

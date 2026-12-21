@@ -112,8 +112,8 @@ public class Root extends ScriptContext {
     }
 
     public void open(String str, Object obj) {
-        this.openDocumentTimer.a();
-        LibRocketManager.loadResourcesTimer.f();
+        this.openDocumentTimer.start();
+        LibRocketManager.loadResourcesTimer.reset();
         HashMap<String, Object> map = null;
         if (obj != null) {
             map = new HashMap<>();
@@ -121,8 +121,8 @@ public class Root extends ScriptContext {
         }
         this.libRocket.setDocument(str, map);
         onShowNewScreen();
-        this.openDocumentTimer.d();
-        LibRocketManager.loadResourcesTimer.e();
+        this.openDocumentTimer.stopAndLog();
+        LibRocketManager.loadResourcesTimer.logSummary();
     }
 
     public void onShowNewScreen() {
@@ -278,7 +278,7 @@ public class Root extends ScriptContext {
 
     public void cancelJoinServer() {
         if (this.threadedGameConnector != null) {
-            if (this.threadedGameConnector.a()) {
+            if (this.threadedGameConnector.cancel()) {
                 closePopup();
                 return;
             }
@@ -753,7 +753,7 @@ public class Root extends ScriptContext {
         if (this.libRocket.getHeight() < 800) {
             activeDocument.addClass("smallScreen");
         }
-        convertTextStopwatch.a();
+        convertTextStopwatch.start();
         for (Element element : activeDocument.getAllNestedChildren()) {
             int numAttributes = element.getNumAttributes();
             for (int i = 0; i < numAttributes; i++) {
@@ -800,7 +800,7 @@ public class Root extends ScriptContext {
                 }
             }
         }
-        convertTextStopwatch.d();
+        convertTextStopwatch.stopAndLog();
     }
 
     public void keyBindingPopup_apply(boolean z) {
@@ -826,9 +826,9 @@ public class Root extends ScriptContext {
             if (metadata2 != null) {
                 iIntValue2 = ((Integer) metadata2).intValue();
             }
-            keyBinding.a(iIntValue, i2, iIntValue2, true);
+            keyBinding.setKeyboardBinding(iIntValue, i2, iIntValue2, true);
         } else {
-            keyBinding.a(0, i2, 0, true);
+            keyBinding.setKeyboardBinding(0, i2, 0, true);
         }
         showKeyBinding();
         closePopup();
@@ -918,12 +918,12 @@ public class Root extends ScriptContext {
             if (keyBinding.isDefault) {
                 TableRow tableRow = new TableRow();
                 tableRow.addCell(keyBinding.name);
-                if (keyBinding.d()) {
+                if (keyBinding.isAlwaysActive()) {
                     tableRow.addClass("rowHeader");
                 } else {
                     for (int i2 = 0; i2 <= 1; i2++) {
-                        boolean zA = gameEngine.inputController.a(keyBinding, i2);
-                        TableCell tableCellAddCell = tableRow.addCell(keyBinding.b(i2));
+                        boolean zA = gameEngine.inputController.isBindingConflicting(keyBinding, i2);
+                        TableCell tableCellAddCell = tableRow.addCell(keyBinding.getBindingDisplayName(i2));
                         tableCellAddCell.setLibrocketOnClick(getKeyBindingAction(i, keyBinding, i2));
                         if (zA) {
                             tableCellAddCell.color = -65536;
@@ -940,7 +940,7 @@ public class Root extends ScriptContext {
 
     public void loadSettings() {
         GameEngine gameEngine = GameEngine.getInstance();
-        loadSettingsStopwatch.a();
+        loadSettingsStopwatch.start();
         logDebug("loadSettings");
         for (Element element : this.libRocket.getActiveElementById("body").getAllNestedChildren()) {
             if (element.getAttribute("data-settings") != null) {
@@ -958,7 +958,7 @@ public class Root extends ScriptContext {
                 }
             }
         }
-        loadSettingsStopwatch.d();
+        loadSettingsStopwatch.stopAndLog();
     }
 
     public void loadLeaderboard() {
@@ -1060,7 +1060,7 @@ public class Root extends ScriptContext {
             }
         }
         this.guiEngine.applyResolution();
-        FileChangeEngine.a();
+        FileChangeEngine.updateWatchingFromSettings();
         Locale.reload();
         this.guiEngine.postUpdate();
     }
@@ -1920,7 +1920,7 @@ public class Root extends ScriptContext {
     }
 
     public boolean isLinux() {
-        return PlatformResolver.a() == Platform.Linux;
+        return PlatformResolver.getCurrentPlatform() == Platform.Linux;
     }
 
     public boolean not(boolean z) {

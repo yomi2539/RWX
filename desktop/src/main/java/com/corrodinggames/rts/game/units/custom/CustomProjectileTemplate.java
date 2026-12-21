@@ -32,106 +32,107 @@ public class CustomProjectileTemplate extends ProjectileTemplate {
     /* JADX INFO: renamed from: bj */
     public CustomUnitConfig customUnitConfig;
 
-    public static void a(CustomProjectileTemplate customProjectileTemplate, CustomUnitConfig customUnitConfig, IniFile iniFile, String str) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public static void load(CustomProjectileTemplate customProjectileTemplate, CustomUnitConfig customUnitConfig, IniFile iniFile, String str) throws ConfigParseException {
         Integer logicBooleanUnit = iniFile.getInt(str, "directDamage", (Integer) null);
         Integer logicBooleanUnit2 = iniFile.getInt(str, "areaDamage", (Integer) null);
         if (logicBooleanUnit == null && logicBooleanUnit2 == null) {
             throw new RuntimeException("[" + str + "]: directDamage or areaDamage must be set");
         }
-        customProjectileTemplate.s = iniFile.getBoolean(str, "targetGround", Boolean.valueOf(customProjectileTemplate.s)).booleanValue();
-        customProjectileTemplate.t = iniFile.getBoolean(str, "targetGround_includeTargetHeight", Boolean.valueOf(customProjectileTemplate.t)).booleanValue();
+        customProjectileTemplate.targetGround = iniFile.getBoolean(str, "targetGround", Boolean.valueOf(customProjectileTemplate.targetGround)).booleanValue();
+        customProjectileTemplate.targetGroundIncludeTargetHeight = iniFile.getBoolean(str, "targetGround_includeTargetHeight", Boolean.valueOf(customProjectileTemplate.targetGroundIncludeTargetHeight)).booleanValue();
         Integer logicBooleanUnit3 = iniFile.getInt(str, "areaRadius", (Integer) null);
         if (logicBooleanUnit3 != null) {
-            customProjectileTemplate.i = logicBooleanUnit3.intValue();
+            customProjectileTemplate.areaRadius = logicBooleanUnit3.intValue();
         }
-        customProjectileTemplate.b = iniFile.getInt(str, "directDamage", Integer.valueOf(customProjectileTemplate.b)).intValue();
-        customProjectileTemplate.c = iniFile.getInt(str, "areaDamage", Integer.valueOf(customProjectileTemplate.c)).intValue();
+        customProjectileTemplate.directDamage = iniFile.getInt(str, "directDamage", Integer.valueOf(customProjectileTemplate.directDamage)).intValue();
+        customProjectileTemplate.areaDamage = iniFile.getInt(str, "areaDamage", Integer.valueOf(customProjectileTemplate.areaDamage)).intValue();
         customProjectileTemplate.killParentOnHit = iniFile.getBoolean(str, "interceptProjectile_removeTargetLifeOnly", Boolean.valueOf(customProjectileTemplate.killParentOnHit)).booleanValue();
         customProjectileTemplate.fullSplashDamage = iniFile.getBoolean(str, "areaDamageNoFalloff", Boolean.valueOf(customProjectileTemplate.fullSplashDamage)).booleanValue();
-        customProjectileTemplate.j = iniFile.getFloat(str, "areaIgnoreUnitsCloserThan", Float.valueOf(customProjectileTemplate.j)).floatValue();
+        customProjectileTemplate.areaIgnoreUnitsCloserThan = iniFile.getFloat(str, "areaIgnoreUnitsCloserThan", Float.valueOf(customProjectileTemplate.areaIgnoreUnitsCloserThan)).floatValue();
         customProjectileTemplate.splashRadiusBonus = iniFile.getBoolean(str, "areaRadiusFromEdge", Boolean.valueOf(customProjectileTemplate.splashRadiusBonus)).booleanValue();
         if ("only-ignoreEnemy".equalsIgnoreCase(iniFile.getString(str, "friendlyFire", (String) null))) {
-            customProjectileTemplate.l = true;
+            customProjectileTemplate.friendlyFireOnlyIgnoreEnemy = true;
         } else {
             Boolean bool = iniFile.getBoolean(str, "friendlyFire", (Boolean) null);
             if (bool != null) {
-                customProjectileTemplate.l = false;
-                customProjectileTemplate.k = bool.booleanValue();
+                customProjectileTemplate.friendlyFireOnlyIgnoreEnemy = false;
+                customProjectileTemplate.friendlyFire = bool.booleanValue();
             }
         }
-        customProjectileTemplate.m = iniFile.getBoolean(str, "areaHitAirAndLandAtSameTime", Boolean.valueOf(customProjectileTemplate.m)).booleanValue();
-        customProjectileTemplate.n = iniFile.getBoolean(str, "areaHitUnderwaterAlways", Boolean.valueOf(customProjectileTemplate.n)).booleanValue();
-        customProjectileTemplate.o = iniFile.getFloat(str, "deflectionPower", Float.valueOf(customProjectileTemplate.o)).floatValue();
-        customProjectileTemplate.p = iniFile.getBoolean(str, "nukeWeapon", Boolean.valueOf(customProjectileTemplate.p)).booleanValue();
-        customProjectileTemplate.q = iniFile.getBoolean(str, "shouldRevealFog", Boolean.valueOf(customProjectileTemplate.q)).booleanValue();
-        customProjectileTemplate.r = iniFile.getBoolean(str, "alwaysVisibleInFog", Boolean.valueOf(customProjectileTemplate.r)).booleanValue();
-        customProjectileTemplate.v = iniFile.getFloatStrict(str, "life").floatValue();
-        customProjectileTemplate.u = iniFile.getTime(str, "delayedStartTimer", Float.valueOf(0.0f)).floatValue();
-        customProjectileTemplate.w = iniFile.getFloat(str, "speed", Float.valueOf(customProjectileTemplate.w)).floatValue();
-        customProjectileTemplate.x = iniFile.getShort(str, "frame", Short.valueOf(customProjectileTemplate.x)).shortValue();
-        customProjectileTemplate.y = iniFile.getShort(str, "drawType", Short.valueOf(customProjectileTemplate.y)).shortValue();
-        customProjectileTemplate.z = iniFile.getShort(str, "shadowFrame", Short.valueOf(customProjectileTemplate.z)).shortValue();
-        Texture textureA = customUnitConfig.a(iniFile, str, "image");
+        customProjectileTemplate.areaHitAirAndLandAtSameTime = iniFile.getBoolean(str, "areaHitAirAndLandAtSameTime", Boolean.valueOf(customProjectileTemplate.areaHitAirAndLandAtSameTime)).booleanValue();
+        customProjectileTemplate.areaHitUnderwaterAlways = iniFile.getBoolean(str, "areaHitUnderwaterAlways", Boolean.valueOf(customProjectileTemplate.areaHitUnderwaterAlways)).booleanValue();
+        customProjectileTemplate.deflectionPower = iniFile.getFloat(str, "deflectionPower", Float.valueOf(customProjectileTemplate.deflectionPower)).floatValue();
+        customProjectileTemplate.nukeWeapon = iniFile.getBoolean(str, "nukeWeapon", Boolean.valueOf(customProjectileTemplate.nukeWeapon)).booleanValue();
+        customProjectileTemplate.shouldRevealFog = iniFile.getBoolean(str, "shouldRevealFog", Boolean.valueOf(customProjectileTemplate.shouldRevealFog)).booleanValue();
+        customProjectileTemplate.alwaysVisibleInFog = iniFile.getBoolean(str, "alwaysVisibleInFog", Boolean.valueOf(customProjectileTemplate.alwaysVisibleInFog)).booleanValue();
+        customProjectileTemplate.life = iniFile.getFloatStrict(str, "life").floatValue();
+        customProjectileTemplate.delayedStartTimer = iniFile.getTime(str, "delayedStartTimer", Float.valueOf(0.0f)).floatValue();
+        customProjectileTemplate.speed = iniFile.getFloat(str, "speed", Float.valueOf(customProjectileTemplate.speed)).floatValue();
+        customProjectileTemplate.frame = iniFile.getShort(str, "frame", Short.valueOf(customProjectileTemplate.frame)).shortValue();
+        customProjectileTemplate.drawType = iniFile.getShort(str, "drawType", Short.valueOf(customProjectileTemplate.drawType)).shortValue();
+        customProjectileTemplate.shadowFrame = iniFile.getShort(str, "shadowFrame", Short.valueOf(customProjectileTemplate.shadowFrame)).shortValue();
+        Texture textureA = customUnitConfig.loadTexture(iniFile, str, "image");
         if (textureA != null) {
-            customProjectileTemplate.B = textureA;
+            customProjectileTemplate.image = textureA;
         }
-        Texture textureA2 = customUnitConfig.a(iniFile, str, "shadowImage");
+        Texture textureA2 = customUnitConfig.loadTexture(iniFile, str, "shadowImage");
         if (textureA2 != null) {
-            customProjectileTemplate.C = textureA2;
+            customProjectileTemplate.shadowImage = textureA2;
         }
         customProjectileTemplate.beamImageOffsetRate = iniFile.getFloat(str, "beamImageOffsetRate", Float.valueOf(customProjectileTemplate.beamImageOffsetRate)).floatValue();
-        Texture textureA3 = customUnitConfig.a(iniFile, str, "beamImage");
+        Texture textureA3 = customUnitConfig.loadTexture(iniFile, str, "beamImage");
         if (textureA3 != null) {
-            customProjectileTemplate.Y = textureA3;
-            customProjectileTemplate.X = true;
+            customProjectileTemplate.beamImage = textureA3;
+            customProjectileTemplate.hasBeamImage = true;
             if (textureA3.q < 20 && !GameEngine.isDedicatedServer()) {
                 throw new RuntimeException("beamImage height must currently be 20 pixels or greater (performance when tiling)");
             }
         }
-        Texture textureA4 = customUnitConfig.a(iniFile, str, "beamImageStart");
+        Texture textureA4 = customUnitConfig.loadTexture(iniFile, str, "beamImageStart");
         if (textureA4 != null) {
-            customProjectileTemplate.Z = textureA4;
+            customProjectileTemplate.beamImageStart = textureA4;
             if (textureA3 == null) {
                 throw new RuntimeException("beamImageStart requires beamImage to be set");
             }
         }
-        customProjectileTemplate.aa = iniFile.getBoolean(str, "beamImageStartRotated", (Boolean) false).booleanValue();
-        Texture textureA5 = customUnitConfig.a(iniFile, str, "beamImageEnd");
+        customProjectileTemplate.beamImageStartRotated = iniFile.getBoolean(str, "beamImageStartRotated", (Boolean) false).booleanValue();
+        Texture textureA5 = customUnitConfig.loadTexture(iniFile, str, "beamImageEnd");
         if (textureA5 != null) {
-            customProjectileTemplate.ab = textureA5;
+            customProjectileTemplate.beamImageEnd = textureA5;
             if (textureA3 == null) {
                 throw new RuntimeException("beamImageEnd requires beamImage to be set");
             }
         }
-        customProjectileTemplate.ac = iniFile.getBoolean(str, "beamImageEndRotated", (Boolean) false).booleanValue();
-        customProjectileTemplate.A = iniFile.getBoolean(str, "invisible", Boolean.valueOf(customProjectileTemplate.A)).booleanValue();
-        customProjectileTemplate.D = iniFile.getFloat(str, "initialUnguidedSpeedHeight", Float.valueOf(customProjectileTemplate.D)).floatValue();
-        customProjectileTemplate.E = iniFile.getFloat(str, "initialUnguidedSpeedX", Float.valueOf(customProjectileTemplate.E)).floatValue();
-        customProjectileTemplate.F = iniFile.getFloat(str, "initialUnguidedSpeedY", Float.valueOf(customProjectileTemplate.F)).floatValue();
-        customProjectileTemplate.G = iniFile.getFloat(str, "gravity", Float.valueOf(customProjectileTemplate.G)).floatValue();
-        customProjectileTemplate.H = iniFile.getFloat(str, "trueGravity", Float.valueOf(customProjectileTemplate.H)).floatValue();
-        customProjectileTemplate.I = iniFile.getBoolean(str, "instant", Boolean.valueOf(customProjectileTemplate.I)).booleanValue();
-        customProjectileTemplate.L = iniFile.getBoolean(str, "instantReuseLast", Boolean.valueOf(customProjectileTemplate.L)).booleanValue();
-        customProjectileTemplate.M = iniFile.getBoolean(str, "instantReuseLast_alsoChangeTurretAim", Boolean.valueOf(customProjectileTemplate.M)).booleanValue();
-        if (customProjectileTemplate.M) {
-            if (!customProjectileTemplate.L) {
+        customProjectileTemplate.beamImageEndRotated = iniFile.getBoolean(str, "beamImageEndRotated", (Boolean) false).booleanValue();
+        customProjectileTemplate.invisible = iniFile.getBoolean(str, "invisible", Boolean.valueOf(customProjectileTemplate.invisible)).booleanValue();
+        customProjectileTemplate.initialUnguidedSpeedHeight = iniFile.getFloat(str, "initialUnguidedSpeedHeight", Float.valueOf(customProjectileTemplate.initialUnguidedSpeedHeight)).floatValue();
+        customProjectileTemplate.initialUnguidedSpeedX = iniFile.getFloat(str, "initialUnguidedSpeedX", Float.valueOf(customProjectileTemplate.initialUnguidedSpeedX)).floatValue();
+        customProjectileTemplate.initialUnguidedSpeedY = iniFile.getFloat(str, "initialUnguidedSpeedY", Float.valueOf(customProjectileTemplate.initialUnguidedSpeedY)).floatValue();
+        customProjectileTemplate.gravity = iniFile.getFloat(str, "gravity", Float.valueOf(customProjectileTemplate.gravity)).floatValue();
+        customProjectileTemplate.trueGravity = iniFile.getFloat(str, "trueGravity", Float.valueOf(customProjectileTemplate.trueGravity)).floatValue();
+        customProjectileTemplate.instant = iniFile.getBoolean(str, "instant", Boolean.valueOf(customProjectileTemplate.instant)).booleanValue();
+        customProjectileTemplate.instantReuseLast = iniFile.getBoolean(str, "instantReuseLast", Boolean.valueOf(customProjectileTemplate.instantReuseLast)).booleanValue();
+        customProjectileTemplate.instantReuseLastAlsoChangeTurretAim = iniFile.getBoolean(str, "instantReuseLast_alsoChangeTurretAim", Boolean.valueOf(customProjectileTemplate.instantReuseLastAlsoChangeTurretAim)).booleanValue();
+        if (customProjectileTemplate.instantReuseLastAlsoChangeTurretAim) {
+            if (!customProjectileTemplate.instantReuseLast) {
                 throw new RuntimeException("[" + str + "]instantReuseLast_alsoChangeTurretAim also requires instantReuseLast");
             }
             customUnitConfig.moveYAxisScaleInverted = true;
         }
-        customProjectileTemplate.N = iniFile.getBoolean(str, "instantReuseLast_keepAreaDamageList", Boolean.valueOf(customProjectileTemplate.N)).booleanValue();
-        customProjectileTemplate.T = iniFile.getBoolean(str, "moveWithParent", Boolean.valueOf(customProjectileTemplate.T)).booleanValue();
-        customProjectileTemplate.J = iniFile.getBoolean(str, "disableLeadTargeting", Boolean.valueOf(customProjectileTemplate.J)).booleanValue();
-        customProjectileTemplate.K = iniFile.getFloat(str, "leadTargetingSpeedCalculation", Float.valueOf(customProjectileTemplate.K)).floatValue();
-        customProjectileTemplate.ae = iniFile.getBoolean(str, "ballistic", Boolean.valueOf(customProjectileTemplate.ae)).booleanValue();
+        customProjectileTemplate.instantReuseLastKeepAreaDamageList = iniFile.getBoolean(str, "instantReuseLast_keepAreaDamageList", Boolean.valueOf(customProjectileTemplate.instantReuseLastKeepAreaDamageList)).booleanValue();
+        customProjectileTemplate.moveWithParent = iniFile.getBoolean(str, "moveWithParent", Boolean.valueOf(customProjectileTemplate.moveWithParent)).booleanValue();
+        customProjectileTemplate.disableLeadTargeting = iniFile.getBoolean(str, "disableLeadTargeting", Boolean.valueOf(customProjectileTemplate.disableLeadTargeting)).booleanValue();
+        customProjectileTemplate.leadTargetingSpeedCalculation = iniFile.getFloat(str, "leadTargetingSpeedCalculation", Float.valueOf(customProjectileTemplate.leadTargetingSpeedCalculation)).floatValue();
+        customProjectileTemplate.ballistic = iniFile.getBoolean(str, "ballistic", Boolean.valueOf(customProjectileTemplate.ballistic)).booleanValue();
         String string = iniFile.getString(str, "trailEffect", (String) null);
         if (string != null) {
             if (string.equalsIgnoreCase("true")) {
-                customProjectileTemplate.af = true;
+                customProjectileTemplate.hasTrail = true;
             } else if (string.equalsIgnoreCase("false")) {
-                customProjectileTemplate.af = false;
+                customProjectileTemplate.hasTrail = false;
             } else {
-                customProjectileTemplate.af = false;
+                customProjectileTemplate.hasTrail = false;
                 customProjectileTemplate.trailEffect = customUnitConfig.addConfigExtension(string, (CustomUnitSpawnList) null);
             }
         }
@@ -139,8 +140,8 @@ public class CustomProjectileTemplate extends ProjectileTemplate {
         if (string2 != null) {
             customProjectileTemplate.effectOnCreate = customUnitConfig.addConfigExtension(string2, (CustomUnitSpawnList) null);
         }
-        customProjectileTemplate.ag = iniFile.getFloat(str, "trailEffectRate", Float.valueOf(customProjectileTemplate.ag)).floatValue();
-        if (customProjectileTemplate.af) {
+        customProjectileTemplate.trailEffectRate = iniFile.getFloat(str, "trailEffectRate", Float.valueOf(customProjectileTemplate.trailEffectRate)).floatValue();
+        if (customProjectileTemplate.hasTrail) {
             customProjectileTemplate.lightColor = -1118720;
         }
         customProjectileTemplate.wobbleAmplitude = iniFile.getFloat(str, "wobbleAmplitude", Float.valueOf(customProjectileTemplate.wobbleAmplitude)).floatValue();
@@ -148,28 +149,28 @@ public class CustomProjectileTemplate extends ProjectileTemplate {
         if (customProjectileTemplate.wobbleFrequency <= 0.0f) {
             throw new RuntimeException("wobbleFrequency must be greater than 0");
         }
-        customProjectileTemplate.spawnProjectilesOnEndOfLife = UnitSpawnList.a(customUnitConfig, iniFile, str, "spawnProjectilesOnEndOfLife", (UnitSpawnList) null);
-        customProjectileTemplate.spawnProjectilesOnExplode = UnitSpawnList.a(customUnitConfig, iniFile, str, "spawnProjectilesOnExplode", (UnitSpawnList) null);
-        customProjectileTemplate.spawnProjectilesOnCreate = UnitSpawnList.a(customUnitConfig, iniFile, str, "spawnProjectilesOnCreate", (UnitSpawnList) null);
+        customProjectileTemplate.spawnProjectilesOnEndOfLife = UnitSpawnList.load(customUnitConfig, iniFile, str, "spawnProjectilesOnEndOfLife", (UnitSpawnList) null);
+        customProjectileTemplate.spawnProjectilesOnExplode = UnitSpawnList.load(customUnitConfig, iniFile, str, "spawnProjectilesOnExplode", (UnitSpawnList) null);
+        customProjectileTemplate.spawnProjectilesOnCreate = UnitSpawnList.load(customUnitConfig, iniFile, str, "spawnProjectilesOnCreate", (UnitSpawnList) null);
         customProjectileTemplate.lightColor = iniFile.getColorAsInt(str, "lightColor", Integer.valueOf(customProjectileTemplate.lightColor)).intValue();
         customProjectileTemplate.lightSize = iniFile.getFloat(str, "lightSize", Float.valueOf(customProjectileTemplate.lightSize)).floatValue();
         customProjectileTemplate.lightCastOnGround = iniFile.getBoolean(str, "lightCastOnGround", Boolean.valueOf(customProjectileTemplate.lightCastOnGround)).booleanValue();
         customProjectileTemplate.largeHitEffect = iniFile.getBoolean(str, "largeHitEffect", Boolean.valueOf(customProjectileTemplate.largeHitEffect)).booleanValue();
-        customProjectileTemplate.O = iniFile.getFloat(str, "turnSpeed", Float.valueOf(customProjectileTemplate.O)).floatValue();
-        customProjectileTemplate.P = iniFile.getFloat(str, "turnSpeedWhenNear", Float.valueOf(customProjectileTemplate.P)).floatValue();
-        customProjectileTemplate.Q = iniFile.getFloat(str, "sweepSpeed", Float.valueOf(customProjectileTemplate.Q)).floatValue();
-        customProjectileTemplate.R = iniFile.getFloat(str, "sweepOffset", Float.valueOf(customProjectileTemplate.R)).floatValue();
-        customProjectileTemplate.S = iniFile.getFloat(str, "sweepOffsetFromTargetRadius", Float.valueOf(customProjectileTemplate.S)).floatValue();
-        customProjectileTemplate.U = iniFile.getBoolean(str, "drawUnderUnits", Boolean.valueOf(customProjectileTemplate.U)).booleanValue();
-        customProjectileTemplate.V = iniFile.getBoolean(str, "lightingEffect", Boolean.valueOf(customProjectileTemplate.V)).booleanValue();
-        customProjectileTemplate.W = iniFile.getBoolean(str, "laserEffect", Boolean.valueOf(customProjectileTemplate.W)).booleanValue();
-        if (customProjectileTemplate.W && customProjectileTemplate.Y == null) {
+        customProjectileTemplate.turnSpeed = iniFile.getFloat(str, "turnSpeed", Float.valueOf(customProjectileTemplate.turnSpeed)).floatValue();
+        customProjectileTemplate.turnSpeedWhenNear = iniFile.getFloat(str, "turnSpeedWhenNear", Float.valueOf(customProjectileTemplate.turnSpeedWhenNear)).floatValue();
+        customProjectileTemplate.sweepSpeed = iniFile.getFloat(str, "sweepSpeed", Float.valueOf(customProjectileTemplate.sweepSpeed)).floatValue();
+        customProjectileTemplate.sweepOffset = iniFile.getFloat(str, "sweepOffset", Float.valueOf(customProjectileTemplate.sweepOffset)).floatValue();
+        customProjectileTemplate.sweepOffsetFromTargetRadius = iniFile.getFloat(str, "sweepOffsetFromTargetRadius", Float.valueOf(customProjectileTemplate.sweepOffsetFromTargetRadius)).floatValue();
+        customProjectileTemplate.drawUnderUnits = iniFile.getBoolean(str, "drawUnderUnits", Boolean.valueOf(customProjectileTemplate.drawUnderUnits)).booleanValue();
+        customProjectileTemplate.lightingEffect = iniFile.getBoolean(str, "lightingEffect", Boolean.valueOf(customProjectileTemplate.lightingEffect)).booleanValue();
+        customProjectileTemplate.laserEffect = iniFile.getBoolean(str, "laserEffect", Boolean.valueOf(customProjectileTemplate.laserEffect)).booleanValue();
+        if (customProjectileTemplate.laserEffect && customProjectileTemplate.beamImage == null) {
             customProjectileTemplate.color = Color.a(80, 255, 0, 0);
         }
-        if (customProjectileTemplate.V && customProjectileTemplate.s) {
+        if (customProjectileTemplate.lightingEffect && customProjectileTemplate.targetGround) {
             throw new RuntimeException("lightingEffect must be targeted, cannot be targetGround");
         }
-        if (customProjectileTemplate.W && customProjectileTemplate.s) {
+        if (customProjectileTemplate.laserEffect && customProjectileTemplate.targetGround) {
             throw new RuntimeException("laserEffect must be targeted, cannot be targetGround");
         }
         customProjectileTemplate.ballisticDelayMoveHeight = iniFile.getFloat(str, "ballistic_delaymove_height", Float.valueOf(customProjectileTemplate.ballisticDelayMoveHeight)).floatValue();
@@ -226,14 +227,14 @@ public class CustomProjectileTemplate extends ProjectileTemplate {
         if (string4 != null) {
             customProjectileTemplate.explodeEffectOnShield = customUnitConfig.addConfigExtension(string4, (CustomUnitSpawnList) null);
         }
-        UnitSpawner unitSpawnerA = UnitSpawner.a(customUnitConfig, iniFile, str, "spawnUnit");
-        if (unitSpawnerA != null && !unitSpawnerA.b()) {
+        UnitSpawner unitSpawnerA = UnitSpawner.load(customUnitConfig, iniFile, str, "spawnUnit");
+        if (unitSpawnerA != null && !unitSpawnerA.isEmpty()) {
             customProjectileTemplate.spawnUnit = unitSpawnerA;
         }
         customProjectileTemplate.unloadUpToXUnitsFromSource = iniFile.getInt(str, "unloadUpToXUnitsFromSource", Integer.valueOf(customProjectileTemplate.unloadUpToXUnitsFromSource)).intValue();
         customProjectileTemplate.teleportSource = iniFile.getBoolean(str, "teleportSource", Boolean.valueOf(customProjectileTemplate.teleportSource)).booleanValue();
         customProjectileTemplate.convertHitToSourceTeam = iniFile.getBoolean(str, "convertHitToSourceTeam", Boolean.valueOf(customProjectileTemplate.convertHitToSourceTeam)).booleanValue();
-        customProjectileTemplate.tags = AnimationTag.a(iniFile.getString(str, "tags", (String) null));
+        customProjectileTemplate.tags = AnimationTag.parse(iniFile.getString(str, "tags", (String) null));
         FastArrayList keysStartingWith = iniFile.getKeysStartingWith(str, "mutator");
         FastArrayList<String> fastArrayList = new FastArrayList();
         Iterator it = keysStartingWith.iterator();
@@ -249,22 +250,22 @@ public class CustomProjectileTemplate extends ProjectileTemplate {
         }
         for (String str4 : fastArrayList) {
             UnitFilter unitFilter = new UnitFilter();
-            unitFilter.requiredTags = AnimationTag.a(iniFile.getString(str, str4 + "ifUnitWithTags", (String) null));
-            unitFilter.excludedTags = AnimationTag.a(iniFile.getString(str, str4 + "ifUnitWithoutTags", (String) null));
+            unitFilter.requiredTags = AnimationTag.parse(iniFile.getString(str, str4 + "ifUnitWithTags", (String) null));
+            unitFilter.excludedTags = AnimationTag.parse(iniFile.getString(str, str4 + "ifUnitWithoutTags", (String) null));
             if (unitFilter.requiredTags == null && unitFilter.excludedTags == null) {
                 throw new RuntimeException("[" + str + "]" + str4 + " requires: unitWithTags and/or unitWithoutTags");
             }
             unitFilter.c = iniFile.getFloat(str, str4 + "directDamageMultiplier", Float.valueOf(1.0f)).floatValue();
             unitFilter.d = iniFile.getFloat(str, str4 + "areaDamageMultiplier", Float.valueOf(1.0f)).floatValue();
-            UnitPrice unitPriceA = UnitPrice.a(customUnitConfig, iniFile, str, str4 + "addResourcesDirectHit", true);
-            if (unitPriceA != null && unitPriceA.d()) {
+            UnitPrice unitPriceA = UnitPrice.load(customUnitConfig, iniFile, str, str4 + "addResourcesDirectHit", true);
+            if (unitPriceA != null && unitPriceA.hasAnyValue()) {
                 unitFilter.e = unitPriceA;
-                if (customProjectileTemplate.s) {
+                if (customProjectileTemplate.targetGround) {
                     throw new RuntimeException("[" + str + "]" + str4 + "addResourcesDirectHit doesn't work with targetGround, as it will never get direct hits (use addResourcesAreaHit)");
                 }
             }
-            UnitPrice unitPriceA2 = UnitPrice.a(customUnitConfig, iniFile, str, str4 + "addResourcesAreaHit", true);
-            if (unitPriceA2 != null && unitPriceA2.d()) {
+            UnitPrice unitPriceA2 = UnitPrice.load(customUnitConfig, iniFile, str, str4 + "addResourcesAreaHit", true);
+            if (unitPriceA2 != null && unitPriceA2.hasAnyValue()) {
                 unitFilter.f = unitPriceA2;
                 if (logicBooleanUnit3 == null) {
                     throw new RuntimeException("[" + str + "]" + str4 + "addResourcesAreaHit requires areaRadius to be set");
@@ -273,7 +274,7 @@ public class CustomProjectileTemplate extends ProjectileTemplate {
             String string5 = iniFile.getString(str, str4 + "changedExplodeEffect", (String) null);
             if (string5 != null) {
                 unitFilter.spawnList = customUnitConfig.addConfigExtension(string5, (CustomUnitSpawnList) null);
-                if (unitFilter.spawnList != null && !unitFilter.spawnList.a()) {
+                if (unitFilter.spawnList != null && !unitFilter.spawnList.hasItems()) {
                     unitFilter.spawnList = null;
                 }
             }
@@ -282,7 +283,7 @@ public class CustomProjectileTemplate extends ProjectileTemplate {
             if (!Utility.approximatelyEqualStrict(unitFilter.c, 1.0f)) {
                 z = true;
             }
-            if (!Utility.approximatelyEqualStrict(unitFilter.d, 1.0f) && customProjectileTemplate.c != 0 && customProjectileTemplate.i > 0) {
+            if (!Utility.approximatelyEqualStrict(unitFilter.d, 1.0f) && customProjectileTemplate.areaDamage != 0 && customProjectileTemplate.areaRadius > 0) {
                 z2 = true;
             }
             if (unitFilter.e != null) {
@@ -292,42 +293,44 @@ public class CustomProjectileTemplate extends ProjectileTemplate {
                 z2 = true;
             }
             if (z) {
-                if (customProjectileTemplate.be == null) {
-                    customProjectileTemplate.be = new FastArrayList();
+                if (customProjectileTemplate.directHitFilters == null) {
+                    customProjectileTemplate.directHitFilters = new FastArrayList();
                 }
-                customProjectileTemplate.be.add(unitFilter);
+                customProjectileTemplate.directHitFilters.add(unitFilter);
             }
             if (z2) {
-                if (customProjectileTemplate.bf == null) {
-                    customProjectileTemplate.bf = new FastArrayList();
+                if (customProjectileTemplate.areaHitFilters == null) {
+                    customProjectileTemplate.areaHitFilters = new FastArrayList();
                 }
                 customProjectileTemplate.hasSplashDamage = true;
-                customProjectileTemplate.bf.add(unitFilter);
+                customProjectileTemplate.areaHitFilters.add(unitFilter);
             }
             if (unitFilter.spawnList != null) {
-                if (customProjectileTemplate.bg == null) {
-                    customProjectileTemplate.bg = new FastArrayList();
+                if (customProjectileTemplate.spawnListFilters == null) {
+                    customProjectileTemplate.spawnListFilters = new FastArrayList();
                 }
-                customProjectileTemplate.bg.add(unitFilter);
+                customProjectileTemplate.spawnListFilters.add(unitFilter);
             }
         }
-        if (customProjectileTemplate.c != 0 && customProjectileTemplate.i > 0) {
+        if (customProjectileTemplate.areaDamage != 0 && customProjectileTemplate.areaRadius > 0) {
             customProjectileTemplate.hasSplashDamage = true;
         }
-        if ((customProjectileTemplate.pushForce != 0.0f || customProjectileTemplate.pushVelocity != 0.0f) && customProjectileTemplate.i > 0) {
+        if ((customProjectileTemplate.pushForce != 0.0f || customProjectileTemplate.pushVelocity != 0.0f) && customProjectileTemplate.areaRadius > 0) {
             customProjectileTemplate.hasSplashDamage = true;
         }
         customProjectileTemplate.noExplosion = !customProjectileTemplate.hasSplashDamage;
         customUnitConfig.projectileTemplates.add(customProjectileTemplate);
     }
 
-    public static void a(CustomProjectileTemplate customProjectileTemplate, GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public static void save(CustomProjectileTemplate customProjectileTemplate, GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeUnitTypeId(customProjectileTemplate.customUnitConfig);
         gameOutputStream.writeStringUTF(customProjectileTemplate.projectileName);
     }
 
-    public static ProjectileTemplate b(GameInputStream gameInputStream) throws IOException {
-        UnitType unitTypeQ = gameInputStream.q();
+    /* JADX INFO: renamed from: b */
+    public static ProjectileTemplate loadFromStream(GameInputStream gameInputStream) throws IOException {
+        UnitType unitTypeQ = gameInputStream.readUnitType();
         String utf = gameInputStream.readUTF();
         if (unitTypeQ == null) {
             return null;
@@ -344,7 +347,8 @@ public class CustomProjectileTemplate extends ProjectileTemplate {
         return customProjectileTemplateFindProjectileTemplateByName;
     }
 
-    public void a(BaseUnit baseUnit, Projectile projectile, BaseUnit baseUnit2, float f, float f2, float f3) {
+    /* JADX INFO: renamed from: a */
+    public void setupTarget(BaseUnit baseUnit, Projectile projectile, BaseUnit baseUnit2, float f, float f2, float f3) {
         if (baseUnit2 == null) {
             projectile.fliesToPosition = true;
             projectile.targetX = f;
@@ -361,13 +365,13 @@ public class CustomProjectileTemplate extends ProjectileTemplate {
         }
         if (projectile.hasFixedTarget) {
             projectile.fliesToPosition = true;
-            if (!this.J) {
+            if (!this.disableLeadTargeting) {
                 float f4 = projectile.speed;
                 if (this.targetSpeed != -1.0f) {
                     f4 = this.targetSpeed;
                 }
-                if (this.K >= 0.0f) {
-                    f4 = this.K;
+                if (this.leadTargetingSpeedCalculation >= 0.0f) {
+                    f4 = this.leadTargetingSpeedCalculation;
                 }
                 PointF pointFA = baseUnit2.a(projectile.posX, projectile.posY, f4, projectile.lifeTimer, f3);
                 projectile.targetX = pointFA.x;
@@ -376,7 +380,7 @@ public class CustomProjectileTemplate extends ProjectileTemplate {
                 projectile.targetX = baseUnit2.posX;
                 projectile.targetY = baseUnit2.posY;
             }
-            if (this.t) {
+            if (this.targetGroundIncludeTargetHeight) {
                 projectile.targetZ = baseUnit2.posZ;
             } else {
                 projectile.targetZ = 0.0f;

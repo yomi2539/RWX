@@ -10,7 +10,8 @@ public final class UnitList {
     public int size;
     transient BaseUnit[] c = a;
 
-    public boolean a(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public boolean add(BaseUnit baseUnit) {
         BaseUnit[] baseUnitArr = this.c;
         int i = this.size;
         if (i == baseUnitArr.length) {
@@ -24,7 +25,8 @@ public final class UnitList {
         return true;
     }
 
-    public boolean b(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: b */
+    public boolean remove(BaseUnit baseUnit) {
         BaseUnit[] baseUnitArr = this.c;
         int i = this.size;
         if (baseUnit != null) {
@@ -51,7 +53,8 @@ public final class UnitList {
         return false;
     }
 
-    public final BaseUnit[] a() {
+    /* JADX INFO: renamed from: a */
+    public final BaseUnit[] getElementsArray() {
         return this.c;
     }
 }
