@@ -5,7 +5,8 @@ import com.corrodinggames.rts.game.units.custom.ConfigParseException;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.f.e */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/f/e.class */
 public class VariableNameValidator {
-    public static void a(String str) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public static void validateName(String str) throws ConfigParseException {
         if (str.length() == 0) {
             throw new ConfigParseException("name cannot be empty");
         }

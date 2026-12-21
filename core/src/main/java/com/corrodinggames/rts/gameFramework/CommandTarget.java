@@ -46,7 +46,7 @@ public class CommandTarget {
         gameOutputStream.writeEnumOrdinal(this.movementType);
         gameOutputStream.writeBoolean(this.path != null);
         if (this.path != null) {
-            this.path.a(gameOutputStream);
+            this.path.writeToStream(gameOutputStream);
         }
     }
 
@@ -61,7 +61,7 @@ public class CommandTarget {
         this.movementType = (UnitMovementType) gameInputStream.readEnumOrdinalOrNull(UnitMovementType.class);
         if (gameInputStream.readBoolean()) {
             this.path = new Path(null, false);
-            this.path.a(gameInputStream);
+            this.path.readFromStream(gameInputStream);
         }
     }
 }

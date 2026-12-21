@@ -11,11 +11,13 @@ public class TaskQueue {
     /* JADX INFO: renamed from: a */
     FastArrayList tasks = new FastArrayList();
 
-    public void a(Runnable runnable) {
+    /* JADX INFO: renamed from: a */
+    public void addTask(Runnable runnable) {
         this.tasks.add(runnable);
     }
 
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void runTasks() {
         if (this.tasks.size > 0) {
             Iterator it = this.tasks.iterator();
             while (it.hasNext()) {
@@ -24,7 +26,8 @@ public class TaskQueue {
         }
     }
 
-    public void b() {
+    /* JADX INFO: renamed from: b */
+    public void runAndClearTasks() {
         if (this.tasks.size > 0) {
             Iterator it = this.tasks.iterator();
             while (it.hasNext()) {

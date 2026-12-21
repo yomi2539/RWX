@@ -70,7 +70,7 @@ public class LocaleString {
     public void replaceAll(String str, String str2) {
         if (this.localizedItems != null) {
             for (LanguagePart languagePart : this.localizedItems) {
-                languagePart.a(str, str2);
+                languagePart.replaceText(str, str2);
             }
         } else {
             GameEngine.logColored("LocaleString: replaceAll with null strings");

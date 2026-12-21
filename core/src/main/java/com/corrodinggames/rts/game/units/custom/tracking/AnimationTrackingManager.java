@@ -21,77 +21,86 @@ import java.io.IOException;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.c.c */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/c/c.class */
 public class AnimationTrackingManager {
-    FastArrayList d = new FastArrayList();
-    public static TrackingSpatialCallback f;
-    static final Rect a = new Rect();
-    static final RectF b = new RectF();
-    static final Paint c = new Paint();
+    /* JADX INFO: renamed from: d */
+    FastArrayList trackingGroups = new FastArrayList();
+    /* JADX INFO: renamed from: f */
+    public static TrackingSpatialCallback spatialCallback;
+    /* JADX INFO: renamed from: a */
+    static final Rect sourceRect = new Rect();
+    /* JADX INFO: renamed from: b */
+    static final RectF destRect = new RectF();
+    /* JADX INFO: renamed from: c */
+    static final Paint fadePaint = new Paint();
     static Paint e = new Paint();
 
     static {
         e.a(255, 0, 0, 200);
-        f = new TrackingSpatialCallback();
+        spatialCallback = new TrackingSpatialCallback();
     }
 
-    public void a(CustomUnitConfig customUnitConfig) {
-        Object[] objArrA = this.d.getElements();
-        for (int i = this.d.size - 1; i >= 0; i--) {
+    /* JADX INFO: renamed from: a */
+    public void refreshTrackingGroups(CustomUnitConfig customUnitConfig) {
+        Object[] objArrA = this.trackingGroups.getElements();
+        for (int i = this.trackingGroups.size - 1; i >= 0; i--) {
             TrackingGroup trackingGroup = (TrackingGroup) objArrA[i];
-            AnimationTrackingEntry animationTrackingEntryA = customUnitConfig.a(trackingGroup.a.g);
+            AnimationTrackingEntry animationTrackingEntryA = customUnitConfig.findAnimationChannel(trackingGroup.entry.animationTag);
             if (animationTrackingEntryA != null) {
-                trackingGroup.a = animationTrackingEntryA;
-                while (trackingGroup.b.size() > trackingGroup.a.d) {
-                    trackingGroup.b.remove(trackingGroup.b.size() - 1);
+                trackingGroup.entry = animationTrackingEntryA;
+                while (trackingGroup.connections.size() > trackingGroup.entry.maxConnections) {
+                    trackingGroup.connections.remove(trackingGroup.connections.size() - 1);
                 }
             } else {
-                this.d.remove(i);
+                this.trackingGroups.remove(i);
             }
         }
     }
 
-    public TrackingGroup a(AnimationTrackingEntry animationTrackingEntry, boolean z) {
-        int i = this.d.size;
-        Object[] objArrA = this.d.getElements();
+    /* JADX INFO: renamed from: a */
+    public TrackingGroup getOrCreateGroup(AnimationTrackingEntry animationTrackingEntry, boolean z) {
+        int i = this.trackingGroups.size;
+        Object[] objArrA = this.trackingGroups.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             TrackingGroup trackingGroup = (TrackingGroup) objArrA[i2];
-            if (trackingGroup.a == animationTrackingEntry) {
+            if (trackingGroup.entry == animationTrackingEntry) {
                 return trackingGroup;
             }
         }
         if (z) {
             TrackingGroup trackingGroup2 = new TrackingGroup(animationTrackingEntry);
-            this.d.add(trackingGroup2);
+            this.trackingGroups.add(trackingGroup2);
             return trackingGroup2;
         }
         return null;
     }
 
-    public int a(AnimationTrackingEntry animationTrackingEntry) {
-        TrackingGroup trackingGroupA = a(animationTrackingEntry, false);
+    /* JADX INFO: renamed from: a */
+    public int getConnectionCount(AnimationTrackingEntry animationTrackingEntry) {
+        TrackingGroup trackingGroupA = getOrCreateGroup(animationTrackingEntry, false);
         if (trackingGroupA == null) {
             return 0;
         }
-        return trackingGroupA.b.size;
+        return trackingGroupA.connections.size;
     }
 
-    public void a(float f2, BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public void renderConnections(float f2, BaseUnit baseUnit) {
         GameEngine gameEngine = GameEngine.getInstance();
-        int i = this.d.size;
+        int i = this.trackingGroups.size;
         if (i == 0) {
             return;
         }
-        Object[] objArrA = this.d.getElements();
+        Object[] objArrA = this.trackingGroups.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             TrackingGroup trackingGroup = (TrackingGroup) objArrA[i2];
-            AnimationTrackingEntry animationTrackingEntry = trackingGroup.a;
-            int i3 = trackingGroup.b.size;
-            Object[] objArrA2 = trackingGroup.b.getElements();
+            AnimationTrackingEntry animationTrackingEntry = trackingGroup.entry;
+            int i3 = trackingGroup.connections.size;
+            Object[] objArrA2 = trackingGroup.connections.getElements();
             for (int i4 = i3 - 1; i4 >= 0; i4--) {
                 TrackingData trackingData = (TrackingData) objArrA2[i4];
-                if (trackingData.c) {
-                    BaseUnit baseUnit2 = trackingData.a;
-                    if (animationTrackingEntry.e != null) {
-                        Texture texture = animationTrackingEntry.e;
+                if (trackingData.drawConnection) {
+                    BaseUnit baseUnit2 = trackingData.unit;
+                    if (animationTrackingEntry.connectionTexture != null) {
+                        Texture texture = animationTrackingEntry.connectionTexture;
                         float f3 = baseUnit.posX - GameEngine.getInstance().viewpointXSnapped;
                         float f4 = ((baseUnit.posY - GameEngine.getInstance().viewpointYSnapped) - baseUnit.posZ) - 10.0f;
                         float fSqrt = texture.u;
@@ -102,74 +111,76 @@ public class AnimationTrackingManager {
                         }
                         gameEngine.renderGraphicsEngine.k();
                         gameEngine.renderGraphicsEngine.a(angleBetweenPoints + 90.0f, f3, f4);
-                        a.a(0, (int) (texture.q - fSqrt), texture.p, texture.q);
-                        b.a(f3 - texture.r, f4 - fSqrt, f3 + texture.r, f4);
+                        sourceRect.a(0, (int) (texture.q - fSqrt), texture.p, texture.q);
+                        destRect.a(f3 - texture.r, f4 - fSqrt, f3 + texture.r, f4);
                         Paint paint = GamePaint.r;
                         if (trackingData.d != 0.0f) {
-                            paint = c;
+                            paint = fadePaint;
                             int iAbs = (int) Math.abs(trackingData.d * 5.0f);
                             if (iAbs > 250) {
                                 iAbs = 250;
                             }
                             paint.a(255, 255, 255 - iAbs, 255 - iAbs);
                         }
-                        gameEngine.renderGraphicsEngine.a(texture, a, b, paint);
+                        gameEngine.renderGraphicsEngine.a(texture, sourceRect, destRect, paint);
                         gameEngine.renderGraphicsEngine.l();
                     }
-                    if (animationTrackingEntry.f != null) {
-                        gameEngine.renderGraphicsEngine.a(baseUnit.posX - gameEngine.viewpointXSnapped, (baseUnit.posY - gameEngine.viewpointYSnapped) - baseUnit.posZ, baseUnit2.posX - gameEngine.viewpointXSnapped, (baseUnit2.posY - gameEngine.viewpointYSnapped) - baseUnit2.posZ, animationTrackingEntry.f);
+                    if (animationTrackingEntry.connectionPaint != null) {
+                        gameEngine.renderGraphicsEngine.a(baseUnit.posX - gameEngine.viewpointXSnapped, (baseUnit.posY - gameEngine.viewpointYSnapped) - baseUnit.posZ, baseUnit2.posX - gameEngine.viewpointXSnapped, (baseUnit2.posY - gameEngine.viewpointYSnapped) - baseUnit2.posZ, animationTrackingEntry.connectionPaint);
                     }
                 }
             }
         }
     }
 
-    public void a(GameOutputStream gameOutputStream) throws IOException {
-        if (this.d.size == 0) {
+    /* JADX INFO: renamed from: a */
+    public void writeState(GameOutputStream gameOutputStream) throws IOException {
+        if (this.trackingGroups.size == 0) {
             gameOutputStream.writeByte(-1);
             return;
         }
         gameOutputStream.writeByte(0);
-        short size = (short) this.d.size();
+        short size = (short) this.trackingGroups.size();
         gameOutputStream.writeShort(size);
-        Object[] objArrA = this.d.getElements();
+        Object[] objArrA = this.trackingGroups.getElements();
         for (int i = 0; i < size; i++) {
             TrackingGroup trackingGroup = (TrackingGroup) objArrA[i];
-            gameOutputStream.writeAnimationTag(trackingGroup.a.g);
-            gameOutputStream.writeShort((short) trackingGroup.b.size());
-            for (TrackingData trackingData : trackingGroup.b) {
-                gameOutputStream.writeUnitIdOrNullBaseUnit(trackingData.a);
+            gameOutputStream.writeAnimationTag(trackingGroup.entry.animationTag);
+            gameOutputStream.writeShort((short) trackingGroup.connections.size());
+            for (TrackingData trackingData : trackingGroup.connections) {
+                gameOutputStream.writeUnitIdOrNullBaseUnit(trackingData.unit);
                 gameOutputStream.writeBoolean(trackingData.b);
-                gameOutputStream.writeBoolean(trackingData.c);
+                gameOutputStream.writeBoolean(trackingData.drawConnection);
             }
         }
     }
 
-    public void a(BaseUnit baseUnit, GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readState(BaseUnit baseUnit, GameInputStream gameInputStream) throws IOException {
         if (gameInputStream.readByte() == -1) {
             return;
         }
         short shortValue = gameInputStream.readShortValue();
-        this.d.clear();
+        this.trackingGroups.clear();
         for (int i = 0; i < shortValue; i++) {
             AnimationTag animationTag = gameInputStream.readAnimationTag();
             AnimationTrackingEntry animationTrackingEntryA = null;
             if (baseUnit instanceof CustomUnit) {
-                animationTrackingEntryA = ((CustomUnit) baseUnit).unitConfig.a(animationTag);
+                animationTrackingEntryA = ((CustomUnit) baseUnit).unitConfig.findAnimationChannel(animationTag);
             }
             TrackingGroup trackingGroup = null;
             if (animationTrackingEntryA != null) {
                 trackingGroup = new TrackingGroup(animationTrackingEntryA);
-                this.d.add(trackingGroup);
+                this.trackingGroups.add(trackingGroup);
             }
             short shortValue2 = gameInputStream.readShortValue();
             for (int i2 = 0; i2 < shortValue2; i2++) {
                 TrackingData trackingData = new TrackingData();
-                trackingData.a = gameInputStream.readBaseUnit(ConnectionStatus.EXPECTED);
+                trackingData.unit = gameInputStream.readBaseUnit(ConnectionStatus.EXPECTED);
                 trackingData.b = gameInputStream.readBoolean();
-                trackingData.c = gameInputStream.readBoolean();
-                if (trackingData.a != null && trackingGroup != null) {
-                    trackingGroup.b.add(trackingData);
+                trackingData.drawConnection = gameInputStream.readBoolean();
+                if (trackingData.unit != null && trackingGroup != null) {
+                    trackingGroup.connections.add(trackingData);
                 }
             }
         }

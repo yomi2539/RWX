@@ -8,7 +8,8 @@ public enum EditorUnitTypeFilter {
     land { // from class: com.corrodinggames.rts.game.units.o.1
 
         @Override // com.corrodinggames.rts.game.units.EditorUnitTypeFilter
-        public boolean a(UnitType unitType) {
+        /* JADX INFO: renamed from: a */
+        public boolean matches(UnitType unitType) {
             if (unitType == null) {
                 return false;
             }
@@ -19,7 +20,8 @@ public enum EditorUnitTypeFilter {
     air { // from class: com.corrodinggames.rts.game.units.o.2
 
         @Override // com.corrodinggames.rts.game.units.EditorUnitTypeFilter
-        public boolean a(UnitType unitType) {
+        /* JADX INFO: renamed from: a */
+        public boolean matches(UnitType unitType) {
             if (unitType == null) {
                 return false;
             }
@@ -30,7 +32,8 @@ public enum EditorUnitTypeFilter {
     sea { // from class: com.corrodinggames.rts.game.units.o.3
 
         @Override // com.corrodinggames.rts.game.units.EditorUnitTypeFilter
-        public boolean a(UnitType unitType) {
+        /* JADX INFO: renamed from: a */
+        public boolean matches(UnitType unitType) {
             if (unitType == null) {
                 return false;
             }
@@ -41,14 +44,16 @@ public enum EditorUnitTypeFilter {
     buildings { // from class: com.corrodinggames.rts.game.units.o.4
 
         @Override // com.corrodinggames.rts.game.units.EditorUnitTypeFilter
-        public boolean a(UnitType unitType) {
+        /* JADX INFO: renamed from: a */
+        public boolean matches(UnitType unitType) {
             return (unitType == null || BaseUnit.getPrototypeForUnitType(unitType).bO() || !unitType.isBuildingUnit()) ? false : true;
         }
     },
     bio { // from class: com.corrodinggames.rts.game.units.o.5
 
         @Override // com.corrodinggames.rts.game.units.EditorUnitTypeFilter
-        public boolean a(UnitType unitType) {
+        /* JADX INFO: renamed from: a */
+        public boolean matches(UnitType unitType) {
             if (unitType == null) {
                 return false;
             }
@@ -56,36 +61,41 @@ public enum EditorUnitTypeFilter {
         }
     };
 
-    public abstract boolean a(UnitType unitType);
+    /* JADX INFO: renamed from: a */
+    public abstract boolean matches(UnitType unitType);
 
-    public String a() {
+    /* JADX INFO: renamed from: a */
+    public String getFilterName() {
         return name();
     }
 
-    public EditorUnitTypeFilter a(boolean z) {
+    /* JADX INFO: renamed from: a */
+    public EditorUnitTypeFilter cycleFilter(boolean z) {
         if (!z) {
-            return a(1, 0);
+            return jumpBy(1, 0);
         }
-        return a(-1, 0);
+        return jumpBy(-1, 0);
     }
 
-    public EditorUnitTypeFilter a(int i, int i2) {
+    /* JADX INFO: renamed from: a */
+    public EditorUnitTypeFilter jumpBy(int i, int i2) {
         int iOrdinal = (ordinal() + i) % values().length;
         if (iOrdinal < 0) {
             iOrdinal += values().length;
         }
         EditorUnitTypeFilter editorUnitTypeFilterA = values()[iOrdinal];
-        if (!editorUnitTypeFilterA.b()) {
+        if (!editorUnitTypeFilterA.isEnabled()) {
             if (i2 > 30) {
                 GameEngine.log("jumpBy recursion limit hit");
                 return editorUnitTypeFilterA;
             }
-            editorUnitTypeFilterA = editorUnitTypeFilterA.a(i, i2 + 1);
+            editorUnitTypeFilterA = editorUnitTypeFilterA.jumpBy(i, i2 + 1);
         }
         return editorUnitTypeFilterA;
     }
 
-    public boolean b() {
+    /* JADX INFO: renamed from: b */
+    public boolean isEnabled() {
         return true;
     }
 }

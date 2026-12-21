@@ -48,18 +48,20 @@ public class AirFactory extends FactoryWithQueue {
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeInt(this.factoryLevel);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         if (gameInputStream.getProtocolVersion() >= 17) {
             a(gameInputStream.readInt());
         }
-        super.a(gameInputStream);
+        super.readFromInputStream(gameInputStream);
     }
 
     /* JADX INFO: renamed from: b */
@@ -74,7 +76,8 @@ public class AirFactory extends FactoryWithQueue {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: K, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.airFactory;
     }
 
@@ -83,8 +86,8 @@ public class AirFactory extends FactoryWithQueue {
         this.factoryLevel = 1;
         this.animationTiming = 0.0f;
         this.baseTexture = level1Texture;
-        T(40);
-        U(61);
+        setWidth(40);
+        setHeight(61);
         this.radius = 30.0f;
         this.displayRadius = this.radius;
         this.maxHealth = 1000.0f;
@@ -116,7 +119,7 @@ public class AirFactory extends FactoryWithQueue {
     /* JADX INFO: renamed from: L */
     public boolean onDeath() {
         this.baseTexture = deadTexture;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         a(UnitSize.large);
         return true;
@@ -194,7 +197,7 @@ public class AirFactory extends FactoryWithQueue {
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: N */
     public ArrayList getAvailableActions() {
-        return r().a(getUpgradeLevel());
+        return getUnitType().getActionsForLevel(getUpgradeLevel());
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit

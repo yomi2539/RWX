@@ -18,31 +18,31 @@ public class UnitReferenceTest extends Test {
     public void runUnitReferenceTests() {
         GameEngine.log("Unit Reference tests");
         CustomUnitConfig customUnitConfig = CustomUnitConfig.instance;
-        OrderableUnit orderableUnitA = CustomUnitConfig.a(false, customUnitConfig);
+        OrderableUnit orderableUnitA = CustomUnitConfig.createCustomUnit(false, customUnitConfig);
         orderableUnitA.setUnitTeam(PlayerTeam.TEAM_ALL);
-        CustomUnit customUnitA = CustomUnitConfig.a(false, customUnitConfig);
+        CustomUnit customUnitA = CustomUnitConfig.createCustomUnit(false, customUnitConfig);
         customUnitA.setUnitTeam(PlayerTeam.TEAM_ALL);
         customUnitA.posX = 2.0f;
-        CustomUnit customUnitA2 = CustomUnitConfig.a(false, customUnitConfig);
+        CustomUnit customUnitA2 = CustomUnitConfig.createCustomUnit(false, customUnitConfig);
         customUnitA2.setUnitTeam(PlayerTeam.TEAM_ALL);
         customUnitA2.posX = 3.0f;
-        CustomUnit customUnitA3 = CustomUnitConfig.a(false, customUnitConfig);
+        CustomUnit customUnitA3 = CustomUnitConfig.createCustomUnit(false, customUnitConfig);
         customUnitA3.setUnitTeam(PlayerTeam.TEAM_ALL);
         customUnitA3.posX = 3.0f;
         customUnitA.loadTransportedUnit(customUnitA2);
         customUnitA.loadTransportedUnit(customUnitA3);
-        CustomUnit customUnitA4 = CustomUnitConfig.a(false, customUnitConfig);
+        CustomUnit customUnitA4 = CustomUnitConfig.createCustomUnit(false, customUnitConfig);
         customUnitA4.setUnitTeam(PlayerTeam.TEAM_ALL);
-        BaseUnit baseUnitA = CustomUnitConfig.a(false, customUnitConfig);
+        BaseUnit baseUnitA = CustomUnitConfig.createCustomUnit(false, customUnitConfig);
         baseUnitA.setUnitTeam(PlayerTeam.TEAM_ALL);
-        BaseUnit baseUnitA2 = CustomUnitConfig.a(false, customUnitConfig);
+        BaseUnit baseUnitA2 = CustomUnitConfig.createCustomUnit(false, customUnitConfig);
         baseUnitA2.setUnitTeam(PlayerTeam.TEAM_ALL);
         orderableUnitA.unitTarget2 = customUnitA4;
         customUnitA4.unitTarget3 = baseUnitA;
         customUnitA2.unitTarget3 = baseUnitA;
         customUnitA.unitTarget2 = baseUnitA2;
         GameEngine.log("=== unit reference tests == (runs:2)");
-        Long lValueOf = Long.valueOf(PerformanceProfiler.a());
+        Long lValueOf = Long.valueOf(PerformanceProfiler.getCurrentTimeNanos());
         for (int i = 0; i < 2; i++) {
             assertReferenceResolvesTo(orderableUnitA, createReference("self"), orderableUnitA);
             assertReferenceResolvesTo(orderableUnitA, createReference("self.parent"), null);
@@ -67,7 +67,7 @@ public class UnitReferenceTest extends Test {
             getUnitFromReference(orderableUnitA, createReference("self.nearestUnit(withinRange=500, withTag='test', relation='any')"));
             assertCreateError(VariableScope.nullOrMissingString, true);
         }
-        GameEngine.log("Took: " + PerformanceProfiler.a(lValueOf.longValue(), Long.valueOf(PerformanceProfiler.a()).longValue()));
+        GameEngine.log("Took: " + PerformanceProfiler.millisBetween(lValueOf.longValue(), Long.valueOf(PerformanceProfiler.getCurrentTimeNanos()).longValue()));
     }
 
     /* JADX INFO: renamed from: a */

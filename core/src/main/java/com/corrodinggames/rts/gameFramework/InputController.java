@@ -31,53 +31,53 @@ public class InputController {
     public KeyBinding aimLeftKey;
     /* JADX INFO: renamed from: k */
     public KeyBinding aimRightKey;
-    public KeyBinding l = a("Debug Left");
-    public KeyBinding m = a("Debug Right");
-    public KeyBinding n = b("Camera Up");
-    public KeyBinding o = b("Camera Down");
-    public KeyBinding p = b("Camera Left");
-    public KeyBinding q = b("Camera Right");
-    public KeyBinding r = b("Zoom In");
-    public KeyBinding s = b("Zoom Out");
-    public KeyBinding t = b("Send Chat");
-    public KeyBinding u = b("Send Team Chat");
-    public KeyBinding v = b("Ping Map");
-    public KeyBinding w = b("Show Menu");
-    public KeyBinding x = b("Save Game");
-    public KeyBinding y = b("Deselect units");
-    public KeyBinding z = b("Go to notification");
-    public KeyBinding A = b("Select Whole Army");
-    public KeyBinding B = b("Select Command Center");
-    public KeyBinding C = b("Cycle Builders");
-    public KeyBinding D = b("Cycle Extractors");
-    public KeyBinding E = b("Cycle Upgradable Fabricators");
-    public KeyBinding F = b("Cycle Land Factories");
-    public KeyBinding G = b("Cycle Air Factories");
-    public KeyBinding H = b("Next Music Track");
-    public AlwaysActiveKeyBinding I = c("Game Speed (Single player)");
-    public KeyBinding J = b("Slower");
-    public KeyBinding K = b("Faster");
-    public KeyBinding L = b("Pause Game");
-    public AlwaysActiveKeyBinding M = c("Unit Actions");
-    public KeyBinding N = b("Attack Move");
-    public KeyBinding O = b("Stop");
-    public KeyBinding P = b("Guard Unit");
-    public KeyBinding Q = b("Patrol");
-    public KeyBinding R = b("Reclaim");
-    public KeyBinding S = b("Action - Upgrade");
-    public KeyBinding T = b("Action - Set Rally");
-    public KeyBinding U = a("Debug Editor");
-    public KeyBinding V = a("Debug Pause");
-    public KeyBinding W = a("Debug Slow");
-    public KeyBinding X = a("Debug HideInterface");
-    public KeyBinding Y = a("Debug HideInterface Temp");
-    public KeyBinding Z = a("Debug InvincibleUnits");
-    public KeyBinding aa = a("debugPrintSelectedUnit");
-    public KeyBinding ab = a("debugDevModeSwitch");
-    public KeyBinding ac = a("debugAIViewSwitch");
-    public KeyBinding ad = a("debugMapSwitch");
-    public KeyBinding ae = a("Debug Take Screenshot");
-    public KeyBinding af = a("Debug Take Screenshot High");
+    public KeyBinding l = createKeyBinding("Debug Left");
+    public KeyBinding m = createKeyBinding("Debug Right");
+    public KeyBinding n = createDefaultKeyBinding("Camera Up");
+    public KeyBinding o = createDefaultKeyBinding("Camera Down");
+    public KeyBinding p = createDefaultKeyBinding("Camera Left");
+    public KeyBinding q = createDefaultKeyBinding("Camera Right");
+    public KeyBinding r = createDefaultKeyBinding("Zoom In");
+    public KeyBinding s = createDefaultKeyBinding("Zoom Out");
+    public KeyBinding t = createDefaultKeyBinding("Send Chat");
+    public KeyBinding u = createDefaultKeyBinding("Send Team Chat");
+    public KeyBinding v = createDefaultKeyBinding("Ping Map");
+    public KeyBinding w = createDefaultKeyBinding("Show Menu");
+    public KeyBinding x = createDefaultKeyBinding("Save Game");
+    public KeyBinding y = createDefaultKeyBinding("Deselect units");
+    public KeyBinding z = createDefaultKeyBinding("Go to notification");
+    public KeyBinding A = createDefaultKeyBinding("Select Whole Army");
+    public KeyBinding B = createDefaultKeyBinding("Select Command Center");
+    public KeyBinding C = createDefaultKeyBinding("Cycle Builders");
+    public KeyBinding D = createDefaultKeyBinding("Cycle Extractors");
+    public KeyBinding E = createDefaultKeyBinding("Cycle Upgradable Fabricators");
+    public KeyBinding F = createDefaultKeyBinding("Cycle Land Factories");
+    public KeyBinding G = createDefaultKeyBinding("Cycle Air Factories");
+    public KeyBinding H = createDefaultKeyBinding("Next Music Track");
+    public AlwaysActiveKeyBinding I = createAlwaysActiveKeyBinding("Game Speed (Single player)");
+    public KeyBinding J = createDefaultKeyBinding("Slower");
+    public KeyBinding K = createDefaultKeyBinding("Faster");
+    public KeyBinding L = createDefaultKeyBinding("Pause Game");
+    public AlwaysActiveKeyBinding M = createAlwaysActiveKeyBinding("Unit Actions");
+    public KeyBinding N = createDefaultKeyBinding("Attack Move");
+    public KeyBinding O = createDefaultKeyBinding("Stop");
+    public KeyBinding P = createDefaultKeyBinding("Guard Unit");
+    public KeyBinding Q = createDefaultKeyBinding("Patrol");
+    public KeyBinding R = createDefaultKeyBinding("Reclaim");
+    public KeyBinding S = createDefaultKeyBinding("Action - Upgrade");
+    public KeyBinding T = createDefaultKeyBinding("Action - Set Rally");
+    public KeyBinding U = createKeyBinding("Debug Editor");
+    public KeyBinding V = createKeyBinding("Debug Pause");
+    public KeyBinding W = createKeyBinding("Debug Slow");
+    public KeyBinding X = createKeyBinding("Debug HideInterface");
+    public KeyBinding Y = createKeyBinding("Debug HideInterface Temp");
+    public KeyBinding Z = createKeyBinding("Debug InvincibleUnits");
+    public KeyBinding aa = createKeyBinding("debugPrintSelectedUnit");
+    public KeyBinding ab = createKeyBinding("debugDevModeSwitch");
+    public KeyBinding ac = createKeyBinding("debugAIViewSwitch");
+    public KeyBinding ad = createKeyBinding("debugMapSwitch");
+    public KeyBinding ae = createKeyBinding("Debug Take Screenshot");
+    public KeyBinding af = createKeyBinding("Debug Take Screenshot High");
     public KeyBinding[] ag;
     public AlwaysActiveKeyBinding ah;
     public KeyBinding[] ai;
@@ -89,74 +89,74 @@ public class InputController {
     int ao;
 
     public InputController() {
-        this.n.a("UP").a("NUMPAD8");
-        this.o.a("DOWN").a("NUMPAD2");
-        this.p.a("LEFT").a("NUMPAD4");
-        this.q.a("RIGHT").a("NUMPAD6");
-        this.l.a("F5");
-        this.m.a("F6");
-        this.x.a("CTRL+S");
-        this.t.a("ENTER").a("T");
-        this.u.a("SHIFT+ENTER").a("Y");
-        this.v.a("CTRL+M").a("CTRL+P");
-        this.w.a("ESCAPE").a("F10");
-        this.y.a("SPACE");
-        this.z.a("CTRL+SPACE");
-        this.A.a("CTRL+A");
-        this.C.a("CTRL+B");
-        this.D.a("CTRL+E");
-        this.E.a("CTRL+F");
-        this.F.a("CTRL+L");
-        this.G.a("CTRL+K");
-        this.B.a("CTRL+C");
-        this.H.a("CTRL+N");
-        this.N.a("A");
-        this.L.a("BREAK");
-        this.O.a("S");
-        this.P.a("G");
-        this.Q.a("P");
-        this.S.a("U");
-        this.T.a("R");
-        this.U.a("CTRL+SHIFT+E");
-        this.V.a("CTRL+SHIFT+P");
-        this.W.a("CTRL+SHIFT+S");
-        this.X.a("CTRL+SHIFT+H");
-        this.Y.a("CTRL+H");
-        this.Z.a("CTRL+SHIFT+I");
-        this.aa.a("CTRL+SHIFT+L");
-        this.ab.a("CTRL+SHIFT+D");
-        this.ac.a("SHIFT+F3");
-        this.ad.a("SHIFT+F4");
-        this.ae.a("CTRL+SHIFT+ALT+S");
-        this.af.a("CTRL+SHIFT+ALT+D");
-        this.J.a("minus").a("NUMPADSUBTRACT");
-        this.K.a("equals").a("NUMPADADD");
+        this.n.bindKeyFromName("UP").bindKeyFromName("NUMPAD8");
+        this.o.bindKeyFromName("DOWN").bindKeyFromName("NUMPAD2");
+        this.p.bindKeyFromName("LEFT").bindKeyFromName("NUMPAD4");
+        this.q.bindKeyFromName("RIGHT").bindKeyFromName("NUMPAD6");
+        this.l.bindKeyFromName("F5");
+        this.m.bindKeyFromName("F6");
+        this.x.bindKeyFromName("CTRL+S");
+        this.t.bindKeyFromName("ENTER").bindKeyFromName("T");
+        this.u.bindKeyFromName("SHIFT+ENTER").bindKeyFromName("Y");
+        this.v.bindKeyFromName("CTRL+M").bindKeyFromName("CTRL+P");
+        this.w.bindKeyFromName("ESCAPE").bindKeyFromName("F10");
+        this.y.bindKeyFromName("SPACE");
+        this.z.bindKeyFromName("CTRL+SPACE");
+        this.A.bindKeyFromName("CTRL+A");
+        this.C.bindKeyFromName("CTRL+B");
+        this.D.bindKeyFromName("CTRL+E");
+        this.E.bindKeyFromName("CTRL+F");
+        this.F.bindKeyFromName("CTRL+L");
+        this.G.bindKeyFromName("CTRL+K");
+        this.B.bindKeyFromName("CTRL+C");
+        this.H.bindKeyFromName("CTRL+N");
+        this.N.bindKeyFromName("A");
+        this.L.bindKeyFromName("BREAK");
+        this.O.bindKeyFromName("S");
+        this.P.bindKeyFromName("G");
+        this.Q.bindKeyFromName("P");
+        this.S.bindKeyFromName("U");
+        this.T.bindKeyFromName("R");
+        this.U.bindKeyFromName("CTRL+SHIFT+E");
+        this.V.bindKeyFromName("CTRL+SHIFT+P");
+        this.W.bindKeyFromName("CTRL+SHIFT+S");
+        this.X.bindKeyFromName("CTRL+SHIFT+H");
+        this.Y.bindKeyFromName("CTRL+H");
+        this.Z.bindKeyFromName("CTRL+SHIFT+I");
+        this.aa.bindKeyFromName("CTRL+SHIFT+L");
+        this.ab.bindKeyFromName("CTRL+SHIFT+D");
+        this.ac.bindKeyFromName("SHIFT+F3");
+        this.ad.bindKeyFromName("SHIFT+F4");
+        this.ae.bindKeyFromName("CTRL+SHIFT+ALT+S");
+        this.af.bindKeyFromName("CTRL+SHIFT+ALT+D");
+        this.J.bindKeyFromName("minus").bindKeyFromName("NUMPADSUBTRACT");
+        this.K.bindKeyFromName("equals").bindKeyFromName("NUMPADADD");
         int[] iArr = {54, 52, 31, 50, 30, 42, 41, 38, 39, 40, 37, 43};
         this.ag = new KeyBinding[10];
         for (int i = 0; i < this.ag.length; i++) {
-            this.ag[i] = b("unit action " + (i + 1));
-            this.ag[i].c(iArr[i]);
+            this.ag[i] = createDefaultKeyBinding("unit action " + (i + 1));
+            this.ag[i].bindKey(iArr[i]);
         }
-        this.ah = c("Unit Groups");
+        this.ah = createAlwaysActiveKeyBinding("Unit Groups");
         this.ak = new KeyBinding[10];
         int i2 = 0;
         while (i2 < this.ak.length) {
-            this.ak[i2] = b("create group " + (i2 + 1));
-            this.ak[i2].a(a(i2 == 9 ? 0 : i2 + 1), 0, 1, false);
+            this.ak[i2] = createDefaultKeyBinding("create group " + (i2 + 1));
+            this.ak[i2].setKeyboardBinding(getNumberKeyCode(i2 == 9 ? 0 : i2 + 1), 0, 1, false);
             i2++;
         }
         this.ai = new KeyBinding[10];
         int i3 = 0;
         while (i3 < this.ai.length) {
-            this.ai[i3] = b("select group " + (i3 + 1));
-            this.ai[i3].c(a(i3 == 9 ? 0 : i3 + 1));
+            this.ai[i3] = createDefaultKeyBinding("select group " + (i3 + 1));
+            this.ai[i3].bindKey(getNumberKeyCode(i3 == 9 ? 0 : i3 + 1));
             i3++;
         }
         this.aj = new KeyBinding[10];
         int i4 = 0;
         while (i4 < this.aj.length) {
-            this.aj[i4] = b("Add group to selection " + (i4 + 1));
-            this.aj[i4].a(a(i4 == 9 ? 0 : i4 + 1), 0, 2, false);
+            this.aj[i4] = createDefaultKeyBinding("Add group to selection " + (i4 + 1));
+            this.aj[i4].setKeyboardBinding(getNumberKeyCode(i4 == 9 ? 0 : i4 + 1), 0, 2, false);
             i4++;
         }
         this.am = new Properties();
@@ -164,7 +164,8 @@ public class InputController {
         this.ao = 0;
     }
 
-    public int a(int i) {
+    /* JADX INFO: renamed from: a */
+    public int getNumberKeyCode(int i) {
         if (i >= 10) {
             throw new RuntimeException("number:" + i + " too high");
         }
@@ -174,7 +175,8 @@ public class InputController {
         return 8 + (i - 1);
     }
 
-    public KeyBinding a(String str) {
+    /* JADX INFO: renamed from: a */
+    public KeyBinding createKeyBinding(String str) {
         if (this.al == null) {
             this.al = new ArrayList();
         }
@@ -185,7 +187,8 @@ public class InputController {
         return keyBinding;
     }
 
-    public KeyBinding b(String str) {
+    /* JADX INFO: renamed from: b */
+    public KeyBinding createDefaultKeyBinding(String str) {
         if (this.al == null) {
             this.al = new ArrayList();
         }
@@ -196,7 +199,8 @@ public class InputController {
         return keyBinding;
     }
 
-    public AlwaysActiveKeyBinding c(String str) {
+    /* JADX INFO: renamed from: c */
+    public AlwaysActiveKeyBinding createAlwaysActiveKeyBinding(String str) {
         if (this.al == null) {
             this.al = new ArrayList();
         }
@@ -207,11 +211,12 @@ public class InputController {
         return alwaysActiveKeyBinding;
     }
 
-    public void a(String str, String str2) {
+    /* JADX INFO: renamed from: a */
+    public void loadKeyBinding(String str, String str2) {
         String strTrim = str.toLowerCase(Locale.ENGLISH).trim();
         KeyBinding keyBinding = null;
         for (KeyBinding keyBinding2 : this.al) {
-            if (keyBinding2.name != null && keyBinding2.e().equals(strTrim)) {
+            if (keyBinding2.name != null && keyBinding2.getNormalizedName().equals(strTrim)) {
                 keyBinding = keyBinding2;
             }
         }
@@ -223,7 +228,7 @@ public class InputController {
         for (int i = 0; i <= 1 && i < strArrSplit.length; i++) {
             String str3 = strArrSplit[i];
             if (!str3.equalsIgnoreCase("DEFAULT")) {
-                keyBinding.a(str3, i);
+                keyBinding.bindKeyFromNameAt(str3, i);
                 if (keyBinding.bindings.size() > i && keyBinding.bindings.get(i) != null) {
                     ((InputBinding) keyBinding.bindings.get(i)).isUserDefined = true;
                 } else {
@@ -233,7 +238,8 @@ public class InputController {
         }
     }
 
-    public String a(KeyBinding keyBinding) {
+    /* JADX INFO: renamed from: a */
+    public String getBindingConfigString(KeyBinding keyBinding) {
         String str = VariableScope.nullOrMissingString;
         boolean z = true;
         for (InputBinding inputBinding : keyBinding.bindings) {
@@ -243,10 +249,10 @@ public class InputController {
                 str = str + ",";
             }
             if (inputBinding.isUserDefined) {
-                if (inputBinding.d()) {
+                if (inputBinding.isCleared()) {
                     str = str + "CLEARED";
                 } else {
-                    str = str + inputBinding.c();
+                    str = str + inputBinding.getDisplayName();
                 }
             } else {
                 str = str + "DEFAULT";
@@ -255,9 +261,10 @@ public class InputController {
         return str;
     }
 
-    public boolean a(KeyBinding keyBinding, int i) {
+    /* JADX INFO: renamed from: a */
+    public boolean isBindingConflicting(KeyBinding keyBinding, int i) {
         GameEngine gameEngine = GameEngine.getInstance();
-        InputBinding inputBindingA = keyBinding.a(i);
+        InputBinding inputBindingA = keyBinding.getBinding(i);
         if (inputBindingA == null) {
             return false;
         }
@@ -267,7 +274,7 @@ public class InputController {
             if (keyBinding2 != keyBinding) {
                 Iterator it = keyBinding2.bindings.iterator();
                 while (it.hasNext()) {
-                    if (inputBindingA.a((InputBinding) it.next())) {
+                    if (inputBindingA.matches((InputBinding) it.next())) {
                         return true;
                     }
                 }
@@ -276,46 +283,49 @@ public class InputController {
         return false;
     }
 
-    public void a() {
-        this.shootKey = a("shoot");
-        this.moveUpKey = a("move up");
-        this.moveDownKey = a("move down");
-        this.moveLeftKey = a("move left");
-        this.moveRightKey = a("move right");
-        this.aimUpKey = a("aim up");
-        this.aimDownKey = a("aim down");
-        this.aimLeftKey = a("aim left");
-        this.aimRightKey = a("aim right");
-        this.shootKey.a(0, "enter", -1);
-        this.shootKey.a(0, "space", -1);
-        this.moveUpKey.a(0, "w", -1);
-        this.moveDownKey.a(0, "s", -1);
-        this.moveLeftKey.a(0, "a", -1);
-        this.moveRightKey.a(0, "d", -1);
-        this.aimUpKey.a(0, "UP", -1);
-        this.aimDownKey.a(0, "DOWN", -1);
-        this.aimLeftKey.a(0, "LEFT", -1);
-        this.aimRightKey.a(0, "RIGHT", -1);
+    /* JADX INFO: renamed from: a */
+    public void initDefaultBindings() {
+        this.shootKey = createKeyBinding("shoot");
+        this.moveUpKey = createKeyBinding("move up");
+        this.moveDownKey = createKeyBinding("move down");
+        this.moveLeftKey = createKeyBinding("move left");
+        this.moveRightKey = createKeyBinding("move right");
+        this.aimUpKey = createKeyBinding("aim up");
+        this.aimDownKey = createKeyBinding("aim down");
+        this.aimLeftKey = createKeyBinding("aim left");
+        this.aimRightKey = createKeyBinding("aim right");
+        this.shootKey.addKeyboardBindingFromSpec(0, "enter", -1);
+        this.shootKey.addKeyboardBindingFromSpec(0, "space", -1);
+        this.moveUpKey.addKeyboardBindingFromSpec(0, "w", -1);
+        this.moveDownKey.addKeyboardBindingFromSpec(0, "s", -1);
+        this.moveLeftKey.addKeyboardBindingFromSpec(0, "a", -1);
+        this.moveRightKey.addKeyboardBindingFromSpec(0, "d", -1);
+        this.aimUpKey.addKeyboardBindingFromSpec(0, "UP", -1);
+        this.aimDownKey.addKeyboardBindingFromSpec(0, "DOWN", -1);
+        this.aimLeftKey.addKeyboardBindingFromSpec(0, "LEFT", -1);
+        this.aimRightKey.addKeyboardBindingFromSpec(0, "RIGHT", -1);
         GameEngine.log("getControllerCount:" + b.a());
-        this.moveUpKey.b(0, 1, 0, true);
-        this.moveDownKey.b(0, 1, 0, false);
-        this.moveLeftKey.b(0, 1, 1, true);
-        this.moveRightKey.b(0, 1, 1, false);
-        this.aimUpKey.b(0, 1, 2, true);
-        this.aimDownKey.b(0, 1, 2, false);
-        this.aimLeftKey.b(0, 1, 3, true);
-        this.aimRightKey.b(0, 1, 3, false);
-        this.shootKey.b(0, 1, 4, true);
+        this.moveUpKey.addAxisBinding(0, 1, 0, true);
+        this.moveDownKey.addAxisBinding(0, 1, 0, false);
+        this.moveLeftKey.addAxisBinding(0, 1, 1, true);
+        this.moveRightKey.addAxisBinding(0, 1, 1, false);
+        this.aimUpKey.addAxisBinding(0, 1, 2, true);
+        this.aimDownKey.addAxisBinding(0, 1, 2, false);
+        this.aimLeftKey.addAxisBinding(0, 1, 3, true);
+        this.aimRightKey.addAxisBinding(0, 1, 3, false);
+        this.shootKey.addAxisBinding(0, 1, 4, true);
     }
 
-    public void b() {
+    /* JADX INFO: renamed from: b */
+    public void checkControllerCountChange() {
         if (b.a() != this.ao) {
             this.ao = b.a();
             GameEngine.log("Number of controllers changed, now:" + this.ao);
         }
     }
 
-    public static int d(String str) throws SlickToAndroidKeycodes.MissingKey {
+    /* JADX INFO: renamed from: d */
+    public static int getKeyCodeFromName(String str) throws SlickToAndroidKeycodes.MissingKey {
         if (str.equalsIgnoreCase("CLEARED")) {
             return 0;
         }

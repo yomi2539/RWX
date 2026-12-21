@@ -138,7 +138,7 @@ public class MissionWave {
                         throw new MapLoadException("Could not find unit '" + strTrim6 + "' in: " + strTrim);
                     }
                     WaveUnitGroup waveunitsVar = new WaveUnitGroup(this.i);
-                    waveunitsVar.b(unitTypeByName, i);
+                    waveunitsVar.addUnit(unitTypeByName, i);
                     this.waveGroups.add(waveunitsVar);
                 } catch (NumberFormatException e2) {
                     throw new MapLoadException("Expected starting number in wave format '" + strTrim4 + "' in: " + strTrim);
@@ -158,7 +158,7 @@ public class MissionWave {
         PointF pointF = this.i.waveSpawnPoint;
         Iterator it = this.waveGroups.iterator();
         while (it.hasNext()) {
-            ((WaveUnitGroup) it.next()).a(pointF.x, pointF.y);
+            ((WaveUnitGroup) it.next()).spawnUnits(pointF.x, pointF.y);
         }
         if (!this.i.spawnLocked) {
             this.i.pickSpawnPoint();

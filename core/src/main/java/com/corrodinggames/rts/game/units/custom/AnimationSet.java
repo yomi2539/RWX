@@ -5,29 +5,32 @@ import com.corrodinggames.rts.game.units.custom.logicBooleans.VariableScope;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.h */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/h.class */
 public final class AnimationSet {
-    public final AnimationTag[] a;
+    /* JADX INFO: renamed from: a */
+    public final AnimationTag[] tags;
 
     public AnimationSet(AnimationTag[] animationTagArr) {
-        this.a = animationTagArr;
+        this.tags = animationTagArr;
     }
 
-    public boolean a() {
-        return this.a.length == 0;
+    /* JADX INFO: renamed from: a */
+    public boolean isEmpty() {
+        return this.tags.length == 0;
     }
 
-    public boolean a(AnimationSet animationSet) {
+    /* JADX INFO: renamed from: a */
+    public boolean sameTags(AnimationSet animationSet) {
         if (animationSet == null) {
-            if (a()) {
+            if (isEmpty()) {
                 return true;
             }
             return false;
         }
-        if (this.a.length != animationSet.a.length) {
+        if (this.tags.length != animationSet.tags.length) {
             return false;
         }
-        for (AnimationTag animationTag : this.a) {
+        for (AnimationTag animationTag : this.tags) {
             boolean z = false;
-            AnimationTag[] animationTagArr = animationSet.a;
+            AnimationTag[] animationTagArr = animationSet.tags;
             int length = animationTagArr.length;
             int i = 0;
             while (true) {
@@ -48,14 +51,15 @@ public final class AnimationSet {
         return true;
     }
 
-    public int b() {
-        return this.a.length;
+    /* JADX INFO: renamed from: b */
+    public int size() {
+        return this.tags.length;
     }
 
     public String toString() {
         String str = VariableScope.nullOrMissingString;
         boolean z = true;
-        for (AnimationTag animationTag : this.a) {
+        for (AnimationTag animationTag : this.tags) {
             if (!z) {
                 str = str + ", ";
             }

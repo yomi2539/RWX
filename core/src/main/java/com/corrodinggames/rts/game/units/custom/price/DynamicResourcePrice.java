@@ -15,31 +15,40 @@ import com.corrodinggames.rts.gameFramework.utility.FastArrayList;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.d.c */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/d/c.class */
 public class DynamicResourcePrice extends PriceCondition {
-    public final FastArrayList a = new FastArrayList();
-    boolean b;
-    public int c;
-    public int d;
-    public int e;
-    public int f;
+    /* JADX INFO: renamed from: a */
+    public final FastArrayList entries = new FastArrayList();
+    /* JADX INFO: renamed from: b */
+    boolean hasDynamicAmount;
+    /* JADX INFO: renamed from: c */
+    public int setFlags;
+    /* JADX INFO: renamed from: d */
+    public int unsetFlags;
+    /* JADX INFO: renamed from: e */
+    public int requiredFlags;
+    /* JADX INFO: renamed from: f */
+    public int forbiddenFlags;
 
-    public static DynamicResourcePrice a(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, DynamicResourcePrice dynamicResourcePrice) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public static DynamicResourcePrice load(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, DynamicResourcePrice dynamicResourcePrice) throws ConfigParseException {
         String string = iniFile.getString(str, str2, (String) null);
         if (string == null) {
             return dynamicResourcePrice;
         }
         try {
-            return a(customUnitConfig, string);
+            return parse(customUnitConfig, string);
         } catch (RuntimeException e) {
             e.printStackTrace();
             throw new ConfigParseException("[" + str + "]" + str2 + ": " + e.getMessage());
         }
     }
 
-    public static DynamicResourcePrice a(CustomUnitConfig customUnitConfig, String str) throws ConfigParseException {
-        return a(customUnitConfig, str, false);
+    /* JADX INFO: renamed from: a */
+    public static DynamicResourcePrice parse(CustomUnitConfig customUnitConfig, String str) throws ConfigParseException {
+        return parse(customUnitConfig, str, false);
     }
 
-    public static DynamicResourcePrice a(CustomUnitConfig customUnitConfig, String str, boolean z) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public static DynamicResourcePrice parse(CustomUnitConfig customUnitConfig, String str, boolean z) throws ConfigParseException {
         String strTrim;
         String strSubstring;
         DynamicResourcePrice dynamicResourcePrice = new DynamicResourcePrice();
@@ -56,13 +65,13 @@ public class DynamicResourcePrice extends PriceCondition {
                 strSubstring = str2.substring(iA + 1);
             }
             if (strTrim.equals("hasFlag")) {
-                dynamicResourcePrice.e = UnitPrice.a(dynamicResourcePrice.e, strSubstring);
+                dynamicResourcePrice.requiredFlags = UnitPrice.parseFlagMask(dynamicResourcePrice.requiredFlags, strSubstring);
             } else if (strTrim.equals("hasMissingFlag")) {
-                dynamicResourcePrice.f = UnitPrice.a(dynamicResourcePrice.f, strSubstring);
+                dynamicResourcePrice.forbiddenFlags = UnitPrice.parseFlagMask(dynamicResourcePrice.forbiddenFlags, strSubstring);
             } else if (strTrim.equals("setFlag")) {
-                dynamicResourcePrice.c = UnitPrice.a(dynamicResourcePrice.c, strSubstring);
+                dynamicResourcePrice.setFlags = UnitPrice.parseFlagMask(dynamicResourcePrice.setFlags, strSubstring);
             } else if (strTrim.equals("unsetFlag")) {
-                dynamicResourcePrice.d = UnitPrice.a(dynamicResourcePrice.d, strSubstring);
+                dynamicResourcePrice.unsetFlags = UnitPrice.parseFlagMask(dynamicResourcePrice.unsetFlags, strSubstring);
             } else {
                 Resource resourceFindOrCreateCustomResource = customUnitConfig.findOrCreateCustomResource(strTrim);
                 if (resourceFindOrCreateCustomResource == null) {
@@ -73,141 +82,151 @@ public class DynamicResourcePrice extends PriceCondition {
                     throw new ConfigParseException("Value missing for:" + strTrim + " from [" + str + "]");
                 }
                 if (!(numberBlock instanceof LogicBoolean.StaticValueBoolean)) {
-                    dynamicResourcePrice.b = true;
+                    dynamicResourcePrice.hasDynamicAmount = true;
                 }
-                dynamicResourcePrice.a.add(new ResourceConditionEntry(resourceFindOrCreateCustomResource, numberBlock));
+                dynamicResourcePrice.entries.add(new ResourceConditionEntry(resourceFindOrCreateCustomResource, numberBlock));
             }
         }
         return dynamicResourcePrice;
     }
 
     @Override // com.corrodinggames.rts.game.units.custom.price.PriceCondition
-    public boolean b(BaseUnit baseUnit) {
-        return b(baseUnit, 1.0d);
+    /* JADX INFO: renamed from: b */
+    public boolean canAfford(BaseUnit baseUnit) {
+        return canAffordScaled(baseUnit, 1.0d);
     }
 
     @Override // com.corrodinggames.rts.game.units.custom.price.PriceCondition
-    public boolean b(BaseUnit baseUnit, double d) {
+    /* JADX INFO: renamed from: b */
+    public boolean canAffordScaled(BaseUnit baseUnit, double d) {
         double number;
         if (!(baseUnit instanceof OrderableUnit)) {
             return false;
         }
         OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
-        int i = this.a.size;
-        Object[] objArrA = this.a.getElements();
+        int i = this.entries.size;
+        Object[] objArrA = this.entries.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             ResourceConditionEntry resourceConditionEntry = (ResourceConditionEntry) objArrA[i2];
-            if (resourceConditionEntry.c != null) {
-                number = ((double) resourceConditionEntry.c.readNumber(orderableUnit)) * d;
+            if (resourceConditionEntry.amountLogic != null) {
+                number = ((double) resourceConditionEntry.amountLogic.readNumber(orderableUnit)) * d;
             } else {
-                number = resourceConditionEntry.b * d;
+                number = resourceConditionEntry.amount * d;
             }
-            if (number > 0.0d && resourceConditionEntry.a.a(orderableUnit) < number) {
+            if (number > 0.0d && resourceConditionEntry.resource.getAmount(orderableUnit) < number) {
                 return false;
             }
         }
-        if (!g(orderableUnit)) {
+        if (!areFlagConditionsMet(orderableUnit)) {
             return false;
         }
         return true;
     }
 
-    public void d(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: d */
+    public void setResources(BaseUnit baseUnit) {
         double number;
         if (!(baseUnit instanceof OrderableUnit)) {
             GameEngine.reportProblem("DynamicResourcePrice doesn't work on: " + baseUnit.getUnitShortName());
             return;
         }
         OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
-        int i = this.a.size;
-        Object[] objArrA = this.a.getElements();
+        int i = this.entries.size;
+        Object[] objArrA = this.entries.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             ResourceConditionEntry resourceConditionEntry = (ResourceConditionEntry) objArrA[i2];
-            if (resourceConditionEntry.c != null) {
-                number = resourceConditionEntry.c.readNumber(orderableUnit);
+            if (resourceConditionEntry.amountLogic != null) {
+                number = resourceConditionEntry.amountLogic.readNumber(orderableUnit);
             } else {
-                number = resourceConditionEntry.b;
+                number = resourceConditionEntry.amount;
             }
-            resourceConditionEntry.a.a(orderableUnit, number);
+            resourceConditionEntry.resource.setAmount(orderableUnit, number);
         }
-        f(orderableUnit);
-        UnitPrice.d(orderableUnit);
+        applyFlags(orderableUnit);
+        UnitPrice.clampResources(orderableUnit);
     }
 
     @Override // com.corrodinggames.rts.game.units.custom.price.PriceCondition
-    public void a(BaseUnit baseUnit) {
-        a(baseUnit, 1.0d);
+    /* JADX INFO: renamed from: a */
+    public void pay(BaseUnit baseUnit) {
+        payScaled(baseUnit, 1.0d);
     }
 
     @Override // com.corrodinggames.rts.game.units.custom.price.PriceCondition
-    public void a(BaseUnit baseUnit, double d) {
+    /* JADX INFO: renamed from: a */
+    public void payScaled(BaseUnit baseUnit, double d) {
         double number;
         if (!(baseUnit instanceof OrderableUnit)) {
             GameEngine.reportProblem("DynamicResourcePrice doesn't work on: " + baseUnit.getUnitShortName());
             return;
         }
         OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
-        int i = this.a.size;
-        Object[] objArrA = this.a.getElements();
+        int i = this.entries.size;
+        Object[] objArrA = this.entries.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             ResourceConditionEntry resourceConditionEntry = (ResourceConditionEntry) objArrA[i2];
-            if (resourceConditionEntry.c != null) {
-                number = resourceConditionEntry.c.readNumber(orderableUnit);
+            if (resourceConditionEntry.amountLogic != null) {
+                number = resourceConditionEntry.amountLogic.readNumber(orderableUnit);
             } else {
-                number = resourceConditionEntry.b;
+                number = resourceConditionEntry.amount;
             }
-            resourceConditionEntry.a.b(orderableUnit, (-number) * d);
+            resourceConditionEntry.resource.addAmount(orderableUnit, (-number) * d);
         }
-        f(orderableUnit);
-        UnitPrice.d(orderableUnit);
+        applyFlags(orderableUnit);
+        UnitPrice.clampResources(orderableUnit);
     }
 
-    public void e(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: e */
+    public void addResources(BaseUnit baseUnit) {
         double number;
         if (!(baseUnit instanceof OrderableUnit)) {
             GameEngine.reportProblem("DynamicResourcePrice doesn't work on: " + baseUnit.getUnitShortName());
             return;
         }
         OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
-        int i = this.a.size;
-        Object[] objArrA = this.a.getElements();
+        int i = this.entries.size;
+        Object[] objArrA = this.entries.getElements();
         for (int i2 = 0; i2 < i; i2++) {
             ResourceConditionEntry resourceConditionEntry = (ResourceConditionEntry) objArrA[i2];
-            if (resourceConditionEntry.c != null) {
-                number = resourceConditionEntry.c.readNumber(orderableUnit);
+            if (resourceConditionEntry.amountLogic != null) {
+                number = resourceConditionEntry.amountLogic.readNumber(orderableUnit);
             } else {
-                number = resourceConditionEntry.b;
+                number = resourceConditionEntry.amount;
             }
-            resourceConditionEntry.a.b(orderableUnit, number);
+            resourceConditionEntry.resource.addAmount(orderableUnit, number);
         }
-        f(orderableUnit);
-        UnitPrice.d(orderableUnit);
+        applyFlags(orderableUnit);
+        UnitPrice.clampResources(orderableUnit);
     }
 
-    public void f(BaseUnit baseUnit) {
-        if (this.d != 0) {
-            baseUnit.unitFlags &= this.d ^ (-1);
+    /* JADX INFO: renamed from: f */
+    public void applyFlags(BaseUnit baseUnit) {
+        if (this.unsetFlags != 0) {
+            baseUnit.unitFlags &= this.unsetFlags ^ (-1);
         }
-        if (this.c != 0) {
-            baseUnit.unitFlags |= this.c;
+        if (this.setFlags != 0) {
+            baseUnit.unitFlags |= this.setFlags;
         }
     }
 
-    public boolean g(BaseUnit baseUnit) {
-        if (this.e != 0 && !a(baseUnit.unitFlags, this.e)) {
+    /* JADX INFO: renamed from: g */
+    public boolean areFlagConditionsMet(BaseUnit baseUnit) {
+        if (this.requiredFlags != 0 && !containsAllFlags(baseUnit.unitFlags, this.requiredFlags)) {
             return false;
         }
-        if (this.f != 0 && b(baseUnit.unitFlags, this.f)) {
+        if (this.forbiddenFlags != 0 && hasAnyFlag(baseUnit.unitFlags, this.forbiddenFlags)) {
             return false;
         }
         return true;
     }
 
-    public static boolean a(int i, int i2) {
+    /* JADX INFO: renamed from: a */
+    public static boolean containsAllFlags(int i, int i2) {
         return (i2 & i) == i2;
     }
 
-    public static boolean b(int i, int i2) {
+    /* JADX INFO: renamed from: b */
+    public static boolean hasAnyFlag(int i, int i2) {
         return (i2 & i) != 0;
     }
 }

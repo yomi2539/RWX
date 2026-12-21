@@ -29,11 +29,13 @@ public class LaserTankUnit extends LandUnit {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.laserTank;
     }
 
-    public static void f() {
+    /* JADX INFO: renamed from: f */
+    public static void initTextures() {
         GameEngine gameEngine = GameEngine.getInstance();
         b = gameEngine.renderGraphicsEngine.a(R.drawable.laser_tank_base);
         a = gameEngine.renderGraphicsEngine.a(R.drawable.laser_tank_dead);
@@ -82,7 +84,7 @@ public class LaserTankUnit extends LandUnit {
     public LaserTankUnit(boolean z) {
         super(z);
         this.g = new Rect();
-        a(b, 1);
+        setSizeFromTextureFrames(b, 1);
         this.radius = 14.0f;
         this.displayRadius = this.radius + 2.0f;
         this.maxHealth = 300.0f;
@@ -94,7 +96,7 @@ public class LaserTankUnit extends LandUnit {
     public boolean e() {
         GameEngine.getInstance();
         this.baseTexture = a;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         a(UnitSize.small);
         return true;

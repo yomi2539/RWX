@@ -328,7 +328,7 @@ public final class LayerBufferManager {
 
     /* JADX INFO: renamed from: a */
     public void applyScorchToCells(ScorchMark scorchMark) {
-        RectF rectFC = scorchMark.c();
+        RectF rectFC = scorchMark.getBoundsRect();
         for (int i = 0; i < this.gridCellsPerAxis; i++) {
             for (int i2 = 0; i2 < this.gridCellsPerAxis; i2++) {
                 if (this.gridCells != null) {
@@ -337,7 +337,7 @@ public final class LayerBufferManager {
                         boolean z = this.renderScale != 1.0f;
                         if (z) {
                         }
-                        scorchMark.a(layerBufferCell.cellGraphicsCopy, layerBufferCell.getWorldLeft(), layerBufferCell.getWorldTop(), this.renderScale);
+                        scorchMark.draw(layerBufferCell.cellGraphicsCopy, layerBufferCell.getWorldLeft(), layerBufferCell.getWorldTop(), this.renderScale);
                         layerBufferCell.cellGraphicsCopy.p();
                         if (z) {
                         }
@@ -362,7 +362,7 @@ public final class LayerBufferManager {
             if (gameObject instanceof ScorchMark) {
                 ScorchMark scorchMark = (ScorchMark) gameObject;
                 if (worldBoundsRect.b((int) scorchMark.posX, (int) scorchMark.posY)) {
-                    scorchMark.a(graphicsEngine, layerBufferCell.getWorldLeft(), layerBufferCell.getWorldTop(), this.renderScale);
+                    scorchMark.draw(graphicsEngine, layerBufferCell.getWorldLeft(), layerBufferCell.getWorldTop(), this.renderScale);
                 }
             }
         }
@@ -1017,7 +1017,7 @@ public final class LayerBufferManager {
                             if (z5) {
                                 z = true;
                                 boolean z7 = false;
-                                long jA = PerformanceProfiler.a();
+                                long jA = PerformanceProfiler.getCurrentTimeNanos();
                                 if (lValueOf == null) {
                                     lValueOf = Long.valueOf(jA);
                                 } else {
@@ -1025,7 +1025,7 @@ public final class LayerBufferManager {
                                     if (this.useFogBlitComposite) {
                                         i10 = 30;
                                     }
-                                    if (PerformanceProfiler.a(lValueOf.longValue(), jA) > i10) {
+                                    if (PerformanceProfiler.millisBetween(lValueOf.longValue(), jA) > i10) {
                                         z7 = true;
                                         this.useFogBlitComposite = true;
                                     }
@@ -1087,7 +1087,7 @@ public final class LayerBufferManager {
                                     renderCell(i3, i4);
                                     gameEngine.renderGraphicsEngine.j();
                                     if (TileMap.fogProfilingEnabled) {
-                                        PerformanceProfiler.a("re-drawTile", jA);
+                                        PerformanceProfiler.logElapsedTime("re-drawTile", jA);
                                     }
                                 }
                             }

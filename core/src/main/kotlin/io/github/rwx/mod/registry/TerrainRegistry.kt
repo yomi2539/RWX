@@ -181,21 +181,21 @@ object TerrainRegistry : OwnedRegistry {
             }
             val sx = (source.c - source.a) / (destination.c - destination.a)
             val sy = (source.d - source.b) / (destination.d - destination.b)
-            program.a("u_material", mask.texture)
-            program.b("u_textureSize", texture)
-            program.a("u_canvasOrigin", destination.a, destination.b)
-            program.a("u_sourceOrigin", source.a.toFloat(), source.b.toFloat())
-            program.a("u_sourceScale", sx, sy)
-            program.a(
+            program.setUniformTexture("u_material", mask.texture)
+            program.setUniformTextureSize("u_textureSize", texture)
+            program.setUniformFloat2("u_canvasOrigin", destination.a, destination.b)
+            program.setUniformFloat2("u_sourceOrigin", source.a.toFloat(), source.b.toFloat())
+            program.setUniformFloat2("u_sourceScale", sx, sy)
+            program.setUniformFloat2(
                 "u_worldOrigin", (cell.worldLeft + source.a / renderScale) * 8f / map.tileWorldSizeX,
                 -(cell.worldTop + source.b / renderScale) * 8f / map.tileWorldSizeY
             )
-            program.a(
+            program.setUniformFloat2(
                 "u_worldPerPixel",
                 sx / renderScale * 8f / map.tileWorldSizeX,
                 sy / renderScale * 8f / map.tileWorldSizeY
             )
-            program.a("u_time", GameEngine.getInstance().gameTimeMillis * .06f)
+            program.setUniformFloat("u_time", GameEngine.getInstance().gameTimeMillis * .06f)
             val shaded = GamePaint().apply { a(paint.isFilterBitmap()); c(paint.f()); a(program) }
             graphics.a(texture, source, destination, shaded)
             rendered = true
@@ -207,7 +207,7 @@ object TerrainRegistry : OwnedRegistry {
         val definition = entry.definition
         noise = entry.owner.openPackagedResource(definition.noise).use { resources.a(it, true) }
         return object : ShaderProgram() {
-            override fun f() = Unit
+            override fun reloadSourcesIfChanged() = Unit
         }.apply {
             name = definition.id
             vertexSource =
@@ -216,8 +216,8 @@ object TerrainRegistry : OwnedRegistry {
                 entry.owner.openPackagedResource(definition.fragment).bufferedReader().use { it.readText() }
             skslSource = entry.owner.openPackagedResource(definition.sksl).bufferedReader().use { it.readText() }
             programStatus = 0
-            a("u_noise").apply { a(noise); repeatTexture = true; linearTexture = true }
-            b("u_noiseSize", noise)
+            getOrCreateUniform("u_noise").apply { setTexture(noise); repeatTexture = true; linearTexture = true }
+            setUniformTextureSize("u_noiseSize", noise)
         }
     }
 

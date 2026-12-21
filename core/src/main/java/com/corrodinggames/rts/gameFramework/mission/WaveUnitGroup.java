@@ -26,15 +26,17 @@ class WaveUnitGroup {
         this.c = missionEngine;
     }
 
-    public void a(UnitType unitType, int i) {
-        UnitType unitTypeC = CustomUnitConfig.c(unitType);
+    /* JADX INFO: renamed from: a */
+    public void addUnitResolved(UnitType unitType, int i) {
+        UnitType unitTypeC = CustomUnitConfig.getUnitTypeOverride(unitType);
         if (unitTypeC != null) {
             unitType = unitTypeC;
         }
-        b(unitType, i);
+        addUnit(unitType, i);
     }
 
-    public void b(UnitType unitType, int i) {
+    /* JADX INFO: renamed from: b */
+    public void addUnit(UnitType unitType, int i) {
         for (WaveUnitEntry waveUnitEntry : this.entries) {
             if (waveUnitEntry.unitType == unitType) {
                 waveUnitEntry.count += i;
@@ -47,7 +49,8 @@ class WaveUnitGroup {
         this.entries.add(waveUnitEntry2);
     }
 
-    public void a(float f, float f2) {
+    /* JADX INFO: renamed from: a */
+    public void spawnUnits(float f, float f2) {
         GameEngine gameEngine = GameEngine.getInstance();
         int i = 0;
         PlayerTeam playerTeamK = PlayerTeam.k(1);
@@ -59,7 +62,7 @@ class WaveUnitGroup {
         }
         for (WaveUnitEntry waveUnitEntry : this.entries) {
             for (int i2 = 0; i2 < waveUnitEntry.count; i2++) {
-                BaseUnit baseUnitA = waveUnitEntry.unitType.a();
+                BaseUnit baseUnitA = waveUnitEntry.unitType.createUnitInstance();
                 baseUnitA.posX = f + Utility.getDeterministicRandomIntInRange(-85, 85, i + 0);
                 baseUnitA.posY = f2 + Utility.getDeterministicRandomIntInRange(-85, 85, i + 1);
                 baseUnitA.rotationSpeed = Utility.getDeterministicRandomIntInRange(-180, SlickToAndroidKeycodes.AndroidCodes.KEYCODE_STB_INPUT, i + 2);

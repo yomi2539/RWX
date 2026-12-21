@@ -74,11 +74,11 @@ public class Ogg {
                 this.previousInput = null;
                 this.backgroundInput = new ThreadedWrappingAudioInputStream(this.input);
             }
-            long jA = PerformanceProfiler.a();
+            long jA = PerformanceProfiler.getCurrentTimeNanos();
             int i = this.backgroundInput.read(bArr);
-            double dA = PerformanceProfiler.a(jA);
+            double dA = PerformanceProfiler.getElapsedMillisSince(jA);
             if (dA > 0.5d) {
-                GameEngine.log("ogg read took:" + PerformanceProfiler.a(dA));
+                GameEngine.log("ogg read took:" + PerformanceProfiler.formatMillis(dA));
             }
             return i;
         }

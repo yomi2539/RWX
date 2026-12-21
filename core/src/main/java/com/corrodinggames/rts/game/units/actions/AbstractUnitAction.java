@@ -72,7 +72,7 @@ public abstract class AbstractUnitAction implements Comparable<AbstractUnitActio
         }
         final UnitType unitType = this.getUnitType();
         if (unitType != null && this.isHighPriority()) {
-            return (float) unitType.g();
+            return (float) unitType.getTechLevel();
         }
         return 1.0f;
     }
@@ -180,24 +180,24 @@ public abstract class AbstractUnitAction implements Comparable<AbstractUnitActio
 
     /* JADX INFO: renamed from: B */
     public UnitPrice getPrice() {
-        UnitPrice unitPriceA = this.unitAction.a();
+        UnitPrice unitPriceA = this.unitAction.getBuildCost();
         if (unitPriceA != null) {
             return unitPriceA;
         }
         int iIsConfirmed = getCostAmount();
         if (iIsConfirmed == 0) {
-            return UnitPrice.a;
+            return UnitPrice.ZERO;
         }
-        if (this.cost == null || this.cost.a() != iIsConfirmed) {
-            this.cost = UnitPrice.a(iIsConfirmed);
+        if (this.cost == null || this.cost.getCredits() != iIsConfirmed) {
+            this.cost = UnitPrice.fromCredits(iIsConfirmed);
         }
         return this.cost;
     }
 
     /* JADX INFO: renamed from: r_ */
     public UnitPrice getAdditionalCost() {
-        if (this.unitAction.b() != null) {
-            return this.unitAction.b();
+        if (this.unitAction.getResourceCost() != null) {
+            return this.unitAction.getResourceCost();
         }
         return null;
     }
@@ -209,17 +209,17 @@ public abstract class AbstractUnitAction implements Comparable<AbstractUnitActio
 
     /* JADX INFO: renamed from: g */
     public boolean isNotAvailable(BaseUnit baseUnit) {
-        return this.unitAction.b(baseUnit);
+        return this.unitAction.isHighlighted(baseUnit);
     }
 
     /* JADX INFO: renamed from: j */
     public String getIcon(BaseUnit baseUnit) {
-        return this.unitAction.c(baseUnit);
+        return this.unitAction.getHighlightText(baseUnit);
     }
 
     /* JADX INFO: renamed from: a */
     public void onTargetSelected(BaseUnit baseUnit, BaseUnit baseUnit2) {
-        this.unitAction.a(baseUnit, baseUnit2);
+        this.unitAction.applyCosts(baseUnit, baseUnit2);
     }
 
     /* JADX INFO: renamed from: d */
@@ -239,27 +239,28 @@ public abstract class AbstractUnitAction implements Comparable<AbstractUnitActio
 
     /* JADX INFO: renamed from: a */
     public boolean canAfford(BaseUnit baseUnit, boolean z) {
-        if (isNotAvailable(baseUnit) || SpecialActionBlockEffect.a(baseUnit, getActionId()) > 0) {
+        if (isNotAvailable(baseUnit) || SpecialActionBlockEffect.getRemainingTime(baseUnit, getActionId()) > 0) {
             return false;
         }
         if (z) {
-            return getPrice().c(baseUnit, usesExtraLagHidingInUI());
+            return getPrice().canAffordWithLag(baseUnit, usesExtraLagHidingInUI());
         }
-        return getPrice().b(baseUnit);
+        return getPrice().canAfford(baseUnit);
     }
 
     /* JADX INFO: renamed from: r */
     public boolean isAvailable(BaseUnit baseUnit) {
-        return b(baseUnit);
+        return isEnabled(baseUnit);
     }
 
     /* JADX INFO: renamed from: u */
     public boolean isActivated(BaseUnit baseUnit) {
-        return this.unitAction.a(baseUnit);
+        return this.unitAction.isHiddenInBuildMenu(baseUnit);
     }
 
-    public boolean b(BaseUnit baseUnit) {
-        return this.unitAction.a(baseUnit, false);
+    /* JADX INFO: renamed from: b */
+    public boolean isEnabled(BaseUnit baseUnit) {
+        return this.unitAction.isEnabled(baseUnit, false);
     }
 
     /* JADX INFO: renamed from: a */
@@ -332,7 +333,8 @@ public abstract class AbstractUnitAction implements Comparable<AbstractUnitActio
         return null;
     }
 
-    public String d() {
+    /* JADX INFO: renamed from: d */
+    public String getSelectionDisplayText() {
         String costForUnit = null;
         GameEngine gameEngine = GameEngine.getInstance();
         int i = 0;
@@ -385,7 +387,7 @@ public abstract class AbstractUnitAction implements Comparable<AbstractUnitActio
         }
         ActionDisplayType actionDisplayTypeIsAlsoSelected = getActionDisplayType();
         UnitPrice displayText = getPrice();
-        if (!displayText.c() && actionDisplayTypeIsAlsoSelected != ActionDisplayType.infoOnlyStockpile) {
+        if (!displayText.isZero() && actionDisplayTypeIsAlsoSelected != ActionDisplayType.infoOnlyStockpile) {
             textRenderQueue.addText(" (");
             BaseUnit baseUnit2 = null;
             int iE = 0;
@@ -393,13 +395,13 @@ public abstract class AbstractUnitAction implements Comparable<AbstractUnitActio
                 baseUnit2 = baseUnit;
                 iE = paint2.e();
             }
-            displayText.a(textRenderQueue, false, true, 5, true, baseUnit2, iE);
+            displayText.format(textRenderQueue, false, true, 5, true, baseUnit2, iE);
             textRenderQueue.addText(")");
         }
         UnitPrice additionalCost = getAdditionalCost();
-        if (additionalCost != null && !additionalCost.c() && actionDisplayTypeIsAlsoSelected != ActionDisplayType.infoOnlyStockpile) {
+        if (additionalCost != null && !additionalCost.isZero() && actionDisplayTypeIsAlsoSelected != ActionDisplayType.infoOnlyStockpile) {
             textRenderQueue.addText(" (");
-            additionalCost.a(textRenderQueue, false, true, 5, true, null, 0);
+            additionalCost.format(textRenderQueue, false, true, 5, true, null, 0);
             textRenderQueue.addText(")");
         }
     }
@@ -465,7 +467,7 @@ public abstract class AbstractUnitAction implements Comparable<AbstractUnitActio
 
     /* JADX INFO: renamed from: a */
     public boolean isTargetingGround(BaseUnit baseUnit) {
-        return this.unitAction.d(baseUnit);
+        return this.unitAction.isGuiBlinking(baseUnit);
     }
 
     /* JADX INFO: renamed from: s */
@@ -483,7 +485,8 @@ public abstract class AbstractUnitAction implements Comparable<AbstractUnitActio
         return false;
     }
 
-    public void c(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: c */
+    public void onDirectAction(BaseUnit baseUnit) {
     }
 
     /* JADX INFO: renamed from: l */
@@ -539,7 +542,8 @@ public abstract class AbstractUnitAction implements Comparable<AbstractUnitActio
     public void a(OrderableUnit orderableUnit) {
     }
 
-    public boolean a(float f, float f2) {
+    /* JADX INFO: renamed from: a */
+    public boolean isValidTargetAt(float f, float f2) {
         return false;
     }
 

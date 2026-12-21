@@ -11,17 +11,19 @@ public enum EditorTab {
     all { // from class: com.corrodinggames.rts.game.units.n.1
 
         @Override // com.corrodinggames.rts.game.units.EditorTab
-        public boolean a(UnitType unitType) {
+        /* JADX INFO: renamed from: a */
+        public boolean matches(UnitType unitType) {
             return true;
         }
     },
     types { // from class: com.corrodinggames.rts.game.units.n.2
 
         @Override // com.corrodinggames.rts.game.units.EditorTab
-        public boolean a(UnitType unitType) {
+        /* JADX INFO: renamed from: a */
+        public boolean matches(UnitType unitType) {
             EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
             if (editorOrBuilderL != null && editorOrBuilderL.F != null) {
-                return editorOrBuilderL.F.a(unitType);
+                return editorOrBuilderL.F.matches(unitType);
             }
             return false;
         }
@@ -29,19 +31,22 @@ public enum EditorTab {
     terrain { // from class: com.corrodinggames.rts.game.units.n.3
 
         @Override // com.corrodinggames.rts.game.units.EditorTab
-        public boolean a(UnitType unitType) {
+        /* JADX INFO: renamed from: a */
+        public boolean matches(UnitType unitType) {
             return false;
         }
 
         @Override // com.corrodinggames.rts.game.units.EditorTab
-        public boolean b() {
+        /* JADX INFO: renamed from: b */
+        public boolean isEnabled() {
             return false;
         }
     },
     modded { // from class: com.corrodinggames.rts.game.units.n.4
 
         @Override // com.corrodinggames.rts.game.units.EditorTab
-        public boolean a(UnitType unitType) {
+        /* JADX INFO: renamed from: a */
+        public boolean matches(UnitType unitType) {
             if (unitType != null && (unitType instanceof CustomUnitConfig)) {
                 CustomUnitConfig customUnitConfig = (CustomUnitConfig) unitType;
                 if (customUnitConfig.modInfo == null) {
@@ -59,7 +64,8 @@ public enum EditorTab {
     search { // from class: com.corrodinggames.rts.game.units.n.5
 
         @Override // com.corrodinggames.rts.game.units.EditorTab
-        public boolean a(UnitType unitType) {
+        /* JADX INFO: renamed from: a */
+        public boolean matches(UnitType unitType) {
             EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
             if (editorOrBuilderL == null || editorOrBuilderL.H == null) {
                 return false;
@@ -81,7 +87,8 @@ public enum EditorTab {
         }
 
         @Override // com.corrodinggames.rts.game.units.EditorTab
-        public boolean b() {
+        /* JADX INFO: renamed from: b */
+        public boolean isEnabled() {
             EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
             return (editorOrBuilderL == null || editorOrBuilderL.H == null) ? false : true;
         }
@@ -89,40 +96,46 @@ public enum EditorTab {
     actions { // from class: com.corrodinggames.rts.game.units.n.6
 
         @Override // com.corrodinggames.rts.game.units.EditorTab
-        public boolean a(UnitType unitType) {
+        /* JADX INFO: renamed from: a */
+        public boolean matches(UnitType unitType) {
             return unitType == null;
         }
     };
 
-    public abstract boolean a(UnitType unitType);
+    /* JADX INFO: renamed from: a */
+    public abstract boolean matches(UnitType unitType);
 
-    public String a() {
+    /* JADX INFO: renamed from: a */
+    public String getTabName() {
         return name();
     }
 
-    public boolean b() {
+    /* JADX INFO: renamed from: b */
+    public boolean isEnabled() {
         return true;
     }
 
-    public EditorTab a(boolean z) {
+    /* JADX INFO: renamed from: a */
+    public EditorTab cycleTab(boolean z) {
         if (!z) {
-            return a(1, 0);
+            return jumpBy(1, 0);
         }
-        return a(-1, 0);
+        return jumpBy(-1, 0);
     }
 
-    public EditorTab a(int i, int i2) {
+    /* JADX INFO: renamed from: a */
+    public EditorTab jumpBy(int i, int i2) {
         int iOrdinal = (ordinal() + i) % values().length;
         if (iOrdinal < 0) {
             iOrdinal += values().length;
         }
         EditorTab editorTabA = values()[iOrdinal];
-        if (!editorTabA.b()) {
+        if (!editorTabA.isEnabled()) {
             if (i2 > 30) {
                 GameEngine.log("jumpBy recursion limit hit");
                 return editorTabA;
             }
-            editorTabA = editorTabA.a(i, i2 + 1);
+            editorTabA = editorTabA.jumpBy(i, i2 + 1);
         }
         return editorTabA;
     }

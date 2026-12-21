@@ -150,7 +150,7 @@ public class CustomUnitConfigParser {
         if (!sound.g) {
             sound.g = true;
             if (currentModInfo != null) {
-                currentModInfo.totalSoundMemory += (long) sound.a();
+                currentModInfo.totalSoundMemory += (long) sound.getBytesUsed();
             }
         }
     }
@@ -228,7 +228,7 @@ public class CustomUnitConfigParser {
         totalModUnitFilesLoaded = 0;
         unitsRegeneratedCount = 0;
         for (Object o : BaseUnit.getGlobalUnitList()) {
-            UnitType unitTypeR = ((BaseUnit) o).r();
+            UnitType unitTypeR = ((BaseUnit) o).getUnitType();
             if ((unitTypeR instanceof CustomUnitConfig) && !fastArrayList.contains(unitTypeR)) {
                 fastArrayList.add(unitTypeR);
             }
@@ -245,10 +245,10 @@ public class CustomUnitConfigParser {
         for (CustomUnitConfig customUnitConfig : CustomUnitConfig.allConfigs) {
             boolean z2 = false;
             for (FileWatcher fileWatcher : customUnitConfig.fileWatchers) {
-                long jA = fileWatcher.a(false);
-                if (jA != fileWatcher.a) {
+                long jA = fileWatcher.getLastModified(false);
+                if (jA != fileWatcher.lastModified) {
                     z2 = true;
-                    fileWatcher.a = jA;
+                    fileWatcher.lastModified = jA;
                 }
             }
             if (z2) {
@@ -463,10 +463,10 @@ public class CustomUnitConfigParser {
                 CustomUnit customUnit = (CustomUnit) baseUnit;
                 if (customUnit.unitConfig == unitType) {
                     PlayerTeam.b((BaseUnit) customUnit);
-                    customUnit.a(customUnitConfig, false, z);
+                    customUnit.changeUnitConfig(customUnitConfig, false, z);
                     customUnit.S();
                     if (customUnit.getTrackingManager() != null) {
-                        customUnit.getTrackingManager().a(customUnitConfig);
+                        customUnit.getTrackingManager().refreshTrackingGroups(customUnitConfig);
                     }
                     PlayerTeam.c(customUnit);
                 }
@@ -560,7 +560,7 @@ public class CustomUnitConfigParser {
         BaseUnit.rebuildUnitTypePrototypeCaches();
         rebuildOverridesAndTriggersAsync();
         updateMaxRadii();
-        Resource.e();
+        Resource.refresh();
         if (customUnitConfig == null) {
             GameEngine.log("missingPlaceHolder is not an active unit, searching for new target");
             for (CustomUnitConfig customUnitConfig3 : CustomUnitConfig.activeConfigs) {
@@ -608,7 +608,7 @@ public class CustomUnitConfigParser {
         AbstractUnitAction placeBuildingAction;
         GameEngine gameEngine = GameEngine.getInstance();
         try {
-            unitType.h();
+            unitType.rebuildActionLists();
             if (unitType instanceof CustomUnitConfig) {
                 CustomUnitConfig customUnitConfig = (CustomUnitConfig) unitType;
                 if (customUnitConfig.aiUpgradedFrom != null) {
@@ -616,11 +616,11 @@ public class CustomUnitConfigParser {
                     if (unitTypeByName == null) {
                         throw new ConfigParseException("Could not find [ai]upgradedFrom target:" + customUnitConfig.aiUpgradedFrom);
                     }
-                    customUnitConfig.b(unitTypeByName);
+                    customUnitConfig.addRelatedUnit(unitTypeByName);
                 }
                 Iterator it = customUnitConfig.unitTypeReferences.iterator();
                 while (it.hasNext()) {
-                    ((UnitTypeReference) it.next()).a();
+                    ((UnitTypeReference) it.next()).validate();
                 }
                 if (customUnitConfig.isPickableStartingUnit) {
                     CustomUnitConfig.configsById.add(customUnitConfig);
@@ -630,7 +630,7 @@ public class CustomUnitConfigParser {
                 if (unitType instanceof CustomUnitConfig) {
                     CustomUnitConfig customUnitConfig3 = (CustomUnitConfig) unitType;
                     if (customUnitConfig2.aiUpgradedFrom != null && customUnitConfig2.aiUpgradedFrom.equalsIgnoreCase(customUnitConfig3.getUnitTypeDescriptionShort())) {
-                        customUnitConfig3.b(customUnitConfig2);
+                        customUnitConfig3.addRelatedUnit(customUnitConfig2);
                     }
                 }
                 for (CustomUnitTrigger customUnitTrigger : customUnitConfig2.customUnitTriggers) {
@@ -638,7 +638,7 @@ public class CustomUnitConfigParser {
                         customUnitTrigger.runOnce = true;
                         boolean z = false;
                         for (int i = customUnitConfig2.techLevel; i <= 3; i++) {
-                            ArrayList arrayListA = unitType.a(i);
+                            ArrayList arrayListA = unitType.getActionsForLevel(i);
                             if (customUnitConfig2.isBuildingUnit || customUnitTrigger.enabled) {
                                 placeBuildingAction = new PlaceBuildingAction(customUnitConfig2);
                             } else {
@@ -653,7 +653,7 @@ public class CustomUnitConfigParser {
                                     z2 = true;
                                 }
                                 if (!z2) {
-                                    placeBuildingAction.unitAction = ConfigurableCustomAction.a(customUnitTrigger);
+                                    placeBuildingAction.unitAction = ConfigurableCustomAction.createFromTrigger(customUnitTrigger);
                                 } else if (!z) {
                                     z = true;
                                     customUnitConfig2.logWarningToMod("builtFrom isLocked currently cannot be used when targeting old-style unit:" + unitType.getUnitTypeDescriptionShort());
@@ -679,7 +679,7 @@ public class CustomUnitConfigParser {
                 for (CustomActionDef customActionDef : customUnitConfig4.customActionDefs) {
                     if (customActionDef.stringId != null && customActionDef.stringId.equalsIgnoreCase("setRally")) {
                         for (int i2 = 1; i2 <= 3; i2++) {
-                            ArrayList arrayListA2 = unitType.a(i2);
+                            ArrayList arrayListA2 = unitType.getActionsForLevel(i2);
                             SetRallyAction setRallyAction = new SetRallyAction();
                             if (customActionDef.pos != -999.0f) {
                                 setRallyAction.sortOrder = customActionDef.pos;
@@ -690,7 +690,7 @@ public class CustomUnitConfigParser {
                         }
                     } else if (customActionDef.stringId != null && customActionDef.stringId.equalsIgnoreCase("reclaim")) {
                         for (int i3 = 1; i3 <= 3; i3++) {
-                            ArrayList arrayListA3 = unitType.a(i3);
+                            ArrayList arrayListA3 = unitType.getActionsForLevel(i3);
                             ReclaimTargetAction reclaimTargetAction = new ReclaimTargetAction(true);
                             if (customActionDef.pos != -999.0f) {
                                 reclaimTargetAction.sortOrder = customActionDef.pos;
@@ -700,7 +700,7 @@ public class CustomUnitConfigParser {
                         }
                     } else if (customActionDef.stringId != null && customActionDef.stringId.equalsIgnoreCase("repair")) {
                         for (int i4 = 1; i4 <= 3; i4++) {
-                            ArrayList arrayListA4 = unitType.a(i4);
+                            ArrayList arrayListA4 = unitType.getActionsForLevel(i4);
                             RepairTargetAction repairTargetAction = new RepairTargetAction();
                             if (customActionDef.pos != -999.0f) {
                                 repairTargetAction.sortOrder = customActionDef.pos;
@@ -716,20 +716,20 @@ public class CustomUnitConfigParser {
                                 throw new ConfigParseException("Could not find canBuild target:" + customActionDef.stringId);
                             }
                         } else if (customActionDef.actionType != BuildType.convert) {
-                            throw new ConfigParseException("'Target' required for action:" + customActionDef.a());
+                            throw new ConfigParseException("'Target' required for action:" + customActionDef.getDisplayName());
                         }
                         for (int i5 = 1; i5 <= 3; i5++) {
-                            ArrayList arrayListA5 = unitType.a(i5);
+                            ArrayList arrayListA5 = unitType.getActionsForLevel(i5);
                             if (customActionDef.actionType == BuildType.build) {
                                 if (unitTypeByName2.isBuildingUnit() || customActionDef.forceNano) {
                                     customAction = new PlaceBuildingAction(unitTypeByName2, customActionDef.techLevel, null);
-                                    customAction.unitAction = ConfigurableCustomAction.a(customActionDef);
+                                    customAction.unitAction = ConfigurableCustomAction.createFromActionDef(customActionDef);
                                 } else {
                                     customAction = new QueueUnitAction(unitTypeByName2);
-                                    customAction.unitAction = ConfigurableCustomAction.a(customActionDef);
+                                    customAction.unitAction = ConfigurableCustomAction.createFromActionDef(customActionDef);
                                 }
                             } else if (customActionDef.actionType == BuildType.convert) {
-                                customAction = new CustomAction(customActionDef, CustomUnitConfig.a(unitTypeByName2));
+                                customAction = new CustomAction(customActionDef, CustomUnitConfig.createReferenceForUnitType(unitTypeByName2));
                             } else {
                                 throw new ConfigParseException("Could not find actionType:" + customActionDef.actionType);
                             }
@@ -755,7 +755,7 @@ public class CustomUnitConfigParser {
                 CustomUnitConfig customUnitConfig5 = (CustomUnitConfig) unitType;
                 customUnitConfig5.canBuildUnits = false;
                 for (int i6 = 1; i6 <= 3; i6++) {
-                    for (AbstractUnitAction abstractUnitAction : unitType.a(i6)) {
+                    for (AbstractUnitAction abstractUnitAction : unitType.getActionsForLevel(i6)) {
                         if (!(abstractUnitAction instanceof CustomAction) && abstractUnitAction.getUnitType() != null) {
                             customUnitConfig5.canBuildUnits = true;
                         }
@@ -763,12 +763,12 @@ public class CustomUnitConfigParser {
                 }
                 Iterator it4 = customUnitConfig5.unitTypeReferences.iterator();
                 while (it4.hasNext()) {
-                    ((UnitTypeReference) it4.next()).b();
+                    ((UnitTypeReference) it4.next()).resolveReferences();
                 }
             }
             boolean z5 = gameEngine.isInGameOrLobby() && gameEngine.networkEngine.roomSettings.useDisplayedCostAsResourceCost;
             for (int i7 = 1; i7 <= 3; i7++) {
-                for (AbstractUnitAction abstractUnitAction2 : unitType.a(i7)) {
+                for (AbstractUnitAction abstractUnitAction2 : unitType.getActionsForLevel(i7)) {
                     if (abstractUnitAction2.unitAction instanceof ActionWithCost) {
                         GameEngine.logErrorColored("=== ChainedActionConfig already on: " + unitType.getUnitTypeDescriptionShort() + " action:" + abstractUnitAction2.getDisplayName());
                         abstractUnitAction2.unitAction = ((ActionWithCost) abstractUnitAction2.unitAction).wrappedAction;
@@ -776,10 +776,10 @@ public class CustomUnitConfigParser {
                     if (z5) {
                         UnitPrice displayText = abstractUnitAction2.getPrice();
                         UnitPrice additionalCost = abstractUnitAction2.getAdditionalCost();
-                        if (!displayText.c() && additionalCost == null) {
+                        if (!displayText.isZero() && additionalCost == null) {
                             ActionWithCost actionWithCost = new ActionWithCost(abstractUnitAction2.unitAction);
                             abstractUnitAction2.unitAction = actionWithCost;
-                            actionWithCost.buildCost = UnitPrice.a;
+                            actionWithCost.buildCost = UnitPrice.ZERO;
                             actionWithCost.resourceCost = displayText;
                         }
                     }
@@ -828,7 +828,7 @@ public class CustomUnitConfigParser {
                     for (String var6 : var22) {
                         var6 = var6.trim();
                         boolean var7 = false;
-                        UnitType var8 = CustomUnitConfig.a(var6, var7);
+                        UnitType var8 = CustomUnitConfig.getUnitTypeByName(var6, var7);
                         if (var8 == null) {
                             throw new ConfigParseException("Could not find overrideAndReplace target:" + var6);
                         }
@@ -868,7 +868,7 @@ public class CustomUnitConfigParser {
             if (var19.actionHandlers != null && var19.actionHandlers.size() > 0) {
                 for (CustomUnitActionHandler var29 : var19.actionHandlers) {
                     try {
-                        var29.b(var19);
+                        var29.resolveActions(var19);
                     } catch (ConfigParseException var9) {
                         reportUnitLoadErrorForType(var19.getUnitTypeDescriptionShort(), var9, var19);
                     }
@@ -886,7 +886,7 @@ public class CustomUnitConfigParser {
     /* JADX INFO: renamed from: a */
     public static CustomUnitConfig loadUnitConfigFile(String str, ModInfo modInfo, String str2, String str3) {
         try {
-            long jA = PerformanceProfiler.a();
+            long jA = PerformanceProfiler.getCurrentTimeNanos();
             AssetInputStream assetInputStreamLoadTextureInternal = openUnitConfigFile(str);
             if (assetInputStreamLoadTextureInternal == null) {
                 throw new RuntimeException("Failed to open unit config file:" + str);
@@ -904,7 +904,7 @@ public class CustomUnitConfigParser {
             }
             gameEngine.loadLevel("Loading units - " + totalUnitFilesLoaded + " (" + displayTitle + ")");
             CustomUnitConfig customUnitConfig = parse(str, bufferedInputStream, assetInputStreamLoadTextureInternal.lastModified(), modInfo, assetInputStreamLoadTextureInternal, str2, str3);
-            long jA2 = PerformanceProfiler.a();
+            long jA2 = PerformanceProfiler.getCurrentTimeNanos();
             try {
                 bufferedInputStream.close();
                 assetInputStreamLoadTextureInternal.close();
@@ -939,7 +939,7 @@ public class CustomUnitConfigParser {
         CustomUnitConfigParser.imageCacheMissCount = 0;
         CustomUnitConfigParser.oomImageErrorCount = 0;
         CustomUnitConfigParser.logImageCacheMiss = false;
-        final long a = PerformanceProfiler.a();
+        final long a = PerformanceProfiler.getCurrentTimeNanos();
         for (final Texture texture : CustomUnitConfigParser.imageCache.values()) {
             texture.v = false;
             if (texture.a != null) {
@@ -1028,7 +1028,7 @@ public class CustomUnitConfigParser {
         }
         logAndResetTimingStats();
         enableAllCustomUnits(true);
-        GameEngine.log("Done loading custom units. image cacheHits:" + CustomUnitConfigParser.imageCacheHitCount + " image cacheMisses:" + CustomUnitConfigParser.imageCacheMissCount + " (in: " + PerformanceProfiler.a(a) + "ms)");
+        GameEngine.log("Done loading custom units. image cacheHits:" + CustomUnitConfigParser.imageCacheHitCount + " image cacheMisses:" + CustomUnitConfigParser.imageCacheMissCount + " (in: " + PerformanceProfiler.getElapsedMillisSince(a) + "ms)");
         GameEngine.log("========= Mods data loaded ===========");
         GameEngine.log("Number of mods:" + loadAllMods.size());
         for (ModInfo loadAllMod : loadAllMods) {
@@ -1122,7 +1122,7 @@ public class CustomUnitConfigParser {
                     if (str5.equalsIgnoreCase("desktop.ini")) {
                         GameEngine.log("Skipping possible system file: " + str6);
                     } else {
-                        long jA = PerformanceProfiler.a();
+                        long jA = PerformanceProfiler.getCurrentTimeNanos();
                         loadUnitConfigFile(str6, modByShortName, str2, str3);
                         recordLoadPhaseTime(jA, LoadPhase.unitParse);
                     }
@@ -1144,13 +1144,13 @@ public class CustomUnitConfigParser {
                             }
                             long jA2 = -1;
                             if (z3) {
-                                jA2 = PerformanceProfiler.a();
+                                jA2 = PerformanceProfiler.getCurrentTimeNanos();
                                 GameEngine.log("============");
                                 GameEngine.log(">>> Mod '" + modByShortName.getPaddedTitle40() + "'" + (modByShortName.isEnabled() ? VariableScope.nullOrMissingString : " (disabled)"));
                             }
                             readAllCustomUnitConfigs(str8, i + 1, z, modByShortName, str9, str3);
                             if (z3 && modByShortName != null && modByShortName.isEnabled()) {
-                                GameEngine.log("Mod '" + modByShortName.getPaddedTitle40() + "' load took:" + PerformanceProfiler.a(PerformanceProfiler.a(jA2)));
+                                GameEngine.log("Mod '" + modByShortName.getPaddedTitle40() + "' load took:" + PerformanceProfiler.formatMillis(PerformanceProfiler.getElapsedMillisSince(jA2)));
                             }
                         }
                     } else {
@@ -1175,7 +1175,7 @@ public class CustomUnitConfigParser {
                 }
                 GameEngine.log("Loading unit config: " + str + " [" + sourceFolderRaw + "]");
             }
-            long jA = PerformanceProfiler.a();
+            long jA = PerformanceProfiler.getCurrentTimeNanos();
             try {
                 IniFile iniFile = new IniFile(inputStream, str);
                 recordLoadPhaseTime(jA, LoadPhase.iniParse);
@@ -1193,7 +1193,7 @@ public class CustomUnitConfigParser {
                 isLoadingCoreUnit = false;
                 if (customUnitConfig.modInfo != null) {
                 }
-                long jA2 = PerformanceProfiler.a();
+                long jA2 = PerformanceProfiler.getCurrentTimeNanos();
                 reloadSingleUnitConfig(customUnitConfig, iniFile, iniFile, str, 0);
                 if (customUnitConfig.onNewMapSpawn_ifUnitIsPresent != null) {
                     mergeAndApplyUnitChanges(customUnitConfig, iniFile, customUnitConfig.onNewMapSpawn_ifUnitIsPresent + "/all-units.template", "AUTO units.template", true);
@@ -1216,7 +1216,7 @@ public class CustomUnitConfigParser {
                 for (String str4 : iniFile.getSectionsWithKey("@copyFromSection")) {
                     applyCopyFromSection(customUnitConfig, iniFile, str4, str4, 0);
                 }
-                VariableSubstitutionParser.a(customUnitConfig, iniFile);
+                VariableSubstitutionParser.substituteVariables(customUnitConfig, iniFile);
                 String string = iniFile.getString("core", "overrideResourceLoadPath", (String) null);
                 if (string != null) {
                     customUnitConfig.resourceLoadPath = resolveTexturePath(customUnitConfig, str, string);
@@ -1236,9 +1236,9 @@ public class CustomUnitConfigParser {
                         customUnitConfig.autoTriggerAction.add(str5.trim());
                     }
                 }
-                customUnitConfig.tags = AnimationTag.a(iniFile.getString("core", "tags", (String) null));
+                customUnitConfig.tags = AnimationTag.parse(iniFile.getString("core", "tags", (String) null));
                 if (customUnitConfig.strictLevel >= 1 && customUnitConfig.tags != null) {
-                    for (AnimationTag animationTag : customUnitConfig.tags.a) {
+                    for (AnimationTag animationTag : customUnitConfig.tags.tags) {
                         if (animationTag.tagName.contains(" ")) {
                             throw new ConfigParseException("(strictLevel 1) [core]tags: space in tag: '" + animationTag.tagName + "'");
                         }
@@ -1252,7 +1252,7 @@ public class CustomUnitConfigParser {
                 if (string3 != null) {
                     customUnitConfig.variableMapping.addDefineValue(customUnitConfig, "core", "defineUnitMemory", string3);
                     if (customUnitConfig.variableMapping.hasArrays()) {
-                        customUnitConfig.a("1.15p11", 115011, "core", "Memory arrays (in defineUnitMemory)");
+                        customUnitConfig.checkModMinVersion("1.15p11", 115011, "core", "Memory arrays (in defineUnitMemory)");
                     }
                 }
                 for (String str6 : iniFile.getKeysStartingWith("core", "@memory ")) {
@@ -1262,7 +1262,7 @@ public class CustomUnitConfigParser {
                         if (!string4.contains(",")) {
                             customUnitConfig.variableMapping.addSingleDefine(customUnitConfig, strTrim, string4, "core", str6);
                             if (customUnitConfig.variableMapping.hasArrays()) {
-                                customUnitConfig.a("1.15p11", 115011, "core", "Memory arrays (in " + str6 + ")");
+                                customUnitConfig.checkModMinVersion("1.15p11", 115011, "core", "Memory arrays (in " + str6 + ")");
                             }
                         } else {
                             throw new ConfigParseException("[core]" + str6 + ": Only a single variable can be defined per @memory");
@@ -1342,7 +1342,7 @@ public class CustomUnitConfigParser {
                     customUnitConfig.isVisible = null;
                 }
                 customUnitConfig.unitStats.isVisibleToEnemies = iniFile.getBoolean("graphics", "isVisibleToEnemies", (Boolean) true).booleanValue();
-                customUnitConfig.baseTexture = customUnitConfig.a(customUnitConfig.resourceLoadPath, iniFile.getValueStrict("graphics", "image"), customUnitConfig.imageSmoothing, "graphics", "image");
+                customUnitConfig.baseTexture = customUnitConfig.loadTexture(customUnitConfig.resourceLoadPath, iniFile.getValueStrict("graphics", "image"), customUnitConfig.imageSmoothing, "graphics", "image");
                 if (customUnitConfig.baseTexture == null) {
                     throw new ConfigParseException("Main unit image must be set on custom unit");
                 }
@@ -1364,10 +1364,10 @@ public class CustomUnitConfigParser {
                         }
                     }
                 }
-                customUnitConfig.image_back = customUnitConfig.a(iniFile, "graphics", "image_back");
+                customUnitConfig.image_back = customUnitConfig.loadTexture(iniFile, "graphics", "image_back");
                 customUnitConfig.image_back_always_use_full_image = iniFile.getBoolean("graphics", "image_back_always_use_full_image", (Boolean) false).booleanValue();
-                customUnitConfig.image_wreak = customUnitConfig.a(iniFile, "graphics", "image_wreak");
-                customUnitConfig.image_turret = customUnitConfig.a(iniFile, "graphics", "image_turret");
+                customUnitConfig.image_wreak = customUnitConfig.loadTexture(iniFile, "graphics", "image_wreak");
+                customUnitConfig.image_turret = customUnitConfig.loadTexture(iniFile, "graphics", "image_turret");
                 customUnitConfig.teamColoredIconTextures = LandUnit.landUnitIconTextures;
                 String string6 = iniFile.getString("graphics", "image_shadow", "NONE");
                 if (string6.equalsIgnoreCase("AUTO")) {
@@ -1396,15 +1396,15 @@ public class CustomUnitConfigParser {
                     }
                     customUnitConfig.hasShadowFrames = true;
                 } else {
-                    customUnitConfig.shadowTexture = customUnitConfig.a(customUnitConfig.resourceLoadPath, string6, customUnitConfig.imageSmoothing, "graphics", "image_shadow");
+                    customUnitConfig.shadowTexture = customUnitConfig.loadTexture(customUnitConfig.resourceLoadPath, string6, customUnitConfig.imageSmoothing, "graphics", "image_shadow");
                 }
                 if (iniFile.getBoolean("graphics", "image_shadow_frames", (Boolean) false).booleanValue()) {
                     customUnitConfig.hasShadowFrames = true;
                 }
-                customUnitConfig.teamColoredBaseTextures = customUnitConfig.a(customUnitConfig.baseTexture, customUnitConfig.teamColoringMode);
+                customUnitConfig.teamColoredBaseTextures = customUnitConfig.createTeamColoredTextures(customUnitConfig.baseTexture, customUnitConfig.teamColoringMode);
                 customUnitConfig.teamColorsOnTurret = iniFile.getBoolean("graphics", "teamColorsOnTurret", (Boolean) false).booleanValue();
                 if (customUnitConfig.teamColorsOnTurret && customUnitConfig.image_turret != null) {
-                    customUnitConfig.teamColoredTurretTextures = customUnitConfig.a(customUnitConfig.image_turret, customUnitConfig.teamColoringMode);
+                    customUnitConfig.teamColoredTurretTextures = customUnitConfig.createTeamColoredTextures(customUnitConfig.image_turret, customUnitConfig.teamColoringMode);
                 }
                 float fFloatValue = iniFile.getFloat("graphics", "scaleImagesTo", Float.valueOf(-1.0f)).floatValue();
                 if (fFloatValue > 0.0f) {
@@ -1427,12 +1427,12 @@ public class CustomUnitConfigParser {
                     customUnitConfig.turretImageScale *= fFloatValue4;
                 }
                 customUnitConfig.shieldTexture = ExperimentalHoverTank.e;
-                Texture textureA = customUnitConfig.a(iniFile, "graphics", "image_shield");
+                Texture textureA = customUnitConfig.loadTexture(iniFile, "graphics", "image_shield");
                 if (textureA != null) {
                     customUnitConfig.shieldTexture = textureA;
                     customUnitConfig.hasCustomShieldImage = true;
                 }
-                customUnitConfig.icon_build = customUnitConfig.a(iniFile, "graphics", "icon_build", false);
+                customUnitConfig.icon_build = customUnitConfig.loadTexture(iniFile, "graphics", "icon_build", false);
                 float fM = customUnitConfig.baseTexture.m() * customUnitConfig.imageScale;
                 float fL = customUnitConfig.baseTexture.l() * customUnitConfig.imageScale;
                 if (fM / 2.0f > 90.0f || fL / 2.0f > 90.0f) {
@@ -1459,20 +1459,20 @@ public class CustomUnitConfigParser {
                         throw new RuntimeException("[" + str9 + "] resource codename cannot contain the symbols: =|:,()<>$");
                     }
                     ResourceDefinition resourceDefinition = new ResourceDefinition(z2);
-                    resourceDefinition.a(customUnitConfig, iniFile, str9, strTrim2);
-                    if (customUnitConfig.findCustomResourceInList(resourceDefinition.a) != null) {
-                        throw new RuntimeException("[" + str9 + "] resource with name:" + resourceDefinition.a + " already exists in this file");
+                    resourceDefinition.load(customUnitConfig, iniFile, str9, strTrim2);
+                    if (customUnitConfig.findCustomResourceInList(resourceDefinition.name) != null) {
+                        throw new RuntimeException("[" + str9 + "] resource with name:" + resourceDefinition.name + " already exists in this file");
                     }
                     customUnitConfig.customResourcesList.add(resourceDefinition);
                 }
                 for (ResourceDefinition o : customUnitConfig.customResourcesList) {
-                    o.a(customUnitConfig);
+                    o.resolveReferences(customUnitConfig);
                 }
                 if (gameEngine.isModdingEnabled()) {
-                    RandomMovementHook.a(customUnitConfig, iniFile);
-                    RepelFromUnitsMovementHook.a(customUnitConfig, iniFile);
+                    RandomMovementHook.load(customUnitConfig, iniFile);
+                    RepelFromUnitsMovementHook.load(customUnitConfig, iniFile);
                 }
-                AttachmentManagerHook.a(customUnitConfig, iniFile);
+                AttachmentManagerHook.load(customUnitConfig, iniFile);
                 customUnitConfig.autoTriggerCooldownTime = iniFile.getTime("core", "autoTriggerCooldownTime", Float.valueOf(60.0f)).floatValue();
                 if (customUnitConfig.autoTriggerCooldownTime < 0.0f) {
                     throw new RuntimeException("autoTriggerCooldownTime cannot be < 0");
@@ -1489,16 +1489,16 @@ public class CustomUnitConfigParser {
                 customUnitConfig.availableInDemo = iniFile.getBoolean("core", "availableInDemo", (Boolean) true).booleanValue();
                 customUnitConfig.isLocked = iniFile.getBoolean("core", "isLocked", (Boolean) false).booleanValue();
                 customUnitConfig.isLockedIfGameModeNoNuke = iniFile.getBoolean("core", "isLockedIfGameModeNoNuke", (Boolean) false).booleanValue();
-                customUnitConfig.price = UnitPrice.a(customUnitConfig, iniFile, "core", "price", false);
-                customUnitConfig.reclaimPrice = UnitPrice.a(customUnitConfig, iniFile, "core", "reclaimPrice", (UnitPrice) null);
-                customUnitConfig.streamingCost = UnitPrice.b(customUnitConfig, iniFile, "core", "streamingCost", null);
+                customUnitConfig.price = UnitPrice.load(customUnitConfig, iniFile, "core", "price", false);
+                customUnitConfig.reclaimPrice = UnitPrice.load(customUnitConfig, iniFile, "core", "reclaimPrice", (UnitPrice) null);
+                customUnitConfig.streamingCost = UnitPrice.loadStreaming(customUnitConfig, iniFile, "core", "streamingCost", null);
                 boolean zBooleanValue = iniFile.getBoolean("core", "switchPriceWithStreamingCost", (Boolean) false).booleanValue();
                 if (zBooleanValue) {
                     if (customUnitConfig.streamingCost != null) {
                         throw new RuntimeException("[core]streamingCost and switchPriceWithStreamingCost=true cannot be used at the same time");
                     }
-                    customUnitConfig.streamingCost = UnitPrice.b(customUnitConfig, iniFile, "core", "price", null);
-                    customUnitConfig.price = UnitPrice.a;
+                    customUnitConfig.streamingCost = UnitPrice.loadStreaming(customUnitConfig, iniFile, "core", "price", null);
+                    customUnitConfig.price = UnitPrice.ZERO;
                 }
                 customUnitConfig.buildSpeed = iniFile.getInvertedTime("core", "buildSpeed", Float.valueOf(1.0f)).floatValue();
                 customUnitConfig.techLevel = iniFile.getInt("core", "techLevel", (Integer) 1).intValue();
@@ -1509,12 +1509,12 @@ public class CustomUnitConfigParser {
                     throw new RuntimeException("techLevel cannot be less than 1, it is:" + customUnitConfig.techLevel);
                 }
                 customUnitConfig.experimental = iniFile.getBoolean("core", "experimental", (Boolean) false).booleanValue();
-                customUnitConfig.borrowResourcesWhileAlive = UnitPrice.a(customUnitConfig, iniFile, "core", "borrowResourcesWhileAlive", true);
-                customUnitConfig.borrowResourcesWhileBuilt = UnitPrice.a(customUnitConfig, iniFile, "core", "borrowResourcesWhileBuilt", true);
-                customUnitConfig.generationTemplate = UnitPrice.a(customUnitConfig, iniFile, "core", "generation_resources", true);
+                customUnitConfig.borrowResourcesWhileAlive = UnitPrice.load(customUnitConfig, iniFile, "core", "borrowResourcesWhileAlive", true);
+                customUnitConfig.borrowResourcesWhileBuilt = UnitPrice.load(customUnitConfig, iniFile, "core", "borrowResourcesWhileBuilt", true);
+                customUnitConfig.generationTemplate = UnitPrice.load(customUnitConfig, iniFile, "core", "generation_resources", true);
                 int iIntValue = iniFile.getInt("core", "generation_credits", (Integer) 0).intValue();
                 if (iIntValue != 0) {
-                    customUnitConfig.generationTemplate = UnitPrice.a(customUnitConfig.generationTemplate, UnitPrice.a(iIntValue));
+                    customUnitConfig.generationTemplate = UnitPrice.add(customUnitConfig.generationTemplate, UnitPrice.fromCredits(iIntValue));
                 }
                 customUnitConfig.generationDelay = iniFile.getInt("core", "generation_delay", (Integer) 40).intValue();
                 if (customUnitConfig.generationDelay == 0) {
@@ -1524,24 +1524,24 @@ public class CustomUnitConfigParser {
                     throw new RuntimeException("[core]generation_delay cannot be < 0");
                 }
                 customUnitConfig.generationRate = 40.0f / customUnitConfig.generationDelay;
-                if (!customUnitConfig.generationTemplate.c()) {
+                if (!customUnitConfig.generationTemplate.isZero()) {
                     customUnitConfig.generationCondition = new StoredResources();
-                    customUnitConfig.generationCondition.a(customUnitConfig.generationTemplate);
-                    customUnitConfig.generationCondition.a(customUnitConfig.generationRate);
+                    customUnitConfig.generationCondition.addPrice(customUnitConfig.generationTemplate);
+                    customUnitConfig.generationCondition.multiplyAmounts(customUnitConfig.generationRate);
                     customUnitConfig.hasGenerationCondition = true;
                 }
-                if (!customUnitConfig.generationCondition.c()) {
-                    for (StoredResourceEntry storedResourceEntry : customUnitConfig.generationCondition.b) {
-                        if (!storedResourceEntry.a.c() && storedResourceEntry.a.d()) {
-                            if (customUnitConfig.generationTagTemplate == StoredResources.a) {
+                if (!customUnitConfig.generationCondition.isEmpty()) {
+                    for (StoredResourceEntry storedResourceEntry : customUnitConfig.generationCondition.entries) {
+                        if (!storedResourceEntry.resource.isBuiltIn() && storedResourceEntry.resource.isGlobal()) {
+                            if (customUnitConfig.generationTagTemplate == StoredResources.EMPTY) {
                                 customUnitConfig.generationTagTemplate = new StoredResources();
                             }
-                            customUnitConfig.generationTagTemplate.b(storedResourceEntry.a, storedResourceEntry.b);
+                            customUnitConfig.generationTagTemplate.addAmount(storedResourceEntry.resource, storedResourceEntry.amount);
                         }
                     }
                 }
                 customUnitConfig.generationActive = iniFile.getLogicBoolean(customUnitConfig, "core", "generation_active", LogicBoolean.trueBoolean);
-                customUnitConfig.a(customUnitConfig.generationTemplate);
+                customUnitConfig.recordCreditResourceUsage(customUnitConfig.generationTemplate);
                 customUnitConfig.resourceRate = iniFile.getFloat("core", "resourceRate", Float.valueOf(0.0f)).floatValue();
                 if (zBooleanValue && customUnitConfig.resourceRate != 0.0f) {
                     throw new RuntimeException("To avoid mistakes [core]resourceRate cannot be used with switchPriceWithStreamingCost=true");
@@ -1553,9 +1553,9 @@ public class CustomUnitConfigParser {
                 customUnitConfig.updateUnitMemoryRate = iniFile.getTime("core", "updateUnitMemoryRate", Float.valueOf(60.0f)).floatValue();
                 customUnitConfig.resourceMaxConcurrentReclaimingThis = iniFile.getInt("core", "resourceMaxConcurrentReclaimingThis", (Integer) Integer.MAX_VALUE).intValue();
                 customUnitConfig.similarResourcesHaveTag = iniFile.getAnimationSet(customUnitConfig, "core", "similarResourcesHaveTag", (AnimationSet) null);
-                customUnitConfig.soundOnAttackOrder = SoundList.a(customUnitConfig, iniFile.getString("core", "soundOnAttackOrder", (String) null));
-                customUnitConfig.soundOnMoveOrder = SoundList.a(customUnitConfig, iniFile.getString("core", "soundOnMoveOrder", (String) null));
-                customUnitConfig.soundOnNewSelection = SoundList.a(customUnitConfig, iniFile.getString("core", "soundOnNewSelection", (String) null));
+                customUnitConfig.soundOnAttackOrder = SoundList.load(customUnitConfig, iniFile.getString("core", "soundOnAttackOrder", (String) null));
+                customUnitConfig.soundOnMoveOrder = SoundList.load(customUnitConfig, iniFile.getString("core", "soundOnMoveOrder", (String) null));
+                customUnitConfig.soundOnNewSelection = SoundList.load(customUnitConfig, iniFile.getString("core", "soundOnNewSelection", (String) null));
                 String string8 = iniFile.getString("graphics", "drawLayer", (String) null);
                 if (string8 != null) {
                     if (string8.equals("experimentals")) {
@@ -1583,24 +1583,24 @@ public class CustomUnitConfigParser {
                 customUnitConfig.lockShadowRotationWithMainTurret = iniFile.getBoolean("graphics", "lock_shadow_rotation_with_main_turret", Boolean.valueOf(customUnitConfig.lockBodyRotationWithMainTurret)).booleanValue();
                 customUnitConfig.lockLegRotationWithMainTurret = iniFile.getBoolean("graphics", "lock_leg_rotation_with_main_turret", (Boolean) false).booleanValue();
                 customUnitConfig.whenBeingBuiltMakeTransparentTill = iniFile.getFloat("graphics", "whenBeingBuiltMakeTransparentTill", Float.valueOf(1.0f)).floatValue();
-                customUnitConfig.directionConfig = CustomUnitDirectionConfig.a(customUnitConfig, iniFile, "graphics", "animation_", false);
+                customUnitConfig.directionConfig = CustomUnitDirectionConfig.parse(customUnitConfig, iniFile, "graphics", "animation_", false);
                 for (String str10 : iniFile.getSectionsStartingWith("effect_")) {
                     EffectTemplate effectTemplate = new EffectTemplate(str10.substring("effect_".length()));
-                    effectTemplate.a(customUnitConfig, iniFile, str10);
+                    effectTemplate.load(customUnitConfig, iniFile, str10);
                     customUnitConfig.customEffects.add(effectTemplate);
                 }
                 for (EffectTemplate effectTemplate2 : customUnitConfig.customEffects) {
                     if (effectTemplate2.alsoEmitEffects != null) {
-                        effectTemplate2.alsoEmitEffects.c();
+                        effectTemplate2.alsoEmitEffects.resolve();
                     }
                     if (effectTemplate2.alsoEmitEffectsOnDeath != null) {
-                        effectTemplate2.alsoEmitEffectsOnDeath.c();
+                        effectTemplate2.alsoEmitEffectsOnDeath.resolve();
                     }
                     if (effectTemplate2.ifSpawnFailsEmitEffects != null) {
-                        effectTemplate2.ifSpawnFailsEmitEffects.c();
+                        effectTemplate2.ifSpawnFailsEmitEffects.resolve();
                     }
                     if (effectTemplate2.trailEffect != null) {
-                        effectTemplate2.trailEffect.c();
+                        effectTemplate2.trailEffect.resolve();
                     }
                 }
                 customUnitConfig.splashEffect = iniFile.getBoolean("graphics", "splastEffect", (Boolean) false).booleanValue();
@@ -1611,14 +1611,14 @@ public class CustomUnitConfigParser {
                 String string9 = iniFile.getString("graphics", "movementEffect", (String) null);
                 if (string9 != null) {
                     customUnitConfig.movementEffect = customUnitConfig.addConfigExtension(string9, null);
-                    if (customUnitConfig.movementEffect != null && customUnitConfig.movementEffect.a()) {
+                    if (customUnitConfig.movementEffect != null && customUnitConfig.movementEffect.hasItems()) {
                         customUnitConfig.hasMovementEffects = true;
                     }
                 }
                 String string10 = iniFile.getString("graphics", "movementEffectReverse", (String) null);
                 if (string10 != null) {
                     customUnitConfig.movementEffectReverse = customUnitConfig.addConfigExtension(string10, (CustomUnitSpawnList) null);
-                    if (customUnitConfig.movementEffectReverse != null && customUnitConfig.movementEffectReverse.a()) {
+                    if (customUnitConfig.movementEffectReverse != null && customUnitConfig.movementEffectReverse.hasItems()) {
                         customUnitConfig.hasMovementEffects = true;
                     }
                 }
@@ -1628,14 +1628,14 @@ public class CustomUnitConfigParser {
                 String string11 = iniFile.getString("graphics", "repairEffect", (String) null);
                 if (string11 != null) {
                     customUnitConfig.repairEffect = customUnitConfig.addConfigExtension(string11, null);
-                    if (customUnitConfig.repairEffect != null && customUnitConfig.repairEffect.b()) {
+                    if (customUnitConfig.repairEffect != null && customUnitConfig.repairEffect.isConfigured()) {
                         customUnitConfig.showActionsAndWaypoints = true;
                     }
                 }
                 String string12 = iniFile.getString("graphics", "repairEffectAtTarget", (String) null);
                 if (string12 != null) {
                     customUnitConfig.repairEffectAtTarget = customUnitConfig.addConfigExtension(string12, (CustomUnitSpawnList) null);
-                    if (customUnitConfig.repairEffectAtTarget != null && customUnitConfig.repairEffectAtTarget.b()) {
+                    if (customUnitConfig.repairEffectAtTarget != null && customUnitConfig.repairEffectAtTarget.isConfigured()) {
                         customUnitConfig.showActionsAndWaypoints = true;
                     }
                 }
@@ -1643,23 +1643,23 @@ public class CustomUnitConfigParser {
                 String string13 = iniFile.getString("graphics", "reclaimEffect", (String) null);
                 if (string13 != null) {
                     customUnitConfig.reclaimEffect = customUnitConfig.addConfigExtension(string13, (CustomUnitSpawnList) null);
-                    if (customUnitConfig.reclaimEffect != null && customUnitConfig.reclaimEffect.b()) {
+                    if (customUnitConfig.reclaimEffect != null && customUnitConfig.reclaimEffect.isConfigured()) {
                         customUnitConfig.hasReclaimEffect = true;
                     }
                 }
                 String string14 = iniFile.getString("graphics", "reclaimEffectAtTarget", (String) null);
                 if (string14 != null) {
                     customUnitConfig.reclaimEffectAtTarget = customUnitConfig.addConfigExtension(string14, (CustomUnitSpawnList) null);
-                    if (customUnitConfig.reclaimEffectAtTarget != null && customUnitConfig.reclaimEffectAtTarget.b()) {
+                    if (customUnitConfig.reclaimEffectAtTarget != null && customUnitConfig.reclaimEffectAtTarget.isConfigured()) {
                         customUnitConfig.hasReclaimEffect = true;
                     }
                 }
-                customUnitConfig.movingAnimation.a(customUnitConfig, iniFile, "graphics", "animation_" + customUnitConfig.movingAnimation.animationName + "_");
-                customUnitConfig.idleAnimation.a(customUnitConfig, iniFile, "graphics", "animation_" + customUnitConfig.idleAnimation.animationName + "_");
-                customUnitConfig.attackAnimation.a(customUnitConfig, iniFile, "graphics", "animation_" + customUnitConfig.attackAnimation.animationName + "_");
+                customUnitConfig.movingAnimation.parse(customUnitConfig, iniFile, "graphics", "animation_" + customUnitConfig.movingAnimation.animationName + "_");
+                customUnitConfig.idleAnimation.parse(customUnitConfig, iniFile, "graphics", "animation_" + customUnitConfig.idleAnimation.animationName + "_");
+                customUnitConfig.attackAnimation.parse(customUnitConfig, iniFile, "graphics", "animation_" + customUnitConfig.attackAnimation.animationName + "_");
                 for (String str11 : iniFile.getSectionsStartingWith("animation_")) {
                     AnimationConfig animationConfig = new AnimationConfig(str11.substring("animation_".length()));
-                    animationConfig.a(customUnitConfig, iniFile, str11, VariableScope.nullOrMissingString);
+                    animationConfig.parse(customUnitConfig, iniFile, str11, VariableScope.nullOrMissingString);
                     customUnitConfig.animations.add(animationConfig);
                 }
                 customUnitConfig.movingAnimation = customUnitConfig.resolveAnimationForAction(CustomUnitAction.move, customUnitConfig.movingAnimation, true);
@@ -1746,7 +1746,7 @@ public class CustomUnitConfigParser {
                 customUnitConfig.canRepairUnits = iniFile.getBoolean("core", "canRepairUnits", false).booleanValue();
                 customUnitConfig.autoRepair = iniFile.getBoolean("core", "autoRepair", false).booleanValue();
                 if (customUnitConfig.autoRepair) {
-                    customUnitConfig.a(AutoRepairRenderHook.a);
+                    customUnitConfig.addOnCreateListener(AutoRepairRenderHook.INSTANCE);
                 }
                 customUnitConfig.unitStats.nanoRange = iniFile.getInt("core", "nanoRange", (Integer) (-1)).intValue();
                 if (customUnitConfig.unitStats.nanoRange != -1) {
@@ -1799,9 +1799,9 @@ public class CustomUnitConfigParser {
                 customUnitConfig.explodeOnDeathGroundCollision = iniFile.getBoolean("core", "explodeOnDeathGroundCollision", Boolean.valueOf(iniFile.getBoolean("core", "explodeOnDeathGroundCollosion", (Boolean) true).booleanValue())).booleanValue();
                 customUnitConfig.effectOnDeath = customUnitConfig.addConfigExtension(iniFile.getString("core", "effectOnDeath", (String) null), (CustomUnitSpawnList) null);
                 customUnitConfig.effectOnDeathIfUnbuilt = customUnitConfig.addConfigExtension(iniFile.getString("core", "effectOnDeathIfUnbuilt", (String) null), (CustomUnitSpawnList) null);
-                customUnitConfig.soundOnDeath = SoundList.a(customUnitConfig, iniFile.getString("core", "soundOnDeath", (String) null));
+                customUnitConfig.soundOnDeath = SoundList.load(customUnitConfig, iniFile.getString("core", "soundOnDeath", (String) null));
                 customUnitConfig.effectOnDeathGroundCollision = customUnitConfig.addConfigExtension(iniFile.getString("core", "effectOnDeathGroundCollision", iniFile.getString("core", "effectOnDeathGroundCollosion", (String) null)), (CustomUnitSpawnList) null);
-                customUnitConfig.unitsSpawnedOnDeath = UnitSpawner.a(customUnitConfig, iniFile, "core", "unitsSpawnedOnDeath");
+                customUnitConfig.unitsSpawnedOnDeath = UnitSpawner.load(customUnitConfig, iniFile, "core", "unitsSpawnedOnDeath");
                 customUnitConfig.unitsSpawnedOnDeath_setToTeamOfLastAttacker = iniFile.getBoolean("core", "unitsSpawnedOnDeath_setToTeamOfLastAttacker", (Boolean) false).booleanValue();
                 customUnitConfig.canReclaimResources = iniFile.getBoolean("core", "canReclaimResources", false).booleanValue();
                 customUnitConfig.canReclaimResourcesOnlyWithTags = iniFile.getAnimationSet(customUnitConfig, "core", "canReclaimResourcesOnlyWithTags", (AnimationSet) null);
@@ -1819,11 +1819,11 @@ public class CustomUnitConfigParser {
                     throw new RuntimeException("maxTransportingUnits cannot be < 0");
                 }
                 customUnitConfig.transportUnitsUnloadDelayBetweenEachUnit = iniFile.getTime("core", "transportUnitsUnloadDelayBetweenEachUnit", Float.valueOf(30.0f)).floatValue();
-                customUnitConfig.transportUnitsRequireTag = AnimationTag.a(iniFile.getString("core", "transportUnitsRequireTag", (String) null));
+                customUnitConfig.transportUnitsRequireTag = AnimationTag.parse(iniFile.getString("core", "transportUnitsRequireTag", (String) null));
                 String string15 = iniFile.getString("core", "transportUnitsRequireMovementType", (String) null);
                 if (string15 != null) {
                     for (String str12 : string15.split(",")) {
-                        customUnitConfig.transportUnitsRequireMovementType.add(UnitMovementType.a(str12.trim(), "transportUnitsRequireMovementType"));
+                        customUnitConfig.transportUnitsRequireMovementType.add(UnitMovementType.fromString(str12.trim(), "transportUnitsRequireMovementType"));
                     }
                 }
                 customUnitConfig.transportUnitsEachUnitAlwaysUsesSingleSlot = iniFile.getBoolean("core", "transportUnitsEachUnitAlwaysUsesSingleSlot", (Boolean) false).booleanValue();
@@ -1879,8 +1879,8 @@ public class CustomUnitConfigParser {
                 for (String o : iniFile.getSectionsStartingWith("canBuild_")) {
                     parseCanBuildEntry(customUnitConfig, iniFile, o, VariableScope.nullOrMissingString, true);
                 }
-                customUnitConfig.customUnitMetadata = PlacementRules.a(customUnitConfig, iniFile);
-                customUnitConfig.movementType = UnitMovementType.a(iniFile.getValueStrict("movement", "movementType"), "movementType");
+                customUnitConfig.customUnitMetadata = PlacementRules.load(customUnitConfig, iniFile);
+                customUnitConfig.movementType = UnitMovementType.fromString(iniFile.getValueStrict("movement", "movementType"), "movementType");
                 if (!customUnitConfig.isBuildingUnit) {
                     customUnitConfig.effectiveMovementType = customUnitConfig.movementType;
                 } else {
@@ -1926,21 +1926,21 @@ public class CustomUnitConfigParser {
                 } else if (customUnitConfig.movementType == UnitMovementType.HOVER) {
                     if (customUnitConfig.experimental) {
                         customUnitConfig.teamColoredIconTextures = LandUnit.landUnitIconTexturesExp;
-                    } else if (customUnitConfig.l()) {
+                    } else if (customUnitConfig.canMove()) {
                         customUnitConfig.teamColoredIconTextures = BuilderUnit.builderIconTexture_teamColors;
                     } else {
                         customUnitConfig.teamColoredIconTextures = HoverLandUnit.n;
                     }
                 } else if (customUnitConfig.experimental) {
                     customUnitConfig.teamColoredIconTextures = LandUnit.landUnitIconTexturesExp;
-                } else if (customUnitConfig.l()) {
+                } else if (customUnitConfig.canMove()) {
                     customUnitConfig.teamColoredIconTextures = BuilderUnit.builderIconTexture_teamColors;
                 } else {
                     customUnitConfig.teamColoredIconTextures = LandUnit.landUnitIconTextures;
                 }
-                Texture textureA2 = customUnitConfig.a(iniFile, "graphics", "icon_zoomed_out", false);
+                Texture textureA2 = customUnitConfig.loadTexture(iniFile, "graphics", "icon_zoomed_out", false);
                 if (textureA2 != null) {
-                    customUnitConfig.teamColoredIconTextures = customUnitConfig.a(textureA2, customUnitConfig.teamColoringMode);
+                    customUnitConfig.teamColoredIconTextures = customUnitConfig.createTeamColoredTextures(textureA2, customUnitConfig.teamColoringMode);
                 }
                 if (iniFile.getBoolean("graphics", "icon_zoomed_out_neverShow", (Boolean) false).booleanValue()) {
                     customUnitConfig.teamColoredIconTextures = null;
@@ -2062,7 +2062,7 @@ public class CustomUnitConfigParser {
                     CustomProjectileTemplate customProjectileTemplate = new CustomProjectileTemplate();
                     customProjectileTemplate.projectileName = strSubstring2;
                     customProjectileTemplate.customUnitConfig = customUnitConfig;
-                    CustomProjectileTemplate.a(customProjectileTemplate, customUnitConfig, iniFile, str16);
+                    CustomProjectileTemplate.load(customProjectileTemplate, customUnitConfig, iniFile, str16);
                 }
                 int size = customUnitConfig.projectileTemplates.size();
                 if (size < 1) {
@@ -2077,7 +2077,7 @@ public class CustomUnitConfigParser {
                 for (int i5 = 0; i5 < customUnitConfig.projectileTemplatesById.length; i5++) {
                     CustomProjectileTemplate customProjectileTemplate3 = customUnitConfig.projectileTemplatesById[i5];
                     if (customProjectileTemplate3 != null) {
-                        customProjectileTemplate3.w *= customUnitConfig.globalScale;
+                        customProjectileTemplate3.speed *= customUnitConfig.globalScale;
                         customProjectileTemplate3.targetSpeed *= customUnitConfig.globalScale;
                         customProjectileTemplate3.drawSize *= customUnitConfig.globalScale;
                     }
@@ -2086,7 +2086,7 @@ public class CustomUnitConfigParser {
                     CustomProjectileTemplate customProjectileTemplate4 = new CustomProjectileTemplate();
                     customProjectileTemplate4.projectileId = 0;
                     customProjectileTemplate4.projectileName = "1";
-                    customProjectileTemplate4.b = 10;
+                    customProjectileTemplate4.directDamage = 10;
                     customUnitConfig.projectileTemplates.add(customProjectileTemplate4);
                     customUnitConfig.projectileTemplatesById[0] = customProjectileTemplate4;
                 }
@@ -2102,14 +2102,14 @@ public class CustomUnitConfigParser {
                     arrayList.add(turretConfig);
                 }
                 for (TurretConfig turretConfig2 : arrayList) {
-                    TurretConfig.a(turretConfig2, customUnitConfig, iniFile, turretConfig2.copyFrom);
+                    TurretConfig.load(turretConfig2, customUnitConfig, iniFile, turretConfig2.copyFrom);
                 }
                 if (arrayList.isEmpty()) {
                     TurretConfig turretConfig3 = new TurretConfig();
                     turretConfig3.offsetX = 0.0f;
                     turretConfig3.offsetY = 0.0f;
                     turretConfig3.name = "1";
-                    turretConfig3.m = customUnitConfig.shootDelay;
+                    turretConfig3.shootDelay = customUnitConfig.shootDelay;
                     arrayList.add(turretConfig3);
                 }
                 for (int size2 = arrayList.size() - 1; size2 >= 0; size2--) {
@@ -2127,7 +2127,7 @@ public class CustomUnitConfigParser {
                             }
                         }
                         if (turretConfig4.childTurret != null) {
-                            turretConfig4.x = turretConfig4.childTurret.turretIndex;
+                            turretConfig4.childTurretIndex = turretConfig4.childTurret.turretIndex;
                         }
                         if (turretConfig4.turnSpeedDeceleration < 0.0f) {
                             turretConfig4.turnSpeedDeceleration = turretConfig4.turnSpeedAcceleration;
@@ -2204,7 +2204,7 @@ public class CustomUnitConfigParser {
                 }
                 customUnitConfig.mainTurretIndex = customUnitConfig.mainTurret.turretIndex;
                 recordLoadPhaseTime(jA, LoadPhase.unitParsePartB);
-                long jA3 = PerformanceProfiler.a();
+                long jA3 = PerformanceProfiler.getCurrentTimeNanos();
                 if (iniFile.hasKeyStartingWith("core", "action_")) {
                     for (int i6 = 0; i6 <= 50; i6++) {
                         parseCustomActionDef(customUnitConfig, iniFile, "core", "action_" + i6 + "_", VariableScope.nullOrMissingString + i6, false, false);
@@ -2235,7 +2235,7 @@ public class CustomUnitConfigParser {
                         String str20 = z6 ? "leg_" + i8 : "arm_" + i8;
                         if (iniFile.isSectionNotEmpty(str20)) {
                             LegConfig legConfig = new LegConfig();
-                            LegConfig.a(legConfig, customUnitConfig, iniFile, str20, z6, arrayList4);
+                            LegConfig.parse(legConfig, customUnitConfig, iniFile, str20, z6, arrayList4);
                             arrayList4.add(legConfig);
                         } else {
                             arrayList4.add(null);
@@ -2255,15 +2255,15 @@ public class CustomUnitConfigParser {
                     }
                 }
                 for (int size4 = arrayList5.size() - 1; size4 >= 0; size4--) {
-                    ((LegConfig) arrayList5.get(size4)).a = size4;
+                    ((LegConfig) arrayList5.get(size4)).legIndex = size4;
                 }
                 customUnitConfig.legConfig = (LegConfig[]) arrayList5.toArray(new LegConfig[0]);
                 if (customUnitConfig.legConfig.length > 0) {
-                    customUnitConfig.a(CustomUnitLegController.a);
+                    customUnitConfig.addOnCreateListener(CustomUnitLegController.INSTANCE);
                 }
                 Iterator it5 = customUnitConfig.animations.iterator();
                 while (it5.hasNext()) {
-                    ((AnimationConfig) it5.next()).a(customUnitConfig);
+                    ((AnimationConfig) it5.next()).validate(customUnitConfig);
                 }
                 computeLegAdjacency(customUnitConfig);
                 String string20 = iniFile.getString("core", "fireTurretXAtSelfOnDeath", (String) null);
@@ -2274,7 +2274,7 @@ public class CustomUnitConfigParser {
                     }
                     customUnitConfig.fireTurretAtSelfOnDeathIndex = turretConfigFindProjectileConfigByName.turretIndex;
                 }
-                CustomUnitDecalRenderer.a(customUnitConfig, iniFile);
+                CustomUnitDecalRenderer.load(customUnitConfig, iniFile);
                 customUnitConfig.dieOnAttack = iniFile.getBoolean("attack", "dieOnAttack", (Boolean) false).booleanValue();
                 customUnitConfig.removeOnAttack = iniFile.getBoolean("attack", "removeOnAttack", (Boolean) false).booleanValue();
                 customUnitConfig.canAttack = iniFile.getBooleanStrict("attack", "canAttack");
@@ -2299,10 +2299,10 @@ public class CustomUnitConfigParser {
                 boolean z7 = false;
                 boolean z8 = false;
                 for (TurretConfig turretConfig6 : arrayList) {
-                    if (turretConfig6.canOnlyAttackUnitsWithTags != null && turretConfig6.canOnlyAttackUnitsWithTags.a(customUnitConfig.canOnlyAttackUnitsWithTags)) {
+                    if (turretConfig6.canOnlyAttackUnitsWithTags != null && turretConfig6.canOnlyAttackUnitsWithTags.sameTags(customUnitConfig.canOnlyAttackUnitsWithTags)) {
                         turretConfig6.canOnlyAttackUnitsWithTags = null;
                     }
-                    if (turretConfig6.canOnlyAttackUnitsWithoutTags != null && turretConfig6.canOnlyAttackUnitsWithoutTags.a(customUnitConfig.canOnlyAttackUnitsWithoutTags)) {
+                    if (turretConfig6.canOnlyAttackUnitsWithoutTags != null && turretConfig6.canOnlyAttackUnitsWithoutTags.sameTags(customUnitConfig.canOnlyAttackUnitsWithoutTags)) {
                         turretConfig6.canOnlyAttackUnitsWithoutTags = null;
                     }
                     if (turretConfig6.canShoot) {
@@ -2362,7 +2362,7 @@ public class CustomUnitConfigParser {
                     for (int i9 = 0; i9 < customUnitConfig.turrets.length; i9++) {
                         TurretConfig turretConfig7 = customUnitConfig.turrets[i9];
                         if (turretConfig7.canShoot && turretConfig7.linkedTurret == null && customUnitConfig.showShotDelayBar) {
-                            if (turretConfig7.m > 140.0f && (customUnitConfig.currentTurretIndex == -1 || customUnitConfig.turrets[customUnitConfig.currentTurretIndex].m < turretConfig7.m)) {
+                            if (turretConfig7.shootDelay > 140.0f && (customUnitConfig.currentTurretIndex == -1 || customUnitConfig.turrets[customUnitConfig.currentTurretIndex].shootDelay < turretConfig7.shootDelay)) {
                                 customUnitConfig.currentTurretIndex = i9;
                             }
                             if (turretConfig7.warmup > 80.0f) {
@@ -2417,7 +2417,7 @@ public class CustomUnitConfigParser {
                 if (customUnitConfig.configProcessors.size > 0) {
                     Iterator it7 = customUnitConfig.configProcessors.iterator();
                     while (it7.hasNext()) {
-                        ((CustomUnitConfigProcessor) it7.next()).a(customUnitConfig);
+                        ((CustomUnitConfigProcessor) it7.next()).process(customUnitConfig);
                     }
                     customUnitConfig.configProcessors.clear();
                 }
@@ -2566,7 +2566,7 @@ public class CustomUnitConfigParser {
             customActionDef.techLevel = iniFile.getInt(str, str2 + "tech", (Integer) 1).intValue();
             customActionDef.forceNano = iniFile.getBoolean(str, str2 + "forceNano", (Boolean) false).booleanValue();
             customActionDef.buildType = iniFile.getString(str, str2 + "type", (String) null);
-            customActionDef.price = UnitPrice.a(customUnitConfig, iniFile, str, str2 + "price", (UnitPrice) null);
+            customActionDef.price = UnitPrice.load(customUnitConfig, iniFile, str, str2 + "price", (UnitPrice) null);
             customActionDef.isGuiBlinking = iniFile.getLogicBoolean(customUnitConfig, str, str2 + "isGuiBlinking", (LogicBoolean) null);
             customActionDef.isVisible = iniFile.getLogicBoolean(customUnitConfig, str, str2 + "isVisible", (LogicBoolean) null);
             customActionDef.isLocked = iniFile.getLogicBoolean(customUnitConfig, str, str2 + "isLocked", (LogicBoolean) null);
@@ -2593,8 +2593,8 @@ public class CustomUnitConfigParser {
             if (customActionDef.isLockedAlt2 == LogicBoolean.falseBoolean) {
                 customActionDef.isLockedAlt2 = null;
             }
-            UnitPrice unitPriceA = UnitPrice.a(customUnitConfig, iniFile, str, str2 + "addResources", true);
-            if (unitPriceA != null && unitPriceA.d()) {
+            UnitPrice unitPriceA = UnitPrice.load(customUnitConfig, iniFile, str, str2 + "addResources", true);
+            if (unitPriceA != null && unitPriceA.hasAnyValue()) {
                 customActionDef.addResources = unitPriceA;
             }
             customActionDef.actionType = BuildType.build;
@@ -2610,12 +2610,12 @@ public class CustomUnitConfigParser {
         CustomActionDef customActionDef = new CustomActionDef();
         String string = iniFile.getString(str, str2 + "convertTo", (String) null);
         String string2 = iniFile.getString(str, str2 + "whenBuilding_temporarilyConvertTo", (String) null);
-        CustomUnitDataField[] customUnitDataFieldArrA = UnitStats.a(iniFile, str, str2 + "whenBuilding_temporarilyConvertTo_keepFields", (CustomUnitDataField[]) null);
+        CustomUnitDataField[] customUnitDataFieldArrA = UnitStats.parseFields(iniFile, str, str2 + "whenBuilding_temporarilyConvertTo_keepFields", (CustomUnitDataField[]) null);
         Float f = iniFile.getFloat(str, str2 + "addEnergy", (Float) null);
-        UnitPrice unitPriceA = UnitPrice.a(customUnitConfig, iniFile, str, str2 + "addResources", true);
-        customUnitConfig.a(unitPriceA);
-        UnitPrice unitPriceA2 = UnitPrice.a(customUnitConfig, iniFile, str, str2 + "addResourcesScaledByAIHandicaps", true);
-        customUnitConfig.a(unitPriceA2);
+        UnitPrice unitPriceA = UnitPrice.load(customUnitConfig, iniFile, str, str2 + "addResources", true);
+        customUnitConfig.recordCreditResourceUsage(unitPriceA);
+        UnitPrice unitPriceA2 = UnitPrice.load(customUnitConfig, iniFile, str, str2 + "addResourcesScaledByAIHandicaps", true);
+        customUnitConfig.recordCreditResourceUsage(unitPriceA2);
         String string3 = iniFile.getString(str, str2 + "fireTurretXAtGround", (String) null);
         LogicBoolean logicBoolean = iniFile.getInt(customUnitConfig, str, str2 + "alsoTriggerOrQueueActionWithTarget", null);
         LogicBoolean logicBoolean2 = iniFile.getLogicBoolean(customUnitConfig, str, str2 + "alsoTriggerOrQueueActionConditional", (LogicBoolean) null);
@@ -2633,19 +2633,19 @@ public class CustomUnitConfigParser {
         String string9 = iniFile.getString(str, str2 + "playSoundGlobally", (String) null);
         String string10 = iniFile.getString(str, str2 + "playSoundToPlayer", (String) null);
         String string11 = iniFile.getString(str, str2 + "playSoundToPlayerOnQueue", (String) null);
-        TransportAction.a(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
-        AttachmentAction.a(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
-        MemoryAction.a(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
-        ResourceAction.a(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
-        SpawnUnitAction.a(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
-        WaypointAction.a(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
-        AnimationAction.a(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
-        TagAction.a(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
-        ConvertResourceAction.a(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
-        TakeResourcesAction.a(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
-        MessageAction.a(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
-        UnitStatsAction.a(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
-        SendMessageAction.a(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
+        TransportAction.loadAction(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
+        AttachmentAction.loadAction(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
+        MemoryAction.loadAction(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
+        ResourceAction.loadAction(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
+        SpawnUnitAction.loadAction(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
+        WaypointAction.loadAction(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
+        AnimationAction.loadAction(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
+        TagAction.loadAction(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
+        ConvertResourceAction.loadAction(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
+        TakeResourcesAction.loadAction(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
+        MessageAction.loadAction(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
+        UnitStatsAction.loadAction(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
+        SendMessageAction.loadAction(customUnitConfig, iniFile, str, str2, customActionDef, str3, z);
         LogicBoolean logicBoolean3 = iniFile.getLogicBoolean(customUnitConfig, str, str2 + "resetCustomTimer", (LogicBoolean) null);
         boolean z3 = false;
         if (z) {
@@ -2654,7 +2654,7 @@ public class CustomUnitConfigParser {
             if (string != null || string2 != null || f != null || string3 != null) {
                 z3 = true;
             }
-            if (unitPriceA.d() || unitPriceA2.d()) {
+            if (unitPriceA.hasAnyValue() || unitPriceA2.hasAnyValue()) {
                 z3 = true;
             }
             if (string4 != null || string5 != null || string6 != null || spawnEffectsAtActionTarget != null) {
@@ -2708,20 +2708,20 @@ public class CustomUnitConfigParser {
             }
             customActionDef.displayName = str3;
             customActionDef.extraLagHidingInUI = iniFile.getBoolean(str, str2 + "extraLagHidingInUI", (Boolean) false).booleanValue();
-            customActionDef.tags = AnimationTag.a(iniFile.getString(str, str2 + "tags", (String) null));
+            customActionDef.tags = AnimationTag.parse(iniFile.getString(str, str2 + "tags", (String) null));
             customActionDef.pos = iniFile.getFloat(str, str2 + "pos", Float.valueOf(999.0f)).floatValue();
-            customActionDef.price = UnitPrice.a(customUnitConfig, iniFile, str, str2 + "price", true);
-            customActionDef.streamingCost = UnitPrice.b(customUnitConfig, iniFile, str, str2 + "streamingCost", null);
+            customActionDef.price = UnitPrice.load(customUnitConfig, iniFile, str, str2 + "price", true);
+            customActionDef.streamingCost = UnitPrice.loadStreaming(customUnitConfig, iniFile, str, str2 + "streamingCost", null);
             if (iniFile.getBoolean(str, str2 + "switchPriceWithStreamingCost", (Boolean) false).booleanValue()) {
                 if (customActionDef.streamingCost != null) {
                     throw new RuntimeException("[" + str + "]streamingCost and switchPriceWithStreamingCost=true cannot be used at the same time");
                 }
-                customActionDef.streamingCost = UnitPrice.b(customUnitConfig, iniFile, str, str2 + "price", null);
-                customActionDef.price = UnitPrice.a;
+                customActionDef.streamingCost = UnitPrice.loadStreaming(customUnitConfig, iniFile, str, str2 + "price", null);
+                customActionDef.price = UnitPrice.ZERO;
             }
-            customUnitConfig.a(customActionDef.price);
+            customUnitConfig.recordCreditResourceUsage(customActionDef.price);
             if (customActionDef.streamingCost != null) {
-                customUnitConfig.a(customActionDef.streamingCost);
+                customUnitConfig.recordCreditResourceUsage(customActionDef.streamingCost);
             }
             customActionDef.highPriorityQueue = iniFile.getBoolean(str, str2 + "highPriorityQueue", (Boolean) false).booleanValue();
             customActionDef.onlyOneUnitAtATime = iniFile.getBoolean(str, str2 + "onlyOneUnitAtATime", (Boolean) false).booleanValue();
@@ -2794,7 +2794,7 @@ public class CustomUnitConfigParser {
             if (customActionDef.iconExtraIsVisible == LogicBoolean.trueBoolean) {
                 customActionDef.iconExtraIsVisible = null;
             }
-            customActionDef.iconExtraImage = customUnitConfig.a(iniFile, str, str2 + "iconExtraImage");
+            customActionDef.iconExtraImage = customUnitConfig.loadTexture(iniFile, str, str2 + "iconExtraImage");
             customActionDef.iconExtraColor = iniFile.getColorAsInt(str, str2 + "iconExtraColor", Integer.valueOf(ArgbColor.a(100, 255, 255, 255))).intValue();
             customActionDef.unitShownInUI = UnitReference.parseUnitTypeOrReferenceFromConf(customUnitConfig, iniFile, str, str2 + "unitShownInUI", null);
             if (customActionDef.unitShownInUI != null && customActionDef.iconImage != null) {
@@ -2837,7 +2837,7 @@ public class CustomUnitConfigParser {
             }
             customActionDef.whenBuildingTriggerAction = iniFile.getCustomUnitAction(customUnitConfig, str, str2 + "whenBuilding_triggerAction", (CustomUnitActionHandler) null);
             customActionDef.convertToKeepCurrentTags = iniFile.getBoolean(str, str2 + "convertTo_keepCurrentTags", Boolean.valueOf(customActionDef.convertToKeepCurrentTags)).booleanValue();
-            customActionDef.convertToKeepCurrentFields = UnitStats.a(iniFile, str, str2 + "convertTo_keepCurrentFields", (CustomUnitDataField[]) null);
+            customActionDef.convertToKeepCurrentFields = UnitStats.parseFields(iniFile, str, str2 + "convertTo_keepCurrentFields", (CustomUnitDataField[]) null);
             if (string2 != null && !"NONE".equalsIgnoreCase(string2)) {
                 customActionDef.whenBuildingTemporarilyConvertTo = customUnitConfig.createUnitTypeReference(string2, str2 + "whenBuilding_temporarilyConvertTo", str);
                 customActionDef.whenBuildingTemporarilyConvertToKeepFields = customUnitDataFieldArrA;
@@ -2857,18 +2857,18 @@ public class CustomUnitConfigParser {
                 customActionDef.addEnergy = f;
                 z4 = true;
             }
-            if (unitPriceA != null && unitPriceA.d()) {
+            if (unitPriceA != null && unitPriceA.hasAnyValue()) {
                 customActionDef.addResources = unitPriceA;
                 z4 = true;
             }
-            if (unitPriceA2 != null && unitPriceA2.d()) {
+            if (unitPriceA2 != null && unitPriceA2.hasAnyValue()) {
                 customActionDef.addResourcesScaledByAIHandicaps = unitPriceA2;
                 z4 = true;
             }
             customActionDef.fireTurretAtGroundOffset = iniFile.getPointF(str, str2 + "fireTurretXAtGround_withOffset", (PointF) null);
             customActionDef.fireTurretAtGroundTarget = iniFile.getInt(customUnitConfig, str, str2 + "fireTurretXAtGround_withTarget", null);
             customActionDef.fireTurretAtGroundCount = iniFile.getInt(str, str2 + "fireTurretXAtGround_count", (Integer) 1).intValue();
-            customActionDef.fireTurretAtGroundGuideDecals = CustomUnitDecalRenderer.a(customUnitConfig, iniFile.getString(str, "fireTurretXAtGround_showGuideDecals", (String) null));
+            customActionDef.fireTurretAtGroundGuideDecals = CustomUnitDecalRenderer.createDecalList(customUnitConfig, iniFile.getString(str, "fireTurretXAtGround_showGuideDecals", (String) null));
             if (customActionDef.fireTurretAtGroundTarget != null && customActionDef.fireTurretAtGroundOffset == null) {
                 customActionDef.fireTurretAtGroundOffset = new PointF(0.0f, 0.0f);
             }
@@ -2881,7 +2881,7 @@ public class CustomUnitConfigParser {
             }
             String string15 = iniFile.getString(str, str2 + "fireTurretXAtGround_onlyOverPassableTileOf", (String) null);
             if (string15 != null) {
-                customActionDef.fireTurretAtGroundTerrainFilter = UnitMovementType.a(string15, str2 + "fireTurretXAtGround_overPassableTileOf");
+                customActionDef.fireTurretAtGroundTerrainFilter = UnitMovementType.fromString(string15, str2 + "fireTurretXAtGround_overPassableTileOf");
             }
             if (string3 != null) {
                 TurretConfig turretConfigFindProjectileConfigByName = customUnitConfig.findProjectileConfigByName(string3);
@@ -2935,19 +2935,19 @@ public class CustomUnitConfigParser {
                 z4 = true;
             }
             if (string8 != null) {
-                customActionDef.playSoundAtUnit = SoundList.a(customUnitConfig, string8);
+                customActionDef.playSoundAtUnit = SoundList.load(customUnitConfig, string8);
                 z4 = true;
             }
             if (string9 != null) {
-                customActionDef.playSoundGlobally = SoundList.a(customUnitConfig, string9);
+                customActionDef.playSoundGlobally = SoundList.load(customUnitConfig, string9);
                 z4 = true;
             }
             if (string10 != null) {
-                customActionDef.playSoundToPlayer = SoundList.a(customUnitConfig, string10);
+                customActionDef.playSoundToPlayer = SoundList.load(customUnitConfig, string10);
                 z4 = true;
             }
             if (string11 != null) {
-                customActionDef.playSoundToPlayerOnQueue = SoundList.a(customUnitConfig, string11);
+                customActionDef.playSoundToPlayerOnQueue = SoundList.load(customUnitConfig, string11);
                 z4 = true;
             }
             if (logicBoolean3 != null) {
@@ -2974,48 +2974,48 @@ public class CustomUnitConfigParser {
                 }
                 for (CustomEventParseEntry customEventParseEntry : arrayListCreateLocalizedString) {
                     try {
-                        UnitEventType unitEventType = (UnitEventType) IniFile.parseEnum(customEventParseEntry.a, (Enum) null, UnitEventType.class);
+                        UnitEventType unitEventType = (UnitEventType) IniFile.parseEnum(customEventParseEntry.eventName, (Enum) null, UnitEventType.class);
                         if (arrayList == null) {
                             arrayList = new ArrayList();
                         }
                         CustomEventBinding customEventBinding = new CustomEventBinding();
-                        customEventBinding.a = unitEventType;
+                        customEventBinding.eventType = unitEventType;
                         if (logicBooleanUnit != null) {
-                            customEventBinding.e = logicBooleanUnit.intValue();
-                        } else if (customEventBinding.a == UnitEventType.newMessage) {
-                            customEventBinding.e = 4;
+                            customEventBinding.recursionLimit = logicBooleanUnit.intValue();
+                        } else if (customEventBinding.eventType == UnitEventType.newMessage) {
+                            customEventBinding.recursionLimit = 4;
                         }
-                        if (customEventParseEntry.b != null) {
-                            for (String str4 : customEventParseEntry.b.keySet()) {
-                                String str5 = (String) customEventParseEntry.b.get(str4);
+                        if (customEventParseEntry.parameters != null) {
+                            for (String str4 : customEventParseEntry.parameters.keySet()) {
+                                String str5 = (String) customEventParseEntry.parameters.get(str4);
                                 boolean z5 = false;
                                 if (str4.equalsIgnoreCase("withtag")) {
-                                    if (customEventBinding.a != UnitEventType.tookDamage && customEventBinding.a != UnitEventType.newMessage) {
-                                        throw new ConfigParseException("[" + str + "]" + str2 + "autoTriggerOnEvent: " + customEventBinding.a.name() + " doesn't support parameter: " + str4);
+                                    if (customEventBinding.eventType != UnitEventType.tookDamage && customEventBinding.eventType != UnitEventType.newMessage) {
+                                        throw new ConfigParseException("[" + str + "]" + str2 + "autoTriggerOnEvent: " + customEventBinding.eventType.name() + " doesn't support parameter: " + str4);
                                     }
                                     z5 = true;
                                 }
                                 if (str4.equalsIgnoreCase("withprojectiletag")) {
-                                    if (customEventBinding.a != UnitEventType.tookDamage) {
-                                        throw new ConfigParseException("[" + str + "]" + str2 + "autoTriggerOnEvent: " + customEventBinding.a.name() + " doesn't support parameter: " + str4);
+                                    if (customEventBinding.eventType != UnitEventType.tookDamage) {
+                                        throw new ConfigParseException("[" + str + "]" + str2 + "autoTriggerOnEvent: " + customEventBinding.eventType.name() + " doesn't support parameter: " + str4);
                                     }
                                     z5 = true;
                                 }
                                 if (str4.equalsIgnoreCase("withactiontag")) {
-                                    if (customEventBinding.a != UnitEventType.queueItemAdded && customEventBinding.a != UnitEventType.queueItemCancelled) {
-                                        throw new ConfigParseException("[" + str + "]" + str2 + "autoTriggerOnEvent: " + customEventBinding.a.name() + " doesn't support parameter: " + str4);
+                                    if (customEventBinding.eventType != UnitEventType.queueItemAdded && customEventBinding.eventType != UnitEventType.queueItemCancelled) {
+                                        throw new ConfigParseException("[" + str + "]" + str2 + "autoTriggerOnEvent: " + customEventBinding.eventType.name() + " doesn't support parameter: " + str4);
                                     }
                                     z5 = true;
                                 }
                                 if (z5) {
                                     String strSplit = Utility.stripQuotes(str5);
                                     if (strSplit == null) {
-                                        throw new ConfigParseException("[" + str + "]" + str2 + "autoTriggerOnEvent: " + customEventBinding.a.name() + " expected quoted string, got: " + str5);
+                                        throw new ConfigParseException("[" + str + "]" + str2 + "autoTriggerOnEvent: " + customEventBinding.eventType.name() + " expected quoted string, got: " + str5);
                                     }
-                                    if (customEventBinding.d != null) {
-                                        throw new ConfigParseException("[" + str + "]" + str2 + "autoTriggerOnEvent: " + customEventBinding.a.name() + " tag was set twice");
+                                    if (customEventBinding.requiredTag != null) {
+                                        throw new ConfigParseException("[" + str + "]" + str2 + "autoTriggerOnEvent: " + customEventBinding.eventType.name() + " tag was set twice");
                                     }
-                                    customEventBinding.d = IniFile.parseAnimationTag(str, str2 + "autoTriggerOnEvent", strSplit);
+                                    customEventBinding.requiredTag = IniFile.parseAnimationTag(str, str2 + "autoTriggerOnEvent", strSplit);
                                 } else {
                                     throw new ConfigParseException("[" + str + "]" + str2 + "autoTriggerOnEvent: Unknown parameter: " + str4);
                                 }
@@ -3043,12 +3043,12 @@ public class CustomUnitConfigParser {
                 if (arrayList != null && z4) {
                     CustomAction customAction = new CustomAction(customActionDef, customUnitConfig.createUnitTypeReference(customActionDef.stringId, "[" + str + "]" + str2, str));
                     for (CustomEventBinding customEventBinding2 : arrayList) {
-                        customEventBinding2.b = customAction;
-                        customEventBinding2.c = customUnitConfig;
+                        customEventBinding2.action = customAction;
+                        customEventBinding2.customUnitConfig = customUnitConfig;
                         customUnitConfig.eventBindings.add(customEventBinding2);
                     }
                 }
-                if (customActionDef.stringId != null && customActionDef.price != null && customActionDef.price.b > 0) {
+                if (customActionDef.stringId != null && customActionDef.price != null && customActionDef.price.credits > 0) {
                     customUnitConfig.hasBuildCostActions = true;
                 }
                 customUnitConfig.customActionDefs.add(customActionDef);
@@ -3086,14 +3086,14 @@ public class CustomUnitConfigParser {
 
     /* JADX INFO: renamed from: a */
     public static void recordLoadPhaseTime(long j, LoadPhase loadPhase) {
-        loadPhase.o += (double) PerformanceProfiler.a(j);
+        loadPhase.o += (double) PerformanceProfiler.getElapsedMillisSince(j);
     }
 
     /* JADX INFO: renamed from: i */
     public static void logTimingStats() {
         GameEngine.log("==Timing==");
         for (LoadPhase loadPhase : LoadPhase.values()) {
-            GameEngine.log(loadPhase.name() + ": " + PerformanceProfiler.a(loadPhase.o));
+            GameEngine.log(loadPhase.name() + ": " + PerformanceProfiler.formatMillis(loadPhase.o));
         }
     }
 
@@ -3116,7 +3116,7 @@ public class CustomUnitConfigParser {
 
     /* JADX INFO: renamed from: a */
     public static Texture loadTexture(String str, String str2, boolean z, CustomUnitConfig customUnitConfig) {
-        long jA = PerformanceProfiler.a();
+        long jA = PerformanceProfiler.getCurrentTimeNanos();
         Texture textureOpenUnitConfigStream = loadTextureInternal(str, str2, z, customUnitConfig);
         recordLoadPhaseTime(jA, LoadPhase.imageLoadOrGet);
         return textureOpenUnitConfigStream;
@@ -3169,7 +3169,7 @@ public class CustomUnitConfigParser {
             GameEngine.log("Fast failing to oom image for this mod");
             textureA = gameEngine.renderGraphicsEngine.r();
         } else {
-            long jA = PerformanceProfiler.a();
+            long jA = PerformanceProfiler.getCurrentTimeNanos();
             try {
                 textureA = gameEngine.renderGraphicsEngine.a((InputStream) assetInputStreamOpenAssetStreamForUnit, true);
                 recordLoadPhaseTime(jA, LoadPhase.imageLoad);
@@ -3228,7 +3228,7 @@ public class CustomUnitConfigParser {
 
     /* JADX INFO: renamed from: a */
     public static Sound loadSound(String str, String str2, CustomUnitConfig customUnitConfig) {
-        long jA = PerformanceProfiler.a();
+        long jA = PerformanceProfiler.getCurrentTimeNanos();
         Sound soundComputeLegAdjacency = loadSoundByPath(str, str2, customUnitConfig);
         recordLoadPhaseTime(jA, LoadPhase.soundLoadOrGet);
         return soundComputeLegAdjacency;
@@ -3270,7 +3270,7 @@ public class CustomUnitConfigParser {
             throw new RuntimeException("Failed to open sound: " + str3 + VariableScope.nullOrMissingString + str2 + " only the ogg & wav sound formats are supported.");
         }
         AssetInputStream assetInputStreamOpenAssetStreamForUnit = openAssetStreamForUnit(str3, str2, customUnitConfig);
-        long jA = PerformanceProfiler.a();
+        long jA = PerformanceProfiler.getCurrentTimeNanos();
         Sound soundLoadSound = gameEngine.soundEngine.loadSound(str2, assetInputStreamOpenAssetStreamForUnit, false);
         try {
             assetInputStreamOpenAssetStreamForUnit.close();
@@ -3357,12 +3357,12 @@ public class CustomUnitConfigParser {
             float f = -1.0f;
             LegConfig legConfig2 = null;
             float f2 = 1.0f;
-            if (legConfig.o) {
+            if (legConfig.favourOppositeSideNeighbours) {
                 f2 = 0.1f;
             }
             for (LegConfig legConfig3 : legConfigArr) {
-                if (legConfig != legConfig3 && !legConfig3.l) {
-                    float fDistanceSq = Utility.distanceSq(legConfig.d * f2, legConfig.e, legConfig3.d * f2, legConfig3.e);
+                if (legConfig != legConfig3 && !legConfig3.lockMovement) {
+                    float fDistanceSq = Utility.distanceSq(legConfig.offsetX * f2, legConfig.offsetY, legConfig3.offsetX * f2, legConfig3.offsetY);
                     if (legConfig2 == null || fDistanceSq < f) {
                         f = fDistanceSq;
                         legConfig2 = legConfig3;
@@ -3373,13 +3373,13 @@ public class CustomUnitConfigParser {
             float f3 = fSortRect * fSortRect;
             ArrayList arrayList = new ArrayList();
             for (LegConfig legConfig4 : legConfigArr) {
-                if (legConfig != legConfig4 && !legConfig4.l && Utility.distanceSq(legConfig.d * f2, legConfig.e, legConfig4.d * f2, legConfig4.e) <= f3) {
-                    arrayList.add(Integer.valueOf(legConfig4.a));
+                if (legConfig != legConfig4 && !legConfig4.lockMovement && Utility.distanceSq(legConfig.offsetX * f2, legConfig.offsetY, legConfig4.offsetX * f2, legConfig4.offsetY) <= f3) {
+                    arrayList.add(Integer.valueOf(legConfig4.legIndex));
                 }
             }
-            legConfig.S = new int[arrayList.size()];
+            legConfig.adjacentLegIndices = new int[arrayList.size()];
             for (int i = 0; i < arrayList.size(); i++) {
-                legConfig.S[i] = ((Integer) arrayList.get(i)).intValue();
+                legConfig.adjacentLegIndices[i] = ((Integer) arrayList.get(i)).intValue();
             }
         }
     }
@@ -3419,7 +3419,7 @@ public class CustomUnitConfigParser {
                     strTrim2 = strArrB[1].trim();
                 }
                 CustomEventParseEntry customEventParseEntry = new CustomEventParseEntry();
-                customEventParseEntry.a = strTrim;
+                customEventParseEntry.eventName = strTrim;
                 if (strTrim2 != null) {
                     if (!strTrim2.endsWith(")")) {
                         throw new ConfigParseException("[" + str + "]" + str2 + ": Expected ')' in '" + strTrim + "' of " + str3);
@@ -3432,10 +3432,10 @@ public class CustomUnitConfigParser {
                             }
                             String strTrim3 = strArrB2[0].trim();
                             String strTrim4 = strArrB2[1].trim();
-                            if (customEventParseEntry.b == null) {
-                                customEventParseEntry.b = new HashMap();
+                            if (customEventParseEntry.parameters == null) {
+                                customEventParseEntry.parameters = new HashMap();
                             }
-                            customEventParseEntry.b.put(strTrim3, strTrim4);
+                            customEventParseEntry.parameters.put(strTrim3, strTrim4);
                         }
                     }
                 }

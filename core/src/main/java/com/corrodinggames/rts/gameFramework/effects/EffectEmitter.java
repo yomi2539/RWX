@@ -75,20 +75,22 @@ public class EffectEmitter extends GameObject {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeFloat(this.posX);
         gameOutputStream.writeFloat(this.posY);
         gameOutputStream.writeFloat(this.duration);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         this.posX = gameInputStream.readFloat();
         this.posY = gameInputStream.readFloat();
         this.duration = gameInputStream.readFloat();
         this.isEmitting = false;
-        super.a(gameInputStream);
+        super.readFromInputStream(gameInputStream);
     }
 
     public EffectEmitter(EffectManager effectManager) {
@@ -243,7 +245,8 @@ public class EffectEmitter extends GameObject {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject
-    public boolean a(GameEngine gameEngine) {
+    /* JADX INFO: renamed from: a */
+    public boolean shouldDraw(GameEngine gameEngine) {
         return false;
     }
 

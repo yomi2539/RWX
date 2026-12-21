@@ -14,25 +14,27 @@ public class TeamHistory {
     private IntLookupTable[] b = new IntLookupTable[StatisticType.values().length];
 
     public TeamHistory() {
-        a();
+        reset();
     }
 
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void reset() {
         for (int i = 0; i < this.b.length; i++) {
             this.b[i] = new IntLookupTable();
         }
     }
 
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromStream(GameInputStream gameInputStream) throws IOException {
         int i;
         int i2;
         if (gameInputStream.readBoolean()) {
-            gameInputStream.a("History");
+            gameInputStream.verifyMark("History");
             gameInputStream.readByte();
             this.a = gameInputStream.readInt();
             boolean z = gameInputStream.readBoolean();
             byte b = gameInputStream.readByte();
-            a();
+            reset();
             for (int i3 = 0; i3 < b; i3++) {
                 int i4 = 0;
                 int i5 = 0;
@@ -55,7 +57,8 @@ public class TeamHistory {
         }
     }
 
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeToStream(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeBoolean(true);
         if (1 != 0) {
             gameOutputStream.writeMagicShort();
@@ -89,7 +92,8 @@ public class TeamHistory {
         }
     }
 
-    public void a(PlayerTeam playerTeam, int i, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void recordStatistics(PlayerTeam playerTeam, int i, boolean z) {
         for (StatisticType statisticType : StatisticType.values()) {
             int iCalculate = statisticType.statType.calculate(playerTeam);
             IntLookupTable intLookupTable = this.b[statisticType.ordinal()];
@@ -99,19 +103,23 @@ public class TeamHistory {
         }
     }
 
-    public void a(int i) {
+    /* JADX INFO: renamed from: a */
+    public void setTeamId(int i) {
         this.a = i;
     }
 
-    public int b() {
+    /* JADX INFO: renamed from: b */
+    public int getTeamId() {
         return this.a;
     }
 
-    public IntLookupTable a(StatisticType statisticType) {
+    /* JADX INFO: renamed from: a */
+    public IntLookupTable getTable(StatisticType statisticType) {
         return this.b[statisticType.ordinal()];
     }
 
-    public boolean c() {
+    /* JADX INFO: renamed from: c */
+    public boolean hasHistory() {
         if (this.a < 0) {
             return false;
         }
@@ -123,17 +131,20 @@ public class TeamHistory {
         return false;
     }
 
-    public int a(StatisticType statisticType, int i) {
-        return this.b[statisticType.ordinal()].a(i);
+    /* JADX INFO: renamed from: a */
+    public int getValueAt(StatisticType statisticType, int i) {
+        return this.b[statisticType.ordinal()].lookupValue(i);
     }
 
-    public void a(TeamHistory teamHistory) {
+    /* JADX INFO: renamed from: a */
+    public void mergeFrom(TeamHistory teamHistory) {
         for (int i = 0; i < this.b.length; i++) {
-            this.b[i] = a(this.b[i], teamHistory.b[i]);
+            this.b[i] = mergeTables(this.b[i], teamHistory.b[i]);
         }
     }
 
-    private IntLookupTable a(IntLookupTable intLookupTable, IntLookupTable intLookupTable2) {
+    /* JADX INFO: renamed from: a */
+    private IntLookupTable mergeTables(IntLookupTable intLookupTable, IntLookupTable intLookupTable2) {
         if (intLookupTable.isEmpty()) {
             intLookupTable.addAll(intLookupTable2);
             return intLookupTable;

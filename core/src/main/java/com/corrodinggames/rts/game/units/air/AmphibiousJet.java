@@ -100,18 +100,20 @@ public class AmphibiousJet extends AirUnit {
 
     @Override
     // com.corrodinggames.rts.game.units.air.AirUnit, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeBoolean(this.hasWaterEffect);
         gameOutputStream.writeFloat(this.t);
         gameOutputStream.writeFloat(this.u);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override
     // com.corrodinggames.rts.game.units.air.AirUnit, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         this.hasWaterEffect = gameInputStream.readBoolean();
-        this.isSubmerged = !Q();
+        this.isSubmerged = !isSubmerged();
         if (gameInputStream.getProtocolVersion() >= 21) {
             this.t = gameInputStream.readFloat();
         }
@@ -119,11 +121,12 @@ public class AmphibiousJet extends AirUnit {
             this.u = gameInputStream.readFloat();
         }
         M();
-        super.a(gameInputStream);
+        super.readFromInputStream(gameInputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.MovableUnit, com.corrodinggames.rts.game.units.BaseUnit
-    public boolean Q() {
+    /* JADX INFO: renamed from: Q */
+    public boolean isSubmerged() {
         return this.posZ < -1.0f;
     }
 
@@ -147,11 +150,13 @@ public class AmphibiousJet extends AirUnit {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: f, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.amphibiousJet;
     }
 
-    public static void L() {
+    /* JADX INFO: renamed from: L */
+    public static void initTextures() {
         GameEngine gameEngine = GameEngine.getInstance();
         b = gameEngine.renderGraphicsEngine.a(R.drawable.amphibious_jet);
         c = gameEngine.renderGraphicsEngine.a(R.drawable.amphibious_jet_shadow);
@@ -305,7 +310,7 @@ public class AmphibiousJet extends AirUnit {
         this.waterPaint = new GamePaint();
         this.tempPoint = new PointF();
         this.x = new Rect();
-        b(b);
+        setSizeFromTexture(b);
         this.radius = 12.0f;
         this.displayRadius = this.radius + 1.0f;
         this.maxHealth = 530.0f;
@@ -313,14 +318,14 @@ public class AmphibiousJet extends AirUnit {
         this.baseTexture = b;
         this.shadowTexture = c;
         this.posZ = 0.0f;
-        S(5);
+        setDrawLayer(5);
     }
 
     @Override // com.corrodinggames.rts.game.units.air.AirUnit, com.corrodinggames.rts.game.units.BaseUnit
     public boolean e() {
         GameEngine.getInstance().effectManager.createSmallExplosion(this.posX, this.posY, this.posZ);
         this.baseTexture = a;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         return true;
     }
@@ -332,9 +337,9 @@ public class AmphibiousJet extends AirUnit {
 
     public void M() {
         if (!this.isSubmerged) {
-            S(1);
+            setDrawLayer(1);
         } else {
-            S(5);
+            setDrawLayer(5);
         }
     }
 
@@ -357,14 +362,14 @@ public class AmphibiousJet extends AirUnit {
         } else {
             fFastSin = -8.0f;
         }
-        if (this.hasWaterEffect && !Q()) {
+        if (this.hasWaterEffect && !isSubmerged()) {
             this.u = Utility.distanceSq(this.u, 0.0f, 0.018f * f2);
         } else {
             this.u = Utility.distanceSq(this.u, 1.0f, 0.018f * f2);
         }
         if (Utility.abs(this.posZ - fFastSin) > 3.0f) {
             float f3 = 0.6f;
-            if (Q()) {
+            if (isSubmerged()) {
                 f3 = 0.6f / 6.0f;
             }
             this.t = Utility.clamp(this.t, f3);
@@ -374,7 +379,7 @@ public class AmphibiousJet extends AirUnit {
         }
         this.posZ = Utility.distanceSq(this.posZ, fFastSin, this.t * f2);
         boolean z2 = false;
-        if (this.isSubmerged && Q()) {
+        if (this.isSubmerged && isSubmerged()) {
             if (!isOverWater()) {
                 this.hasWaterEffect = true;
             } else {
@@ -383,7 +388,7 @@ public class AmphibiousJet extends AirUnit {
                 z2 = true;
             }
         }
-        if (!this.isSubmerged && !Q()) {
+        if (!this.isSubmerged && !isSubmerged()) {
             this.isSubmerged = true;
             M();
             z2 = true;
@@ -460,7 +465,7 @@ public class AmphibiousJet extends AirUnit {
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
     /* JADX INFO: renamed from: z */
     public float getMoveSpeed() {
-        if (!Q()) {
+        if (!isSubmerged()) {
             return 1.4f;
         }
         return 0.4f;
@@ -469,7 +474,7 @@ public class AmphibiousJet extends AirUnit {
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
     /* JADX INFO: renamed from: A */
     public float getMaxTurnSpeed() {
-        if (!Q()) {
+        if (!isSubmerged()) {
             return 3.8f;
         }
         return 1.5f;
@@ -557,7 +562,7 @@ public class AmphibiousJet extends AirUnit {
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
     public boolean ah() {
-        if (!Q()) {
+        if (!isSubmerged()) {
             return true;
         }
         return false;
@@ -566,7 +571,7 @@ public class AmphibiousJet extends AirUnit {
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
     /* JADX INFO: renamed from: ae */
     public boolean canAttackSubmergedUnits() {
-        if (!Q()) {
+        if (!isSubmerged()) {
             return false;
         }
         return true;
@@ -575,7 +580,7 @@ public class AmphibiousJet extends AirUnit {
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
     /* JADX INFO: renamed from: af */
     public boolean canAttackFlyingUnits() {
-        if (!Q()) {
+        if (!isSubmerged()) {
             return true;
         }
         return false;
@@ -584,7 +589,7 @@ public class AmphibiousJet extends AirUnit {
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
     /* JADX INFO: renamed from: ag */
     public boolean canAttackSurfaceUnits() {
-        if (!Q()) {
+        if (!isSubmerged()) {
             return true;
         }
         return true;

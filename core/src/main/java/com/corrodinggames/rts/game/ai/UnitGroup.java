@@ -113,7 +113,8 @@ public class UnitGroup extends AIUnitGroupBase {
     }
 
     @Override // com.corrodinggames.rts.game.ai.AIStrategyNode, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeBoolean(this.isReadyToAct);
         gameOutputStream.writeInt(this.unusedInt1);
         gameOutputStream.writeInt(this.unusedInt2);
@@ -139,7 +140,7 @@ public class UnitGroup extends AIUnitGroupBase {
         gameOutputStream.writeBoolean(this.isRetreating);
         gameOutputStream.writeOrderableUnit(this.targetUnit);
         gameOutputStream.writeInt(this.maxUnits);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override // com.corrodinggames.rts.game.ai.AIStrategyNode
@@ -582,7 +583,7 @@ public class UnitGroup extends AIUnitGroupBase {
                                 if (!this.aiController.canUnitReachUnit(orderableUnit, this.attackTarget)) {
                                     z3 = false;
                                 }
-                                if (z3 && !PathfindingUtils.a(orderableUnit, this.attackTarget)) {
+                                if (z3 && !PathfindingUtils.canAttackTarget(orderableUnit, this.attackTarget)) {
                                     z3 = false;
                                 }
                             }
@@ -761,7 +762,7 @@ public class UnitGroup extends AIUnitGroupBase {
     public boolean canAnyUnitAttackTarget(BaseUnit baseUnit, boolean z) {
         for (OrderableUnit orderableUnit : this.units) {
             if (z || this.aiController.isPathPossibleForUnit(orderableUnit, baseUnit.posX, baseUnit.posY)) {
-                if (PathfindingUtils.a(orderableUnit, baseUnit)) {
+                if (PathfindingUtils.canAttackTarget(orderableUnit, baseUnit)) {
                     return true;
                 }
             }

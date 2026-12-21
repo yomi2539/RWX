@@ -28,11 +28,13 @@ public class AirShip extends AirUnit {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.airShip;
     }
 
-    public static void f() {
+    /* JADX INFO: renamed from: f */
+    public static void initTextures() {
         GameEngine gameEngine = GameEngine.getInstance();
         b = gameEngine.renderGraphicsEngine.a(R.drawable.ship);
         c = gameEngine.renderGraphicsEngine.a(R.drawable.ship_shadow);
@@ -61,8 +63,8 @@ public class AirShip extends AirUnit {
     public AirShip(boolean z) {
         super(z);
         this.g = new Rect();
-        T(24);
-        U(22);
+        setWidth(24);
+        setHeight(22);
         this.radius = 11.0f;
         this.displayRadius = this.radius + 0.0f;
         this.maxHealth = 250.0f;
@@ -71,20 +73,21 @@ public class AirShip extends AirUnit {
         this.shadowTexture = c;
         this.posZ = 0.0f;
         this.f = 0.18f;
-        S(5);
+        setDrawLayer(5);
     }
 
     @Override // com.corrodinggames.rts.game.units.air.AirUnit, com.corrodinggames.rts.game.units.BaseUnit
     public boolean e() {
         GameEngine.getInstance().effectManager.createSmallExplosion(this.posX, this.posY, this.posZ);
         this.baseTexture = a;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         return true;
     }
 
     @Override // com.corrodinggames.rts.game.units.MovableUnit, com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean I() {
+    /* JADX INFO: renamed from: I */
+    public boolean isMovableUnit() {
         return true;
     }
 

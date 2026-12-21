@@ -290,9 +290,10 @@ public class CustomActionDef {
     /* JADX INFO: renamed from: aN */
     public com.corrodinggames.rts.game.units.custom.logic.ActionType aiUse = com.corrodinggames.rts.game.units.custom.logic.ActionType.auto;
 
-    public String a() {
+    /* JADX INFO: renamed from: a */
+    public String getDisplayName() {
         if (this.text != null) {
-            return this.text.b();
+            return this.text.getText();
         }
         return this.displayName;
     }

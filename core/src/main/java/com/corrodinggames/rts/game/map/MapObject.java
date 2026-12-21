@@ -180,7 +180,7 @@ public class MapObject {
                     if (customUnitConfigFindConfigByName == null) {
                         throw new MapLoadException("Could not find custom unit of:" + property2 + " at x:" + this.x + ", y:" + this.y);
                     }
-                    UnitType unitTypeC = CustomUnitConfig.c(customUnitConfigFindConfigByName);
+                    UnitType unitTypeC = CustomUnitConfig.getUnitTypeOverride(customUnitConfigFindConfigByName);
                     if (unitTypeC != null) {
                         if (unitTypeC instanceof CustomUnitConfig) {
                             customUnitConfigFindConfigByName = (CustomUnitConfig) unitTypeC;
@@ -188,14 +188,14 @@ public class MapObject {
                             GameEngine.logColored("replacement not a custom unit:" + unitTypeC.getUnitTypeDescriptionShort());
                         }
                     }
-                    baseUnitA = CustomUnitConfig.a(false, customUnitConfigFindConfigByName);
+                    baseUnitA = CustomUnitConfig.createCustomUnit(false, customUnitConfigFindConfigByName);
                     if (baseUnitA == null) {
                         throw new RuntimeException("Metadata unit is null for:" + property2);
                     }
                 } else {
                     UnitType unitTypeByName = UnitTypeEnum.getUnitTypeByName(property);
                     if (unitTypeByName != null) {
-                        baseUnitA = unitTypeByName.a();
+                        baseUnitA = unitTypeByName.createUnitInstance();
                     } else {
                         throw new MapLoadException("Could not find unit type of:" + property + " at x:" + this.x + ", y:" + this.y);
                     }
@@ -203,7 +203,7 @@ public class MapObject {
                 baseUnitA.posX = fD;
                 baseUnitA.posY = fE;
                 if (!baseUnitA.bI()) {
-                    baseUnitA.h(this.rotation);
+                    baseUnitA.setRotation(this.rotation);
                 }
                 if (playerTeamK != null) {
                     baseUnitA.setUnitTeam(playerTeamK);
@@ -211,14 +211,14 @@ public class MapObject {
                         baseUnitA.a_(properties.getProperty("type"));
                     }
                     if (properties.getProperty("randomRotate") != null && !baseUnitA.bI()) {
-                        baseUnitA.h(Utility.getDeterministicRandomInt(baseUnitA, -180, SlickToAndroidKeycodes.AndroidCodes.KEYCODE_STB_INPUT));
+                        baseUnitA.setRotation(Utility.getDeterministicRandomInt(baseUnitA, -180, SlickToAndroidKeycodes.AndroidCodes.KEYCODE_STB_INPUT));
                     }
                     baseUnitA.isBuilder = "builder".equalsIgnoreCase(property) || "builder".equalsIgnoreCase(property2);
                     baseUnitA.isTargetable = "commandCenter".equalsIgnoreCase(property) || "commandCenter".equalsIgnoreCase(property2);
                     baseUnitA.isActive = true;
-                    baseUnitA.n();
+                    baseUnitA.initializeAfterPlacement();
                     PlayerTeam.c(baseUnitA);
-                    GameObject.dL();
+                    GameObject.commitAllPendingChanges();
                     return;
                 }
                 throw new MapLoadException("team is null:" + property);

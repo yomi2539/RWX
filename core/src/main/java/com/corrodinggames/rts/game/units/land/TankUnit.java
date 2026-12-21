@@ -48,7 +48,8 @@ public class TankUnit extends LandUnit {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.tank;
     }
 
@@ -101,7 +102,7 @@ public class TankUnit extends LandUnit {
     public TankUnit(boolean z) {
         super(z);
         this.boundingRect = new Rect();
-        a(tankTexture_alive, 3);
+        setSizeFromTextureFrames(tankTexture_alive, 3);
         this.radius = 11.0f;
         this.displayRadius = this.radius + 1.0f;
         this.maxHealth = 210.0f;
@@ -112,7 +113,7 @@ public class TankUnit extends LandUnit {
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     public boolean e() {
         this.baseTexture = tankTexture;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         a(UnitSize.small);
         return true;

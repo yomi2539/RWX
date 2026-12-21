@@ -135,7 +135,8 @@ public class TurretFactory extends FactoryWithQueue {
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.PopupQueueAction
-        public float K() {
+        /* JADX INFO: renamed from: K */
+        public float getProgressPerTick() {
             return 0.001f;
         }
 
@@ -150,7 +151,8 @@ public class TurretFactory extends FactoryWithQueue {
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-        public boolean b(BaseUnit baseUnit) {
+        /* JADX INFO: renamed from: b */
+        public boolean isEnabled(BaseUnit baseUnit) {
             if (((TurretFactory) baseUnit).getTurretTechLevel() != 1) {
                 return false;
             }
@@ -205,7 +207,8 @@ public class TurretFactory extends FactoryWithQueue {
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.PopupQueueAction
-        public float K() {
+        /* JADX INFO: renamed from: K */
+        public float getProgressPerTick() {
             return 3.0E-4f;
         }
 
@@ -219,7 +222,8 @@ public class TurretFactory extends FactoryWithQueue {
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-        public boolean b(BaseUnit baseUnit) {
+        /* JADX INFO: renamed from: b */
+        public boolean isEnabled(BaseUnit baseUnit) {
             if (!(((TurretFactory) baseUnit).turretImplementation instanceof GunTurretT2)) {
                 return false;
             }
@@ -274,7 +278,8 @@ public class TurretFactory extends FactoryWithQueue {
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.PopupQueueAction
-        public float K() {
+        /* JADX INFO: renamed from: K */
+        public float getProgressPerTick() {
             return 4.0E-4f;
         }
 
@@ -289,7 +294,8 @@ public class TurretFactory extends FactoryWithQueue {
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-        public boolean b(BaseUnit baseUnit) {
+        /* JADX INFO: renamed from: b */
+        public boolean isEnabled(BaseUnit baseUnit) {
             if (((TurretFactory) baseUnit).getTurretTechLevel() != 1) {
                 return false;
             }
@@ -344,7 +350,8 @@ public class TurretFactory extends FactoryWithQueue {
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.PopupQueueAction
-        public float K() {
+        /* JADX INFO: renamed from: K */
+        public float getProgressPerTick() {
             return 0.002f;
         }
 
@@ -359,7 +366,8 @@ public class TurretFactory extends FactoryWithQueue {
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-        public boolean b(BaseUnit baseUnit) {
+        /* JADX INFO: renamed from: b */
+        public boolean isEnabled(BaseUnit baseUnit) {
             if (((TurretFactory) baseUnit).getTurretTechLevel() != 1) {
                 return false;
             }
@@ -443,17 +451,19 @@ public class TurretFactory extends FactoryWithQueue {
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeBoolean(this.isUpgraded);
         gameOutputStream.writeBoolean(this.turretType == 1);
-        gameOutputStream.writeStringUTF(this.turretImplementation.c());
+        gameOutputStream.writeStringUTF(this.turretImplementation.getTurretTypeName());
         gameOutputStream.writeInt(this.turretType);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         boolean z = gameInputStream.readBoolean();
         if (z) {
             a(2);
@@ -470,11 +480,12 @@ public class TurretFactory extends FactoryWithQueue {
         } else if (z && !(this instanceof AntiAirTurret)) {
             setTurretTypeInternal(GUN_TURRET_T2_TYPE);
         }
-        super.a(gameInputStream);
+        super.readFromInputStream(gameInputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.BaseUnit
-    public Texture v() {
+    /* JADX INFO: renamed from: v */
+    public Texture getUnitIconTexture() {
         if (this.team.teamId == -1) {
             return null;
         }
@@ -486,8 +497,8 @@ public class TurretFactory extends FactoryWithQueue {
         this.turretImplementation = new GunTurret(this);
         this.isAnimating = true;
         this.drawRect = new Rect();
-        T(35);
-        U(42);
+        setWidth(35);
+        setHeight(42);
         this.radius = 16.0f;
         this.displayRadius = this.radius;
         this.maxHealth = 700.0f;
@@ -539,7 +550,7 @@ public class TurretFactory extends FactoryWithQueue {
     /* JADX INFO: renamed from: L */
     public boolean onDeath() {
         super.baseTexture = deadTexture;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         a(UnitSize.large);
         return true;
@@ -547,7 +558,7 @@ public class TurretFactory extends FactoryWithQueue {
 
     /* JADX INFO: renamed from: s */
     public void updateTurretRotation(float f) {
-        if (this.movementLevels[0].a()) {
+        if (this.movementLevels[0].isVelocityZero()) {
             if (this.isAnimating) {
                 this.animationTargetAngle = this.movementLevels[0].targetX;
                 this.isAnimating = false;
@@ -639,7 +650,8 @@ public class TurretFactory extends FactoryWithQueue {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: K, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.turret;
     }
 
@@ -718,11 +730,12 @@ public class TurretFactory extends FactoryWithQueue {
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.BaseUnit
-    public float bV() {
+    /* JADX INFO: renamed from: bV */
+    public float getProgressBarFraction() {
         if (this.movementLevels[0].rotation > 0.0f && this.turretImplementation.isSameType(ARTILLERY_TURRET_TYPE)) {
             return 1.0f - (this.movementLevels[0].rotation / b(0));
         }
-        return super.bV();
+        return super.getProgressBarFraction();
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
@@ -763,8 +776,8 @@ public class TurretFactory extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public int cL() {
-        return this.turretImplementation.d();
+    public int getCreditsPrice() {
+        return this.turretImplementation.getPriceCredits();
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit

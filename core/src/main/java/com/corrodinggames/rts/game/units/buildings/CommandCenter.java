@@ -68,16 +68,18 @@ public class CommandCenter extends FactoryWithQueue {
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeFloat(this.resourceGenerationTimer);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         this.resourceGenerationTimer = gameInputStream.readFloat();
-        super.a(gameInputStream);
+        super.readFromInputStream(gameInputStream);
     }
 
     public CommandCenter(boolean z) {
@@ -86,20 +88,21 @@ public class CommandCenter extends FactoryWithQueue {
         this.frameIndex = 0;
         super.baseTexture = sharedBaseTexture;
         this.overlayTexture = backgroundTexture;
-        T(53);
-        U(68);
+        setWidth(53);
+        setHeight(68);
         this.radius = 30.0f;
         this.displayRadius = this.radius;
         this.maxHealth = 4000.0f;
         this.currentHealth = this.maxHealth;
-        S(3);
+        setDrawLayer(3);
         this.buildingTargetRect.a(-1, -1, 1, 1);
         this.buildingVelocityRect.a(-1, -1, 1, 2);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: K, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.commandCenter;
     }
 
@@ -146,7 +149,7 @@ public class CommandCenter extends FactoryWithQueue {
         GameEngine gameEngine = GameEngine.getInstance();
         super.baseTexture = deadTexture;
         this.overlayTexture = null;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         a(UnitSize.large);
         float f = this.posX;
@@ -293,7 +296,7 @@ public class CommandCenter extends FactoryWithQueue {
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: N */
     public ArrayList getAvailableActions() {
-        return r().a(getUpgradeLevel());
+        return getUnitType().getActionsForLevel(getUpgradeLevel());
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
@@ -317,7 +320,8 @@ public class CommandCenter extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public int s() {
+    /* JADX INFO: renamed from: s */
+    public int getFogOfWarSightRange() {
         return 20;
     }
 

@@ -12,32 +12,37 @@ public abstract class CustomUnitDataField {
     int a;
     String b;
 
-    public abstract double a(CustomUnit customUnit, UnitStats unitStats);
+    /* JADX INFO: renamed from: a */
+    public abstract double getValue(CustomUnit customUnit, UnitStats unitStats);
 
-    public abstract void a(CustomUnit customUnit, double d);
+    /* JADX INFO: renamed from: a */
+    public abstract void setValue(CustomUnit customUnit, double d);
 
-    public abstract boolean b();
+    /* JADX INFO: renamed from: b */
+    public abstract boolean isStoredOnCustomUnit();
 
     public CustomUnitDataField(int i, String str) {
         this.a = i;
         this.b = str.toLowerCase(Locale.ROOT);
     }
 
-    public LogicBoolean.ReturnType a() {
+    /* JADX INFO: renamed from: a */
+    public LogicBoolean.ReturnType getReturnType() {
         return LogicBoolean.ReturnType.number;
     }
 
-    public final void a(CustomUnit customUnit, LogicBoolean logicBoolean, VariableScope.CachedWriter.Operator operator) {
-        customUnit.dJ();
+    /* JADX INFO: renamed from: a */
+    public final void applyLogicOperation(CustomUnit customUnit, LogicBoolean logicBoolean, VariableScope.CachedWriter.Operator operator) {
+        customUnit.ensureOwnUnitStats();
         double number = logicBoolean.readNumber(customUnit);
         if (operator == VariableScope.CachedWriter.Operator.set) {
-            a(customUnit, number);
+            setValue(customUnit, number);
             return;
         }
         if (operator == VariableScope.CachedWriter.Operator.add) {
-            a(customUnit, a(customUnit, customUnit.y) + number);
+            setValue(customUnit, getValue(customUnit, customUnit.y) + number);
         } else if (operator == VariableScope.CachedWriter.Operator.subtract) {
-            a(customUnit, a(customUnit, customUnit.y) - number);
+            setValue(customUnit, getValue(customUnit, customUnit.y) - number);
         } else {
             GameEngine.reportProblem("setUnitDataFromLogic: unsupported operator");
         }

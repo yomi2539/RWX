@@ -101,11 +101,11 @@ class ApiImpl private constructor(
                     "JVM mod ${manifest.id}: native unit ${definition.id} is not owned by its engine mod"
                 }
                 val probe = nativeType.createCustomUnit(true)
-                check(probe.r() === nativeType) {
+                check(probe.getUnitType() === nativeType) {
                     "JVM mod ${manifest.id}: native unit factory returned the wrong type for ${definition.id}"
                 }
                 val nativeBuildTargets = (1..3)
-                    .flatMap { techLevel -> nativeType.a(techLevel) }
+                    .flatMap { techLevel -> nativeType.getActionsForLevel(techLevel) }
                     .mapNotNull { action -> action.unitType?.getUnitTypeDescriptionShort() }
                     .toSet()
                 val expectedBuildTargets = definition.iniSections.asSequence()
@@ -285,10 +285,10 @@ class ApiImpl private constructor(
             rayDamageTargetWidthFactor = binding.rayDamageTargetWidthFactor ?: 0f,
             rayDamageHitEffectOffsetFactor = binding.rayDamageHitEffectOffsetFactor,
             rayDamageSecondaryTargetTags = binding.rayDamageSecondaryTargetTags
-                ?.let { AnimationTag.a(it.joinToString(",")) },
+                ?.let { AnimationTag.parse(it.joinToString(",")) },
         )
         if (damage == EMPTY_PROJECTILE_DAMAGE) return
-        require(!damage.rayDamage || projectile.I) {
+        require(!damage.rayDamage || projectile.instant) {
             "rayDamage requires an instant projectile for $unitId"
         }
         runCatching { DamageRegistry.bindProjectile(this, projectile, damage) }
@@ -296,7 +296,7 @@ class ApiImpl private constructor(
                 throw IllegalArgumentException("${error.message} for $unitId", error)
             }
         val areaAmount = binding.areaDamageAmount
-        if (areaAmount != null && areaAmount != 0f && projectile.i > 0) {
+        if (areaAmount != null && areaAmount != 0f && projectile.areaRadius > 0) {
             projectile.hasSplashDamage = true
         }
     }
@@ -404,7 +404,7 @@ class ApiImpl private constructor(
         val fragment = resolvePackagedResourcePath(definition.fragment)
         val shader = definition.vertex?.let { vertex ->
             ShaderProgram().apply {
-                a(resolvePackagedResourcePath(vertex).absolutePath, fragment.absolutePath)
+                loadShader(resolvePackagedResourcePath(vertex).absolutePath, fragment.absolutePath)
             }
         } ?: ShaderProgram(fragment.absolutePath)
         definition.uniforms.forEach { uniform -> applyUniformDefault(shader, uniform) }
@@ -413,12 +413,12 @@ class ApiImpl private constructor(
 
     private fun applyUniformDefault(shader: ShaderProgram, definition: ShaderUniformDefinition) {
         val value = definition.defaultValue ?: return
-        val uniform = shader.a(definition.name)
+        val uniform = shader.getOrCreateUniform(definition.name)
         when (definition.type) {
-            ShaderUniformType.FLOAT -> uniform.a((value as Number).toFloat())
-            ShaderUniformType.VEC2 -> numericValues(value, 2).also { uniform.a(it[0], it[1]) }
+            ShaderUniformType.FLOAT -> uniform.setFloat((value as Number).toFloat())
+            ShaderUniformType.VEC2 -> numericValues(value, 2).also { uniform.setFloat2(it[0], it[1]) }
             ShaderUniformType.VEC3 -> numericValues(value, 3).also { uniform.a(it[0], it[1], it[2]) }
-            ShaderUniformType.VEC4 -> numericValues(value, 4).also { uniform.a(it[0], it[1], it[2], it[3]) }
+            ShaderUniformType.VEC4 -> numericValues(value, 4).also { uniform.setFloat4(it[0], it[1], it[2], it[3]) }
             ShaderUniformType.INT -> uniform.a(
                 floatArrayOf((value as Number).toInt().toFloat()),
                 ShaderUniformValueType.INTEGER,
@@ -438,7 +438,7 @@ class ApiImpl private constructor(
                 val texture = openPackagedResource(resource).use { input ->
                     GameEngine.getInstance().renderGraphicsEngine.a(input, true)
                 }
-                shader.a(definition.name, texture)
+                shader.setUniformTexture(definition.name, texture)
             }
         }
     }
@@ -707,7 +707,7 @@ private class MapImpl(private val owner: ApiImpl) : ApiMap {
         val map = GameEngine.getInstance()?.tileMap ?: return null
         if (x !in 0 until map.tileCountX || y !in 0 until map.tileCountY) return null
         val tile = map.getTileAt(x, y) ?: return null
-        val occupied = com.corrodinggames.rts.game.units.buildings.BaseBuilding.b(x, y) != null
+        val occupied = com.corrodinggames.rts.game.units.buildings.BaseBuilding.findBuildingAtTile(x, y) != null
         return TerrainTile(
             tile.isWater && !tile.isWaterBridge, tile.isLava, tile.isCliff,
             tile.blocksBuildingPlacement || tile.hasLargeObject || occupied

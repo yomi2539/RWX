@@ -5,25 +5,31 @@ import com.corrodinggames.rts.game.units.BaseUnit;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.d.a */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/d/a.class */
 public abstract class PriceCondition {
-    public abstract void a(BaseUnit baseUnit);
+    /* JADX INFO: renamed from: a */
+    public abstract void pay(BaseUnit baseUnit);
 
-    public abstract boolean b(BaseUnit baseUnit);
+    /* JADX INFO: renamed from: b */
+    public abstract boolean canAfford(BaseUnit baseUnit);
 
-    public abstract void a(BaseUnit baseUnit, double d);
+    /* JADX INFO: renamed from: a */
+    public abstract void payScaled(BaseUnit baseUnit, double d);
 
-    public abstract boolean b(BaseUnit baseUnit, double d);
+    /* JADX INFO: renamed from: b */
+    public abstract boolean canAffordScaled(BaseUnit baseUnit, double d);
 
-    public boolean c(BaseUnit baseUnit) {
-        if (b(baseUnit)) {
-            a(baseUnit);
+    /* JADX INFO: renamed from: c */
+    public boolean tryPay(BaseUnit baseUnit) {
+        if (canAfford(baseUnit)) {
+            pay(baseUnit);
             return true;
         }
         return false;
     }
 
-    public boolean c(BaseUnit baseUnit, double d) {
-        if (b(baseUnit, d)) {
-            a(baseUnit, d);
+    /* JADX INFO: renamed from: c */
+    public boolean tryPayScaled(BaseUnit baseUnit, double d) {
+        if (canAffordScaled(baseUnit, d)) {
+            payScaled(baseUnit, d);
             return true;
         }
         return false;

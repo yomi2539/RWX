@@ -553,7 +553,7 @@ public class ModManager {
         if (z) {
             int i = 0;
             for (CustomUnitConfig customUnitConfig : arrayList) {
-                if (customUnitConfig.modInfo != null && !customUnitConfig.modInfo.disabled && customUnitConfig.modInfo.firstError != null && CustomUnitConfig.a(customUnitConfig) == null) {
+                if (customUnitConfig.modInfo != null && !customUnitConfig.modInfo.disabled && customUnitConfig.modInfo.firstError != null && CustomUnitConfig.findActiveConfig(customUnitConfig) == null) {
                     GameEngine.log("Was missing: " + customUnitConfig.name);
                     CustomUnitConfig.activeConfigs.add(customUnitConfig);
                     i++;
@@ -572,7 +572,7 @@ public class ModManager {
     public void triggerStatisticsUpdate() {
         GameEngine gameEngine = GameEngine.getInstance();
         if (gameEngine.platformCallbacks != null) {
-            gameEngine.platformCallbacks.d();
+            gameEngine.platformCallbacks.refreshModList();
         } else {
             GameEngine.log("No active callbacks");
         }

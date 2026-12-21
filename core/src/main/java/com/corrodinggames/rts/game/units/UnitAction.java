@@ -7,34 +7,42 @@ import com.corrodinggames.rts.game.units.custom.price.UnitPrice;
 public class UnitAction {
     public static final UnitAction a = new UnitAction();
 
-    public boolean a(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public boolean isHiddenInBuildMenu(BaseUnit baseUnit) {
         return false;
     }
 
-    public boolean b(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: b */
+    public boolean isHighlighted(BaseUnit baseUnit) {
         return false;
     }
 
-    public String c(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: c */
+    public String getHighlightText(BaseUnit baseUnit) {
         return null;
     }
 
-    public boolean a(BaseUnit baseUnit, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public boolean isEnabled(BaseUnit baseUnit, boolean z) {
         return true;
     }
 
-    public boolean d(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: d */
+    public boolean isGuiBlinking(BaseUnit baseUnit) {
         return false;
     }
 
-    public UnitPrice a() {
+    /* JADX INFO: renamed from: a */
+    public UnitPrice getBuildCost() {
         return null;
     }
 
-    public UnitPrice b() {
+    /* JADX INFO: renamed from: b */
+    public UnitPrice getResourceCost() {
         return null;
     }
 
-    public void a(BaseUnit baseUnit, BaseUnit baseUnit2) {
+    /* JADX INFO: renamed from: a */
+    public void applyCosts(BaseUnit baseUnit, BaseUnit baseUnit2) {
     }
 }

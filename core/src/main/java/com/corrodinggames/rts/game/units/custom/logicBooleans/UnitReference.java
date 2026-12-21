@@ -102,7 +102,7 @@ public abstract class UnitReference extends LogicBoolean implements Cloneable {
         }
         UnitTypeReference unitTypeReferenceReloadAllCustomUnits = customUnitConfig.createUnitTypeReference(strTrim, str3, str2);
         if (unitTypeReferenceReloadAllCustomUnits != null) {
-            unitTypeReferenceReloadAllCustomUnits.f = true;
+            unitTypeReferenceReloadAllCustomUnits.showUnitRefHint = true;
         }
         return new UnitReferenceOrUnitType(unitTypeReferenceReloadAllCustomUnits);
     }
@@ -342,7 +342,7 @@ public abstract class UnitReference extends LogicBoolean implements Cloneable {
 
         @LogicBoolean.Parameter
         public void withTag(String str) {
-            this._withTag = AnimationTag.c(str);
+            this._withTag = AnimationTag.getOrCreate(str);
         }
 
         @LogicBoolean.Parameter
@@ -351,7 +351,7 @@ public abstract class UnitReference extends LogicBoolean implements Cloneable {
             if (attachmentSlotDefinitionFindEnergyTransferRuleByName == null) {
                 throw new ConfigException("No attachment slot with name: " + str + " found");
             }
-            this.attachmentId = attachmentSlotDefinitionFindEnergyTransferRuleByName.a();
+            this.attachmentId = attachmentSlotDefinitionFindEnergyTransferRuleByName.getSlotIndex();
         }
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.UnitReference
@@ -368,7 +368,7 @@ public abstract class UnitReference extends LogicBoolean implements Cloneable {
                 OrderableUnit orderableUnit2 = (OrderableUnit) objArrA[i];
                 if (orderableUnit2 != null && (this.attachmentId == -1 || i == this.attachmentId)) {
                     if (this._withTag != null) {
-                        if (!AnimationTag.a(this._withTag, orderableUnit2.getTags())) {
+                        if (!AnimationTag.containsTag(this._withTag, orderableUnit2.getTags())) {
                         }
                     }
                     return orderableUnit2;
@@ -586,12 +586,12 @@ public abstract class UnitReference extends LogicBoolean implements Cloneable {
 
         @LogicBoolean.Parameter
         public void withTag(String str) {
-            this._withTag = AnimationTag.c(str);
+            this._withTag = AnimationTag.getOrCreate(str);
         }
 
         @LogicBoolean.Parameter
         public void withoutTag(String str) {
-            this._withoutTag = AnimationTag.c(str);
+            this._withoutTag = AnimationTag.getOrCreate(str);
         }
 
         @LogicBoolean.Parameter
@@ -649,13 +649,13 @@ public abstract class UnitReference extends LogicBoolean implements Cloneable {
                     return;
                 }
                 AnimationSet unitCombatAnimation = baseUnit.getTags();
-                if (this.tag == null || (unitCombatAnimation != null && AnimationTag.a(this.tag, unitCombatAnimation))) {
+                if (this.tag == null || (unitCombatAnimation != null && AnimationTag.containsTag(this.tag, unitCombatAnimation))) {
                     float fDistanceSq = Utility.distanceSq(orderableUnit.posX, orderableUnit.posY, baseUnit.posX, baseUnit.posY);
                     if (fDistanceSq < this.withinRangeSq) {
                         if (baseUnit.buildProgress < 1.0f && !this.incompleteBuildings) {
                             return;
                         }
-                        if (this.withoutTag != null && unitCombatAnimation != null && AnimationTag.a(this.withoutTag, unitCombatAnimation)) {
+                        if (this.withoutTag != null && unitCombatAnimation != null && AnimationTag.containsTag(this.withoutTag, unitCombatAnimation)) {
                             return;
                         }
                         this.withinRangeSq = fDistanceSq;
@@ -693,7 +693,7 @@ public abstract class UnitReference extends LogicBoolean implements Cloneable {
 
         @LogicBoolean.Parameter
         public void withTag(String str) {
-            this._withTag = AnimationTag.c(str);
+            this._withTag = AnimationTag.getOrCreate(str);
         }
 
         @LogicBoolean.Parameter
@@ -713,7 +713,7 @@ public abstract class UnitReference extends LogicBoolean implements Cloneable {
                 BaseUnit baseUnit = baseUnitArrA[i];
                 if ((this.relation == TeamRelation.any || orderableUnit.team.a(this.relation, baseUnit.team)) && orderableUnit != baseUnit) {
                     AnimationSet unitCombatAnimation = baseUnit.getTags();
-                    if ((this._withTag == null || (unitCombatAnimation != null && AnimationTag.a(this._withTag, unitCombatAnimation))) && (baseUnit.buildProgress >= 1.0f || this.incompleteBuildings)) {
+                    if ((this._withTag == null || (unitCombatAnimation != null && AnimationTag.containsTag(this._withTag, unitCombatAnimation))) && (baseUnit.buildProgress >= 1.0f || this.incompleteBuildings)) {
                         return baseUnit;
                     }
                 }
@@ -886,11 +886,11 @@ public abstract class UnitReference extends LogicBoolean implements Cloneable {
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.UnitReference
         public BaseUnit getSingleRaw(OrderableUnit orderableUnit) {
-            BaseUnit baseUnit = CustomUnit.dN;
+            BaseUnit baseUnit = CustomUnit.actionTargetUnit;
             if (baseUnit != null) {
                 return baseUnit;
             }
-            PointF pointF = CustomUnit.dM;
+            PointF pointF = CustomUnit.actionTargetPoint;
             if (pointF != null) {
                 OrderableUnit orderableUnit2 = PlayerTeam.TEAM_ALL.teamPrimaryUnit;
                 orderableUnit2.rotationSpeed = 0.0f;
@@ -1093,7 +1093,7 @@ public abstract class UnitReference extends LogicBoolean implements Cloneable {
         public BaseUnit getUnitOrSharedUnit(BaseUnit baseUnit) {
             BaseUnit baseUnit2;
             if (this.unitType != null) {
-                return BaseUnit.getPrototypeForUnitType(this.unitType.c());
+                return BaseUnit.getPrototypeForUnitType(this.unitType.getUnitType());
             }
             if (this.unitReference != null && (baseUnit2 = this.unitReference.get(baseUnit)) != null) {
                 return baseUnit2;
@@ -1112,10 +1112,10 @@ public abstract class UnitReference extends LogicBoolean implements Cloneable {
         public UnitType getTypeOrNull(BaseUnit baseUnit) {
             BaseUnit baseUnit2;
             if (this.unitType != null) {
-                return this.unitType.c();
+                return this.unitType.getUnitType();
             }
             if (this.unitReference != null && (baseUnit2 = this.unitReference.get(baseUnit)) != null) {
-                return baseUnit2.r();
+                return baseUnit2.getUnitType();
             }
             return null;
         }

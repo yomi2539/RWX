@@ -31,11 +31,13 @@ public class Ladybug extends LandUnit {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.ladybug;
     }
 
-    public static void f() {
+    /* JADX INFO: renamed from: f */
+    public static void initTextures() {
         b = GameEngine.getInstance().renderGraphicsEngine.a(R.drawable.ladybug);
         d = PlayerTeam.getTeamColorTextures(b);
     }
@@ -64,7 +66,7 @@ public class Ladybug extends LandUnit {
         if (gameEngine.effectManager.createEffectInternal(this.posX, this.posY, this.posZ, EffectType.blood, false, EffectQuality.high) != null) {
         }
         gameEngine.soundEngine.playSound(SoundEngine.bugDieSound, 0.8f, this.posX, this.posY);
-        ScorchMark.a(this, 1);
+        ScorchMark.addScorchMarkForUnit(this, 1);
         return false;
     }
 
@@ -74,8 +76,8 @@ public class Ladybug extends LandUnit {
         this.f = 0.0f;
         this.g = new Rect();
         this.h = new Rect();
-        T(17);
-        U(26);
+        setWidth(17);
+        setHeight(26);
         this.radius = 5.0f;
         this.displayRadius = this.radius + 3.0f;
         this.maxHealth = 130.0f;

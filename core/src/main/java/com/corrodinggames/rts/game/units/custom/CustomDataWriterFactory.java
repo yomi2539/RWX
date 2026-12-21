@@ -7,10 +7,11 @@ import com.corrodinggames.rts.game.units.custom.logicBooleans.VariableScope;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.au */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/au.class */
 public class CustomDataWriterFactory extends VariableScope.CachedWriter.WriterFactory {
-    CustomUnitConfig a;
+    /* JADX INFO: renamed from: a */
+    CustomUnitConfig customUnitConfig;
 
     public CustomDataWriterFactory(CustomUnitConfig customUnitConfig) {
-        this.a = customUnitConfig;
+        this.customUnitConfig = customUnitConfig;
     }
 
     @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.VariableScope.CachedWriter.WriterFactory
@@ -29,23 +30,23 @@ public class CustomDataWriterFactory extends VariableScope.CachedWriter.WriterFa
             operator = VariableScope.CachedWriter.Operator.subtract;
         }
         try {
-            LogicBoolean booleanBlock = LogicBooleanLoader.parseBooleanBlock(this.a, str3, false);
+            LogicBoolean booleanBlock = LogicBooleanLoader.parseBooleanBlock(this.customUnitConfig, str3, false);
             if (str4 != null) {
                 throw new RuntimeException("Unexpected array [] index operator on " + str);
             }
-            CustomUnitDataField customUnitDataField = (CustomUnitDataField) UnitStats.s.get(str);
+            CustomUnitDataField customUnitDataField = (CustomUnitDataField) UnitStats.fieldsByName.get(str);
             if (customUnitDataField == null) {
-                customUnitDataField = (CustomUnitDataField) UnitStats.s.get("core." + str);
+                customUnitDataField = (CustomUnitDataField) UnitStats.fieldsByName.get("core." + str);
             }
             if (customUnitDataField == null) {
                 throw new ConfigParseException("Unknown key: " + str + VariableScope.nullOrMissingString);
             }
             CustomDataWriterElement customDataWriterElement = new CustomDataWriterElement();
-            customDataWriterElement.a = customUnitDataField;
-            customDataWriterElement.b = booleanBlock;
-            customDataWriterElement.c = operator;
-            if (booleanBlock.getReturnType() != customUnitDataField.a()) {
-                throw new ConfigParseException("Field: " + str + " expects " + customUnitDataField.a() + " type getting: " + booleanBlock.getReturnType() + " from: " + str3);
+            customDataWriterElement.field = customUnitDataField;
+            customDataWriterElement.value = booleanBlock;
+            customDataWriterElement.operator = operator;
+            if (booleanBlock.getReturnType() != customUnitDataField.getReturnType()) {
+                throw new ConfigParseException("Field: " + str + " expects " + customUnitDataField.getReturnType() + " type getting: " + booleanBlock.getReturnType() + " from: " + str3);
             }
             return customDataWriterElement;
         } catch (RuntimeException e) {

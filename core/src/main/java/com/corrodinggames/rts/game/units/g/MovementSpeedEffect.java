@@ -14,19 +14,22 @@ public class MovementSpeedEffect extends AirUnitEffect {
     float speedMultiplier;
 
     @Override // com.corrodinggames.rts.game.units.g.AirUnitEffect
-    public AirUnitEffectType b() {
+    /* JADX INFO: renamed from: b */
+    public AirUnitEffectType getType() {
         return AirUnitEffectType.movementSpeed;
     }
 
     @Override // com.corrodinggames.rts.game.units.g.AirUnitEffect
-    public void a(OrderableUnit orderableUnit, GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeState(OrderableUnit orderableUnit, GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeFloat(this.speedMultiplier);
-        super.a(orderableUnit, gameOutputStream);
+        super.writeState(orderableUnit, gameOutputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.g.AirUnitEffect
-    public void a(OrderableUnit orderableUnit, GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readState(OrderableUnit orderableUnit, GameInputStream gameInputStream) throws IOException {
         this.speedMultiplier = gameInputStream.readFloat();
-        super.a(orderableUnit, gameInputStream);
+        super.readState(orderableUnit, gameInputStream);
     }
 }

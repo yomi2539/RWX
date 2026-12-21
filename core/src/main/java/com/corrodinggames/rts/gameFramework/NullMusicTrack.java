@@ -15,36 +15,44 @@ public class NullMusicTrack extends MusicTrack {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public void a(Music music) {
+    /* JADX INFO: renamed from: a */
+    public void setMusic(Music music) {
         this.music = (NullMusic) music;
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public void a(boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void prepare(boolean z) {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void pause() {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public void b() {
+    /* JADX INFO: renamed from: b */
+    public void resume() {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public void d() {
+    /* JADX INFO: renamed from: d */
+    public void stop() {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public void e() {
+    /* JADX INFO: renamed from: e */
+    public void release() {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public boolean c() {
+    /* JADX INFO: renamed from: c */
+    public boolean isPlaying() {
         return true;
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public void a(float f) {
+    /* JADX INFO: renamed from: a */
+    public void setVolume(float f) {
     }
 }

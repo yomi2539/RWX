@@ -17,7 +17,7 @@ public class NukeBehavior extends UnitAIBehavior {
     public final boolean isNukeBehavior = true;
 
     /* JADX INFO: renamed from: c */
-    static final AnimationTag nukeLauncherTag = AnimationTag.c("nukeLauncher");
+    static final AnimationTag nukeLauncherTag = AnimationTag.getOrCreate("nukeLauncher");
 
     @Override // com.corrodinggames.rts.game.ai.behaviors.AIBehavior
     /* JADX INFO: renamed from: a */
@@ -40,7 +40,7 @@ public class NukeBehavior extends UnitAIBehavior {
     public void tryLaunchNuke(AIController aIController, OrderableUnit orderableUnit) {
         AbstractUnitAction abstractUnitActionA = AIUnitActionUtils.findAvailableAction(aIController, orderableUnit, ActionType.launch);
         if (abstractUnitActionA != null) {
-            if (abstractUnitActionA.b(orderableUnit) && abstractUnitActionA.canAfford((BaseUnit) orderableUnit, false)) {
+            if (abstractUnitActionA.isEnabled(orderableUnit) && abstractUnitActionA.canAfford((BaseUnit) orderableUnit, false)) {
                 PointF pointFD = getNukeTargetPosition(aIController, orderableUnit);
                 if (pointFD != null) {
                     aIController.c("nuke: launching at:" + pointFD.x + ", " + pointFD.y);

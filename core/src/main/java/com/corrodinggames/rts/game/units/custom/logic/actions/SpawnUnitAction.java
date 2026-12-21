@@ -22,15 +22,16 @@ public class SpawnUnitAction extends LogicAction {
     /* JADX INFO: renamed from: b */
     public UnitSpawner spawnUnits;
 
-    public static void a(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, CustomActionDef customActionDef, String str3, boolean z) throws ConfigParseException {
-        UnitSpawner unitSpawnerA = UnitSpawner.a(customUnitConfig, iniFile, str, str2 + "produceUnits");
-        if (!unitSpawnerA.b()) {
+    /* JADX INFO: renamed from: a */
+    public static void loadAction(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, CustomActionDef customActionDef, String str3, boolean z) throws ConfigParseException {
+        UnitSpawner unitSpawnerA = UnitSpawner.load(customUnitConfig, iniFile, str, str2 + "produceUnits");
+        if (!unitSpawnerA.isEmpty()) {
             SpawnUnitAction spawnUnitAction = new SpawnUnitAction();
             spawnUnitAction.produceUnits = unitSpawnerA;
             customActionDef.logicActions.add(spawnUnitAction);
         }
-        UnitSpawner unitSpawnerA2 = UnitSpawner.a(customUnitConfig, iniFile, str, str2 + "spawnUnits");
-        if (!unitSpawnerA2.b()) {
+        UnitSpawner unitSpawnerA2 = UnitSpawner.load(customUnitConfig, iniFile, str, str2 + "spawnUnits");
+        if (!unitSpawnerA2.isEmpty()) {
             SpawnUnitAction spawnUnitAction2 = new SpawnUnitAction();
             spawnUnitAction2.spawnUnits = unitSpawnerA2;
             customActionDef.logicActions.add(spawnUnitAction2);
@@ -42,14 +43,14 @@ public class SpawnUnitAction extends LogicAction {
     public boolean doAction(CustomUnit customUnit, AbstractUnitAction abstractUnitAction, PointF pointF, BaseUnit baseUnit, int i) {
         if (this.produceUnits != null) {
             FastArrayList<BaseUnit> fastArrayList = new FastArrayList();
-            this.produceUnits.a(fastArrayList, customUnit.team, (BaseUnit) customUnit, false);
+            this.produceUnits.spawn(fastArrayList, customUnit.team, (BaseUnit) customUnit, false);
             for (BaseUnit baseUnit2 : fastArrayList) {
                 customUnit.ejectUnit(baseUnit2);
-                customUnit.F(baseUnit2);
+                customUnit.finalizeUnitExit(baseUnit2);
             }
         }
         if (this.spawnUnits != null) {
-            this.spawnUnits.a(customUnit.posX, customUnit.posY, customUnit.posZ, customUnit.rotationSpeed, customUnit.team, false, customUnit);
+            this.spawnUnits.spawn(customUnit.posX, customUnit.posY, customUnit.posZ, customUnit.rotationSpeed, customUnit.team, false, customUnit);
             return true;
         }
         return true;

@@ -25,7 +25,8 @@ public abstract class AIBehavior {
     public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
     }
 
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
     }
 
     /* JADX INFO: renamed from: a */

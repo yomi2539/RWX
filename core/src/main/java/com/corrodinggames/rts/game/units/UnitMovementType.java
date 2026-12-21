@@ -16,7 +16,8 @@ public enum UnitMovementType {
     OVER_CLIFF,
     OVER_CLIFF_WATER;
 
-    public static UnitMovementType a(String str, String str2) {
+    /* JADX INFO: renamed from: a */
+    public static UnitMovementType fromString(String str, String str2) {
         try {
             return valueOf(str.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {

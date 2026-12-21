@@ -6,16 +6,19 @@ import com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.d.d */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/d/d.class */
 class ResourceConditionEntry {
-    public final Resource a;
-    public double b;
-    public LogicBoolean c;
+    /* JADX INFO: renamed from: a */
+    public final Resource resource;
+    /* JADX INFO: renamed from: b */
+    public double amount;
+    /* JADX INFO: renamed from: c */
+    public LogicBoolean amountLogic;
 
     public ResourceConditionEntry(Resource resource, LogicBoolean logicBoolean) {
-        this.a = resource;
-        if (this.c instanceof LogicBoolean.StaticValueBoolean) {
-            this.b = ((LogicBoolean.StaticValueBoolean) this.c).getStaticValue();
+        this.resource = resource;
+        if (this.amountLogic instanceof LogicBoolean.StaticValueBoolean) {
+            this.amount = ((LogicBoolean.StaticValueBoolean) this.amountLogic).getStaticValue();
         } else {
-            this.c = logicBoolean;
+            this.amountLogic = logicBoolean;
         }
     }
 }

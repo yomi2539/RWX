@@ -29,25 +29,29 @@ public class DynamicUnitPath extends Path {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.pathfinding.Path
-    public PathPositionProvider a(BaseUnit baseUnit) {
-        if (a() != null) {
+    /* JADX INFO: renamed from: a */
+    public PathPositionProvider getPositionProvider(BaseUnit baseUnit) {
+        if (getPathPoints() != null) {
             return this.positionProvider;
         }
         return null;
     }
 
     @Override // com.corrodinggames.rts.gameFramework.pathfinding.Path
-    public LinkedList a() {
-        return super.a();
+    /* JADX INFO: renamed from: a */
+    public LinkedList getPathPoints() {
+        return super.getPathPoints();
     }
 
     @Override // com.corrodinggames.rts.gameFramework.pathfinding.Path
-    public boolean b() {
+    /* JADX INFO: renamed from: b */
+    public boolean isDynamic() {
         return true;
     }
 
     @Override // com.corrodinggames.rts.gameFramework.pathfinding.Path
-    public boolean a(Path path) {
+    /* JADX INFO: renamed from: a */
+    public boolean isSamePath(Path path) {
         if (this == path) {
             return true;
         }
@@ -63,18 +67,21 @@ public class DynamicUnitPath extends Path {
 
     /* JADX INFO: Access modifiers changed from: protected */
     @Override // com.corrodinggames.rts.gameFramework.pathfinding.Path
-    public boolean c() {
+    /* JADX INFO: renamed from: c */
+    public boolean hasPathPoints() {
         return this.pathPoints != null;
     }
 
-    public final byte a(int i, int i2) {
+    /* JADX INFO: renamed from: a */
+    public final byte getDirectionAt(int i, int i2) {
         if (this.flowField == null) {
             return (byte) -1;
         }
-        return this.flowField.a(i, i2);
+        return this.flowField.getDirection(i, i2);
     }
 
-    public static final void a(byte b, Point point) {
+    /* JADX INFO: renamed from: a */
+    public static final void directionToDelta(byte b, Point point) {
         int i = 0;
         int i2 = 0;
         byte b2 = (byte) (b - 1);
@@ -110,7 +117,8 @@ public class DynamicUnitPath extends Path {
         point.worldY = i2;
     }
 
-    public void d() {
+    /* JADX INFO: renamed from: d */
+    public void debugDraw() {
         int i;
         int i2;
         int i3;
@@ -166,7 +174,7 @@ public class DynamicUnitPath extends Path {
                         i3 = i12 * 2;
                     }
                     c.a(128, i, i2, i3);
-                    a(a(i8, i9), d);
+                    directionToDelta(getDirectionAt(i8, i9), d);
                     float f5 = (i10 + tileMap.halfTileWorldSizeX) - f;
                     float f6 = (i11 + tileMap.halfTileWorldSizeY) - f2;
                     gameEngine.renderGraphicsEngine.a(f5, f6, f5 + (d.worldX * (tileMap.tileWorldSizeX - 3)) + 1.0f, f6 + (d.worldY * (tileMap.tileWorldSizeY - 3)) + 1.0f, c);

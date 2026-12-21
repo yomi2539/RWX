@@ -31,19 +31,20 @@ public class Projectile extends Serializable {
     public boolean k;
     /* JADX INFO: renamed from: l */
     public boolean isHighPriority;
-    public UnitPrice c = UnitPrice.a;
+    public UnitPrice c = UnitPrice.ZERO;
     public UnitPrice d = null;
     public ActionId j = AbstractUnitAction.NONE_ACTION_ID;
     public float m = -1.0f;
     public double n = 0.0d;
 
     @Override // com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeInt(-1);
         gameOutputStream.writeInt(this.launchDelay);
         gameOutputStream.writeFloat(this.b);
         gameOutputStream.writeInt(-1);
-        gameOutputStream.writeInt(this.c.a());
+        gameOutputStream.writeInt(this.c.getCredits());
         gameOutputStream.writeBoolean(this.f);
         gameOutputStream.writeStringUTF(this.j.getId());
         gameOutputStream.writeStringUTF(this.j.getId());
@@ -52,9 +53,9 @@ public class Projectile extends Serializable {
         gameOutputStream.writeBoolean(this.isHighPriority);
         gameOutputStream.writeFloat(this.m);
         gameOutputStream.writeUnitTypeId(this.unitType);
-        this.c.a(gameOutputStream);
-        UnitPrice.a(gameOutputStream, this.d);
-        AnimationTag.a(this.e, gameOutputStream);
+        this.c.write(gameOutputStream);
+        UnitPrice.writeNullable(gameOutputStream, this.d);
+        AnimationTag.write(this.e, gameOutputStream);
     }
 
     /* JADX INFO: renamed from: a */
@@ -78,25 +79,25 @@ public class Projectile extends Serializable {
         }
         if (gameInputStream.getProtocolVersion() >= 61) {
             this.targetUnit = gameInputStream.readBaseUnit();
-            this.targetPoint = gameInputStream.y();
+            this.targetPoint = gameInputStream.readPointFNullable();
         }
         if (gameInputStream.getProtocolVersion() >= 64) {
             this.isHighPriority = gameInputStream.readBoolean();
             this.m = gameInputStream.readFloat();
         }
         if (gameInputStream.getProtocolVersion() >= 71) {
-            this.unitType = gameInputStream.q();
+            this.unitType = gameInputStream.readUnitType();
         }
         if (gameInputStream.getProtocolVersion() >= 73) {
-            this.c = UnitPrice.b(gameInputStream);
+            this.c = UnitPrice.read(gameInputStream);
         } else {
-            this.c = UnitPrice.a(i);
+            this.c = UnitPrice.fromCredits(i);
         }
         if (gameInputStream.getProtocolVersion() >= 91) {
-            this.d = UnitPrice.a(gameInputStream);
+            this.d = UnitPrice.readNullable(gameInputStream);
         }
         if (gameInputStream.getProtocolVersion() >= 95) {
-            this.e = AnimationTag.a(gameInputStream);
+            this.e = AnimationTag.read(gameInputStream);
         }
     }
 }

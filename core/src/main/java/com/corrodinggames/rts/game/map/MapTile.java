@@ -141,7 +141,7 @@ public final class MapTile {
                         reportMissingUnit(str2);
                         throw new MapLoadException(str2);
                     }
-                    UnitType unitTypeC = CustomUnitConfig.c(customUnitConfigFindConfigByName);
+                    UnitType unitTypeC = CustomUnitConfig.getUnitTypeOverride(customUnitConfigFindConfigByName);
                     if (unitTypeC != null) {
                         if (unitTypeC instanceof CustomUnitConfig) {
                             customUnitConfigFindConfigByName = (CustomUnitConfig) unitTypeC;
@@ -149,7 +149,7 @@ public final class MapTile {
                             GameEngine.logColored("replacement not a custom unit:" + unitTypeC.getUnitTypeDescriptionShort());
                         }
                     }
-                    missileShip = CustomUnitConfig.a(false, customUnitConfigFindConfigByName);
+                    missileShip = CustomUnitConfig.createCustomUnit(false, customUnitConfigFindConfigByName);
                     if (missileShip == null) {
                         String str3 = "Metadata unit is null for:" + property3;
                         reportMissingUnit(str3);
@@ -158,7 +158,7 @@ public final class MapTile {
                 } else {
                     UnitType unitTypeByName = UnitTypeEnum.getUnitTypeByName(property2);
                     if (unitTypeByName != null) {
-                        missileShip = unitTypeByName.a();
+                        missileShip = unitTypeByName.createUnitInstance();
                     }
                     if (missileShip == null && "scoutShip".equalsIgnoreCase(property2)) {
                         missileShip = new MissileShip(false);
@@ -183,9 +183,9 @@ public final class MapTile {
                     missileShip.isBuilder = "builder".equalsIgnoreCase(property2) || "builder".equalsIgnoreCase(property3);
                     missileShip.isTargetable = "commandCenter".equalsIgnoreCase(property2) || "commandCenter".equalsIgnoreCase(property3);
                     missileShip.isActive = true;
-                    missileShip.n();
+                    missileShip.initializeAfterPlacement();
                     PlayerTeam.c(missileShip);
-                    GameObject.dL();
+                    GameObject.commitAllPendingChanges();
                     return null;
                 }
                 throw new MapLoadException("team has not been set for:" + property2);

@@ -17,8 +17,9 @@ public class ControllerBinding extends InputBinding {
     boolean hasBeenActivated = false;
 
     @Override // com.corrodinggames.rts.gameFramework.InputBinding
-    public boolean a() {
-        if (b()) {
+    /* JADX INFO: renamed from: a */
+    public boolean isJustPressed() {
+        if (isPressed()) {
             if (!this.isPressed) {
                 this.isPressed = true;
                 return true;
@@ -33,15 +34,18 @@ public class ControllerBinding extends InputBinding {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.InputBinding
-    public boolean b() {
-        return e() > 0.5f;
+    /* JADX INFO: renamed from: b */
+    public boolean isPressed() {
+        return getAxisValue() > 0.5f;
     }
 
-    public float e() {
-        return a(false);
+    /* JADX INFO: renamed from: e */
+    public float getAxisValue() {
+        return readAxisValue(false);
     }
 
-    public float a(boolean z) {
+    /* JADX INFO: renamed from: a */
+    public float readAxisValue(boolean z) {
         float f;
         if (this.buttonId != -1) {
             f = InputController.b.a(this.buttonId, this.controllerId) ? 0.0f : 1.0f;
@@ -62,12 +66,14 @@ public class ControllerBinding extends InputBinding {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.InputBinding
-    public String c() {
+    /* JADX INFO: renamed from: c */
+    public String getDisplayName() {
         return "controller";
     }
 
     @Override // com.corrodinggames.rts.gameFramework.InputBinding
-    public boolean d() {
+    /* JADX INFO: renamed from: d */
+    public boolean isCleared() {
         return false;
     }
 }

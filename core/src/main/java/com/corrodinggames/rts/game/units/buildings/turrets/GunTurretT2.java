@@ -25,13 +25,15 @@ public class GunTurretT2 extends TurretImplementation {
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.turrets.TurretImplementation
-    public String c() {
+    /* JADX INFO: renamed from: c */
+    public String getTurretTypeName() {
         return TurretFactory.GUN_TURRET_T2_TYPE;
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.turrets.TurretImplementation
-    public int d() {
-        return UnitTypeEnum.turret.c() + TurretFactory.upgradeToT2Action.getCostAmount();
+    /* JADX INFO: renamed from: d */
+    public int getPriceCredits() {
+        return UnitTypeEnum.turret.getPriceCredits() + TurretFactory.upgradeToT2Action.getCostAmount();
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.turrets.TurretImplementation

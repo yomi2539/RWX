@@ -49,18 +49,18 @@ public class UtilityTests extends Test {
             for (int i2 = 0; i2 < fArr.length; i2++) {
                 fArr[i2] = random.nextFloat() * 50.0f;
             }
-            long jA = PerformanceProfiler.a();
+            long jA = PerformanceProfiler.getCurrentTimeNanos();
             for (int i3 = 0; i3 < 1000; i3++) {
                 for (float f : fArr) {
                     iSqrt += Utility.fastSquareRootInt((int) f);
                 }
             }
             GameEngine.log("sum:" + iSqrt);
-            GameEngine.log("fastSquareRootInt took:" + PerformanceProfiler.a(PerformanceProfiler.a(jA)));
+            GameEngine.log("fastSquareRootInt took:" + PerformanceProfiler.formatMillis(PerformanceProfiler.getElapsedMillisSince(jA)));
             for (int i4 = 0; i4 < fArr.length; i4++) {
                 fArr[i4] = random.nextFloat() * 50.0f;
             }
-            long jA2 = PerformanceProfiler.a();
+            long jA2 = PerformanceProfiler.getCurrentTimeNanos();
             int iSortRect = 0;
             for (int i5 = 0; i5 < 1000; i5++) {
                 for (float f2 : fArr) {
@@ -68,7 +68,7 @@ public class UtilityTests extends Test {
                 }
             }
             GameEngine.log("sum:" + iSortRect);
-            GameEngine.log("squareRoot took:" + PerformanceProfiler.a(PerformanceProfiler.a(jA2)));
+            GameEngine.log("squareRoot took:" + PerformanceProfiler.formatMillis(PerformanceProfiler.getElapsedMillisSince(jA2)));
         }
         GameEngine.log("CommonUtils.fastSplit");
         String[] strArrSplitByChar = Utility.splitByChar("testA|testB", '|');
@@ -85,23 +85,23 @@ public class UtilityTests extends Test {
         Assert.assertEquals(Utility.splitByChar("|", '|').length, 0);
         GameEngine.log("VariableReplacement");
         ExpressionEvaluator expressionEvaluator = new ExpressionEvaluator();
-        expressionEvaluator.b.a("a", "5");
-        expressionEvaluator.b.a("b", "10");
-        expressionEvaluator.b.a("abc_foo", "7");
+        expressionEvaluator.localVariables.put("a", "5");
+        expressionEvaluator.localVariables.put("b", "10");
+        expressionEvaluator.localVariables.put("abc_foo", "7");
         CustomUnitConfig customUnitConfig = CustomUnitConfig.instance;
         try {
             IniFile iniFile = new IniFile("assets/" + customUnitConfig.configPath);
             try {
-                Assert.assertEquals(expressionEvaluator.a(customUnitConfig, iniFile, "core", "123"), "123");
-                Assert.assertEquals(expressionEvaluator.a(customUnitConfig, iniFile, "core", "1+1"), "2");
-                Assert.assertEquals(expressionEvaluator.a(customUnitConfig, iniFile, "core", "(1+1)*2"), "4");
-                Assert.assertEquals(expressionEvaluator.a(customUnitConfig, iniFile, "core", "a+b"), "15");
-                Assert.assertEquals(expressionEvaluator.a(customUnitConfig, iniFile, "core", "a+a+abc_foo"), "17");
-                Assert.assertEquals(expressionEvaluator.a(customUnitConfig, iniFile, "core", "(2+2)*(2+2)"), "16");
-                Assert.assertEquals(expressionEvaluator.a(customUnitConfig, iniFile, "core", "10/5"), "2");
-                Assert.assertEquals(expressionEvaluator.a(customUnitConfig, iniFile, "core", "10-5"), "5");
-                Assert.assertEqualsFloat(expressionEvaluator.a(customUnitConfig, iniFile, "core", "cos(60)"), "0.5");
-                Assert.assertEqualsFloat(expressionEvaluator.a(customUnitConfig, iniFile, "core", "sin(b+20+(2-2)+(5*0))"), "0.5");
+                Assert.assertEquals(expressionEvaluator.resolveValue(customUnitConfig, iniFile, "core", "123"), "123");
+                Assert.assertEquals(expressionEvaluator.resolveValue(customUnitConfig, iniFile, "core", "1+1"), "2");
+                Assert.assertEquals(expressionEvaluator.resolveValue(customUnitConfig, iniFile, "core", "(1+1)*2"), "4");
+                Assert.assertEquals(expressionEvaluator.resolveValue(customUnitConfig, iniFile, "core", "a+b"), "15");
+                Assert.assertEquals(expressionEvaluator.resolveValue(customUnitConfig, iniFile, "core", "a+a+abc_foo"), "17");
+                Assert.assertEquals(expressionEvaluator.resolveValue(customUnitConfig, iniFile, "core", "(2+2)*(2+2)"), "16");
+                Assert.assertEquals(expressionEvaluator.resolveValue(customUnitConfig, iniFile, "core", "10/5"), "2");
+                Assert.assertEquals(expressionEvaluator.resolveValue(customUnitConfig, iniFile, "core", "10-5"), "5");
+                Assert.assertEqualsFloat(expressionEvaluator.resolveValue(customUnitConfig, iniFile, "core", "cos(60)"), "0.5");
+                Assert.assertEqualsFloat(expressionEvaluator.resolveValue(customUnitConfig, iniFile, "core", "sin(b+20+(2-2)+(5*0))"), "0.5");
                 GameEngine.log("PassthroughZipReader");
                 Assert.assertEquals(RwmodFileLoader.getPathInZip("/first/second/zip.rwmod/test1/test2"), "test1/test2");
                 Assert.assertEquals(RwmodFileLoader.getPathInZip("\\first\\second\\zip.rwmod\\test1\\test2"), "test1/test2");
@@ -225,29 +225,29 @@ public class UtilityTests extends Test {
                                 assertVersionComparison("v1.14.2b", "v1.14p3", false);
                                 try {
                                     ModManager.checkMinVersion("v1.11p1");
-                                    Assert.assertEquals(Resource.a("10000", DigitGroupingStyle.none), "10000");
-                                    Assert.assertEquals(Resource.a(VariableScope.nullOrMissingString, DigitGroupingStyle.space), VariableScope.nullOrMissingString);
-                                    Assert.assertEquals(Resource.a("1", DigitGroupingStyle.comma), "1");
-                                    Assert.assertEquals(Resource.a("10", DigitGroupingStyle.comma), "10");
-                                    Assert.assertEquals(Resource.a("100", DigitGroupingStyle.comma), "100");
-                                    Assert.assertEquals(Resource.a("1000", DigitGroupingStyle.comma), "1,000");
-                                    Assert.assertEquals(Resource.a(".", DigitGroupingStyle.comma), ".");
-                                    Assert.assertEquals(Resource.a(".2", DigitGroupingStyle.comma), ".2");
-                                    Assert.assertEquals(Resource.a(".22", DigitGroupingStyle.comma), ".22");
-                                    Assert.assertEquals(Resource.a(".223", DigitGroupingStyle.comma), ".223");
-                                    Assert.assertEquals(Resource.a(".2234", DigitGroupingStyle.comma), ".2234");
-                                    Assert.assertEquals(Resource.a("100.2234", DigitGroupingStyle.comma), "100.2234");
-                                    Assert.assertEquals(Resource.a("1000.2234", DigitGroupingStyle.comma), "1,000.2234");
-                                    Assert.assertEquals(Resource.a("10000", DigitGroupingStyle.comma), "10,000");
-                                    Assert.assertEquals(Resource.a("9800000", DigitGroupingStyle.comma), "9,800,000");
-                                    Assert.assertEquals(Resource.a("9800000.67", DigitGroupingStyle.comma), "9,800,000.67");
-                                    Assert.assertEquals(Resource.a("98000000.67", DigitGroupingStyle.comma), "98,000,000.67");
-                                    Assert.assertEquals(Resource.a("980000000.67", DigitGroupingStyle.comma), "980,000,000.67");
-                                    Assert.assertEquals(Resource.a("9800000001.67", DigitGroupingStyle.comma), "9,800,000,001.67");
-                                    Assert.assertEquals(Resource.a("9800000001.6", DigitGroupingStyle.comma), "9,800,000,001.6");
-                                    Assert.assertEquals(Resource.a("9800000001.", DigitGroupingStyle.comma), "9,800,000,001.");
-                                    Assert.assertEquals(Resource.a("9800000001", DigitGroupingStyle.comma), "9,800,000,001");
-                                    Assert.assertEquals(Resource.a(9800000L, DigitGroupingStyle.comma), "9,800,000");
+                                    Assert.assertEquals(Resource.formatDigitGrouping("10000", DigitGroupingStyle.none), "10000");
+                                    Assert.assertEquals(Resource.formatDigitGrouping(VariableScope.nullOrMissingString, DigitGroupingStyle.space), VariableScope.nullOrMissingString);
+                                    Assert.assertEquals(Resource.formatDigitGrouping("1", DigitGroupingStyle.comma), "1");
+                                    Assert.assertEquals(Resource.formatDigitGrouping("10", DigitGroupingStyle.comma), "10");
+                                    Assert.assertEquals(Resource.formatDigitGrouping("100", DigitGroupingStyle.comma), "100");
+                                    Assert.assertEquals(Resource.formatDigitGrouping("1000", DigitGroupingStyle.comma), "1,000");
+                                    Assert.assertEquals(Resource.formatDigitGrouping(".", DigitGroupingStyle.comma), ".");
+                                    Assert.assertEquals(Resource.formatDigitGrouping(".2", DigitGroupingStyle.comma), ".2");
+                                    Assert.assertEquals(Resource.formatDigitGrouping(".22", DigitGroupingStyle.comma), ".22");
+                                    Assert.assertEquals(Resource.formatDigitGrouping(".223", DigitGroupingStyle.comma), ".223");
+                                    Assert.assertEquals(Resource.formatDigitGrouping(".2234", DigitGroupingStyle.comma), ".2234");
+                                    Assert.assertEquals(Resource.formatDigitGrouping("100.2234", DigitGroupingStyle.comma), "100.2234");
+                                    Assert.assertEquals(Resource.formatDigitGrouping("1000.2234", DigitGroupingStyle.comma), "1,000.2234");
+                                    Assert.assertEquals(Resource.formatDigitGrouping("10000", DigitGroupingStyle.comma), "10,000");
+                                    Assert.assertEquals(Resource.formatDigitGrouping("9800000", DigitGroupingStyle.comma), "9,800,000");
+                                    Assert.assertEquals(Resource.formatDigitGrouping("9800000.67", DigitGroupingStyle.comma), "9,800,000.67");
+                                    Assert.assertEquals(Resource.formatDigitGrouping("98000000.67", DigitGroupingStyle.comma), "98,000,000.67");
+                                    Assert.assertEquals(Resource.formatDigitGrouping("980000000.67", DigitGroupingStyle.comma), "980,000,000.67");
+                                    Assert.assertEquals(Resource.formatDigitGrouping("9800000001.67", DigitGroupingStyle.comma), "9,800,000,001.67");
+                                    Assert.assertEquals(Resource.formatDigitGrouping("9800000001.6", DigitGroupingStyle.comma), "9,800,000,001.6");
+                                    Assert.assertEquals(Resource.formatDigitGrouping("9800000001.", DigitGroupingStyle.comma), "9,800,000,001.");
+                                    Assert.assertEquals(Resource.formatDigitGrouping("9800000001", DigitGroupingStyle.comma), "9,800,000,001");
+                                    Assert.assertEquals(Resource.formatDigitGrouping(9800000L, DigitGroupingStyle.comma), "9,800,000");
                                 } catch (ConfigParseException e) {
                                     throw new RuntimeException(e);
                                 }

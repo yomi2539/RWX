@@ -52,19 +52,22 @@ public class RepairBay extends BaseBuilding implements UnitPathPoints {
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
-        super.a(gameOutputStream);
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
+        super.writeTo(gameOutputStream);
     }
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
-        super.a(gameInputStream);
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
+        super.readFromInputStream(gameInputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: K, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.repairbay;
     }
 
@@ -80,7 +83,7 @@ public class RepairBay extends BaseBuilding implements UnitPathPoints {
         this.targetPriorityPoints = new PointF[6];
         this.hiddenPoints = new PointF[this.targetPriorityPoints.length];
         super.baseTexture = sharedBaseTexture;
-        b(sharedBaseTexture);
+        setSizeFromTexture(sharedBaseTexture);
         this.radius = 30.0f;
         this.displayRadius = this.radius;
         this.maxHealth = 1000.0f;
@@ -126,14 +129,15 @@ public class RepairBay extends BaseBuilding implements UnitPathPoints {
     /* JADX INFO: renamed from: L */
     public boolean onDeath() {
         super.baseTexture = deadTexture;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         a(UnitSize.normal);
         return true;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public int y() {
+    /* JADX INFO: renamed from: y */
+    public int getBaseBuildRange() {
         return SlickToAndroidKeycodes.AndroidCodes.KEYCODE_TV_DATA_SERVICE;
     }
 
@@ -145,7 +149,7 @@ public class RepairBay extends BaseBuilding implements UnitPathPoints {
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
     /* JADX INFO: renamed from: a */
     public boolean canRepairTarget(BaseUnit baseUnit) {
-        if (baseUnit.q()) {
+        if (baseUnit.isUnrepairable()) {
             return false;
         }
         return true;
@@ -153,8 +157,8 @@ public class RepairBay extends BaseBuilding implements UnitPathPoints {
 
     public static UnitCommand a(OrderableUnit orderableUnit, float f, float f2, boolean z) {
         GameEngine gameEngine = GameEngine.getInstance();
-        e.configure(orderableUnit.y() + f2, z);
-        gameEngine.unitSpatialIndex.a(orderableUnit.posX, orderableUnit.posY, orderableUnit.y() + f2, orderableUnit, f, e);
+        e.configure(orderableUnit.getBaseBuildRange() + f2, z);
+        gameEngine.unitSpatialIndex.a(orderableUnit.posX, orderableUnit.posY, orderableUnit.getBaseBuildRange() + f2, orderableUnit, f, e);
         BaseUnit baseUnit = e.bestTarget;
         if (baseUnit != null) {
             UnitCommand unitCommandQueueNextWaypoint = orderableUnit.queueNextWaypoint();
@@ -247,17 +251,18 @@ public class RepairBay extends BaseBuilding implements UnitPathPoints {
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
     public float m() {
-        return y();
+        return getBaseBuildRange();
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
     public void e(float f) {
         super.e(f);
-        GameViewUtils.drawUnitEffect(this, y());
+        GameViewUtils.drawUnitEffect(this, getBaseBuildRange());
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean g(BaseUnit baseUnit, boolean z) {
+    /* JADX INFO: renamed from: g */
+    public boolean canReclaimUnit(BaseUnit baseUnit, boolean z) {
         return true;
     }
 }

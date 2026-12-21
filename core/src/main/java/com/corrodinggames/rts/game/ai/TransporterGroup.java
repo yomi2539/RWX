@@ -60,7 +60,8 @@ public class TransporterGroup extends AIUnitGroupBase {
     float waitPosY;
 
     @Override // com.corrodinggames.rts.game.ai.AIStrategyNode, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeBoolean(this.unusedFlag1);
         gameOutputStream.writeInt(this.unusedInt1);
         gameOutputStream.writeInt(this.unusedInt2);
@@ -77,7 +78,7 @@ public class TransporterGroup extends AIUnitGroupBase {
         gameOutputStream.writeBoolean(this.isUnloading);
         gameOutputStream.writeFloat(this.waitPosX);
         gameOutputStream.writeFloat(this.waitPosY);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override // com.corrodinggames.rts.game.ai.AIStrategyNode
@@ -217,7 +218,7 @@ public class TransporterGroup extends AIUnitGroupBase {
                             Iterator it = this.units.iterator();
                             while (true) {
                                 if (it.hasNext()) {
-                                    if (((OrderableUnit) it.next()).d((BaseUnit) orderableUnit2, false)) {
+                                    if (((OrderableUnit) it.next()).canLoadUnit((BaseUnit) orderableUnit2, false)) {
                                         this.transportUnit = orderableUnit2;
                                         break;
                                     }
@@ -254,7 +255,7 @@ public class TransporterGroup extends AIUnitGroupBase {
                                     break;
                                 }
                                 OrderableUnit orderableUnit4 = (OrderableUnit) it3.next();
-                                if (orderableUnit4.d((BaseUnit) orderableUnit3, false) && Utility.distanceSq(orderableUnit4.posX, orderableUnit4.posY, orderableUnit3.posX, orderableUnit3.posY) < 14400.0f) {
+                                if (orderableUnit4.canLoadUnit((BaseUnit) orderableUnit3, false) && Utility.distanceSq(orderableUnit4.posX, orderableUnit4.posY, orderableUnit3.posX, orderableUnit3.posY) < 14400.0f) {
                                     Command commandNewCommandForTeam4 = gameEngine.commandController.newCommandForTeam(this.aiController);
                                     commandNewCommandForTeam4.addUnitToCommand(orderableUnit3);
                                     commandNewCommandForTeam4.setLoadIntoTarget(orderableUnit4);
@@ -265,7 +266,7 @@ public class TransporterGroup extends AIUnitGroupBase {
                         boolean z = false;
                         Iterator it4 = this.units.iterator();
                         while (it4.hasNext()) {
-                            if (((OrderableUnit) it4.next()).d((BaseUnit) this.transportUnit, false)) {
+                            if (((OrderableUnit) it4.next()).canLoadUnit((BaseUnit) this.transportUnit, false)) {
                                 z = true;
                             }
                         }

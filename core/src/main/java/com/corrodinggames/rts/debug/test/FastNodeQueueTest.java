@@ -12,8 +12,8 @@ public class FastNodeQueueTest extends Test {
     /* JADX INFO: renamed from: a */
     public PathOpenListNode createTestNode(int i) {
         PathOpenListNode pathOpenListNode = new PathOpenListNode();
-        pathOpenListNode.a((short) i, (short) 0);
-        pathOpenListNode.a(0, 0, 0);
+        pathOpenListNode.setPosition((short) i, (short) 0);
+        pathOpenListNode.calculateScore(0, 0, 0);
         return pathOpenListNode;
     }
 
@@ -32,56 +32,56 @@ public class FastNodeQueueTest extends Test {
         PathOpenListNode pathOpenListNodeCreateTestNode3 = createTestNode(3);
         PathOpenListNode pathOpenListNodeCreateTestNode4 = createTestNode(4);
         GameEngine.log("sequential");
-        nodeQueue.b();
-        nodeQueue.a(pathOpenListNodeCreateTestNode);
-        nodeQueue.a(pathOpenListNodeCreateTestNode2);
-        nodeQueue.a(pathOpenListNodeCreateTestNode3);
-        nodeQueue.a(pathOpenListNodeCreateTestNode4);
-        Assert.assertEquals(nodeQueue.a(), pathOpenListNodeCreateTestNode);
-        Assert.assertEquals(nodeQueue.a(), pathOpenListNodeCreateTestNode2);
-        Assert.assertEquals(nodeQueue.a(), pathOpenListNodeCreateTestNode3);
-        Assert.assertEquals(nodeQueue.a(), pathOpenListNodeCreateTestNode4);
+        nodeQueue.clear();
+        nodeQueue.add(pathOpenListNodeCreateTestNode);
+        nodeQueue.add(pathOpenListNodeCreateTestNode2);
+        nodeQueue.add(pathOpenListNodeCreateTestNode3);
+        nodeQueue.add(pathOpenListNodeCreateTestNode4);
+        Assert.assertEquals(nodeQueue.poll(), pathOpenListNodeCreateTestNode);
+        Assert.assertEquals(nodeQueue.poll(), pathOpenListNodeCreateTestNode2);
+        Assert.assertEquals(nodeQueue.poll(), pathOpenListNodeCreateTestNode3);
+        Assert.assertEquals(nodeQueue.poll(), pathOpenListNodeCreateTestNode4);
         GameEngine.log("reverse sequence");
-        nodeQueue.b();
-        nodeQueue.a(pathOpenListNodeCreateTestNode4);
-        nodeQueue.a(pathOpenListNodeCreateTestNode3);
-        nodeQueue.a(pathOpenListNodeCreateTestNode2);
-        nodeQueue.a(pathOpenListNodeCreateTestNode);
-        Assert.assertEquals(nodeQueue.a(), pathOpenListNodeCreateTestNode);
-        Assert.assertEquals(nodeQueue.a(), pathOpenListNodeCreateTestNode2);
-        Assert.assertEquals(nodeQueue.a(), pathOpenListNodeCreateTestNode3);
-        Assert.assertEquals(nodeQueue.a(), pathOpenListNodeCreateTestNode4);
+        nodeQueue.clear();
+        nodeQueue.add(pathOpenListNodeCreateTestNode4);
+        nodeQueue.add(pathOpenListNodeCreateTestNode3);
+        nodeQueue.add(pathOpenListNodeCreateTestNode2);
+        nodeQueue.add(pathOpenListNodeCreateTestNode);
+        Assert.assertEquals(nodeQueue.poll(), pathOpenListNodeCreateTestNode);
+        Assert.assertEquals(nodeQueue.poll(), pathOpenListNodeCreateTestNode2);
+        Assert.assertEquals(nodeQueue.poll(), pathOpenListNodeCreateTestNode3);
+        Assert.assertEquals(nodeQueue.poll(), pathOpenListNodeCreateTestNode4);
         GameEngine.log("sequential with noise");
-        nodeQueue.b();
-        nodeQueue.a(pathOpenListNodeCreateTestNode);
+        nodeQueue.clear();
+        nodeQueue.add(pathOpenListNodeCreateTestNode);
         for (int i = 0; i < 1000; i++) {
-            nodeQueue.a(createTestNode(100 + i));
+            nodeQueue.add(createTestNode(100 + i));
         }
-        Assert.assertEquals(nodeQueue.a(), pathOpenListNodeCreateTestNode);
-        nodeQueue.a(pathOpenListNodeCreateTestNode2);
-        nodeQueue.a(pathOpenListNodeCreateTestNode3);
+        Assert.assertEquals(nodeQueue.poll(), pathOpenListNodeCreateTestNode);
+        nodeQueue.add(pathOpenListNodeCreateTestNode2);
+        nodeQueue.add(pathOpenListNodeCreateTestNode3);
         for (int i2 = 0; i2 < 1000; i2++) {
-            nodeQueue.a(createTestNode(100 + i2));
+            nodeQueue.add(createTestNode(100 + i2));
         }
-        Assert.assertEquals(nodeQueue.a(), pathOpenListNodeCreateTestNode2);
-        nodeQueue.a(pathOpenListNodeCreateTestNode4);
-        Assert.assertEquals(nodeQueue.a(), pathOpenListNodeCreateTestNode3);
-        Assert.assertEquals(nodeQueue.a(), pathOpenListNodeCreateTestNode4);
+        Assert.assertEquals(nodeQueue.poll(), pathOpenListNodeCreateTestNode2);
+        nodeQueue.add(pathOpenListNodeCreateTestNode4);
+        Assert.assertEquals(nodeQueue.poll(), pathOpenListNodeCreateTestNode3);
+        Assert.assertEquals(nodeQueue.poll(), pathOpenListNodeCreateTestNode4);
         GameEngine.log("reverse sequence with noise");
-        nodeQueue.b();
-        nodeQueue.a(pathOpenListNodeCreateTestNode4);
-        nodeQueue.a(pathOpenListNodeCreateTestNode3);
+        nodeQueue.clear();
+        nodeQueue.add(pathOpenListNodeCreateTestNode4);
+        nodeQueue.add(pathOpenListNodeCreateTestNode3);
         for (int i3 = 0; i3 < 1000; i3++) {
-            nodeQueue.a(createTestNode(100 + i3));
+            nodeQueue.add(createTestNode(100 + i3));
         }
-        nodeQueue.a(pathOpenListNodeCreateTestNode2);
+        nodeQueue.add(pathOpenListNodeCreateTestNode2);
         for (int i4 = 0; i4 < 1000; i4++) {
-            nodeQueue.a(createTestNode(100 + i4));
+            nodeQueue.add(createTestNode(100 + i4));
         }
-        nodeQueue.a(pathOpenListNodeCreateTestNode);
-        Assert.assertEquals(nodeQueue.a(), pathOpenListNodeCreateTestNode);
-        Assert.assertEquals(nodeQueue.a(), pathOpenListNodeCreateTestNode2);
-        Assert.assertEquals(nodeQueue.a(), pathOpenListNodeCreateTestNode3);
-        Assert.assertEquals(nodeQueue.a(), pathOpenListNodeCreateTestNode4);
+        nodeQueue.add(pathOpenListNodeCreateTestNode);
+        Assert.assertEquals(nodeQueue.poll(), pathOpenListNodeCreateTestNode);
+        Assert.assertEquals(nodeQueue.poll(), pathOpenListNodeCreateTestNode2);
+        Assert.assertEquals(nodeQueue.poll(), pathOpenListNodeCreateTestNode3);
+        Assert.assertEquals(nodeQueue.poll(), pathOpenListNodeCreateTestNode4);
     }
 }

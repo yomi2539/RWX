@@ -38,7 +38,8 @@ class SeaFactoryT2Upgrade extends PopupQueueAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.PopupQueueAction
-    public float K() {
+    /* JADX INFO: renamed from: K */
+    public float getProgressPerTick() {
         return 4.0E-4f;
     }
 
@@ -53,7 +54,8 @@ class SeaFactoryT2Upgrade extends PopupQueueAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public boolean b(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: b */
+    public boolean isEnabled(BaseUnit baseUnit) {
         if (((SeaFactory) baseUnit).buildingAnimationState != 1) {
             return false;
         }

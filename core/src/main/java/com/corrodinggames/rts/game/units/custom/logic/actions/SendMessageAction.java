@@ -26,7 +26,8 @@ public class SendMessageAction extends LogicAction {
     /* JADX INFO: renamed from: c */
     AnimationSet sendMessageWithTags;
 
-    public static void a(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, CustomActionDef customActionDef, String str3, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public static void loadAction(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, CustomActionDef customActionDef, String str3, boolean z) {
         LogicBoolean logicBoolean = iniFile.getInt(customUnitConfig, str, str2 + "sendMessageTo", null);
         VariableScope.MemoryWriter memoryWriterCreateGenericKeyValueWriter = null;
         String string = iniFile.getString(str, str2 + "sendMessageWithData", (String) null);

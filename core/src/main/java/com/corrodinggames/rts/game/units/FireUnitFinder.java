@@ -34,7 +34,8 @@ public class FireUnitFinder extends FilteredUnitCallback {
         this.foundFireUnit = null;
     }
 
-    public void a(float f, float f2) {
+    /* JADX INFO: renamed from: a */
+    public void setQueryPosition(float f, float f2) {
         this.queryX = f;
         this.queryY = f2;
     }

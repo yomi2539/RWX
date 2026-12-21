@@ -17,7 +17,8 @@ class SetTerrainTypeAction extends AbstractUnitAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public boolean b(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: b */
+    public boolean isEnabled(BaseUnit baseUnit) {
         EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
         return editorOrBuilderL == null || editorOrBuilderL.G == EditorTab.terrain;
     }
@@ -94,7 +95,8 @@ class SetTerrainTypeAction extends AbstractUnitAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public boolean a(float f, float f2) {
+    /* JADX INFO: renamed from: a */
+    public boolean isValidTargetAt(float f, float f2) {
         return true;
     }
 

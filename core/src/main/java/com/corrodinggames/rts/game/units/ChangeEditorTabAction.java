@@ -25,17 +25,18 @@ class ChangeEditorTabAction extends NoneAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: b */
     public String getDisplayName() {
-        return d();
+        return getSelectionDisplayText();
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public String d() {
+    /* JADX INFO: renamed from: d */
+    public String getSelectionDisplayText() {
         EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
         if (editorOrBuilderL == null) {
             return "<NULL>";
         }
         if (this.isInfoOnly) {
-            return editorOrBuilderL.G.a();
+            return editorOrBuilderL.G.getTabName();
         }
         String str = VariableScope.nullOrMissingString;
         if (this.isPrevious) {
@@ -47,7 +48,8 @@ class ChangeEditorTabAction extends NoneAction {
         return str;
     }
 
-    public void n() {
+    /* JADX INFO: renamed from: n */
+    public void applyTabChange() {
         EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
         if (editorOrBuilderL == null) {
             GameEngine.logColored("Editor not active");
@@ -55,7 +57,7 @@ class ChangeEditorTabAction extends NoneAction {
             if (this.isInfoOnly) {
                 return;
             }
-            editorOrBuilderL.G = editorOrBuilderL.G.a(this.isPrevious);
+            editorOrBuilderL.G = editorOrBuilderL.G.cycleTab(this.isPrevious);
         }
     }
 

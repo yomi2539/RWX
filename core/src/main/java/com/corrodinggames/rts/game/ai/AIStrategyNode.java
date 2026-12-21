@@ -39,7 +39,8 @@ public abstract class AIStrategyNode extends Serializable {
     static final ArrayList tempPointList = new ArrayList();
 
     @Override // com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeFloat(this.posX);
         gameOutputStream.writeFloat(this.posY);
         gameOutputStream.writeFloat(this.radius);
@@ -164,7 +165,7 @@ public abstract class AIStrategyNode extends Serializable {
                         int size = BaseUnit.bE.size();
                         for (int i3 = 0; i3 < size; i3++) {
                             BaseUnit baseUnit = baseUnitArrA[i3];
-                            if (baseUnit.team == this.aiController && baseZone.countUnitsForStrategy(baseUnit) && baseUnit.isAlive() && this.aiController.isEligibleUnitForRandomSelection(baseUnit) && baseUnit.r() == unitTypeEnum) {
+                            if (baseUnit.team == this.aiController && baseZone.countUnitsForStrategy(baseUnit) && baseUnit.isAlive() && this.aiController.isEligibleUnitForRandomSelection(baseUnit) && baseUnit.getUnitType() == unitTypeEnum) {
                                 i2++;
                                 if (i2 == randomIntInRange) {
                                     float f2 = baseUnit.posX;

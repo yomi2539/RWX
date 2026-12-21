@@ -16,7 +16,8 @@ public class RallyGroup extends AIUnitGroupBase {
     float lifetime;
 
     @Override // com.corrodinggames.rts.game.ai.AIStrategyNode, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeInt(this.units.size());
         Iterator it = this.units.iterator();
         while (it.hasNext()) {
@@ -29,7 +30,7 @@ public class RallyGroup extends AIUnitGroupBase {
             gameOutputStream.writeOrderableUnit((OrderableUnit) it2.next());
         }
         gameOutputStream.writeFloat(this.lifetime);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override // com.corrodinggames.rts.game.ai.AIStrategyNode

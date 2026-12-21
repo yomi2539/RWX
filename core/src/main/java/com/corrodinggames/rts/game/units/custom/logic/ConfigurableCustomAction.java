@@ -50,7 +50,8 @@ public class ConfigurableCustomAction extends UnitAction {
     /* JADX INFO: renamed from: m */
     public UnitPrice resourceCost;
 
-    public static UnitAction a(CustomActionDef customActionDef) {
+    /* JADX INFO: renamed from: a */
+    public static UnitAction createFromActionDef(CustomActionDef customActionDef) {
         boolean z = false;
         if (customActionDef.isLocked != null && customActionDef.isLocked != LogicBoolean.falseBoolean) {
             z = true;
@@ -92,7 +93,8 @@ public class ConfigurableCustomAction extends UnitAction {
         return configurableCustomAction;
     }
 
-    public static UnitAction a(CustomUnitTrigger customUnitTrigger) {
+    /* JADX INFO: renamed from: a */
+    public static UnitAction createFromTrigger(CustomUnitTrigger customUnitTrigger) {
         boolean z = false;
         if (customUnitTrigger.logicCondition != null && customUnitTrigger.logicCondition != LogicBoolean.falseBoolean) {
             z = true;
@@ -102,24 +104,27 @@ public class ConfigurableCustomAction extends UnitAction {
         }
         ConfigurableCustomAction configurableCustomAction = new ConfigurableCustomAction();
         configurableCustomAction.highlightCondition = customUnitTrigger.logicCondition;
-        configurableCustomAction.highlightText = LocalizedText.a(customUnitTrigger.action);
+        configurableCustomAction.highlightText = LocalizedText.ofLocaleString(customUnitTrigger.action);
         return configurableCustomAction;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitAction
-    public boolean a(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public boolean isHiddenInBuildMenu(BaseUnit baseUnit) {
         return this.hideInBuildMenu;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitAction
-    public boolean b(BaseUnit baseUnit) {
-        return a(baseUnit, -1);
+    /* JADX INFO: renamed from: b */
+    public boolean isHighlighted(BaseUnit baseUnit) {
+        return isHighlightActive(baseUnit, -1);
     }
 
-    public boolean a(BaseUnit baseUnit, int i) {
+    /* JADX INFO: renamed from: a */
+    public boolean isHighlightActive(BaseUnit baseUnit, int i) {
         if (this.highlightCondition != null && (i == -1 || i == 1)) {
             if (!(baseUnit instanceof OrderableUnit)) {
-                GameEngine.reportProblem("CustomActionConfig lockedInGame:" + baseUnit.r().getUnitTypeDescriptionShort() + " is not a OrderableUnit unit");
+                GameEngine.reportProblem("CustomActionConfig lockedInGame:" + baseUnit.getUnitType().getUnitTypeDescriptionShort() + " is not a OrderableUnit unit");
                 return false;
             }
             if (this.highlightCondition.read((OrderableUnit) baseUnit)) {
@@ -128,7 +133,7 @@ public class ConfigurableCustomAction extends UnitAction {
         }
         if (this.highlightColorCondition != null && (i == -1 || i == 2)) {
             if (!(baseUnit instanceof OrderableUnit)) {
-                GameEngine.reportProblem("CustomActionConfig lockedInGame:" + baseUnit.r().getUnitTypeDescriptionShort() + " is not a OrderableUnit unit");
+                GameEngine.reportProblem("CustomActionConfig lockedInGame:" + baseUnit.getUnitType().getUnitTypeDescriptionShort() + " is not a OrderableUnit unit");
                 return false;
             }
             if (this.highlightColorCondition.read((OrderableUnit) baseUnit)) {
@@ -140,7 +145,7 @@ public class ConfigurableCustomAction extends UnitAction {
         }
         if (i == -1 || i == 3) {
             if (!(baseUnit instanceof OrderableUnit)) {
-                GameEngine.reportProblem("CustomActionConfig lockedInGame:" + baseUnit.r().getUnitTypeDescriptionShort() + " is not a OrderableUnit unit");
+                GameEngine.reportProblem("CustomActionConfig lockedInGame:" + baseUnit.getUnitType().getUnitTypeDescriptionShort() + " is not a OrderableUnit unit");
                 return false;
             }
             if (this.iconCondition.read((OrderableUnit) baseUnit)) {
@@ -152,24 +157,26 @@ public class ConfigurableCustomAction extends UnitAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitAction
-    public String c(BaseUnit baseUnit) {
-        if (a(baseUnit, 1) && this.highlightText != null) {
-            return this.highlightText.b(baseUnit);
+    /* JADX INFO: renamed from: c */
+    public String getHighlightText(BaseUnit baseUnit) {
+        if (isHighlightActive(baseUnit, 1) && this.highlightText != null) {
+            return this.highlightText.formatForUnit(baseUnit);
         }
-        if (a(baseUnit, 2) && this.highlightColor != null) {
-            return this.highlightColor.b(baseUnit);
+        if (isHighlightActive(baseUnit, 2) && this.highlightColor != null) {
+            return this.highlightColor.formatForUnit(baseUnit);
         }
-        if (a(baseUnit, 3) && this.icon != null) {
-            return this.icon.b(baseUnit);
+        if (isHighlightActive(baseUnit, 3) && this.icon != null) {
+            return this.icon.formatForUnit(baseUnit);
         }
         return null;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitAction
-    public boolean a(BaseUnit baseUnit, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public boolean isEnabled(BaseUnit baseUnit, boolean z) {
         if (this.enabledCondition != null) {
             if (!(baseUnit instanceof OrderableUnit)) {
-                GameEngine.reportProblem("CustomActionConfig isAvailable:" + baseUnit.r().getUnitTypeDescriptionShort() + " is not a OrderableUnit unit");
+                GameEngine.reportProblem("CustomActionConfig isAvailable:" + baseUnit.getUnitType().getUnitTypeDescriptionShort() + " is not a OrderableUnit unit");
                 return true;
             }
             if (z) {
@@ -181,10 +188,11 @@ public class ConfigurableCustomAction extends UnitAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitAction
-    public boolean d(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: d */
+    public boolean isGuiBlinking(BaseUnit baseUnit) {
         if (this.guiBlinkingCondition != null) {
             if (!(baseUnit instanceof OrderableUnit)) {
-                GameEngine.reportProblem("CustomActionConfig isGuiBlinking:" + baseUnit.r().getUnitTypeDescriptionShort() + " is not a OrderableUnit unit");
+                GameEngine.reportProblem("CustomActionConfig isGuiBlinking:" + baseUnit.getUnitType().getUnitTypeDescriptionShort() + " is not a OrderableUnit unit");
                 return true;
             }
             return this.guiBlinkingCondition.read((OrderableUnit) baseUnit);
@@ -193,19 +201,22 @@ public class ConfigurableCustomAction extends UnitAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitAction
-    public void a(BaseUnit baseUnit, BaseUnit baseUnit2) {
+    /* JADX INFO: renamed from: a */
+    public void applyCosts(BaseUnit baseUnit, BaseUnit baseUnit2) {
         if (this.energyCost != null) {
-            this.energyCost.h(baseUnit);
+            this.energyCost.addResources(baseUnit);
         }
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitAction
-    public UnitPrice a() {
+    /* JADX INFO: renamed from: a */
+    public UnitPrice getBuildCost() {
         return this.buildCost;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitAction
-    public UnitPrice b() {
+    /* JADX INFO: renamed from: b */
+    public UnitPrice getResourceCost() {
         return this.resourceCost;
     }
 }

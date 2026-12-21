@@ -53,15 +53,15 @@ internal fun configureLegacyDesktopPlatform() {
 internal class SlickLoadingCallbacks(
     private val onLoadingStatus: (String) -> Unit,
 ) : PlatformCallbacks() {
-    override fun a(str: String, i: Int) = Unit
+    override fun showAlert(str: String, i: Int) = Unit
 
-    override fun a(str: String, str2: String) = Unit
+    override fun showMessageBox(str: String, str2: String) = Unit
 
-    override fun a(str: String, z: Boolean) {
+    override fun updateLoadingStatus(str: String, z: Boolean) {
         onLoadingStatus(str)
     }
 
-    override fun a(th: Throwable) = Unit
+    override fun onGameCrash(th: Throwable) = Unit
 }
 
 object SlickGraphicsBinding {

@@ -86,8 +86,8 @@ public class C0009fo {
             throw new IOException("Cannot find: " + this.h);
         }
         this.f = LogicNumberFuntion.a(assetInputStreamK2);
-        long jA = FileChangeEngine.a(this.g, false);
-        long jA2 = FileChangeEngine.a(this.h, false);
+        long jA = FileChangeEngine.getFileTimestamp(this.g, false);
+        long jA2 = FileChangeEngine.getFileTimestamp(this.h, false);
         this.i = jA;
         this.j = jA2;
     }

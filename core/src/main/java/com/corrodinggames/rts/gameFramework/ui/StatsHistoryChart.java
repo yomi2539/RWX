@@ -79,7 +79,7 @@ public class StatsHistoryChart {
         Iterator it = arrayList.iterator();
         while (it.hasNext()) {
             StatisticsData statisticsData = (StatisticsData) it.next();
-            PlayerTeam playerTeamK = PlayerTeam.k(statisticsData.teamHistory.b());
+            PlayerTeam playerTeamK = PlayerTeam.k(statisticsData.teamHistory.getTeamId());
             this.teamCharts.add(new TeamHistoryChart(statisticsData.teamHistory, playerTeamK.teamName, playerTeamK.getTeamColorArgb()));
         }
         for (Integer num : PlayerTeam.getTeamColorIds()) {
@@ -87,7 +87,7 @@ public class StatsHistoryChart {
             Iterator it2 = arrayList.iterator();
             while (it2.hasNext()) {
                 StatisticsData statisticsData2 = (StatisticsData) it2.next();
-                if (PlayerTeam.k(statisticsData2.teamHistory.b()).teamColorId == num.intValue()) {
+                if (PlayerTeam.k(statisticsData2.teamHistory.getTeamId()).teamColorId == num.intValue()) {
                     arrayList3.add(statisticsData2);
                 }
             }
@@ -319,8 +319,8 @@ public class StatsHistoryChart {
         var9.a(var17, 0, var17.length(), this.workRect);
         int var18 = this.workRect.c();
         if (z == ValueDisplayMode.absolute) {
-            String var19 = TeamStats.formatValue(var7.statType.a(), var7.maxValue);
-            String var20 = TeamStats.formatValue(var7.statType.a(), var7.minValue);
+            String var19 = TeamStats.formatValue(var7.statType.getStatType(), var7.maxValue);
+            String var20 = TeamStats.formatValue(var7.statType.getStatType(), var7.minValue);
             var13 = Math.max(y.b(var19, var9), y.b(var20, var9));
             var12.c = rect.c - var13 - 2;
             int var21 = var18 / 2;
@@ -330,7 +330,7 @@ public class StatsHistoryChart {
             for (int var22 = 0; var22 <= 4; var22++) {
                 float var23 = var7.minValue + (float) var37 * var22 / 4.0F;
                 float var24 = var12.d - (var23 - var7.minValue) * var38;
-                String var25 = TeamStats.formatValue(var7.statType.a(), (int) var23);
+                String var25 = TeamStats.formatValue(var7.statType.getStatType(), (int) var23);
                 y.a(var25, (float) (var12.c + 2), var24 + var21, var9);
                 if (var22 > 0 && var22 < 4) {
                     y.a(var12.a, var24, var12.c, var24, var11);
@@ -360,7 +360,7 @@ public class StatsHistoryChart {
                         }
 
                         var47 = (TeamHistoryChart) var44.next();
-                        var50 = var47.teamHistory.a(bj);
+                        var50 = var47.teamHistory.getTable(bj);
                         var26 = var41 == 0;
                         if (!var26) {
                             var54 = 220;
@@ -459,7 +459,7 @@ public class StatsHistoryChart {
 
                     for (TeamHistoryChart var67 : this.displayedTeamCharts) {
                         TeamHistory var71 = var67.teamHistory;
-                        int var74 = var71.a(bj, this.markerTime);
+                        int var74 = var71.getValueAt(bj, this.markerTime);
                         float var77 = var12.d - var38 * (var74 - var7.minValue);
                         float var80 = Utility.abs(var77 - var6.selectionBoxStartY);
                         if (var80 < var56) {
@@ -473,8 +473,8 @@ public class StatsHistoryChart {
 
                 for (TeamHistoryChart var62 : this.displayedTeamCharts) {
                     TeamHistory var68 = var62.teamHistory;
-                    int var72 = var68.a(bj, this.markerTime);
-                    String var75 = TeamStats.formatValue(var7.statType.a(), var72) + " " + var62.teamName;
+                    int var72 = var68.getValueAt(bj, this.markerTime);
+                    String var75 = TeamStats.formatValue(var7.statType.getStatType(), var72) + " " + var62.teamName;
                     this.markerLines.add(var75);
                     int var78 = var62.teamColor;
                     if (this.currentTeamChart != null && this.currentTeamChart != var62) {

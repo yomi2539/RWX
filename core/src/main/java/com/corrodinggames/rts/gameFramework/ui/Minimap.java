@@ -369,7 +369,7 @@ public class Minimap {
 
     /* JADX INFO: renamed from: g */
     public void setup() {
-        long jA = PerformanceProfiler.a();
+        long jA = PerformanceProfiler.getCurrentTimeNanos();
         GameEngine.log("--setting up minimap--");
         GameEngine gameEngine = GameEngine.getInstance();
         updateDimensions();
@@ -426,7 +426,7 @@ public class Minimap {
         this.fogRefreshDelayTimer = 50.0f;
         drawFog(0.0f, 1.0f);
         this.isSetup = true;
-        GameEngine.log("Minimap map render took:" + PerformanceProfiler.a(PerformanceProfiler.a(jA)));
+        GameEngine.log("Minimap map render took:" + PerformanceProfiler.formatMillis(PerformanceProfiler.getElapsedMillisSince(jA)));
     }
 
     /* JADX INFO: renamed from: a */
@@ -679,7 +679,7 @@ public class Minimap {
         int size = BaseUnit.bE.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];
-            if (!baseUnit.isDead && baseUnit.transportContainer == null && baseUnit.isVisibleToLocalPlayer() && baseUnit.c_() && !baseUnit.u()) {
+            if (!baseUnit.isDead && baseUnit.transportContainer == null && baseUnit.isVisibleToLocalPlayer() && baseUnit.shouldShowOnMinimap() && !baseUnit.isExcludedFromUnitLogic()) {
                 Point pointWorldToScreen = worldToScreen(baseUnit.posX, baseUnit.posY);
                 baseUnit.minimapScreenX = pointWorldToScreen.worldX;
                 baseUnit.minimapScreenY = pointWorldToScreen.worldY;

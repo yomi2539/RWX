@@ -74,7 +74,8 @@ public class SupplyDepot extends FactoryWithQueue {
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.PopupQueueAction
-        public float K() {
+        /* JADX INFO: renamed from: K */
+        public float getProgressPerTick() {
             return 4.0E-4f;
         }
 
@@ -110,21 +111,24 @@ public class SupplyDepot extends FactoryWithQueue {
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeInt(this.depotLevel);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         a(gameInputStream.readInt());
-        super.a(gameInputStream);
+        super.readFromInputStream(gameInputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.supplyDepot;
     }
 
@@ -134,7 +138,7 @@ public class SupplyDepot extends FactoryWithQueue {
         this.animationTimer = 0.0f;
         this.supplyCount = 0;
         super.baseTexture = sharedBaseTexture;
-        a(super.baseTexture, 1);
+        setSizeFromTextureFrames(super.baseTexture, 1);
         this.radius = 20.0f;
         this.displayRadius = this.radius;
         this.maxHealth = 800.0f;
@@ -143,7 +147,8 @@ public class SupplyDepot extends FactoryWithQueue {
         this.buildingVelocityRect.a(this.buildingTargetRect);
     }
 
-    public static void K() {
+    /* JADX INFO: renamed from: K */
+    public static void initTextures() {
         GameEngine gameEngine = GameEngine.getInstance();
         sharedBaseTexture = gameEngine.renderGraphicsEngine.a(R.drawable.supply_depot);
         tier2Texture = gameEngine.renderGraphicsEngine.a(R.drawable.supply_depot_t2);
@@ -177,7 +182,7 @@ public class SupplyDepot extends FactoryWithQueue {
         GameEngine gameEngine = GameEngine.getInstance();
         gameEngine.effectManager.createExplosion(this.posX, this.posY, this.posZ);
         super.baseTexture = deadTexture;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         gameEngine.soundEngine.playSound(SoundEngine.buildingExplodeSound, 0.8f, this.posX, this.posY);
         return false;

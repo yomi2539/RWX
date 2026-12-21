@@ -36,7 +36,8 @@ class TeamChangeAction extends NoneAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public String d() {
+    /* JADX INFO: renamed from: d */
+    public String getSelectionDisplayText() {
         if (!this.isInfoOnly) {
             if (this.isPrevious) {
                 return "<-";

@@ -94,7 +94,7 @@ public class UnitCountCondition extends TriggerCondition {
         String strB2 = mapTrigger.getDescription("onlyWithTag");
         if (strB2 != null && !strB2.equals(VariableScope.nullOrMissingString)) {
             try {
-                unitCountCondition.requiredTag = AnimationTag.b(strB2);
+                unitCountCondition.requiredTag = AnimationTag.parseSingle(strB2);
             } catch (ConfigParseException e) {
                 throw new MapLoadException(e.getMessage());
             }
@@ -116,9 +116,9 @@ public class UnitCountCondition extends TriggerCondition {
         int size = BaseUnit.bE.size();
         for (int i2 = 0; i2 < size; i2++) {
             BaseUnit baseUnit = baseUnitArrA[i2];
-            if ((this.teamFilter == null || baseUnit.team == this.teamFilter) && (baseUnit instanceof OrderableUnit) && baseUnit.transportContainer == null && mapTrigger.containsUnit(baseUnit) && (this.unitTypeFilter == null || baseUnit.r() == this.unitTypeFilter)) {
+            if ((this.teamFilter == null || baseUnit.team == this.teamFilter) && (baseUnit instanceof OrderableUnit) && baseUnit.transportContainer == null && mapTrigger.containsUnit(baseUnit) && (this.unitTypeFilter == null || baseUnit.getUnitType() == this.unitTypeFilter)) {
                 OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
-                if ((this.requireAlive || baseUnit.isAlive()) && ((!this.requireCanAttack || baseUnit.canAttack()) && ((!this.requireAntiAir || (baseUnit.canAttack() && orderableUnit.canAttackFlyingUnits())) && ((!this.requireBuilding || baseUnit.bI()) && ((!this.requireUpgradedBuilding || (baseUnit.bI() && baseUnit.bJ())) && ((!this.requireAirUnit || baseUnit.r().p()) && ((!this.requireMobile || baseUnit.canMove()) && ((!this.requireIdle || orderableUnit.hasNoCurrentWaypoint()) && ((!this.requireNoAttacking || orderableUnit.a((AnimationTag) null) <= 0) && ((this.requiredUpgradeLevel == -1 || baseUnit.getUpgradeLevel() == this.requiredUpgradeLevel) && ((this.requiredTag == null || AnimationTag.a(this.requiredTag, baseUnit.getTags())) && (!this.requireNotTransporting || orderableUnit.getTransportedUnitCount() <= 0)))))))))))) {
+                if ((this.requireAlive || baseUnit.isAlive()) && ((!this.requireCanAttack || baseUnit.canAttack()) && ((!this.requireAntiAir || (baseUnit.canAttack() && orderableUnit.canAttackFlyingUnits())) && ((!this.requireBuilding || baseUnit.bI()) && ((!this.requireUpgradedBuilding || (baseUnit.bI() && baseUnit.bJ())) && ((!this.requireAirUnit || baseUnit.getUnitType().placeOnlyOnResourcePool()) && ((!this.requireMobile || baseUnit.canMove()) && ((!this.requireIdle || orderableUnit.hasNoCurrentWaypoint()) && ((!this.requireNoAttacking || orderableUnit.a((AnimationTag) null) <= 0) && ((this.requiredUpgradeLevel == -1 || baseUnit.getUpgradeLevel() == this.requiredUpgradeLevel) && ((this.requiredTag == null || AnimationTag.containsTag(this.requiredTag, baseUnit.getTags())) && (!this.requireNotTransporting || orderableUnit.getTransportedUnitCount() <= 0)))))))))))) {
                     i++;
                 }
             }

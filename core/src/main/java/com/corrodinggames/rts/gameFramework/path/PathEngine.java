@@ -82,7 +82,8 @@ public final class PathEngine {
         m = false;
     }
 
-    public PathCostMap a(UnitMovementType unitMovementType) {
+    /* JADX INFO: renamed from: a */
+    public PathCostMap getCostMap(UnitMovementType unitMovementType) {
         for (PathCostMap pathCostMap : this.v) {
             if (pathCostMap.a == unitMovementType) {
                 return pathCostMap;
@@ -92,18 +93,21 @@ public final class PathEngine {
     }
 
     public boolean isTileBlockedForMovement(UnitMovementType unitMovementType, int i2, int i3) {
-        return a(a(unitMovementType), i2, i3);
+        return isTileBlocked(getCostMap(unitMovementType), i2, i3);
     }
 
-    public boolean b(UnitMovementType unitMovementType, int i2, int i3) {
-        return a(a(unitMovementType), i2, i3, true);
+    /* JADX INFO: renamed from: b */
+    public boolean isTileBlockedIgnoringBuildings(UnitMovementType unitMovementType, int i2, int i3) {
+        return isTileBlocked(getCostMap(unitMovementType), i2, i3, true);
     }
 
-    public boolean a(PathCostMap pathCostMap, int i2, int i3) {
-        return a(pathCostMap, i2, i3, false);
+    /* JADX INFO: renamed from: a */
+    public boolean isTileBlocked(PathCostMap pathCostMap, int i2, int i3) {
+        return isTileBlocked(pathCostMap, i2, i3, false);
     }
 
-    public boolean a(PathCostMap pathCostMap, int i2, int i3, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public boolean isTileBlocked(PathCostMap pathCostMap, int i2, int i3, boolean z) {
         if (!this.tileMap.isInBounds(i2, i3)) {
             return true;
         }
@@ -117,7 +121,8 @@ public final class PathEngine {
         return false;
     }
 
-    public final int b(PathCostMap pathCostMap, int i2, int i3) {
+    /* JADX INFO: renamed from: b */
+    public final int getTileCost(PathCostMap pathCostMap, int i2, int i3) {
         if (!this.tileMap.isInBounds(i2, i3)) {
             return -1;
         }
@@ -131,7 +136,8 @@ public final class PathEngine {
         return pathCostMap.d[i4] + pathCostMap.e[i4] + (pathCostMap.f[i4] * 10);
     }
 
-    public final int c(PathCostMap pathCostMap, int i2, int i3) {
+    /* JADX INFO: renamed from: c */
+    public final int getClearanceAt(PathCostMap pathCostMap, int i2, int i3) {
         if (!this.tileMap.isInBounds(i2, i3)) {
             return -1;
         }
@@ -166,12 +172,13 @@ public final class PathEngine {
         return true;
     }
 
-    public synchronized void a(TileMap tileMap, boolean z) {
-        d();
+    /* JADX INFO: renamed from: a */
+    public synchronized void setupMapCosts(TileMap tileMap, boolean z) {
+        finishQueuedPaths();
         GameEngine.log("PathEngine: Setting up map costs");
         boolean z2 = false;
         if (z && this.tileMap != null && this.tileMap == tileMap && this.widthTiles == tileMap.groundLayer.widthTiles && this.heightTiles == tileMap.groundLayer.heightTiles) {
-            if (this.mapSignature == PathCostMap.a(tileMap)) {
+            if (this.mapSignature == PathCostMap.calculateMapSignature(tileMap)) {
                 GameEngine.log("PathEngine: Keeping existing map costs");
                 z2 = true;
             } else {
@@ -181,7 +188,7 @@ public final class PathEngine {
         if (z2) {
         }
         this.tileMap = tileMap;
-        this.mapSignature = PathCostMap.a(tileMap);
+        this.mapSignature = PathCostMap.calculateMapSignature(tileMap);
         this.widthTiles = (short) tileMap.groundLayer.widthTiles;
         this.heightTiles = (short) tileMap.groundLayer.heightTiles;
         e = null;
@@ -189,31 +196,32 @@ public final class PathEngine {
         this.v = new PathCostMap[0];
         this.noneCostMap = new PathCostMap(this, UnitMovementType.NONE, this.widthTiles, this.heightTiles);
         this.landCostMap = new PathCostMap(this, UnitMovementType.LAND, this.widthTiles, this.heightTiles);
-        this.landCostMap.b();
-        this.landCostMap.a((OrderableUnit) null);
+        this.landCostMap.buildIsolatedGroups();
+        this.landCostMap.buildClearanceCost((OrderableUnit) null);
         this.buildingCostMap = new PathCostMap(this, UnitMovementType.BUILDING, this.widthTiles, this.heightTiles);
         this.airCostMap = new PathCostMap(this, UnitMovementType.WATER, this.widthTiles, this.heightTiles);
-        this.airCostMap.b();
-        this.airCostMap.a((OrderableUnit) null);
+        this.airCostMap.buildIsolatedGroups();
+        this.airCostMap.buildClearanceCost((OrderableUnit) null);
         this.B = new PathCostMap(this, UnitMovementType.AIR, this.widthTiles, this.heightTiles);
         this.C = new PathCostMap(this, UnitMovementType.HOVER, this.widthTiles, this.heightTiles);
-        this.C.b();
-        this.C.a((OrderableUnit) null);
+        this.C.buildIsolatedGroups();
+        this.C.buildClearanceCost((OrderableUnit) null);
         this.D = new PathCostMap(this, UnitMovementType.OVER_CLIFF, this.widthTiles, this.heightTiles);
-        this.D.b();
-        this.D.a((OrderableUnit) null);
+        this.D.buildIsolatedGroups();
+        this.D.buildClearanceCost((OrderableUnit) null);
         this.E = new PathCostMap(this, UnitMovementType.OVER_CLIFF_WATER, this.widthTiles, this.heightTiles);
-        this.E.b();
-        this.E.a((OrderableUnit) null);
+        this.E.buildIsolatedGroups();
+        this.E.buildClearanceCost((OrderableUnit) null);
         Iterator it = this.H.iterator();
         while (it.hasNext()) {
-            ((PathSolver) it.next()).a(tileMap);
+            ((PathSolver) it.next()).setupMap(tileMap);
         }
-        this.o.a(tileMap);
+        this.o.setupMap(tileMap);
         GameEngine.log("PathEngine: Ready");
     }
 
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void debugDrawCostMap() {
         int i2;
         int i3;
         int i4;
@@ -282,22 +290,24 @@ public final class PathEngine {
         }
     }
 
-    public void a(OrderableUnit orderableUnit) {
+    /* JADX INFO: renamed from: a */
+    public void updateCostsForUnit(OrderableUnit orderableUnit) {
         if (orderableUnit != null) {
             PlayerTeam.b(orderableUnit);
         }
         for (PathCostMap pathCostMap : this.v) {
-            pathCostMap.c(orderableUnit);
+            pathCostMap.buildBuildingCost(orderableUnit);
         }
-        this.landCostMap.a(orderableUnit);
-        this.C.a(orderableUnit);
-        this.D.a(orderableUnit);
-        this.E.a(orderableUnit);
+        this.landCostMap.buildClearanceCost(orderableUnit);
+        this.C.buildClearanceCost(orderableUnit);
+        this.D.buildClearanceCost(orderableUnit);
+        this.E.buildClearanceCost(orderableUnit);
     }
 
-    public void b() {
+    /* JADX INFO: renamed from: b */
+    public void updateUnitProximityCosts() {
         for (PathCostMap pathCostMap : this.v) {
-            pathCostMap.e();
+            pathCostMap.buildUnitProximityCost();
         }
     }
 
@@ -312,46 +322,50 @@ public final class PathEngine {
         }
         Iterator it = this.H.iterator();
         while (it.hasNext()) {
-            ((PathSolver) it.next()).c();
+            ((PathSolver) it.next()).startWorkerThread();
         }
     }
 
-    public void c() {
+    /* JADX INFO: renamed from: c */
+    public void cancelQueuedPaths() {
         Iterator it = this.I.iterator();
         while (it.hasNext()) {
             ((Path) it.next()).w = true;
         }
         this.I.clear();
-        h();
+        clearQueuedPathQueue();
     }
 
-    public void d() {
+    /* JADX INFO: renamed from: d */
+    public void finishQueuedPaths() {
         Iterator it = this.I.iterator();
         while (it.hasNext()) {
-            a((Path) it.next());
+            waitForPath((Path) it.next());
         }
         this.I.clear();
-        h();
+        clearQueuedPathQueue();
     }
 
-    public void a(PathCostMap pathCostMap, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void updateCostMap(PathCostMap pathCostMap, boolean z) {
         GameEngine gameEngine = GameEngine.getInstance();
         if (!z) {
             if (pathCostMap.k + 50 < gameEngine.currentTick) {
                 pathCostMap.k = gameEngine.currentTick - 40;
-                pathCostMap.e();
+                pathCostMap.buildUnitProximityCost();
             }
-            pathCostMap.a(z);
+            pathCostMap.rebuildCostsIfDirty(z);
             return;
         }
         if (pathCostMap.k + 30 < gameEngine.currentTick) {
             pathCostMap.k = gameEngine.currentTick;
-            pathCostMap.e();
+            pathCostMap.buildUnitProximityCost();
         }
-        pathCostMap.a(z);
+        pathCostMap.rebuildCostsIfDirty(z);
     }
 
-    public Path a(boolean z) {
+    /* JADX INFO: renamed from: a */
+    public Path createPath(boolean z) {
         Path path;
         if (OrderableUnit.L) {
             path = new DynamicUnitPath(this, z);
@@ -361,18 +375,20 @@ public final class PathEngine {
         return path;
     }
 
-    public void a(Path path, boolean z) {
-        a(path, z, false);
+    /* JADX INFO: renamed from: a */
+    public void requestPath(Path path, boolean z) {
+        requestPath(path, z, false);
     }
 
-    public void a(Path path, boolean z, boolean z2) {
+    /* JADX INFO: renamed from: a */
+    public void requestPath(Path path, boolean z, boolean z2) {
         if (!this.p) {
             GameEngine.log("PathEngine", "Cannot start new path, not running");
             return;
         }
         GameEngine gameEngine = GameEngine.getInstance();
-        a(a(path.movementType), z);
-        path.e();
+        updateCostMap(getCostMap(path.movementType), z);
+        path.loadPathCostMap();
         path.remainingTimeMs = 300.0f;
         int iAbs = Utility.abs(path.startTileX - path.endTileX);
         int iAbs2 = Utility.abs(path.startTileY - path.endTileY);
@@ -402,36 +418,39 @@ public final class PathEngine {
         }
         path.allowedDelayMs = path.remainingTimeMs;
         if (!this.n || z2) {
-            this.o.a(path);
-            this.o.b();
+            this.o.setupNewPath(path);
+            this.o.completePendingPath();
             this.I.add(path);
         } else {
-            b(path);
+            enqueuePath(path);
             this.I.add(path);
         }
     }
 
-    public void a(float f2) {
-        i();
+    /* JADX INFO: renamed from: a */
+    public void updateQueuedPaths(float f2) {
+        dispatchQueuedPaths();
     }
 
-    public void b(float f2) {
+    /* JADX INFO: renamed from: b */
+    public void update(float f2) {
         for (PathCostMap pathCostMap : this.v) {
             pathCostMap.p = 0;
             if (pathCostMap.o) {
                 pathCostMap.o = false;
-                pathCostMap.c(null);
+                pathCostMap.buildBuildingCost(null);
             }
         }
-        i();
-        d(f2);
+        dispatchQueuedPaths();
+        updateUnfinishedPaths(f2);
     }
 
-    public void c(float f2) {
+    /* JADX INFO: renamed from: c */
+    public void renderDebug(float f2) {
         if (j) {
             for (Path path : k) {
-                path.h();
-                path.g();
+                path.debugDrawPath();
+                path.debugDrawEndTile();
             }
         }
         if (d) {
@@ -442,7 +461,7 @@ public final class PathEngine {
                 if (baseUnitA instanceof OrderableUnit) {
                     OrderableUnit orderableUnit = (OrderableUnit) baseUnitA;
                     if (orderableUnit.pathPositionProvider != null) {
-                        orderableUnit.pathPositionProvider.d(orderableUnit);
+                        orderableUnit.pathPositionProvider.debugDraw(orderableUnit);
                         z = false;
                     }
                 }
@@ -451,26 +470,28 @@ public final class PathEngine {
             }
         }
         if (f) {
-            a();
+            debugDrawCostMap();
         }
         if (h) {
         }
     }
 
-    public boolean e() {
+    /* JADX INFO: renamed from: e */
+    public boolean isGoingToBlockThisFrame() {
         for (Path path : this.I) {
-            if (path.remainingTimeMs <= 0.0f && !path.c()) {
+            if (path.remainingTimeMs <= 0.0f && !path.hasPathPoints()) {
                 return true;
             }
         }
         return false;
     }
 
-    public String f() {
+    /* JADX INFO: renamed from: f */
+    public String getDelayedPathStatus() {
         String str = null;
         int i2 = 0;
         for (Path path : this.I) {
-            if (path.remainingTimeMs <= 0.0f && !path.c()) {
+            if (path.remainingTimeMs <= 0.0f && !path.hasPathPoints()) {
                 if (str == null) {
                     str = "[distance:" + Utility.distance(path.startTileX, path.startTileY, path.endTileX, path.endTileY) + ", allowedDelay:" + path.allowedDelayMs + " lowPriority:" + path.isLowPriority + "]";
                 }
@@ -484,7 +505,8 @@ public final class PathEngine {
         return str2;
     }
 
-    private void d(float f2) {
+    /* JADX INFO: renamed from: d */
+    private void updateUnfinishedPaths(float f2) {
         Iterator it = this.I.iterator();
         while (it.hasNext()) {
             Path path = (Path) it.next();
@@ -497,13 +519,13 @@ public final class PathEngine {
                         k.remove(0);
                     }
                 }
-                if (!path.c()) {
+                if (!path.hasPathPoints()) {
                     if (GameEngine.getInstance().isInNetworkOrReplay()) {
                         GameEngine.log("PathEngine", "updateUnfinishedPaths: path wasn't solved, isGoingToBlockThisFrame did not protect");
                     }
-                    a(path);
+                    waitForPath(path);
                 }
-                if (path.c()) {
+                if (path.hasPathPoints()) {
                     it.remove();
                 }
             } else {
@@ -512,7 +534,8 @@ public final class PathEngine {
         }
     }
 
-    private Path g() {
+    /* JADX INFO: renamed from: g */
+    private Path pollQueuedPath() {
         Path path = null;
         for (Path path2 : this.J) {
             if (path == null || path.remainingTimeMs > path2.remainingTimeMs) {
@@ -528,34 +551,38 @@ public final class PathEngine {
         return path;
     }
 
-    private void b(Path path) {
+    /* JADX INFO: renamed from: b */
+    private void enqueuePath(Path path) {
         synchronized (this.K) {
             this.J.add(path);
         }
     }
 
-    private void h() {
+    /* JADX INFO: renamed from: h */
+    private void clearQueuedPathQueue() {
         synchronized (this.K) {
             this.J.clear();
         }
     }
 
-    private void i() {
+    /* JADX INFO: renamed from: i */
+    private void dispatchQueuedPaths() {
         PathSolver pathSolverJ;
         LinkedList linkedList = this.J;
         if (linkedList.size() > 0) {
             synchronized (this.K) {
-                while (linkedList.size() > 0 && (pathSolverJ = j()) != null) {
-                    Path pathG = g();
+                while (linkedList.size() > 0 && (pathSolverJ = getAvailableSolver()) != null) {
+                    Path pathG = pollQueuedPath();
                     if (!pathG.isSolved) {
-                        a(pathSolverJ, pathG);
+                        dispatchPath(pathSolverJ, pathG);
                     }
                 }
             }
         }
     }
 
-    private PathSolver j() {
+    /* JADX INFO: renamed from: j */
+    private PathSolver getAvailableSolver() {
         for (PathSolver pathSolver : this.H) {
             if (pathSolver.s) {
                 return pathSolver;
@@ -564,12 +591,13 @@ public final class PathEngine {
         return null;
     }
 
-    public void a(Path path) {
+    /* JADX INFO: renamed from: a */
+    public void waitForPath(Path path) {
         PathSolver pathSolverJ;
         if (!path.isSolved) {
             while (true) {
                 synchronized (this.G) {
-                    pathSolverJ = j();
+                    pathSolverJ = getAvailableSolver();
                     if (pathSolverJ != null) {
                         break;
                     } else {
@@ -580,17 +608,17 @@ public final class PathEngine {
                     }
                 }
             }
-            a(pathSolverJ, path);
+            dispatchPath(pathSolverJ, path);
         }
         boolean z = false;
         long currentTimeMillis = GameEngine.getCurrentTimeMillis();
         while (true) {
             synchronized (this.G) {
-                if (path.c()) {
+                if (path.hasPathPoints()) {
                     break;
                 }
                 z = true;
-                i();
+                dispatchQueuedPaths();
                 try {
                     this.G.wait(2000L);
                 } catch (InterruptedException e3) {
@@ -605,11 +633,12 @@ public final class PathEngine {
         }
     }
 
-    private void a(PathSolver pathSolver, Path path) {
+    /* JADX INFO: renamed from: a */
+    private void dispatchPath(PathSolver pathSolver, Path path) {
         synchronized (path) {
             if (!path.isSolved) {
-                pathSolver.a(path);
-                pathSolver.a();
+                pathSolver.setupNewPath(path);
+                pathSolver.notifyWorker();
             }
         }
     }

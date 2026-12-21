@@ -106,7 +106,7 @@ public final class UnitCommand {
     /* JADX INFO: renamed from: a */
     public void deserialize(GameInputStream gameInputStream) throws IOException {
         this.commandType = (UnitCommandType) gameInputStream.readEnumOrdinalOrNull(UnitCommandType.class);
-        this.buildUnitType = gameInputStream.q();
+        this.buildUnitType = gameInputStream.readUnitType();
         this.targetX = gameInputStream.readFloat();
         this.targetY = gameInputStream.readFloat();
         this.targetUnitId = gameInputStream.readUnitId();
@@ -135,7 +135,7 @@ public final class UnitCommand {
     /* JADX INFO: renamed from: c */
     public void resolveTargetUnitFromId() {
         if (this.targetUnitId != -1) {
-            this.targetUnit = GameObject.a(this.targetUnitId, true);
+            this.targetUnit = GameObject.getUnitById(this.targetUnitId, true);
             if (this.targetUnit == null) {
                 GameEngine.logColored("convertUnitIds failed");
                 if (this.commandType != null) {

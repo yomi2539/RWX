@@ -88,7 +88,8 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-        public boolean b(BaseUnit baseUnit) {
+        /* JADX INFO: renamed from: b */
+        public boolean isEnabled(BaseUnit baseUnit) {
             return canAfford(baseUnit, false);
         }
     };
@@ -101,7 +102,8 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
 
     @Override
     // com.corrodinggames.rts.game.units.air.AirUnit, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeFloat(this.e);
         gameOutputStream.writeFloat(this.f);
         gameOutputStream.writeBoolean(this.g);
@@ -110,12 +112,13 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
         while (it.hasNext()) {
             gameOutputStream.writeUnitIdOrNullBaseUnit((BaseUnit) it.next());
         }
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override
     // com.corrodinggames.rts.game.units.air.AirUnit, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         this.e = gameInputStream.readFloat();
         this.f = gameInputStream.readFloat();
         this.g = gameInputStream.readBoolean();
@@ -127,7 +130,7 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
                 this.transportedUnits.add(baseUnit);
             }
         }
-        super.a(gameInputStream);
+        super.readFromInputStream(gameInputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
@@ -144,11 +147,13 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.dropship;
     }
 
-    public static void L() {
+    /* JADX INFO: renamed from: L */
+    public static void initTextures() {
         GameEngine gameEngine = GameEngine.getInstance();
         b = gameEngine.renderGraphicsEngine.a(R.drawable.dropship);
         c = gameEngine.renderGraphicsEngine.a(R.drawable.dropship_shadow);
@@ -179,8 +184,8 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
         this.e = 0.0f;
         this.transportedUnits = new FastArrayList();
         this.p = new Rect();
-        T(45);
-        U(47);
+        setWidth(45);
+        setHeight(47);
         this.radius = 20.0f;
         this.displayRadius = this.radius + 0.0f;
         this.maxHealth = 500.0f;
@@ -194,14 +199,15 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
     public boolean e() {
         GameEngine.getInstance().effectManager.createSmallExplosion(this.posX, this.posY, this.posZ);
         this.baseTexture = a;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         f(true);
         return true;
     }
 
     @Override // com.corrodinggames.rts.game.units.MovableUnit, com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean I() {
+    /* JADX INFO: renamed from: I */
+    public boolean isMovableUnit() {
         return true;
     }
 
@@ -287,9 +293,9 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
         if (zI != i()) {
             this.movementActiveThisFrame = true;
             if (i()) {
-                S(5);
+                setDrawLayer(5);
             } else {
-                S(2);
+                setDrawLayer(2);
             }
         }
     }
@@ -415,7 +421,8 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean d(BaseUnit baseUnit, boolean z) {
+    /* JADX INFO: renamed from: d */
+    public boolean canLoadUnit(BaseUnit baseUnit, boolean z) {
         if (this.g || !HovercraftUnit.a(this.transportedUnits, 4, baseUnit) || baseUnit == this) {
             return false;
         }
@@ -426,8 +433,9 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean e(BaseUnit baseUnit, boolean z) {
-        if (!d(baseUnit, z)) {
+    /* JADX INFO: renamed from: e */
+    public boolean loadUnit(BaseUnit baseUnit, boolean z) {
+        if (!canLoadUnit(baseUnit, z)) {
             return false;
         }
         C(baseUnit);

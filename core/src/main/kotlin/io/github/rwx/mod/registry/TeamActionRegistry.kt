@@ -81,7 +81,7 @@ private open class TeamStateImpl(protected val team: PlayerTeam) : TeamState {
 
     override fun hasFlag(id: String): Boolean {
         val tags = team.getTeamAnimationSet() ?: return false
-        return AnimationTag.a(AnimationTag.c(id), tags)
+        return AnimationTag.containsTag(AnimationTag.getOrCreate(id), tags)
     }
 }
 
@@ -103,10 +103,10 @@ private class TeamActionContextImpl(
     }
 
     override fun grantFlag(id: String) {
-        team.b(AnimationTag.a(id))
+        team.b(AnimationTag.parse(id))
     }
 
     override fun revokeFlag(id: String) {
-        team.c(AnimationTag.a(id))
+        team.c(AnimationTag.parse(id))
     }
 }

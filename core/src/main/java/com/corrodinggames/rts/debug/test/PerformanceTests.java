@@ -42,33 +42,33 @@ public class PerformanceTests extends Test {
         GameEngine.log("Misc Performance test");
         int i = 0;
         GameEngine.log("=== applyDigitGroupingStyle tests (runs:5)");
-        Long lValueOf = Long.valueOf(PerformanceProfiler.a());
+        Long lValueOf = Long.valueOf(PerformanceProfiler.getCurrentTimeNanos());
         for (int i2 = 0; i2 < 5; i2++) {
             for (int i3 = 0; i3 < 100; i3++) {
-                if (!Resource.a(i3 + "9870000001.67", DigitGroupingStyle.comma).equals(VariableScope.nullOrMissingString)) {
+                if (!Resource.formatDigitGrouping(i3 + "9870000001.67", DigitGroupingStyle.comma).equals(VariableScope.nullOrMissingString)) {
                     i++;
                 }
             }
         }
-        double dA = PerformanceProfiler.a(lValueOf.longValue(), Long.valueOf(PerformanceProfiler.a()).longValue());
+        double dA = PerformanceProfiler.millisBetween(lValueOf.longValue(), Long.valueOf(PerformanceProfiler.getCurrentTimeNanos()).longValue());
         this.assertionCounter += i;
         GameEngine.log("Took: " + dA);
         int i4 = 0;
         GameEngine.log("=== applyDigitGroupingStyle_systemLibraryVersion tests (runs:5)");
-        Long lValueOf2 = Long.valueOf(PerformanceProfiler.a());
+        Long lValueOf2 = Long.valueOf(PerformanceProfiler.getCurrentTimeNanos());
         for (int i5 = 0; i5 < 5; i5++) {
             for (int i6 = 0; i6 < 100; i6++) {
-                if (!Resource.a(((long) i6) + 9870000001L, DigitGroupingStyle.comma).equals(VariableScope.nullOrMissingString)) {
+                if (!Resource.formatDigitGrouping(((long) i6) + 9870000001L, DigitGroupingStyle.comma).equals(VariableScope.nullOrMissingString)) {
                     i4++;
                 }
             }
         }
-        double dA2 = PerformanceProfiler.a(lValueOf2.longValue(), Long.valueOf(PerformanceProfiler.a()).longValue());
+        double dA2 = PerformanceProfiler.millisBetween(lValueOf2.longValue(), Long.valueOf(PerformanceProfiler.getCurrentTimeNanos()).longValue());
         this.assertionCounter += i4;
         GameEngine.log("Took: " + dA2);
         int i7 = 0;
         GameEngine.log("=== isLineClear tests (runs:3)");
-        Long lValueOf3 = Long.valueOf(PerformanceProfiler.a());
+        Long lValueOf3 = Long.valueOf(PerformanceProfiler.getCurrentTimeNanos());
         for (int i8 = 0; i8 < 3; i8++) {
             for (int i9 = 0; i9 < 100; i9++) {
                 if (PathfindingUtils.canReachTargetPrepared(UnitMovementType.LAND, i9, 1000 - i9, 50, 50, 1000, 1, 1)) {
@@ -76,12 +76,12 @@ public class PerformanceTests extends Test {
                 }
             }
         }
-        double dA3 = PerformanceProfiler.a(lValueOf3.longValue(), Long.valueOf(PerformanceProfiler.a()).longValue());
+        double dA3 = PerformanceProfiler.millisBetween(lValueOf3.longValue(), Long.valueOf(PerformanceProfiler.getCurrentTimeNanos()).longValue());
         this.assertionCounter += i7;
         GameEngine.log("Took: " + dA3);
         int i10 = 0;
         GameEngine.log("=== maths tests == (runs:3)");
-        Long lValueOf4 = Long.valueOf(PerformanceProfiler.a());
+        Long lValueOf4 = Long.valueOf(PerformanceProfiler.getCurrentTimeNanos());
         for (int i11 = 0; i11 < 3; i11++) {
             for (int i12 = 0; i12 < 1000; i12++) {
                 Point point = testPoint;
@@ -98,7 +98,7 @@ public class PerformanceTests extends Test {
                 i10 += 0;
             }
         }
-        double dA4 = PerformanceProfiler.a(lValueOf4.longValue(), Long.valueOf(PerformanceProfiler.a()).longValue());
+        double dA4 = PerformanceProfiler.millisBetween(lValueOf4.longValue(), Long.valueOf(PerformanceProfiler.getCurrentTimeNanos()).longValue());
         this.assertionCounter += i10;
         GameEngine.log("Took: " + dA4);
         FastArrayList fastArrayList = new FastArrayList();
@@ -106,40 +106,40 @@ public class PerformanceTests extends Test {
         for (int i14 = 0; i14 < 20000; i14++) {
             CustomUnitAnimationTags customUnitAnimationTags = new CustomUnitAnimationTags();
             if (i14 % 10 != 0) {
-                customUnitAnimationTags.a(AnimationTag.c("test"));
-                customUnitAnimationTags.a(AnimationTag.c("test1"));
+                customUnitAnimationTags.addTag(AnimationTag.getOrCreate("test"));
+                customUnitAnimationTags.addTag(AnimationTag.getOrCreate("test1"));
             }
             if (i14 % 2 == 0) {
-                customUnitAnimationTags.a(AnimationTag.c("test2"));
+                customUnitAnimationTags.addTag(AnimationTag.getOrCreate("test2"));
                 i13++;
             }
             if (i14 % 3 == 0) {
-                customUnitAnimationTags.a(AnimationTag.c("test3"));
+                customUnitAnimationTags.addTag(AnimationTag.getOrCreate("test3"));
             }
             if (i14 % 4 == 0) {
-                customUnitAnimationTags.a(AnimationTag.c("test4"));
+                customUnitAnimationTags.addTag(AnimationTag.getOrCreate("test4"));
             }
             if (i14 % 5 == 0) {
                 fastArrayList.add(null);
             }
-            fastArrayList.add(customUnitAnimationTags.a());
+            fastArrayList.add(customUnitAnimationTags.getAnimationSet());
         }
-        AnimationSet animationSetA = AnimationTag.a("test2");
+        AnimationSet animationSetA = AnimationTag.parse("test2");
         GameEngine.log("=== CustomTagList tests == (runs:5)");
         for (int i15 = 0; i15 < 14; i15++) {
-            Long lValueOf5 = Long.valueOf(PerformanceProfiler.a());
+            Long lValueOf5 = Long.valueOf(PerformanceProfiler.getCurrentTimeNanos());
             for (int i16 = 0; i16 < 5; i16++) {
                 int i17 = 0;
                 Iterator it = fastArrayList.iterator();
                 while (it.hasNext()) {
-                    if (AnimationTag.a(animationSetA, (AnimationSet) it.next())) {
+                    if (AnimationTag.intersects(animationSetA, (AnimationSet) it.next())) {
                         i17++;
                     }
                 }
                 Assert.assertEquals(i13, i17);
             }
             GameEngine.log("test2Expected:" + i13);
-            double dA5 = PerformanceProfiler.a(lValueOf5.longValue(), Long.valueOf(PerformanceProfiler.a()).longValue());
+            double dA5 = PerformanceProfiler.millisBetween(lValueOf5.longValue(), Long.valueOf(PerformanceProfiler.getCurrentTimeNanos()).longValue());
             this.assertionCounter += 0;
             GameEngine.log("Took: " + dA5);
         }
@@ -152,13 +152,13 @@ public class PerformanceTests extends Test {
                     testDataContainerArr[i20] = new TestDataContainer();
                     testDataContainerArr[i20].booleanValue = random.nextFloat() < 0.5f;
                 }
-                Long lValueOf6 = Long.valueOf(PerformanceProfiler.a());
+                Long lValueOf6 = Long.valueOf(PerformanceProfiler.getCurrentTimeNanos());
                 for (int i21 = 0; i21 < 5; i21++) {
                     for (TestDataContainer testDataContainer : testDataContainerArr) {
                         testDataContainer.booleanValue = false;
                     }
                 }
-                double dA6 = PerformanceProfiler.a(lValueOf6.longValue(), Long.valueOf(PerformanceProfiler.a()).longValue());
+                double dA6 = PerformanceProfiler.millisBetween(lValueOf6.longValue(), Long.valueOf(PerformanceProfiler.getCurrentTimeNanos()).longValue());
                 this.assertionCounter += 0;
                 GameEngine.log("Took: " + dA6);
             }
@@ -170,7 +170,7 @@ public class PerformanceTests extends Test {
                     testDataContainerArr2[i23] = new TestDataContainer();
                     testDataContainerArr2[i23].booleanValue = random2.nextFloat() < 0.5f;
                 }
-                Long lValueOf7 = Long.valueOf(PerformanceProfiler.a());
+                Long lValueOf7 = Long.valueOf(PerformanceProfiler.getCurrentTimeNanos());
                 for (int i24 = 0; i24 < 5; i24++) {
                     for (TestDataContainer testDataContainer2 : testDataContainerArr2) {
                         if (testDataContainer2.booleanValue) {
@@ -178,7 +178,7 @@ public class PerformanceTests extends Test {
                         }
                     }
                 }
-                double dA7 = PerformanceProfiler.a(lValueOf7.longValue(), Long.valueOf(PerformanceProfiler.a()).longValue());
+                double dA7 = PerformanceProfiler.millisBetween(lValueOf7.longValue(), Long.valueOf(PerformanceProfiler.getCurrentTimeNanos()).longValue());
                 this.assertionCounter += 0;
                 GameEngine.log("Took: " + dA7);
             }
@@ -198,7 +198,7 @@ public class PerformanceTests extends Test {
                     virtualTestArr[i27].value = random3.nextInt(1000);
                 }
             }
-            Long lValueOf8 = Long.valueOf(PerformanceProfiler.a());
+            Long lValueOf8 = Long.valueOf(PerformanceProfiler.getCurrentTimeNanos());
             for (int i28 = 0; i28 < 5; i28++) {
                 for (VirtualTest virtualTest : virtualTestArr) {
                     if (virtualTest.getValue() == 0) {
@@ -206,7 +206,7 @@ public class PerformanceTests extends Test {
                     }
                 }
             }
-            double dA8 = PerformanceProfiler.a(lValueOf8.longValue(), Long.valueOf(PerformanceProfiler.a()).longValue());
+            double dA8 = PerformanceProfiler.millisBetween(lValueOf8.longValue(), Long.valueOf(PerformanceProfiler.getCurrentTimeNanos()).longValue());
             this.assertionCounter += i25;
             GameEngine.log("Took: " + dA8);
         }
@@ -223,7 +223,7 @@ public class PerformanceTests extends Test {
                 testData.useValueB = z;
                 testDataArr[i31] = testData;
             }
-            Long lValueOf9 = Long.valueOf(PerformanceProfiler.a());
+            Long lValueOf9 = Long.valueOf(PerformanceProfiler.getCurrentTimeNanos());
             for (int i32 = 0; i32 < 5; i32++) {
                 for (TestData testData2 : testDataArr) {
                     if (testData2.getValue() == 0) {
@@ -231,7 +231,7 @@ public class PerformanceTests extends Test {
                     }
                 }
             }
-            double dA9 = PerformanceProfiler.a(lValueOf9.longValue(), Long.valueOf(PerformanceProfiler.a()).longValue());
+            double dA9 = PerformanceProfiler.millisBetween(lValueOf9.longValue(), Long.valueOf(PerformanceProfiler.getCurrentTimeNanos()).longValue());
             this.assertionCounter += i29;
             GameEngine.log("Took: " + dA9);
         }
@@ -245,7 +245,7 @@ public class PerformanceTests extends Test {
                     fArr[(i35 * 600) + i36] = random5.nextFloat();
                 }
             }
-            Long lValueOf10 = Long.valueOf(PerformanceProfiler.a());
+            Long lValueOf10 = Long.valueOf(PerformanceProfiler.getCurrentTimeNanos());
             for (int i37 = 0; i37 < 10; i37++) {
                 for (int i38 = 0; i38 < 600; i38++) {
                     for (int i39 = 0; i39 < 600; i39++) {
@@ -253,7 +253,7 @@ public class PerformanceTests extends Test {
                     }
                 }
             }
-            double dA10 = PerformanceProfiler.a(lValueOf10.longValue(), Long.valueOf(PerformanceProfiler.a()).longValue());
+            double dA10 = PerformanceProfiler.millisBetween(lValueOf10.longValue(), Long.valueOf(PerformanceProfiler.getCurrentTimeNanos()).longValue());
             this.assertionCounter += i33;
             GameEngine.log("Took: " + dA10);
         }
@@ -267,7 +267,7 @@ public class PerformanceTests extends Test {
                     fArr2[i42][i43] = random6.nextFloat();
                 }
             }
-            Long lValueOf11 = Long.valueOf(PerformanceProfiler.a());
+            Long lValueOf11 = Long.valueOf(PerformanceProfiler.getCurrentTimeNanos());
             for (int i44 = 0; i44 < 10; i44++) {
                 for (int i45 = 0; i45 < 600; i45++) {
                     for (int i46 = 0; i46 < 600; i46++) {
@@ -275,7 +275,7 @@ public class PerformanceTests extends Test {
                     }
                 }
             }
-            double dA11 = PerformanceProfiler.a(lValueOf11.longValue(), Long.valueOf(PerformanceProfiler.a()).longValue());
+            double dA11 = PerformanceProfiler.millisBetween(lValueOf11.longValue(), Long.valueOf(PerformanceProfiler.getCurrentTimeNanos()).longValue());
             this.assertionCounter += i40;
             GameEngine.log("Took: " + dA11);
         }
@@ -289,7 +289,7 @@ public class PerformanceTests extends Test {
                 fArr3[i49] = random7.nextFloat();
                 fArr4[i49] = random7.nextFloat();
             }
-            Long lValueOf12 = Long.valueOf(PerformanceProfiler.a());
+            Long lValueOf12 = Long.valueOf(PerformanceProfiler.getCurrentTimeNanos());
             for (int i50 = 0; i50 < 5; i50++) {
                 for (int i51 = 0; i51 < fArr3.length; i51++) {
                     if (fArr3[i51] / fArr4[i51] == 0.0f) {
@@ -297,7 +297,7 @@ public class PerformanceTests extends Test {
                     }
                 }
             }
-            double dA12 = PerformanceProfiler.a(lValueOf12.longValue(), Long.valueOf(PerformanceProfiler.a()).longValue());
+            double dA12 = PerformanceProfiler.millisBetween(lValueOf12.longValue(), Long.valueOf(PerformanceProfiler.getCurrentTimeNanos()).longValue());
             this.assertionCounter += i47;
             GameEngine.log("Took: " + dA12);
         }
@@ -311,7 +311,7 @@ public class PerformanceTests extends Test {
                 fArr5[i54] = random8.nextFloat();
                 fArr6[i54] = random8.nextFloat();
             }
-            Long lValueOf13 = Long.valueOf(PerformanceProfiler.a());
+            Long lValueOf13 = Long.valueOf(PerformanceProfiler.getCurrentTimeNanos());
             for (int i55 = 0; i55 < 5; i55++) {
                 for (int i56 = 0; i56 < fArr5.length; i56++) {
                     if (fArr5[i56] * fArr6[i56] == 0.0f) {
@@ -319,7 +319,7 @@ public class PerformanceTests extends Test {
                     }
                 }
             }
-            double dA13 = PerformanceProfiler.a(lValueOf13.longValue(), Long.valueOf(PerformanceProfiler.a()).longValue());
+            double dA13 = PerformanceProfiler.millisBetween(lValueOf13.longValue(), Long.valueOf(PerformanceProfiler.getCurrentTimeNanos()).longValue());
             this.assertionCounter += i52;
             GameEngine.log("Took: " + dA13);
         }
@@ -333,7 +333,7 @@ public class PerformanceTests extends Test {
                 iArr[i59] = random9.nextInt();
                 iArr2[i59] = random9.nextInt();
             }
-            Long lValueOf14 = Long.valueOf(PerformanceProfiler.a());
+            Long lValueOf14 = Long.valueOf(PerformanceProfiler.getCurrentTimeNanos());
             for (int i60 = 0; i60 < 5; i60++) {
                 for (int i61 = 0; i61 < iArr.length; i61++) {
                     if (iArr[i61] / iArr2[i61] == 0) {
@@ -341,7 +341,7 @@ public class PerformanceTests extends Test {
                     }
                 }
             }
-            double dA14 = PerformanceProfiler.a(lValueOf14.longValue(), Long.valueOf(PerformanceProfiler.a()).longValue());
+            double dA14 = PerformanceProfiler.millisBetween(lValueOf14.longValue(), Long.valueOf(PerformanceProfiler.getCurrentTimeNanos()).longValue());
             this.assertionCounter += i57;
             GameEngine.log("Took: " + dA14);
         }
@@ -355,7 +355,7 @@ public class PerformanceTests extends Test {
                 iArr3[i64] = random10.nextInt();
                 iArr4[i64] = random10.nextInt();
             }
-            Long lValueOf15 = Long.valueOf(PerformanceProfiler.a());
+            Long lValueOf15 = Long.valueOf(PerformanceProfiler.getCurrentTimeNanos());
             for (int i65 = 0; i65 < 5; i65++) {
                 for (int i66 = 0; i66 < iArr3.length; i66++) {
                     if (iArr3[i66] / iArr4[i66] == 0.0f) {
@@ -363,7 +363,7 @@ public class PerformanceTests extends Test {
                     }
                 }
             }
-            double dA15 = PerformanceProfiler.a(lValueOf15.longValue(), Long.valueOf(PerformanceProfiler.a()).longValue());
+            double dA15 = PerformanceProfiler.millisBetween(lValueOf15.longValue(), Long.valueOf(PerformanceProfiler.getCurrentTimeNanos()).longValue());
             this.assertionCounter += i62;
             GameEngine.log("Took: " + dA15);
         }
@@ -377,7 +377,7 @@ public class PerformanceTests extends Test {
                 iArr5[i69] = random11.nextInt();
                 fArr7[i69] = random11.nextFloat();
             }
-            Long lValueOf16 = Long.valueOf(PerformanceProfiler.a());
+            Long lValueOf16 = Long.valueOf(PerformanceProfiler.getCurrentTimeNanos());
             for (int i70 = 0; i70 < 5; i70++) {
                 for (int i71 = 0; i71 < iArr5.length; i71++) {
                     if (iArr5[i71] / fArr7[i71] == 0.0f) {
@@ -385,7 +385,7 @@ public class PerformanceTests extends Test {
                     }
                 }
             }
-            double dA16 = PerformanceProfiler.a(lValueOf16.longValue(), Long.valueOf(PerformanceProfiler.a()).longValue());
+            double dA16 = PerformanceProfiler.millisBetween(lValueOf16.longValue(), Long.valueOf(PerformanceProfiler.getCurrentTimeNanos()).longValue());
             this.assertionCounter += i67;
             GameEngine.log("Took: " + dA16);
         }
@@ -399,7 +399,7 @@ public class PerformanceTests extends Test {
                 iArr6[i74] = random12.nextInt();
                 iArr7[i74] = random12.nextInt();
             }
-            Long lValueOf17 = Long.valueOf(PerformanceProfiler.a());
+            Long lValueOf17 = Long.valueOf(PerformanceProfiler.getCurrentTimeNanos());
             for (int i75 = 0; i75 < 5; i75++) {
                 for (int i76 = 0; i76 < iArr6.length; i76++) {
                     if (iArr6[i76] * iArr7[i76] == 0) {
@@ -407,7 +407,7 @@ public class PerformanceTests extends Test {
                     }
                 }
             }
-            double dA17 = PerformanceProfiler.a(lValueOf17.longValue(), Long.valueOf(PerformanceProfiler.a()).longValue());
+            double dA17 = PerformanceProfiler.millisBetween(lValueOf17.longValue(), Long.valueOf(PerformanceProfiler.getCurrentTimeNanos()).longValue());
             this.assertionCounter += i72;
             GameEngine.log("Took: " + dA17);
         }

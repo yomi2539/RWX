@@ -9,16 +9,19 @@ import com.corrodinggames.rts.gameFramework.GameEngine;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.av */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/av.class */
 public class CustomDataWriterElement extends VariableScope.CachedWriter.WriterElement {
-    public CustomUnitDataField a;
-    public LogicBoolean b;
-    public VariableScope.CachedWriter.Operator c;
+    /* JADX INFO: renamed from: a */
+    public CustomUnitDataField field;
+    /* JADX INFO: renamed from: b */
+    public LogicBoolean value;
+    /* JADX INFO: renamed from: c */
+    public VariableScope.CachedWriter.Operator operator;
 
     @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.VariableScope.CachedWriter.WriterElement
     public void writeToUnit(OrderableUnit orderableUnit) {
         if (!(orderableUnit instanceof CustomUnit)) {
             GameEngine.reportProblem("Cannot change data on non custom unit:" + BaseUnit.serialize(orderableUnit));
         } else {
-            this.a.a((CustomUnit) orderableUnit, this.b, this.c);
+            this.field.applyLogicOperation((CustomUnit) orderableUnit, this.value, this.operator);
         }
     }
 }

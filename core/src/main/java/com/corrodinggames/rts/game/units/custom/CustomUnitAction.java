@@ -13,7 +13,8 @@ enum CustomUnitAction {
     repair,
     reclaim;
 
-    public static CustomUnitAction a(String str) {
+    /* JADX INFO: renamed from: a */
+    public static CustomUnitAction parse(String str) {
         try {
             return valueOf(str);
         } catch (IllegalArgumentException e) {

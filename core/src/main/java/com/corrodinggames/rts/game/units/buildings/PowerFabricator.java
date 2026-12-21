@@ -82,7 +82,8 @@ public class PowerFabricator extends FactoryWithQueue {
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.PopupQueueAction
-        public float K() {
+        /* JADX INFO: renamed from: K */
+        public float getProgressPerTick() {
             return 3.0E-4f;
         }
 
@@ -97,7 +98,8 @@ public class PowerFabricator extends FactoryWithQueue {
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-        public boolean b(BaseUnit baseUnit) {
+        /* JADX INFO: renamed from: b */
+        public boolean isEnabled(BaseUnit baseUnit) {
             if (((PowerFabricator) baseUnit).buildingAnimationState != 1) {
                 return false;
             }
@@ -144,7 +146,8 @@ public class PowerFabricator extends FactoryWithQueue {
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.PopupQueueAction
-        public float K() {
+        /* JADX INFO: renamed from: K */
+        public float getProgressPerTick() {
             return 2.0E-4f;
         }
 
@@ -159,7 +162,8 @@ public class PowerFabricator extends FactoryWithQueue {
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-        public boolean b(BaseUnit baseUnit) {
+        /* JADX INFO: renamed from: b */
+        public boolean isEnabled(BaseUnit baseUnit) {
             if (((PowerFabricator) baseUnit).buildingAnimationState != 2) {
                 return false;
             }
@@ -189,21 +193,23 @@ public class PowerFabricator extends FactoryWithQueue {
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeFloat(this.powerGenerationTimer);
         gameOutputStream.writeBoolean(this.buildingAnimationState == 2);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         this.powerGenerationTimer = gameInputStream.readFloat();
         boolean z = gameInputStream.readBoolean();
         if (gameInputStream.getProtocolVersion() < 51 && z) {
             a(2);
         }
-        super.a(gameInputStream);
+        super.readFromInputStream(gameInputStream);
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.BaseBuilding
@@ -214,7 +220,8 @@ public class PowerFabricator extends FactoryWithQueue {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.fabricator;
     }
 
@@ -235,7 +242,7 @@ public class PowerFabricator extends FactoryWithQueue {
         this.animationTimer = 0.0f;
         this.animationFrame = 0;
         this.baseTexture = level1Texture;
-        a(this.baseTexture, 3);
+        setSizeFromTextureFrames(this.baseTexture, 3);
         this.radius = 25.0f;
         this.displayRadius = this.radius;
         this.maxHealth = 800.0f;
@@ -250,7 +257,7 @@ public class PowerFabricator extends FactoryWithQueue {
         GameEngine gameEngine = GameEngine.getInstance();
         gameEngine.effectManager.createExplosion(this.posX, this.posY, this.posZ);
         this.baseTexture = deadTexture;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         gameEngine.soundEngine.playSound(SoundEngine.buildingExplodeSound, 0.8f, this.posX, this.posY);
         gameEngine.effectManager.setOverrideEffectQuality(EffectQuality.critical);

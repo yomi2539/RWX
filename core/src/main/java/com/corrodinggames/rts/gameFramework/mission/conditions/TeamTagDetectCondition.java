@@ -27,7 +27,7 @@ public class TeamTagDetectCondition extends TriggerCondition {
         String strB = mapTrigger.getDescription("teamTag");
         if (strB != null && !strB.equals(VariableScope.nullOrMissingString)) {
             try {
-                teamTagDetectCondition.teamTag = AnimationTag.b(strB);
+                teamTagDetectCondition.teamTag = AnimationTag.parseSingle(strB);
                 return teamTagDetectCondition;
             } catch (ConfigParseException e) {
                 throw new MapLoadException(e.getMessage());
@@ -39,7 +39,7 @@ public class TeamTagDetectCondition extends TriggerCondition {
     @Override // com.corrodinggames.rts.gameFramework.mission.conditions.TriggerCondition
     /* JADX INFO: renamed from: b */
     public boolean isMet(MapTrigger mapTrigger) {
-        if (AnimationTag.a(this.teamTag, this.team.getTeamAnimationSet())) {
+        if (AnimationTag.containsTag(this.teamTag, this.team.getTeamAnimationSet())) {
             return true;
         }
         return false;

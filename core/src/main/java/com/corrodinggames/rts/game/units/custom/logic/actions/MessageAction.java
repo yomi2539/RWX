@@ -33,9 +33,11 @@ public class MessageAction extends LogicAction {
 
     /* JADX INFO: renamed from: f */
     LocalizedText debugMessage;
-    static final Pattern g = Pattern.compile("%\\{([^\\]]*?)\\}");
+    /* JADX INFO: renamed from: g */
+    static final Pattern PLACEHOLDER_PATTERN = Pattern.compile("%\\{([^\\]]*?)\\}");
 
-    public static void a(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, CustomActionDef customActionDef, String str3, boolean z) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public static void loadAction(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, CustomActionDef customActionDef, String str3, boolean z) throws ConfigParseException {
         LocalizedText localizedTextLoadUnitConfigFile = CustomUnitConfigParser.getUnitReference(customUnitConfig, iniFile, str, "showMessageToPlayer", (String) null);
         LocalizedText localizedTextLoadUnitConfigFile2 = CustomUnitConfigParser.getUnitReference(customUnitConfig, iniFile, str, "showMessageToAllPlayers", (String) null);
         LocalizedText localizedTextLoadUnitConfigFile3 = CustomUnitConfigParser.getUnitReference(customUnitConfig, iniFile, str, "showMessageToAllEnemyPlayers", (String) null);
@@ -66,22 +68,22 @@ public class MessageAction extends LogicAction {
     public boolean doAction(CustomUnit customUnit, AbstractUnitAction abstractUnitAction, PointF pointF, BaseUnit baseUnit, int i) {
         GameEngine gameEngine = GameEngine.getInstance();
         if (this.showMessageToPlayer != null && customUnit.team == gameEngine.playerTeam) {
-            NetworkEngine.a((String) null, a(customUnit, this.showMessageToPlayer.b(customUnit)));
+            NetworkEngine.a((String) null, a(customUnit, this.showMessageToPlayer.formatForUnit(customUnit)));
         }
         if (this.showMessageToAllPlayers != null) {
-            NetworkEngine.a((String) null, a(customUnit, this.showMessageToAllPlayers.b(customUnit)));
+            NetworkEngine.a((String) null, a(customUnit, this.showMessageToAllPlayers.formatForUnit(customUnit)));
         }
         if (this.showMessageToAllEnemyPlayers != null && gameEngine.playerTeam != null && customUnit.team.c(gameEngine.playerTeam)) {
-            NetworkEngine.a((String) null, a(customUnit, this.showMessageToAllEnemyPlayers.b(customUnit)));
+            NetworkEngine.a((String) null, a(customUnit, this.showMessageToAllEnemyPlayers.formatForUnit(customUnit)));
         }
         if (this.showQuickWarLogToPlayer != null && customUnit.team == gameEngine.playerTeam) {
-            gameEngine.gameUI.warLogDisplay.logMessage(a(customUnit, this.showQuickWarLogToPlayer.b(customUnit)));
+            gameEngine.gameUI.warLogDisplay.logMessage(a(customUnit, this.showQuickWarLogToPlayer.formatForUnit(customUnit)));
         }
         if (this.showQuickWarLogToAllPlayers != null) {
-            gameEngine.gameUI.warLogDisplay.logMessage(a(customUnit, this.showQuickWarLogToAllPlayers.b(customUnit)));
+            gameEngine.gameUI.warLogDisplay.logMessage(a(customUnit, this.showQuickWarLogToAllPlayers.formatForUnit(customUnit)));
         }
         if (this.debugMessage != null && gameEngine.isGameStarted && gameEngine.isDebugTempMode) {
-            NetworkEngine.a((String) null, customUnit.r().getUnitTypeDescriptionShort() + "(" + customUnit.objectId + ") Debug: " + a(customUnit, this.debugMessage.b(customUnit)));
+            NetworkEngine.a((String) null, customUnit.getUnitType().getUnitTypeDescriptionShort() + "(" + customUnit.objectId + ") Debug: " + a(customUnit, this.debugMessage.formatForUnit(customUnit)));
             return true;
         }
         return true;

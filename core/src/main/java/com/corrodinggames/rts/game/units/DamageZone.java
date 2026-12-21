@@ -70,7 +70,8 @@ public class DamageZone extends DummyUnit {
 
     @Override
     // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeByte(0);
         gameOutputStream.writeFloat(this.currentRadius);
         gameOutputStream.writeFloat(this.contractionSpeed);
@@ -80,12 +81,13 @@ public class DamageZone extends DummyUnit {
         gameOutputStream.writeFloat(this.targetY);
         gameOutputStream.writeBoolean(this.isFirstUpdate);
         gameOutputStream.writeFloat(this.damageMultiplier);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override
     // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         gameInputStream.readByte();
         this.currentRadius = gameInputStream.readFloat();
         this.contractionSpeed = gameInputStream.readFloat();
@@ -95,7 +97,7 @@ public class DamageZone extends DummyUnit {
         this.targetY = gameInputStream.readFloat();
         this.isFirstUpdate = gameInputStream.readBoolean();
         this.damageMultiplier = gameInputStream.readFloat();
-        super.a(gameInputStream);
+        super.readFromInputStream(gameInputStream);
         if (!this.isDead) {
             GameEngine.getInstance().minimap.addTrackedUnitMarker(this);
         }
@@ -103,7 +105,8 @@ public class DamageZone extends DummyUnit {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         if (this.isZoneMarker) {
             return UnitTypeEnum.zoneMarker;
         }
@@ -124,7 +127,8 @@ public class DamageZone extends DummyUnit {
         this.damageMultiplier = 1.0f;
     }
 
-    public DamageZone f() {
+    /* JADX INFO: renamed from: f */
+    public DamageZone findMatchingZone() {
         for (BaseUnit baseUnit : BaseUnit.getGlobalUnitList()) {
             if ((baseUnit instanceof DamageZone) && !baseUnit.isDead && baseUnit != this) {
                 DamageZone damageZone = (DamageZone) baseUnit;
@@ -146,7 +150,7 @@ public class DamageZone extends DummyUnit {
         }
         if (this.isFirstUpdate) {
             this.isFirstUpdate = false;
-            DamageZone damageZoneF = f();
+            DamageZone damageZoneF = findMatchingZone();
             if (damageZoneF != null) {
                 damageZoneF.targetX = this.posX;
                 damageZoneF.targetY = this.posY;
@@ -203,7 +207,7 @@ public class DamageZone extends DummyUnit {
             float f7 = this.currentRadius * this.currentRadius;
             for (BaseUnit baseUnit : BaseUnit.getGlobalUnitList()) {
                 if (baseUnit.posX <= f3 || baseUnit.posX >= f4 || baseUnit.posY <= f5 || baseUnit.posY >= f6) {
-                    if (Utility.distanceSq(this.posX, this.posY, baseUnit.posX, baseUnit.posY) >= f7 && !baseUnit.isDead && !(baseUnit instanceof Tree) && !baseUnit.u() && baseUnit.transportContainer == null) {
+                    if (Utility.distanceSq(this.posX, this.posY, baseUnit.posX, baseUnit.posY) >= f7 && !baseUnit.isDead && !(baseUnit instanceof Tree) && !baseUnit.isExcludedFromUnitLogic() && baseUnit.transportContainer == null) {
                         baseUnit.applyDamage(this, (0.5f + (baseUnit.currentHealth * 0.002f) + (baseUnit.maxHealth * 0.001f)) * this.damageMultiplier, (Projectile) null);
                     }
                 }
@@ -238,22 +242,26 @@ public class DamageZone extends DummyUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public int s() {
+    /* JADX INFO: renamed from: s */
+    public int getFogOfWarSightRange() {
         return 0;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean t() {
+    /* JADX INFO: renamed from: t */
+    public boolean isUnselectable() {
         return true;
     }
 
     @Override // com.corrodinggames.rts.game.units.DummyUnit, com.corrodinggames.rts.game.units.BaseUnit
-    public boolean u() {
+    /* JADX INFO: renamed from: u */
+    public boolean isExcludedFromUnitLogic() {
         return true;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public boolean a(GameEngine gameEngine) {
+    /* JADX INFO: renamed from: a */
+    public boolean shouldDraw(GameEngine gameEngine) {
         return true;
     }
 
@@ -269,7 +277,7 @@ public class DamageZone extends DummyUnit {
             paint = o;
         }
         float f4 = this.currentRadius;
-        if (this.isFirstUpdate && (damageZoneF = f()) != null) {
+        if (this.isFirstUpdate && (damageZoneF = findMatchingZone()) != null) {
             f4 = damageZoneF.targetRadius - 300.0f;
         }
         gameEngine.renderGraphicsEngine.a(f2, f3, f4, paint);

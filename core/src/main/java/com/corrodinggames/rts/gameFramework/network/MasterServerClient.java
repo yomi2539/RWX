@@ -194,7 +194,7 @@ public class MasterServerClient {
         String str2;
         HttpResponse httpResponseExecute;
         String param = getParam(list, "action");
-        long jA = PerformanceProfiler.a();
+        long jA = PerformanceProfiler.getCurrentTimeNanos();
         String str3 = str + "/interface";
         if (z) {
             HttpPost httpPost = new HttpPost(str3);
@@ -224,7 +224,7 @@ public class MasterServerClient {
             androidHttpClient = httpClientManager.getDefaultHttpClient();
             httpResponseExecute = androidHttpClient.execute(httpGet);
         }
-        float fA = PerformanceProfiler.a(jA);
+        float fA = PerformanceProfiler.getElapsedMillisSince(jA);
         HttpEntity entity = httpResponseExecute.getEntity();
         InputStream content = entity.getContent();
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();

@@ -84,17 +84,17 @@ class TeamColorTexture(
             try {
                 GameEngine.log("Loading team shaders...")
                 pureGreenShader = TeamColorShader("assets/shaders/pureGreenTeamColor.frag", true).also {
-                    it.a("teamColor", -1)
-                    it.c()
+                    it.setUniformColor("teamColor", -1)
+                    it.disable()
                 }
                 hueAddShader = TeamColorShader("assets/shaders/hueAddTeamColor.frag", false).also {
-                    it.a("teamColorAmount", HUE_ADD_TEAM_COLOR_AMOUNT)
-                    it.a("teamColor", -1)
-                    it.c()
+                    it.setUniformFloat("teamColorAmount", HUE_ADD_TEAM_COLOR_AMOUNT)
+                    it.setUniformColor("teamColor", -1)
+                    it.disable()
                 }
                 hueShiftShader = TeamColorShader("assets/shaders/hueShiftTeamColor.frag", false).also {
-                    it.a("teamColor", -1)
-                    it.c()
+                    it.setUniformColor("teamColor", -1)
+                    it.disable()
                 }
                 teamShadersLoaded = true
             } catch (e: IOException) {

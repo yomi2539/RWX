@@ -451,7 +451,8 @@ public final class NetworkEngine {
         gameOutputStream.writeInt(gameEngine.maxUnitCap);
     }
 
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         GameEngine gameEngine = GameEngine.getInstance();
         gameInputStream.readByte();
         this.roomSettings.readFromStream(gameInputStream);
@@ -648,7 +649,7 @@ public final class NetworkEngine {
         if (i == 9) {
             return "Custom";
         }
-        CustomUnitConfig customUnitConfigC = CustomUnitConfig.c(i);
+        CustomUnitConfig customUnitConfigC = CustomUnitConfig.getConfigByUnitTypeId(i);
         if (customUnitConfigC != null) {
             return customUnitConfigC.getUnitName();
         }
@@ -706,7 +707,7 @@ public final class NetworkEngine {
         Utility.clampTo255(SlickToAndroidKeycodes.AndroidCodes.KEYCODE_TV_CONTENTS_MENU);
         MasterServerAuth.lerp(5.0f, 6.0f, 7.0f);
         PlatformHelper.a(5);
-        this.bg = PlatformHelper.a();
+        this.bg = PlatformHelper.getPlatformSignature();
         this.bf = true;
     }
 
@@ -1765,9 +1766,9 @@ public final class NetworkEngine {
 
     public boolean shouldGameBePausedForPathfinding() {
         GameEngine gameEngine = GameEngine.getInstance();
-        if (gameEngine.pathfindingEngine.e()) {
+        if (gameEngine.pathfindingEngine.isGoingToBlockThisFrame()) {
             if (!this.pathfindingPauseActive) {
-                GameEngine.log("shouldGameBePaused: isGoingToBlockThisFrame()==true: " + gameEngine.pathfindingEngine.f());
+                GameEngine.log("shouldGameBePaused: isGoingToBlockThisFrame()==true: " + gameEngine.pathfindingEngine.getDelayedPathStatus());
             }
             this.pathfindingPauseActive = true;
             return true;
@@ -1829,7 +1830,7 @@ public final class NetworkEngine {
                 this.keepAliveTimer = null;
             }
             if (this.udpDiscoveryHandler != null) {
-                this.udpDiscoveryHandler.b();
+                this.udpDiscoveryHandler.stop();
                 this.udpDiscoveryHandler = null;
                 this.workerThread = null;
             }
@@ -2006,7 +2007,7 @@ public final class NetworkEngine {
                                 GameEngine.logColored(checksumField2.label + " Checksum [" + i6 + "]. server:" + j3 + " client:" + j4);
                             }
                         }
-                        gameInputStream4.d("checkList");
+                        gameInputStream4.endBlock("checkList");
                         boolean z2 = gameInputStream4.readBoolean();
                         if (this.lastResyncTick >= i6) {
                             d("Not marking desync, already resynced before frame: " + this.lastResyncTick + "<=" + i6);
@@ -2058,14 +2059,14 @@ public final class NetworkEngine {
                         if (!this.isServer) {
                             d("we are not a server, but got a debug game save! skipping");
                         } else {
-                            a(gameInputStream5.c("gameSave"), networkConnection4);
+                            a(gameInputStream5.readBlockRaw("gameSave"), networkConnection4);
                         }
                     } else {
                         GameEngine.log("Reloading from network save");
                         if (z3 && !this.isServer) {
                             a(false, true, false);
                         }
-                        byte[] bArrC = gameInputStream5.c("gameSave");
+                        byte[] bArrC = gameInputStream5.readBlockRaw("gameSave");
                         GameEngine.log("Save size: " + bArrC.length);
                         if (this.l) {
                             a(bArrC, networkConnection4);
@@ -2188,7 +2189,7 @@ public final class NetworkEngine {
                 gameOutputStream.writeBoolean(false);
             } else {
                 gameOutputStream.writeBoolean(true);
-                CustomUnitConfig.a(gameOutputStream);
+                CustomUnitConfig.saveAll(gameOutputStream);
             }
             gameOutputStream.writeBoolean(this.roomSettings.sharedControl);
             gameOutputStream.writeBoolean(this.roomSettings.teamLock);
@@ -2887,7 +2888,7 @@ public final class NetworkEngine {
                     }
                     i8 = gameInputStream8.readInt();
                     PlayerTeam.setMaxTeamId(i8, false);
-                    gameInputStream8.a("teams", z3);
+                    gameInputStream8.startBlockNamedWithCompression("teams", z3);
                     if (i8 > PlayerTeam.TEAM_NEUTRAL) {
                         throw new IOException("Cannot load:" + i8 + " teams");
                     }
@@ -2925,7 +2926,7 @@ public final class NetworkEngine {
                     }
                 }
                 if (gameInputStream8.getStreamVersion() >= 90) {
-                    gameInputStream8.d("teams");
+                    gameInputStream8.endBlock("teams");
                 }
                 this.localPlayerTeam = playerTeam;
                 this.roomSettings.fogMode = gameInputStream8.readInt();
@@ -3092,7 +3093,7 @@ public final class NetworkEngine {
                     d("error, we are a server but got: 151");
                     return;
                 }
-                long jA = PerformanceProfiler.a();
+                long jA = PerformanceProfiler.getCurrentTimeNanos();
                 GameInputStream gameInputStream14 = new GameInputStream(packet);
                 int i12 = gameInputStream14.readInt();
                 int i13 = gameInputStream14.readInt();
@@ -3149,7 +3150,7 @@ public final class NetworkEngine {
                         }
                     }
                 }
-                float fA = PerformanceProfiler.a(jA);
+                float fA = PerformanceProfiler.getElapsedMillisSince(jA);
                 GameOutputStream gameOutputStream2 = new GameOutputStream();
                 gameOutputStream2.writeInt(i12);
                 gameOutputStream2.writeInt(i13);
@@ -3425,7 +3426,7 @@ public final class NetworkEngine {
 
     public SocketConnector a(String str, boolean z, Runnable runnable) {
         SocketConnector socketConnector = new SocketConnector(str, z, runnable);
-        socketConnector.b();
+        socketConnector.startConnection();
         return socketConnector;
     }
 
@@ -4291,16 +4292,16 @@ public final class NetworkEngine {
         if (engineInstances != null) {
             return new ArrayList(engineInstances);
         }
-        long jA = PerformanceProfiler.a();
+        long jA = PerformanceProfiler.getCurrentTimeNanos();
         ArrayList arrayListD2 = d(true);
         if (arrayListD2 != null && arrayListD2.size() > 0) {
             arrayListD = arrayListD2;
         } else {
             arrayListD = d(false);
         }
-        double dA = PerformanceProfiler.a(jA);
+        double dA = PerformanceProfiler.getElapsedMillisSince(jA);
         if (dA > 2.0d) {
-            GameEngine.logColored("getLocalIpAddressList was slow, taking:" + PerformanceProfiler.a(dA));
+            GameEngine.logColored("getLocalIpAddressList was slow, taking:" + PerformanceProfiler.formatMillis(dA));
         }
         if (dA > 10.0d && arrayListD != null && arrayListD.size() > 0) {
             GameEngine.log("getLocalIpAddressList: creating cache");
@@ -4879,7 +4880,7 @@ public final class NetworkEngine {
         if (gameEngine.networkEngine.gameSetupReceived || gameEngine.networkEngine.isServer) {
             if (z) {
                 if (gameEngine.networkEngine.roomSettings.gameModeType != null) {
-                    str = str + "Game Mode: " + gameEngine.networkEngine.roomSettings.gameModeType.a();
+                    str = str + "Game Mode: " + gameEngine.networkEngine.roomSettings.gameModeType.getDisplayName();
                 }
                 if (gameEngine.networkEngine.roomSettings.mapPath != null) {
                     str = str + "\nMap: " + MapMetadata.getMapName(gameEngine.networkEngine.roomSettings.mapPath);

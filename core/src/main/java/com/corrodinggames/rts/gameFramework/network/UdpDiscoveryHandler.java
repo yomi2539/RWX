@@ -37,7 +37,7 @@ final class UdpDiscoveryHandler implements Runnable {
                 @Override // java.util.TimerTask, java.lang.Runnable
                 public void run() {
                     if (!UdpDiscoveryHandler.this.networkEngine.isServer) {
-                        UdpDiscoveryHandler.this.a();
+                        UdpDiscoveryHandler.this.sendPing();
                     }
                 }
             };
@@ -91,7 +91,8 @@ final class UdpDiscoveryHandler implements Runnable {
         }
     }
 
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void sendPing() {
         this.networkEngine.d("sending ping");
         if (this.datagramSocket == null) {
             this.networkEngine.d("failed to send a broadcast ping: datagramSocket is null");
@@ -117,7 +118,8 @@ final class UdpDiscoveryHandler implements Runnable {
         }
     }
 
-    public void b() {
+    /* JADX INFO: renamed from: b */
+    public void stop() {
         this.isRunning = false;
         if (this.datagramSocket != null) {
             this.datagramSocket.close();

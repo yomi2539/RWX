@@ -18,15 +18,18 @@ public class UnitTypeReference {
 
     /* JADX INFO: renamed from: d */
     UnitType unitType;
-    boolean e;
-    public boolean f;
+    /* JADX INFO: renamed from: e */
+    boolean presetUnitType;
+    /* JADX INFO: renamed from: f */
+    public boolean showUnitRefHint;
 
-    public void a() throws ConfigParseException {
-        if (!this.e) {
+    /* JADX INFO: renamed from: a */
+    public void validate() throws ConfigParseException {
+        if (!this.presetUnitType) {
             this.unitType = CustomUnitConfig.getUnitTypeByName(this.unitTypeName);
             if (this.unitType == null) {
                 GameEngine.log("AllUnitTypes: " + CustomUnitConfig.getAllUnitAndTriggerNames());
-                if (this.f) {
+                if (this.showUnitRefHint) {
                     throw new ConfigParseException("Could not find unit type:" + this.unitTypeName + " used on:" + this.configKey + " in section:" + this.sectionName + " (Note: Prefix with 'unitref' if not using a unit type here)");
                 }
                 throw new ConfigParseException("Could not find unit type:" + this.unitTypeName + " used on:" + this.configKey + " in section:" + this.sectionName);
@@ -34,15 +37,18 @@ public class UnitTypeReference {
         }
     }
 
-    public void b() throws ConfigParseException {
+    /* JADX INFO: renamed from: b */
+    public void resolveReferences() throws ConfigParseException {
     }
 
-    public UnitType c() {
+    /* JADX INFO: renamed from: c */
+    public UnitType getUnitType() {
         return this.unitType;
     }
 
-    public String d() {
-        if (this.e) {
+    /* JADX INFO: renamed from: d */
+    public String getDisplayName() {
+        if (this.presetUnitType) {
             if (this.unitType != null) {
                 return this.unitType.getUnitTypeDescriptionShort();
             }

@@ -6,7 +6,8 @@ import java.util.Iterator;
 /* JADX INFO: renamed from: com.corrodinggames.rts.gameFramework.bi */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/gameFramework/bi.class */
 public class IntLookupTable<T> extends ArrayList<T> {
-    public int a(int i) {
+    /* JADX INFO: renamed from: a */
+    public int lookupValue(int i) {
         if (isEmpty()) {
             return 0;
         }

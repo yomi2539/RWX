@@ -14,61 +14,86 @@ import java.util.ArrayList;
 public interface UnitType {
     boolean isAvailableInDemo();
 
-    boolean w();
+    /* JADX INFO: renamed from: w */
+    boolean isLocked();
 
-    BaseUnit a();
+    /* JADX INFO: renamed from: a */
+    BaseUnit createUnitInstance();
 
-    SelectUnitTypeAction d();
+    /* JADX INFO: renamed from: d */
+    SelectUnitTypeAction getSelectUnitTypeAction();
 
-    int c();
+    /* JADX INFO: renamed from: c */
+    int getPriceCredits();
 
-    int b(int i);
+    /* JADX INFO: renamed from: b */
+    int getPriceCreditsForLevel(int i);
 
-    UnitPrice u();
+    /* JADX INFO: renamed from: u */
+    UnitPrice getPrice();
 
-    UnitPrice d(int i);
+    /* JADX INFO: renamed from: d */
+    UnitPrice getPriceForLevel(int i);
 
-    UnitPrice B();
+    /* JADX INFO: renamed from: B */
+    UnitPrice getStreamingCost();
 
-    Texture z();
+    /* JADX INFO: renamed from: z */
+    Texture getBuildIconTexture();
 
-    boolean y();
+    /* JADX INFO: renamed from: y */
+    boolean hasCreditResourceCost();
 
-    float D();
+    /* JADX INFO: renamed from: D */
+    float getBuildSpeed();
 
-    int g();
+    /* JADX INFO: renamed from: g */
+    int getTechLevel();
 
     boolean isBuildingUnit();
 
-    boolean l();
+    /* JADX INFO: renamed from: l */
+    boolean canMove();
 
-    boolean k();
+    /* JADX INFO: renamed from: k */
+    boolean isIgnoredInUnitCount();
 
-    boolean m();
+    /* JADX INFO: renamed from: m */
+    boolean canUnitAttack();
 
-    boolean n();
+    /* JADX INFO: renamed from: n */
+    boolean isHarvester();
 
-    UnitMovementType o();
+    /* JADX INFO: renamed from: o */
+    UnitMovementType getMovementType();
 
-    boolean p();
+    /* JADX INFO: renamed from: p */
+    boolean placeOnlyOnResourcePool();
 
-    PlacementRules q();
+    /* JADX INFO: renamed from: q */
+    PlacementRules getPlacementRules();
 
     /* JADX INFO: renamed from: e */
     String getUnitName();
 
-    String f();
+    /* JADX INFO: renamed from: f */
+    String getUnitDescription();
 
     /* JADX INFO: renamed from: i */
     String getUnitTypeDescriptionShort();
 
-    void h();
+    /* JADX INFO: renamed from: h */
+    void rebuildActionLists();
 
-    ArrayList<AbstractUnitAction> a(int i);
+    /* JADX INFO: renamed from: a */
+    ArrayList<AbstractUnitAction> getActionsForLevel(int i);
 
-    String v();
+    /* JADX INFO: renamed from: v */
+    String getUnitTypeId();
 
-    AnimationSet x();
+    /* JADX INFO: renamed from: x */
+    AnimationSet getAnimationSet();
 
-    int a(BaseUnit baseUnit);
+    /* JADX INFO: renamed from: a */
+    int getExtraBuildRange(BaseUnit baseUnit);
 }

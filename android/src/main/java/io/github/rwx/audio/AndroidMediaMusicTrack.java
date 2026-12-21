@@ -26,12 +26,12 @@ final class AndroidMediaMusicTrack extends MusicTrack {
     }
 
     @Override
-    public void a(Music music) {
+    public void setMusic(Music music) {
         this.music = (AndroidMediaMusic) music;
     }
 
     @Override
-    public void a(boolean looping) {
+    public void prepare(boolean looping) {
         AssetFileDescriptor assetFileDescriptor = null;
         try {
             MediaPlayer mediaPlayer = this.player;
@@ -77,29 +77,29 @@ final class AndroidMediaMusicTrack extends MusicTrack {
     }
 
     @Override
-    public void a() {
+    public void pause() {
         this.player.pause();
     }
 
     @Override
-    public void b() {
+    public void resume() {
         this.player.start();
     }
 
     @Override
-    public boolean c() {
+    public boolean isPlaying() {
         return this.player.isPlaying();
     }
 
     @Override
-    public void d() {
+    public void stop() {
         if (this.player != null) {
             this.player.stop();
         }
     }
 
     @Override
-    public void e() {
+    public void release() {
         if (this.player != null) {
             this.player.stop();
         }
@@ -108,7 +108,7 @@ final class AndroidMediaMusicTrack extends MusicTrack {
     }
 
     @Override
-    public void a(float volume) {
+    public void setVolume(float volume) {
         this.player.setVolume(volume, volume);
     }
 

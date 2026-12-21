@@ -30,11 +30,13 @@ public class HeavyHoverTank extends HoverLandUnit {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.heavyHoverTank;
     }
 
-    public static void f() {
+    /* JADX INFO: renamed from: f */
+    public static void initTextures() {
         GameEngine gameEngine = GameEngine.getInstance();
         c = gameEngine.renderGraphicsEngine.a(R.drawable.heavy_hover_tank);
         b = gameEngine.renderGraphicsEngine.a(R.drawable.heavy_hover_tank_dead);
@@ -64,8 +66,8 @@ public class HeavyHoverTank extends HoverLandUnit {
         super(z);
         this.a = 0.0f;
         this.f = new Rect();
-        T(24);
-        U(36);
+        setWidth(24);
+        setHeight(36);
         this.radius = 11.0f;
         this.displayRadius = this.radius + 2.0f;
         this.maxHealth = 450.0f;
@@ -78,7 +80,7 @@ public class HeavyHoverTank extends HoverLandUnit {
     public boolean e() {
         GameEngine.getInstance();
         this.baseTexture = b;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         a(UnitSize.normal);
         return true;

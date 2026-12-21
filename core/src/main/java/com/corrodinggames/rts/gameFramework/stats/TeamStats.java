@@ -118,9 +118,9 @@ public class TeamStats {
             case none:
                 return VariableScope.nullOrMissingString + i;
             case income:
-                return "+" + CreditsResource.D.a(i, true);
+                return "+" + CreditsResource.CREDITS.formatAmount(i, true);
             default:
-                return CreditsResource.D.a(i, true);
+                return CreditsResource.CREDITS.formatAmount(i, true);
         }
     }
 

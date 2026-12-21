@@ -569,11 +569,11 @@ public class SettingsEngine {
             return;
         }
         for (KeyBinding keyBinding : inputController.al) {
-            if (keyBinding.isDefault && !keyBinding.d()) {
-                String strE = keyBinding.e();
+            if (keyBinding.isDefault && !keyBinding.isAlwaysActive()) {
+                String strE = keyBinding.getNormalizedName();
                 String string = this.prefs.getString(keyPreferenceName(strE), null);
                 if (string != null && !VariableScope.nullOrMissingString.equals(string)) {
-                    inputController.a(strE, string);
+                    inputController.loadKeyBinding(strE, string);
                 }
             }
         }
@@ -604,8 +604,8 @@ public class SettingsEngine {
             return;
         }
         for (KeyBinding keyBinding : inputController.al) {
-            if (keyBinding.isDefault && !keyBinding.d()) {
-                preference.putString(keyPreferenceName(keyBinding.e()), inputController.a(keyBinding));
+            if (keyBinding.isDefault && !keyBinding.isAlwaysActive()) {
+                preference.putString(keyPreferenceName(keyBinding.getNormalizedName()), inputController.getBindingConfigString(keyBinding));
             }
         }
     }

@@ -11,15 +11,20 @@ public abstract class InputBinding {
     /* JADX INFO: renamed from: d */
     public boolean isUserDefined;
 
-    public abstract boolean a();
+    /* JADX INFO: renamed from: a */
+    public abstract boolean isJustPressed();
 
-    public abstract boolean b();
+    /* JADX INFO: renamed from: b */
+    public abstract boolean isPressed();
 
-    public abstract String c();
+    /* JADX INFO: renamed from: c */
+    public abstract String getDisplayName();
 
-    public abstract boolean d();
+    /* JADX INFO: renamed from: d */
+    public abstract boolean isCleared();
 
-    public boolean a(InputBinding inputBinding) {
+    /* JADX INFO: renamed from: a */
+    public boolean matches(InputBinding inputBinding) {
         if (this.modifierFlags != inputBinding.modifierFlags || this.a != inputBinding.a) {
             return false;
         }

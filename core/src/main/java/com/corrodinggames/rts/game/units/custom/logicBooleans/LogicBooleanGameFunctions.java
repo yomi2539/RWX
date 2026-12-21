@@ -465,7 +465,7 @@ public class LogicBooleanGameFunctions {
 
         @LogicBoolean.Parameter
         public void type(String str) {
-            this.movementType = UnitMovementType.a(str, "isOverPassableTile()");
+            this.movementType = UnitMovementType.fromString(str, "isOverPassableTile()");
         }
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean
@@ -516,7 +516,7 @@ public class LogicBooleanGameFunctions {
 
         @LogicBoolean.Parameter
         public void withTag(String str) {
-            this._withTag = AnimationTag.c(str);
+            this._withTag = AnimationTag.getOrCreate(str);
         }
 
         @Override
@@ -546,7 +546,7 @@ public class LogicBooleanGameFunctions {
                         OrderableUnit orderableUnit2 = (OrderableUnit) objArrA[i];
                         if (orderableUnit2 != null && (this.slot == -1 || i == this.slot)) {
                             if (this._withTag != null) {
-                                if (AnimationTag.a(this._withTag, orderableUnit2.getTags())) {
+                                if (AnimationTag.containsTag(this._withTag, orderableUnit2.getTags())) {
                                     transportedUnitCount++;
                                 }
                             }
@@ -684,7 +684,7 @@ public class LogicBooleanGameFunctions {
 
         @LogicBoolean.Parameter
         public void includes(String str) {
-            this.includesTag = AnimationTag.c(str);
+            this.includesTag = AnimationTag.getOrCreate(str);
         }
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean
@@ -700,7 +700,7 @@ public class LogicBooleanGameFunctions {
         public boolean read(OrderableUnit orderableUnit) {
             AnimationSet animationSetDe;
             boolean z = true;
-            if (this.includesTag != null && ((animationSetDe = orderableUnit.getTags()) == null || !AnimationTag.a(this.includesTag, animationSetDe))) {
+            if (this.includesTag != null && ((animationSetDe = orderableUnit.getTags()) == null || !AnimationTag.containsTag(this.includesTag, animationSetDe))) {
                 z = false;
             }
             return z;
@@ -713,7 +713,7 @@ public class LogicBooleanGameFunctions {
 
         @LogicBoolean.Parameter
         public void includes(String str) {
-            this.includesTag = AnimationTag.c(str);
+            this.includesTag = AnimationTag.getOrCreate(str);
         }
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean
@@ -729,7 +729,7 @@ public class LogicBooleanGameFunctions {
         public boolean read(OrderableUnit orderableUnit) {
             AnimationSet teamAnimationSet;
             boolean z = true;
-            if (this.includesTag != null && ((teamAnimationSet = orderableUnit.team.getTeamAnimationSet()) == null || !AnimationTag.a(this.includesTag, teamAnimationSet))) {
+            if (this.includesTag != null && ((teamAnimationSet = orderableUnit.team.getTeamAnimationSet()) == null || !AnimationTag.containsTag(this.includesTag, teamAnimationSet))) {
                 z = false;
             }
             return z;
@@ -742,7 +742,7 @@ public class LogicBooleanGameFunctions {
 
         @LogicBoolean.Parameter
         public void includes(String str) {
-            this.includesTag = AnimationTag.c(str);
+            this.includesTag = AnimationTag.getOrCreate(str);
         }
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean
@@ -762,7 +762,7 @@ public class LogicBooleanGameFunctions {
                 if (LogicBoolean.activeEvent != null) {
                     animationSet = LogicBoolean.activeEvent.animationSet;
                 }
-                if (animationSet == null || !AnimationTag.a(this.includesTag, animationSet)) {
+                if (animationSet == null || !AnimationTag.containsTag(this.includesTag, animationSet)) {
                     z = false;
                 }
             }
@@ -776,7 +776,7 @@ public class LogicBooleanGameFunctions {
 
         @LogicBoolean.Parameter
         public void includes(String str) {
-            this.includesTag = AnimationTag.c(str);
+            this.includesTag = AnimationTag.getOrCreate(str);
         }
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean
@@ -796,7 +796,7 @@ public class LogicBooleanGameFunctions {
                 Object[] objArrA = transportedUnitList.getElements();
                 for (int i = 0; i < transportedUnitList.size; i++) {
                     AnimationSet unitCombatAnimation = ((BaseUnit) objArrA[i]).getTags();
-                    if (unitCombatAnimation != null && AnimationTag.a(this.includesTag, unitCombatAnimation)) {
+                    if (unitCombatAnimation != null && AnimationTag.containsTag(this.includesTag, unitCombatAnimation)) {
                         z = true;
                     }
                 }
@@ -884,7 +884,7 @@ public class LogicBooleanGameFunctions {
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean.AbstractNumberBoolean
         public float getValue(OrderableUnit orderableUnit) {
-            return orderableUnit.currentEnergy + orderableUnit.by().c;
+            return orderableUnit.currentEnergy + orderableUnit.by().energy;
         }
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean.AbstractNumberBoolean
@@ -902,7 +902,7 @@ public class LogicBooleanGameFunctions {
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean.AbstractNumberBoolean
         public float getValue(OrderableUnit orderableUnit) {
-            return orderableUnit.cL();
+            return orderableUnit.getCreditsPrice();
         }
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean.AbstractNumberBoolean
@@ -1236,7 +1236,7 @@ public class LogicBooleanGameFunctions {
             if (this.type == null) {
                 return 0.0f;
             }
-            return (float) this.type.a(orderableUnit);
+            return (float) this.type.getAmount(orderableUnit);
         }
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean.AbstractNumberBoolean
@@ -1327,7 +1327,7 @@ public class LogicBooleanGameFunctions {
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean.AbstractNumberBoolean
         public float getValue(OrderableUnit orderableUnit) {
-            return orderableUnit.unitCustomComponents.a(this.connectionMetadata);
+            return orderableUnit.unitCustomComponents.getConnectionCount(this.connectionMetadata);
         }
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean.AbstractNumberBoolean
@@ -1352,7 +1352,7 @@ public class LogicBooleanGameFunctions {
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean
         public void setArgumentsRaw(String str, CustomUnitConfig customUnitConfig, String str2) {
             try {
-                this.requiredResources = UnitPrice.b(this.meta, str);
+                this.requiredResources = UnitPrice.parse(this.meta, str);
             } catch (ConfigParseException e) {
                 throw new BooleanParseException(e.getMessage(), e);
             }
@@ -1361,7 +1361,7 @@ public class LogicBooleanGameFunctions {
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean
         public boolean read(OrderableUnit orderableUnit) {
             boolean z = false;
-            if (this.requiredResources.b(orderableUnit)) {
+            if (this.requiredResources.canAfford(orderableUnit)) {
                 z = true;
             }
             return z;
@@ -1369,7 +1369,7 @@ public class LogicBooleanGameFunctions {
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean
         public String getMatchFailReasonForPlayer(OrderableUnit orderableUnit) {
-            return "HasResources(" + this.requiredResources.a(false, true, 8, true) + ")";
+            return "HasResources(" + this.requiredResources.format(false, true, 8, true) + ")";
         }
     }
 
@@ -1423,7 +1423,7 @@ public class LogicBooleanGameFunctions {
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean
         public boolean read(OrderableUnit orderableUnit) {
             boolean z = false;
-            if (this.source.a(orderableUnit) > (this.compareTarget.a(orderableUnit) + ((double) this.byMoreThan)) * ((double) this.multiplyTargetBy)) {
+            if (this.source.getAmount(orderableUnit) > (this.compareTarget.getAmount(orderableUnit) + ((double) this.byMoreThan)) * ((double) this.multiplyTargetBy)) {
                 z = true;
             }
             return z;
@@ -1431,7 +1431,7 @@ public class LogicBooleanGameFunctions {
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean
         public String getMatchFailReasonForPlayer(OrderableUnit orderableUnit) {
-            return "IsResourceLargerThan(" + this.source.j() + " vs " + this.compareTarget.j() + ")";
+            return "IsResourceLargerThan(" + this.source.getDisplayNameShort() + " vs " + this.compareTarget.getDisplayNameShort() + ")";
         }
     }
 
@@ -1485,7 +1485,7 @@ public class LogicBooleanGameFunctions {
 
         @LogicBoolean.Parameter
         public void withTag(String str) {
-            this._withTag = AnimationTag.c(str);
+            this._withTag = AnimationTag.getOrCreate(str);
         }
 
         @Override
@@ -1585,7 +1585,7 @@ public class LogicBooleanGameFunctions {
             @Override // com.corrodinggames.rts.game.units.spatial.UnitSpatialCallback
             public void callback(OrderableUnit orderableUnit, float f, BaseUnit baseUnit) {
                 AnimationSet unitCombatAnimation = baseUnit.getTags();
-                if ((this.tag == null || (unitCombatAnimation != null && AnimationTag.a(this.tag, unitCombatAnimation))) && Utility.distanceSq(orderableUnit.posX, orderableUnit.posY, baseUnit.posX, baseUnit.posY) < this.withinRangeSq) {
+                if ((this.tag == null || (unitCombatAnimation != null && AnimationTag.containsTag(this.tag, unitCombatAnimation))) && Utility.distanceSq(orderableUnit.posX, orderableUnit.posY, baseUnit.posX, baseUnit.posY) < this.withinRangeSq) {
                     if (baseUnit.buildProgress < 1.0f && !this.incompleteBuildings) {
                         return;
                     }
@@ -1621,7 +1621,7 @@ public class LogicBooleanGameFunctions {
 
         @LogicBoolean.Parameter
         public void withTag(String str) {
-            this._withTag = AnimationTag.c(str);
+            this._withTag = AnimationTag.getOrCreate(str);
         }
 
         @Override
@@ -1702,7 +1702,7 @@ public class LogicBooleanGameFunctions {
             @Override // com.corrodinggames.rts.game.units.spatial.UnitSpatialCallback
             public void callback(OrderableUnit orderableUnit, float f, BaseUnit baseUnit) {
                 AnimationSet unitCombatAnimation = baseUnit.getTags();
-                if ((this.tag == null || (unitCombatAnimation != null && AnimationTag.a(this.tag, unitCombatAnimation))) && Utility.distanceSq(orderableUnit.posX, orderableUnit.posY, baseUnit.posX, baseUnit.posY) < this.withinRangeSq) {
+                if ((this.tag == null || (unitCombatAnimation != null && AnimationTag.containsTag(this.tag, unitCombatAnimation))) && Utility.distanceSq(orderableUnit.posX, orderableUnit.posY, baseUnit.posX, baseUnit.posY) < this.withinRangeSq) {
                     if (baseUnit.buildProgress < 1.0f && !this.incompleteBuildings) {
                         return;
                     }
@@ -1744,7 +1744,7 @@ public class LogicBooleanGameFunctions {
                     return;
                 }
                 AnimationSet unitCombatAnimation = baseUnit.getTags();
-                if ((this.tag == null || (unitCombatAnimation != null && AnimationTag.a(this.tag, unitCombatAnimation))) && Utility.distanceSq(orderableUnit.posX, orderableUnit.posY, baseUnit.posX, baseUnit.posY) < this.withinRangeSq) {
+                if ((this.tag == null || (unitCombatAnimation != null && AnimationTag.containsTag(this.tag, unitCombatAnimation))) && Utility.distanceSq(orderableUnit.posX, orderableUnit.posY, baseUnit.posX, baseUnit.posY) < this.withinRangeSq) {
                     if (baseUnit.buildProgress < 1.0f && !this.incompleteBuildings) {
                         return;
                     }
@@ -1768,7 +1768,7 @@ public class LogicBooleanGameFunctions {
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean.AbstractNumberBoolean
         public float getValue(OrderableUnit orderableUnit) {
-            return orderableUnit.ammo + orderableUnit.by().f;
+            return orderableUnit.ammo + orderableUnit.by().ammo;
         }
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean.AbstractNumberBoolean
@@ -1783,7 +1783,7 @@ public class LogicBooleanGameFunctions {
 
         @LogicBoolean.Parameter
         public void withActionTag(String str) {
-            this._withActionTag = AnimationTag.c(str);
+            this._withActionTag = AnimationTag.getOrCreate(str);
         }
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean.AbstractNumberBoolean
@@ -1952,7 +1952,7 @@ public class LogicBooleanGameFunctions {
 
         @LogicBoolean.Parameter
         public void withTag(String str) {
-            this._withTag = AnimationTag.c(str);
+            this._withTag = AnimationTag.getOrCreate(str);
         }
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean
@@ -1962,7 +1962,7 @@ public class LogicBooleanGameFunctions {
             if (baseUnitDr != null) {
                 z = true;
                 if (this._withTag != null) {
-                    if (!AnimationTag.a(this._withTag, baseUnitDr.getTags())) {
+                    if (!AnimationTag.containsTag(this._withTag, baseUnitDr.getTags())) {
                         z = false;
                     }
                 }
@@ -2001,7 +2001,7 @@ public class LogicBooleanGameFunctions {
 
         @LogicBoolean.Parameter
         public void withTag(String str) {
-            this._withTag = AnimationTag.c(str);
+            this._withTag = AnimationTag.getOrCreate(str);
         }
 
         @LogicBoolean.Parameter
@@ -2010,7 +2010,7 @@ public class LogicBooleanGameFunctions {
             if (attachmentSlotDefinitionFindEnergyTransferRuleByName == null) {
                 throw new ConfigException("No attachment slot with name: " + str + " found");
             }
-            this.attachmentId = attachmentSlotDefinitionFindEnergyTransferRuleByName.a();
+            this.attachmentId = attachmentSlotDefinitionFindEnergyTransferRuleByName.getSlotIndex();
         }
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean.AbstractNumberBoolean
@@ -2044,7 +2044,7 @@ public class LogicBooleanGameFunctions {
                 OrderableUnit orderableUnit2 = (OrderableUnit) objArrA[i2];
                 if (orderableUnit2 != null && (this.attachmentId == -1 || i2 == this.attachmentId)) {
                     if (this._withTag != null) {
-                        if (AnimationTag.a(this._withTag, orderableUnit2.getTags())) {
+                        if (AnimationTag.containsTag(this._withTag, orderableUnit2.getTags())) {
                             i++;
                         }
                     }
@@ -2064,7 +2064,7 @@ public class LogicBooleanGameFunctions {
         @Override
         // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean.LogicNumberOnly, com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean
         public float readNumber(OrderableUnit orderableUnit) {
-            return CustomUnit.dO;
+            return CustomUnit.actionRepeatCount;
         }
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean.LogicNumberOnly

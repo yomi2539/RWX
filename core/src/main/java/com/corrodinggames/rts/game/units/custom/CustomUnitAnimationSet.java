@@ -20,14 +20,17 @@ public final class CustomUnitAnimationSet {
 
     /* JADX INFO: renamed from: d */
     float maxTime;
-    public CustomUnitData[] e;
-    private FastArrayList<CustomUnitData> g = new FastArrayList();
+    /* JADX INFO: renamed from: e */
+    public CustomUnitData[] values;
+    /* JADX INFO: renamed from: g */
+    private FastArrayList<CustomUnitData> pendingValues = new FastArrayList();
     public final boolean f = false;
 
-    public CustomUnitAnimation a() {
+    /* JADX INFO: renamed from: a */
+    public CustomUnitAnimation getLastEvent() {
         CustomUnitAnimation customUnitAnimation = null;
-        if (this.g.size() > 0) {
-            customUnitAnimation = (CustomUnitAnimation) this.g.get(this.g.size() - 1);
+        if (this.pendingValues.size() > 0) {
+            customUnitAnimation = (CustomUnitAnimation) this.pendingValues.get(this.pendingValues.size() - 1);
             if (customUnitAnimation.finalized) {
                 customUnitAnimation = null;
             }
@@ -35,11 +38,12 @@ public final class CustomUnitAnimationSet {
         return customUnitAnimation;
     }
 
-    public void a(CustomUnit customUnit, float f, float f2, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void fireEvents(CustomUnit customUnit, float f, float f2, boolean z) {
         if (z || f2 <= f) {
             return;
         }
-        CustomUnitData[] customUnitDataArr = this.e;
+        CustomUnitData[] customUnitDataArr = this.values;
         int length = customUnitDataArr.length;
         int i = -1;
         while (i + 1 < length && f > customUnitDataArr[i + 1].value) {
@@ -53,84 +57,90 @@ public final class CustomUnitAnimationSet {
             return;
         }
         for (int i3 = i + 1; i3 <= i2; i3++) {
-            ((CustomUnitAnimation) customUnitDataArr[i3]).a(customUnit);
+            ((CustomUnitAnimation) customUnitDataArr[i3]).trigger(customUnit);
         }
     }
 
-    public void b() throws ConfigParseException {
+    /* JADX INFO: renamed from: b */
+    public void finalizeLastEvent() throws ConfigParseException {
         CustomUnitAnimation customUnitAnimationA;
-        if (this.animationType == CustomUnitAnimationType.event && (customUnitAnimationA = a()) != null) {
+        if (this.animationType == CustomUnitAnimationType.event && (customUnitAnimationA = getLastEvent()) != null) {
             customUnitAnimationA.finalize();
         }
     }
 
-    public void a(CustomUnitConfig customUnitConfig, float f, String str, String str2) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public void parseKey(CustomUnitConfig customUnitConfig, float f, String str, String str2) throws ConfigParseException {
         if (this.animationType == CustomUnitAnimationType.event) {
-            CustomUnitAnimation customUnitAnimationA = a();
+            CustomUnitAnimation customUnitAnimationA = getLastEvent();
             if (customUnitAnimationA == null) {
                 customUnitAnimationA = new CustomUnitAnimation(f, 0.0f);
-                this.g.add(customUnitAnimationA);
+                this.pendingValues.add(customUnitAnimationA);
             }
-            customUnitAnimationA.a(customUnitConfig, str, str2);
+            customUnitAnimationA.parseKey(customUnitConfig, str, str2);
             return;
         }
         try {
-            a(f, Float.parseFloat(str2));
+            addKeyframe(f, Float.parseFloat(str2));
         } catch (NumberFormatException e) {
             throw new ConfigParseException("Failed to parse float:" + str2);
         }
     }
 
-    public void a(float f, float f2) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public void addKeyframe(float f, float f2) throws ConfigParseException {
         if (this.animationType == CustomUnitAnimationType.event) {
             throw new ConfigParseException("Adding key frame value to event set");
         }
-        if (this.g.size() == 0 && f > 0.0f && f2 != 0.0f) {
-            this.g.add(new CustomUnitData(0.0f, 0.0f));
+        if (this.pendingValues.size() == 0 && f > 0.0f && f2 != 0.0f) {
+            this.pendingValues.add(new CustomUnitData(0.0f, 0.0f));
         }
-        this.g.add(new CustomUnitData(f, f2));
+        this.pendingValues.add(new CustomUnitData(f, f2));
     }
 
-    public void a(float f) {
-        Iterator it = this.g.iterator();
+    /* JADX INFO: renamed from: a */
+    public void scaleKeyframes(float f) {
+        Iterator it = this.pendingValues.iterator();
         while (it.hasNext()) {
             ((CustomUnitData) it.next()).value *= f;
         }
     }
 
-    public void c() {
-        Collections.sort(this.g);
+    /* JADX INFO: renamed from: c */
+    public void finalizeKeyframes() {
+        Collections.sort(this.pendingValues);
         CustomUnitData customUnitData = null;
-        for (CustomUnitData customUnitData2 : this.g) {
+        for (CustomUnitData customUnitData2 : this.pendingValues) {
             if (customUnitData != null) {
-                customUnitData2.c = 1.0f / (customUnitData2.value - customUnitData.value);
-                customUnitData2.d = customUnitData2.b - customUnitData.b;
+                customUnitData2.inverseTimeDelta = 1.0f / (customUnitData2.value - customUnitData.value);
+                customUnitData2.valueDelta = customUnitData2.keyValue - customUnitData.keyValue;
             }
             customUnitData = customUnitData2;
             this.maxTime = customUnitData2.value;
         }
-        this.e = (CustomUnitData[]) this.g.toArray(new CustomUnitData[0]);
-        this.g = null;
+        this.values = (CustomUnitData[]) this.pendingValues.toArray(new CustomUnitData[0]);
+        this.pendingValues = null;
     }
 
-    public float b(float f) {
-        CustomUnitData[] customUnitDataArr = this.e;
+    /* JADX INFO: renamed from: b */
+    public float getValue(float f) {
+        CustomUnitData[] customUnitDataArr = this.values;
         int length = customUnitDataArr.length;
         if (length == 1 || f <= customUnitDataArr[0].value) {
-            return customUnitDataArr[0].b;
+            return customUnitDataArr[0].keyValue;
         }
         if (f >= this.maxTime) {
-            return customUnitDataArr[length - 1].b;
+            return customUnitDataArr[length - 1].keyValue;
         }
         int i = 1;
         while (f > customUnitDataArr[i].value) {
             i++;
             if (i >= length) {
-                return customUnitDataArr[length - 1].b;
+                return customUnitDataArr[length - 1].keyValue;
             }
         }
         CustomUnitData customUnitData = customUnitDataArr[i - 1];
         CustomUnitData customUnitData2 = customUnitDataArr[i];
-        return customUnitData.b + (customUnitData2.d * (f - customUnitData.value) * customUnitData2.c);
+        return customUnitData.keyValue + (customUnitData2.valueDelta * (f - customUnitData.value) * customUnitData2.inverseTimeDelta);
     }
 }

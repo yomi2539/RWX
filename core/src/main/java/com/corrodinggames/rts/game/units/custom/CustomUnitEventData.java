@@ -22,7 +22,8 @@ public class CustomUnitEventData {
     /* JADX INFO: renamed from: e */
     public VariableScope variableScope;
 
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void clear() {
         this.eventInfo = null;
         this.customUnit = null;
         this.unit = null;

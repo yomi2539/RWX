@@ -15,7 +15,8 @@ public class TextFormatPart extends LocalePart {
 
     @Override
         // com.corrodinggames.rts.game.units.custom.LocalePart
-    String a(OrderableUnit orderableUnit) {
+    /* JADX INFO: renamed from: a */
+    String format(OrderableUnit orderableUnit) {
         return this.content;
     }
 }

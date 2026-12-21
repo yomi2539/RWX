@@ -21,7 +21,7 @@ public class WallVertical extends FactoryWithQueue {
 
     public WallVertical(boolean z) {
         super(z);
-        b(sharedBaseTexture);
+        setSizeFromTexture(sharedBaseTexture);
         this.radius = 15.0f;
         this.displayRadius = this.radius;
         this.maxHealth = 700.0f;
@@ -52,7 +52,8 @@ public class WallVertical extends FactoryWithQueue {
     public void a(int i) {
     }
 
-    public static void b() {
+    /* JADX INFO: renamed from: b */
+    public static void initTextures() {
         GameEngine gameEngine = GameEngine.getInstance();
         sharedBaseTexture = gameEngine.renderGraphicsEngine.a(R.drawable.wall_v);
         deadTexture = gameEngine.renderGraphicsEngine.a(R.drawable.wall_v);
@@ -61,7 +62,8 @@ public class WallVertical extends FactoryWithQueue {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: K, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.wall_v;
     }
 }

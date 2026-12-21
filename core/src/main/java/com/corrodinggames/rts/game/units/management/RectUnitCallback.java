@@ -12,7 +12,8 @@ public final class RectUnitCallback extends UnitCallback {
     public float d;
     public float e;
 
-    public void a(float f, float f2, float f3, float f4) {
+    /* JADX INFO: renamed from: a */
+    public void setBounds(float f, float f2, float f3, float f4) {
         this.b = f;
         this.c = f3;
         this.d = f2;
@@ -21,7 +22,8 @@ public final class RectUnitCallback extends UnitCallback {
     }
 
     @Override // com.corrodinggames.rts.game.units.management.UnitCallback
-    public final boolean a(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public final boolean matches(BaseUnit baseUnit) {
         float f = baseUnit.posX;
         float f2 = baseUnit.posY;
         return this.b <= f && f <= this.c && this.d <= f2 && f2 <= this.e;

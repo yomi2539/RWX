@@ -187,21 +187,28 @@ public class TurretConfig {
     public int unloadUnitsAndGiveAttackOrderCount;
 
     public AnimationSet aJ;
-    public float i = 1.0f;
-    public float m = -1.0f;
+    /* JADX INFO: renamed from: i */
+    public float yAxisScaling = 1.0f;
+    /* JADX INFO: renamed from: m */
+    public float shootDelay = -1.0f;
     /* JADX INFO: renamed from: n */
     public float warmup = 0.0f;
     /* JADX INFO: renamed from: o */
     public float warmupCallDownRate = 4.0f;
-    public float p = 0.0f;
-    public float q = 4.0f;
-    public float r = 7.0f;
+    /* JADX INFO: renamed from: p */
+    public float recoilOffset = 0.0f;
+    /* JADX INFO: renamed from: q */
+    public float recoilOutTime = 4.0f;
+    /* JADX INFO: renamed from: r */
+    public float recoilReturnTime = 7.0f;
     /* JADX INFO: renamed from: s */
     public boolean warmupNoReset = false;
-    public float u = 0.0f;
+    /* JADX INFO: renamed from: u */
+    public float energyUsage = 0.0f;
     /* JADX INFO: renamed from: w */
     public int linkedTurretIndex = -1;
-    public int x = -1;
+    /* JADX INFO: renamed from: x */
+    public int childTurretIndex = -1;
     /* JADX INFO: renamed from: B */
     public boolean canShoot = true;
     /* JADX INFO: renamed from: Q */
@@ -242,32 +249,34 @@ public class TurretConfig {
     /* JADX INFO: renamed from: aw */
     public float idleSweepAddRandomDelay = -1.0f;
 
-    public int a(CustomUnit customUnit) {
+    /* JADX INFO: renamed from: a */
+    public int getProjectileId(CustomUnit customUnit) {
         if (this.altProjectileId >= 0 && this.altProjectileCondition.read(customUnit)) {
             return this.altProjectileId;
         }
         return this.projectileId;
     }
 
-    public void a(TurretConfig turretConfig) {
+    /* JADX INFO: renamed from: a */
+    public void copyFieldsFrom(TurretConfig turretConfig) {
         this.offsetX = turretConfig.offsetX;
         this.offsetY = turretConfig.offsetY;
         this.offsetHeight = turretConfig.offsetHeight;
         this.idleDir = turretConfig.idleDir;
         this.idleDirReversing = turretConfig.idleDirReversing;
         this.hasIdleDirReversing = turretConfig.hasIdleDirReversing;
-        this.m = turretConfig.m;
+        this.shootDelay = turretConfig.shootDelay;
         this.warmup = turretConfig.warmup;
         this.warmupCallDownRate = turretConfig.warmupCallDownRate;
-        this.u = turretConfig.u;
+        this.energyUsage = turretConfig.energyUsage;
         this.resourceUsage = turretConfig.resourceUsage;
         this.unloadUnitsAndGiveAttackOrderCount = turretConfig.unloadUnitsAndGiveAttackOrderCount;
         this.aJ = turretConfig.aJ;
         this.warmupNoReset = turretConfig.warmupNoReset;
         this.warmupShootDelayTransfer = turretConfig.warmupShootDelayTransfer;
-        this.p = turretConfig.p;
-        this.q = turretConfig.q;
-        this.r = turretConfig.r;
+        this.recoilOffset = turretConfig.recoilOffset;
+        this.recoilOutTime = turretConfig.recoilOutTime;
+        this.recoilReturnTime = turretConfig.recoilReturnTime;
         this.parentTurret = turretConfig.parentTurret;
         this.isSlave = turretConfig.isSlave;
         this.canShoot = turretConfig.canShoot;
@@ -328,7 +337,8 @@ public class TurretConfig {
         this.imageDrawOffsetY = turretConfig.imageDrawOffsetY;
     }
 
-    public static void a(TurretConfig turretConfig, CustomUnitConfig customUnitConfig, IniFile iniFile, String str) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public static void load(TurretConfig turretConfig, CustomUnitConfig customUnitConfig, IniFile iniFile, String str) throws ConfigParseException {
         turretConfig.turretMultiTargeting = true;
         if (turretConfig.canRotate) {
             return;
@@ -345,9 +355,9 @@ public class TurretConfig {
                 throw new RuntimeException("[" + str + "] Infinite loop detected with turret copies:" + string);
             }
             if (!turretConfigFindProjectileConfigByName.canRotate) {
-                a(turretConfigFindProjectileConfigByName, customUnitConfig, iniFile, turretConfigFindProjectileConfigByName.copyFrom);
+                load(turretConfigFindProjectileConfigByName, customUnitConfig, iniFile, turretConfigFindProjectileConfigByName.copyFrom);
             }
-            turretConfig.a(turretConfigFindProjectileConfigByName);
+            turretConfig.copyFieldsFrom(turretConfigFindProjectileConfigByName);
         } else {
             turretConfig.aimOffsetSpread = customUnitConfig.aimOffsetSpread;
             turretConfig.barrelY = customUnitConfig.turretSize;
@@ -355,21 +365,21 @@ public class TurretConfig {
         turretConfig.offsetX = fValueOf.floatValue();
         turretConfig.offsetY = fValueOf2.floatValue();
         turretConfig.offsetHeight = iniFile.getFloat(str, "height", Float.valueOf(0.0f)).floatValue();
-        turretConfig.i = iniFile.getFloat(str, "yAxisScaling", Float.valueOf(1.0f)).floatValue();
+        turretConfig.yAxisScaling = iniFile.getFloat(str, "yAxisScaling", Float.valueOf(1.0f)).floatValue();
         String string2 = iniFile.getString(str, "linkDelayWithTurret", (String) null);
         if (string2 != null) {
             turretConfig.linkedTurret = customUnitConfig.findProjectileConfigByName(string2);
             if (turretConfig.linkedTurret == null) {
                 throw new RuntimeException("[" + str + "] Could not find 'linkDelayWithTurret' turret target with name:" + string2);
             }
-            turretConfig.m = 9000.0f;
+            turretConfig.shootDelay = 9000.0f;
         }
         Float time = iniFile.getTime(str, "delay", (Float) null);
         if (time != null) {
-            turretConfig.m = time.floatValue();
+            turretConfig.shootDelay = time.floatValue();
         }
-        if (turretConfig.m == -1.0f) {
-            turretConfig.m = customUnitConfig.shootDelay;
+        if (turretConfig.shootDelay == -1.0f) {
+            turretConfig.shootDelay = customUnitConfig.shootDelay;
         }
         Float time2 = iniFile.getTime(str, "warmup", (Float) null);
         if (time2 != null) {
@@ -387,18 +397,18 @@ public class TurretConfig {
         if (f2 != null) {
             turretConfig.warmupShootDelayTransfer = f2.floatValue();
         }
-        turretConfig.p = iniFile.getFloat(str, "recoilOffset", Float.valueOf(turretConfig.p)).floatValue();
-        turretConfig.q = iniFile.getFloat(str, "recoilOutTime", Float.valueOf(turretConfig.q)).floatValue();
-        turretConfig.r = iniFile.getTime(str, "recoilReturnTime", Float.valueOf(turretConfig.r)).floatValue();
+        turretConfig.recoilOffset = iniFile.getFloat(str, "recoilOffset", Float.valueOf(turretConfig.recoilOffset)).floatValue();
+        turretConfig.recoilOutTime = iniFile.getFloat(str, "recoilOutTime", Float.valueOf(turretConfig.recoilOutTime)).floatValue();
+        turretConfig.recoilReturnTime = iniFile.getTime(str, "recoilReturnTime", Float.valueOf(turretConfig.recoilReturnTime)).floatValue();
         Float f3 = iniFile.getFloat(str, "energyUsage", (Float) null);
         if (f3 != null) {
-            turretConfig.u = f3.floatValue();
+            turretConfig.energyUsage = f3.floatValue();
         }
         turretConfig.unloadUnitsAndGiveAttackOrderCount = iniFile.getInt(str, "unloadUpToXUnitsAndGiveAttackOrder", Integer.valueOf(turretConfig.unloadUnitsAndGiveAttackOrderCount)).intValue();
-        UnitPrice unitPriceA = UnitPrice.a(customUnitConfig, iniFile, str, "resourceUsage", true);
-        if (unitPriceA != null && unitPriceA.d()) {
+        UnitPrice unitPriceA = UnitPrice.load(customUnitConfig, iniFile, str, "resourceUsage", true);
+        if (unitPriceA != null && unitPriceA.hasAnyValue()) {
             turretConfig.resourceUsage = unitPriceA;
-            customUnitConfig.a(unitPriceA);
+            customUnitConfig.recordCreditResourceUsage(unitPriceA);
         }
         String string3 = iniFile.getString(str, "attachedTo", (String) null);
         if (string3 != null) {
@@ -436,10 +446,10 @@ public class TurretConfig {
         } else if (bool3 != null) {
             turretConfig.canShoot = bool3.booleanValue();
         }
-        turretConfig.shootSound = SoundList.a(customUnitConfig, iniFile.getString(str, "shoot_sound", (String) null), turretConfig.shootSound);
+        turretConfig.shootSound = SoundList.load(customUnitConfig, iniFile.getString(str, "shoot_sound", (String) null), turretConfig.shootSound);
         Float f6 = iniFile.getFloat(str, "shoot_sound_vol", (Float) null);
         if (f6 != null) {
-            turretConfig.shootSound.a(f6.floatValue());
+            turretConfig.shootSound.setVolume(f6.floatValue());
         }
         turretConfig.shootFlameEffect = customUnitConfig.addConfigExtension(iniFile.getString(str, "shoot_flame", (String) null), turretConfig.shootFlameEffect);
         turretConfig.shootLightColor = iniFile.getColorAsInt(str, "shoot_light", turretConfig.shootLightColor);
@@ -524,12 +534,12 @@ public class TurretConfig {
         turretConfig.laserDefenceEnergyUse = iniFile.getFloat(str, "laserDefenceEnergyUse", turretConfig.laserDefenceEnergyUse);
         if (turretConfig.laserDefenceEnergyUse != null) {
             customUnitConfig.hasLaserDefenceTurret = true;
-            customUnitConfig.a(ProjectileInterceptorHook.a);
+            customUnitConfig.addOnCreateListener(ProjectileInterceptorHook.INSTANCE);
         }
-        turretConfig.interceptProjectilesWithTags = AnimationTag.a(iniFile.getString(str, "interceptProjectiles_withTags", (String) null), turretConfig.interceptProjectilesWithTags);
+        turretConfig.interceptProjectilesWithTags = AnimationTag.parse(iniFile.getString(str, "interceptProjectiles_withTags", (String) null), turretConfig.interceptProjectilesWithTags);
         if (turretConfig.interceptProjectilesWithTags != null) {
             customUnitConfig.hasProjectileInterceptorTurret = true;
-            customUnitConfig.a(ProjectileInterceptorHook.a);
+            customUnitConfig.addOnCreateListener(ProjectileInterceptorHook.INSTANCE);
             turretConfig.interceptProjectilesAndTargetingGroundUnderDistance = iniFile.getFloat(str, "interceptProjectiles_andTargetingGroundUnderDistance", Float.valueOf(turretConfig.interceptProjectilesAndTargetingGroundUnderDistance)).floatValue();
             turretConfig.interceptProjectilesAndUnderDistance = iniFile.getFloat(str, "interceptProjectiles_andUnderDistance", Float.valueOf(turretConfig.interceptProjectilesAndUnderDistance)).floatValue();
             turretConfig.interceptProjectilesAndOverHeight = iniFile.getFloat(str, "interceptProjectiles_andOverHeight", Float.valueOf(turretConfig.interceptProjectilesAndOverHeight)).floatValue();
@@ -565,7 +575,7 @@ public class TurretConfig {
         if (iniFile.getBoolean(str, "isMainNanoTurret", (Boolean) false).booleanValue()) {
             customUnitConfig.mainNanoTurret = turretConfig;
         }
-        Texture textureA = customUnitConfig.a(iniFile, str, "image");
+        Texture textureA = customUnitConfig.loadTexture(iniFile, str, "image");
         if (textureA != null) {
             turretConfig.image = textureA;
             boolean zBooleanValue = customUnitConfig.teamColorsOnTurret;
@@ -574,14 +584,14 @@ public class TurretConfig {
                 zBooleanValue = bool4.booleanValue();
             }
             if (zBooleanValue) {
-                turretConfig.teamColoredImages = customUnitConfig.a(turretConfig.image, customUnitConfig.teamColoringMode);
+                turretConfig.teamColoredImages = customUnitConfig.createTeamColoredTextures(turretConfig.image, customUnitConfig.teamColoringMode);
             } else {
                 turretConfig.teamColoredImages = null;
             }
         }
         turretConfig.imageDrawOffsetX = iniFile.getFloat(str, "image_drawOffsetX", Float.valueOf(turretConfig.imageDrawOffsetX)).floatValue();
         turretConfig.imageDrawOffsetY = iniFile.getFloat(str, "image_drawOffsetY", Float.valueOf(turretConfig.imageDrawOffsetY)).floatValue();
-        Texture textureA2 = customUnitConfig.a(iniFile, str, "chargeEffectImage");
+        Texture textureA2 = customUnitConfig.loadTexture(iniFile, str, "chargeEffectImage");
         if (textureA2 != null) {
             turretConfig.chargeEffectImage = textureA2;
             customUnitConfig.hasTurretChargeEffectImage = true;

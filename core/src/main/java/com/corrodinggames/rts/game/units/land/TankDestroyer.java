@@ -22,11 +22,13 @@ public class TankDestroyer extends LandUnit {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.tankDestroyer;
     }
 
-    public static void f() {
+    /* JADX INFO: renamed from: f */
+    public static void initTextures() {
         GameEngine gameEngine = GameEngine.getInstance();
         b = gameEngine.renderGraphicsEngine.a(R.drawable.tank2);
         a = gameEngine.renderGraphicsEngine.a(R.drawable.tank2_dead);
@@ -55,8 +57,8 @@ public class TankDestroyer extends LandUnit {
     public TankDestroyer(boolean z) {
         super(z);
         this.e = new Rect();
-        T(16);
-        U(30);
+        setWidth(16);
+        setHeight(30);
         this.radius = 11.0f;
         this.displayRadius = this.radius + 2.0f;
         this.maxHealth = 350.0f;
@@ -69,7 +71,7 @@ public class TankDestroyer extends LandUnit {
         GameEngine gameEngine = GameEngine.getInstance();
         gameEngine.effectManager.createSmallExplosion(this.posX, this.posY, this.posZ);
         this.baseTexture = a;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         gameEngine.soundEngine.playSound(SoundEngine.unitExplodeSound, 0.8f, this.posX, this.posY);
         bq();

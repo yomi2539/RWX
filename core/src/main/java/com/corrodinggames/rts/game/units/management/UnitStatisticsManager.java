@@ -19,30 +19,32 @@ public class UnitStatisticsManager {
         }
     }
 
-    public void a(BaseUnit baseUnit) {
-        this.a.a(baseUnit);
+    /* JADX INFO: renamed from: a */
+    public void addUnit(BaseUnit baseUnit) {
+        this.a.add(baseUnit);
         int i = baseUnit.spatialIndexTeamId;
         if (i >= 0) {
-            this.b[i].a(baseUnit);
+            this.b[i].add(baseUnit);
         } else if (i == -1) {
-            this.d.a(baseUnit);
+            this.d.add(baseUnit);
         } else if (i == -2) {
-            this.c.a(baseUnit);
+            this.c.add(baseUnit);
         }
         if (baseUnit.radius > this.maxUnitRadius) {
             this.maxUnitRadius = baseUnit.radius;
         }
     }
 
-    public void b(BaseUnit baseUnit) {
-        this.a.b(baseUnit);
+    /* JADX INFO: renamed from: b */
+    public void removeUnit(BaseUnit baseUnit) {
+        this.a.remove(baseUnit);
         int i = baseUnit.spatialIndexTeamId;
         if (i >= 0) {
-            this.b[i].b(baseUnit);
+            this.b[i].remove(baseUnit);
         } else if (i == -1) {
-            this.d.b(baseUnit);
+            this.d.remove(baseUnit);
         } else if (i == -2) {
-            this.c.b(baseUnit);
+            this.c.remove(baseUnit);
         }
         if (this.a.size == 0) {
             this.maxUnitRadius = 0.0f;

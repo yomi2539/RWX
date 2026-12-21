@@ -24,11 +24,12 @@ public class UnitFilter {
     /* JADX INFO: renamed from: g */
     public CustomUnitSpawnList spawnList;
 
-    public boolean a(BaseUnit baseUnit) {
-        if (this.excludedTags != null && AnimationTag.a(this.excludedTags, baseUnit.getTags())) {
+    /* JADX INFO: renamed from: a */
+    public boolean acceptsUnit(BaseUnit baseUnit) {
+        if (this.excludedTags != null && AnimationTag.intersects(this.excludedTags, baseUnit.getTags())) {
             return false;
         }
-        if (this.requiredTags != null && !AnimationTag.a(this.requiredTags, baseUnit.getTags())) {
+        if (this.requiredTags != null && !AnimationTag.intersects(this.requiredTags, baseUnit.getTags())) {
             return false;
         }
         return true;

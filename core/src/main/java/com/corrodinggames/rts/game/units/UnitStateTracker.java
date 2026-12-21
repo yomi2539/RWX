@@ -25,7 +25,8 @@ final class UnitStateTracker {
     UnitStateTracker() {
     }
 
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void reset() {
         this.stateFlag1 = false;
         this.stateFlag2 = false;
         this.stateFlag3 = false;

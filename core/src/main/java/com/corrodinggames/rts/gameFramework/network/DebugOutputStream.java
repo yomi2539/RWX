@@ -38,7 +38,7 @@ public class DebugOutputStream extends GameOutputStream {
     public void flushAllBuffers() throws IOException {
         ListIterator listIterator = this.blockStack.listIterator(this.blockStack.size());
         while (listIterator.hasPrevious()) {
-            ((BlockOutputStream) listIterator.previous()).a();
+            ((BlockOutputStream) listIterator.previous()).flush();
         }
         this.mainPrintStream.flush();
         if (this.buffer != null) {
@@ -362,7 +362,7 @@ public class DebugOutputStream extends GameOutputStream {
         if (!blockOutputStream.blockName.equals(str)) {
             GameEngine.log("OutputNetStream:endBlock", "Name does not match: expected" + str + " , got:" + blockOutputStream.blockName);
         }
-        blockOutputStream.a();
+        blockOutputStream.flush();
         if (this.blockStack.isEmpty()) {
             this.activePrintStream = this.mainPrintStream;
         } else {
@@ -377,6 +377,6 @@ public class DebugOutputStream extends GameOutputStream {
         this.activePrintStream.println(str2 + ">>>> Start of block: " + blockOutputStream.blockName);
         writeByteArrayWithLength(blockOutputStream.buffer);
         this.activePrintStream.println(str3 + "<<<< End of block: " + blockOutputStream.blockName);
-        blockOutputStream.b();
+        blockOutputStream.close();
     }
 }

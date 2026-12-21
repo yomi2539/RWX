@@ -84,11 +84,11 @@ class FrameBufferHelper() {
         val shader = shaderProgram
         val displacement = d
         if (shader != null && displacement?.screenBase != null) {
-            shader.a("screenBase", displacement.screenBase)
-            shader.b("screenBaseSize", displacement.screenBase)
-            shader.a("u_resolution", gameEngine.screenWidth, gameEngine.screenHeight)
-            shader.a("u_offsetBy", displacement.offsetBy)
-            shader.a("u_uiScaling", 1f)
+            shader.setUniformTexture("screenBase", displacement.screenBase)
+            shader.setUniformTextureSize("screenBaseSize", displacement.screenBase)
+            shader.setUniformFloat2("u_resolution", gameEngine.screenWidth, gameEngine.screenHeight)
+            shader.setUniformFloat("u_offsetBy", displacement.offsetBy)
+            shader.setUniformFloat("u_uiScaling", 1f)
         }
         gameEngine.renderGraphicsEngine.b(f, e)
         gameEngine.renderGraphicsEngine.b(a, 0f, 0f, c)

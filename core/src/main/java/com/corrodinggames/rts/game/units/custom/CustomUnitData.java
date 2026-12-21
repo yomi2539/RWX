@@ -6,13 +6,16 @@ class CustomUnitData implements Comparable<CustomUnitData> {
 
     /* JADX INFO: renamed from: a */
     public float value;
-    public float b;
-    public float c;
-    public float d;
+    /* JADX INFO: renamed from: b */
+    public float keyValue;
+    /* JADX INFO: renamed from: c */
+    public float inverseTimeDelta;
+    /* JADX INFO: renamed from: d */
+    public float valueDelta;
 
     public CustomUnitData(float f, float f2) {
         this.value = f;
-        this.b = f2;
+        this.keyValue = f2;
     }
 
     @Override // java.lang.Comparable

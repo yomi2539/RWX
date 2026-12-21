@@ -40,13 +40,13 @@ public class ZipHelper {
             if (!GameEngine.isAndroidPlatform()) {
                 throw new IOException("Failed to open source zip with mapper: " + str2);
             }
-            long jA = PerformanceProfiler.a();
+            long jA = PerformanceProfiler.getCurrentTimeNanos();
             AssetInputStream assetInputStreamOpenAssetInputStream = zipFileLoaderForPath.openAssetInputStream(str2, true);
             if (assetInputStreamOpenAssetInputStream == null) {
                 throw new IOException("Failed to open file of zip: " + str2);
             }
             this.zipFile = openZipFromStream(assetInputStreamOpenAssetInputStream, (Charset) null);
-            GameEngine.log("Streamed zip open took:" + PerformanceProfiler.a(PerformanceProfiler.a(jA)));
+            GameEngine.log("Streamed zip open took:" + PerformanceProfiler.formatMillis(PerformanceProfiler.getElapsedMillisSince(jA)));
         } else {
             this.zipFile = new ZipFile(str2);
         }
@@ -61,9 +61,9 @@ public class ZipHelper {
                     if (!GameEngine.isAndroidPlatform()) {
                         throw new IOException("Failed to open source zip with mapper: " + str2);
                     }
-                    long jA2 = PerformanceProfiler.a();
+                    long jA2 = PerformanceProfiler.getCurrentTimeNanos();
                     this.zipFile = openZipFromStream(zipFileLoaderForPath.openAssetInputStream(str2, true), charsetForName);
-                    GameEngine.log("Streamed zip open took:" + PerformanceProfiler.a(PerformanceProfiler.a(jA2)));
+                    GameEngine.log("Streamed zip open took:" + PerformanceProfiler.formatMillis(PerformanceProfiler.getElapsedMillisSince(jA2)));
                 } else {
                     this.zipFile = openZipWithCharset(str2, charsetForName);
                 }
@@ -139,7 +139,7 @@ public class ZipHelper {
 
     /* JADX INFO: renamed from: b */
     public void buildEntryCache() {
-        long jA = PerformanceProfiler.a();
+        long jA = PerformanceProfiler.getCurrentTimeNanos();
         ArrayList arrayList = new ArrayList();
         Enumeration<? extends ZipEntry> enumerationEntries = this.zipFile.entries();
         while (enumerationEntries.hasMoreElements()) {
@@ -160,9 +160,9 @@ public class ZipHelper {
                 }
             }
         }
-        double dA = PerformanceProfiler.a(jA);
+        double dA = PerformanceProfiler.getElapsedMillisSince(jA);
         if (dA > 3.0d) {
-            GameEngine.log("zip: buildCache for: " + this.zipPath + ", took:" + PerformanceProfiler.a(dA));
+            GameEngine.log("zip: buildCache for: " + this.zipPath + ", took:" + PerformanceProfiler.formatMillis(dA));
         }
     }
 

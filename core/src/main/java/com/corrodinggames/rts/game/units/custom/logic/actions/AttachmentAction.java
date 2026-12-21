@@ -42,13 +42,14 @@ public class AttachmentAction extends LogicAction {
     /* JADX INFO: renamed from: f */
     public boolean disconnectFromParent;
 
-    public static void a(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, CustomActionDef customActionDef, String str3, boolean z) throws ConfigParseException {
-        UnitSpawner unitSpawnerA = UnitSpawner.a(customUnitConfig, iniFile, str, str2 + "attachments_addNewUnits");
+    /* JADX INFO: renamed from: a */
+    public static void loadAction(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, CustomActionDef customActionDef, String str3, boolean z) throws ConfigParseException {
+        UnitSpawner unitSpawnerA = UnitSpawner.load(customUnitConfig, iniFile, str, str2 + "attachments_addNewUnits");
         int iIntValue = iniFile.getInt(str, str2 + "attachments_deleteNumUnits", (Integer) 0).intValue();
         boolean zBooleanValue = iniFile.getBoolean(str, str2 + "attachments_disconnect", (Boolean) false).booleanValue();
         boolean zBooleanValue2 = iniFile.getBoolean(str, str2 + "attachments_unload", (Boolean) false).booleanValue();
         boolean zBooleanValue3 = iniFile.getBoolean(str, str2 + "disconnectFromParent", (Boolean) false).booleanValue();
-        if (!unitSpawnerA.b() || iIntValue != 0 || zBooleanValue3 || zBooleanValue || zBooleanValue2) {
+        if (!unitSpawnerA.isEmpty() || iIntValue != 0 || zBooleanValue3 || zBooleanValue || zBooleanValue2) {
             AttachmentAction attachmentAction = new AttachmentAction();
             attachmentAction.addNewUnits = unitSpawnerA;
             String string = iniFile.getString(str, "attachments_onlyOnSlots", (String) null);
@@ -93,7 +94,7 @@ public class AttachmentAction extends LogicAction {
                             if (!it.hasNext()) {
                                 break;
                             }
-                            if (((AttachmentSlotDefinition) it.next()).a() == size) {
+                            if (((AttachmentSlotDefinition) it.next()).getSlotIndex() == size) {
                                 z = true;
                                 break;
                             }
@@ -103,7 +104,7 @@ public class AttachmentAction extends LogicAction {
                         }
                     }
                     if (!(baseUnit2 instanceof OrderableUnit)) {
-                        GameEngine.log("Failed to deattach unit:" + baseUnit2.r().getUnitTypeDescriptionShort() + " is not an OrderableUnit");
+                        GameEngine.log("Failed to deattach unit:" + baseUnit2.getUnitType().getUnitTypeDescriptionShort() + " is not an OrderableUnit");
                     } else {
                         OrderableUnit orderableUnit = (OrderableUnit) baseUnit2;
                         if (this.unload) {
@@ -129,7 +130,7 @@ public class AttachmentAction extends LogicAction {
                                     if (!it2.hasNext()) {
                                         break;
                                     }
-                                    if (((AttachmentSlotDefinition) it2.next()).a() == size2) {
+                                    if (((AttachmentSlotDefinition) it2.next()).getSlotIndex() == size2) {
                                         z2 = true;
                                         break;
                                     }
@@ -146,11 +147,11 @@ public class AttachmentAction extends LogicAction {
         }
         if (this.addNewUnits != null) {
             FastArrayList<BaseUnit> fastArrayList = new FastArrayList();
-            this.addNewUnits.a(fastArrayList, customUnit.team, (BaseUnit) customUnit, true);
+            this.addNewUnits.spawn(fastArrayList, customUnit.team, (BaseUnit) customUnit, true);
             for (BaseUnit baseUnit4 : fastArrayList) {
                 boolean z3 = false;
                 if (!(baseUnit4 instanceof OrderableUnit)) {
-                    GameEngine.log("Failed to attach unit:" + baseUnit4.r().getUnitTypeDescriptionShort() + " is not an OrderableUnit");
+                    GameEngine.log("Failed to attach unit:" + baseUnit4.getUnitType().getUnitTypeDescriptionShort() + " is not an OrderableUnit");
                 } else {
                     OrderableUnit orderableUnit2 = (OrderableUnit) baseUnit4;
                     if (this.onlyOnSlots != null) {
@@ -160,7 +161,7 @@ public class AttachmentAction extends LogicAction {
                                 break;
                             }
                             AttachmentSlotDefinition attachmentSlotDefinition = (AttachmentSlotDefinition) it3.next();
-                            if (customUnit.a(attachmentSlotDefinition) == null && customUnit.a(orderableUnit2, attachmentSlotDefinition)) {
+                            if (customUnit.getAttachedUnitInSlot(attachmentSlotDefinition) == null && customUnit.a(orderableUnit2, attachmentSlotDefinition)) {
                                 orderableUnit2.attachmentStartTimeMillis = -9999;
                                 z3 = true;
                                 break;
@@ -173,7 +174,7 @@ public class AttachmentAction extends LogicAction {
                                 break;
                             }
                             AttachmentSlotDefinition attachmentSlotDefinition2 = (AttachmentSlotDefinition) it4.next();
-                            if (customUnit.a(attachmentSlotDefinition2) == null && customUnit.a(orderableUnit2, attachmentSlotDefinition2)) {
+                            if (customUnit.getAttachedUnitInSlot(attachmentSlotDefinition2) == null && customUnit.a(orderableUnit2, attachmentSlotDefinition2)) {
                                 orderableUnit2.attachmentStartTimeMillis = -9999;
                                 z3 = true;
                                 break;

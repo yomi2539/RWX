@@ -28,7 +28,7 @@ public final class UnitSpatialIndex {
     int m;
 
     public void a(float f, float f2, float f3, OrderableUnit orderableUnit, float f4, FilteredUnitCallback filteredUnitCallback) {
-        this.g.a(f - f3, f2 - f3, f + f3, f2 + f3);
+        this.g.setBounds(f - f3, f2 - f3, f + f3, f2 + f3);
         a(this.g.a, this.g, orderableUnit, f4, filteredUnitCallback);
     }
 
@@ -36,7 +36,7 @@ public final class UnitSpatialIndex {
         UnitList unitList = this.i;
         unitList.clear();
         a(f, f2, f3, unitList);
-        this.j.a(unitList);
+        this.j.setUnitList(unitList);
         return this.j;
     }
 
@@ -53,7 +53,7 @@ public final class UnitSpatialIndex {
         for (int i = iA; i <= iA2; i++) {
             for (int i2 = iB; i2 <= iB2; i2++) {
                 com.corrodinggames.rts.game.units.management.UnitList unitList2 = unitStatisticsManagerArr[i][i2].a;
-                BaseUnit[] baseUnitArrA = unitList2.a();
+                BaseUnit[] baseUnitArrA = unitList2.getElementsArray();
                 int i3 = unitList2.size;
                 for (int i4 = 0; i4 < i3; i4++) {
                     BaseUnit baseUnit = baseUnitArrA[i4];
@@ -71,7 +71,7 @@ public final class UnitSpatialIndex {
         UnitList unitList = this.i;
         unitList.clear();
         b(f, f2, f3, unitList);
-        this.j.a(unitList);
+        this.j.setUnitList(unitList);
         return this.j;
     }
 
@@ -88,7 +88,7 @@ public final class UnitSpatialIndex {
         for (int i = iA; i <= iA2; i++) {
             for (int i2 = iB; i2 <= iB2; i2++) {
                 com.corrodinggames.rts.game.units.management.UnitList unitList2 = unitStatisticsManagerArr[i][i2].a;
-                BaseUnit[] baseUnitArrA = unitList2.a();
+                BaseUnit[] baseUnitArrA = unitList2.getElementsArray();
                 int i3 = unitList2.size;
                 for (int i4 = 0; i4 < i3; i4++) {
                     BaseUnit baseUnit = baseUnitArrA[i4];
@@ -117,7 +117,7 @@ public final class UnitSpatialIndex {
         for (int i2 = iA; i2 <= iA2; i2++) {
             for (int i3 = iB; i3 <= iB2; i3++) {
                 com.corrodinggames.rts.game.units.management.UnitList unitList2 = unitStatisticsManagerArr[i2][i3].b[i];
-                BaseUnit[] baseUnitArrA = unitList2.a();
+                BaseUnit[] baseUnitArrA = unitList2.getElementsArray();
                 int i4 = unitList2.size;
                 for (int i5 = 0; i5 < i4; i5++) {
                     BaseUnit baseUnit = baseUnitArrA[i5];
@@ -150,11 +150,11 @@ public final class UnitSpatialIndex {
             for (int i = iA; i <= iA2; i++) {
                 for (int i2 = iB; i2 <= iB2; i2++) {
                     com.corrodinggames.rts.game.units.management.UnitList unitList = unitStatisticsManagerArr[i][i2].a;
-                    BaseUnit[] baseUnitArrA = unitList.a();
+                    BaseUnit[] baseUnitArrA = unitList.getElementsArray();
                     int i3 = unitList.size;
                     for (int i4 = 0; i4 < i3; i4++) {
                         BaseUnit baseUnit = baseUnitArrA[i4];
-                        if ((playerTeamK == null || baseUnit.team != playerTeamK) && unitCallback.a(baseUnit)) {
+                        if ((playerTeamK == null || baseUnit.team != playerTeamK) && unitCallback.matches(baseUnit)) {
                             filteredUnitCallback.callback(orderableUnit, f, baseUnit);
                         }
                     }
@@ -169,11 +169,11 @@ public final class UnitSpatialIndex {
                     for (int i7 = iB; i7 <= iB2; i7++) {
                         com.corrodinggames.rts.game.units.management.UnitList unitList2 = unitStatisticsManagerArr[i6][i7].d;
                         if (unitList2.size > 0) {
-                            BaseUnit[] baseUnitArrA2 = unitList2.a();
+                            BaseUnit[] baseUnitArrA2 = unitList2.getElementsArray();
                             int i8 = unitList2.size;
                             for (int i9 = 0; i9 < i8; i9++) {
                                 BaseUnit baseUnit2 = baseUnitArrA2[i9];
-                                if (unitCallback.a(baseUnit2)) {
+                                if (unitCallback.matches(baseUnit2)) {
                                     filteredUnitCallback.callback(orderableUnit, f, baseUnit2);
                                 }
                             }
@@ -187,11 +187,11 @@ public final class UnitSpatialIndex {
                     for (int i11 = iB; i11 <= iB2; i11++) {
                         com.corrodinggames.rts.game.units.management.UnitList unitList3 = unitStatisticsManagerArr[i10][i11].c;
                         if (unitList3.size > 0) {
-                            BaseUnit[] baseUnitArrA3 = unitList3.a();
+                            BaseUnit[] baseUnitArrA3 = unitList3.getElementsArray();
                             int i12 = unitList3.size;
                             for (int i13 = 0; i13 < i12; i13++) {
                                 BaseUnit baseUnit3 = baseUnitArrA3[i13];
-                                if (unitCallback.a(baseUnit3)) {
+                                if (unitCallback.matches(baseUnit3)) {
                                     filteredUnitCallback.callback(orderableUnit, f, baseUnit3);
                                 }
                             }
@@ -204,11 +204,11 @@ public final class UnitSpatialIndex {
                 for (int i15 = iB; i15 <= iB2; i15++) {
                     com.corrodinggames.rts.game.units.management.UnitList unitList4 = unitStatisticsManagerArr[i14][i15].b[i5];
                     if (unitList4.size > 0) {
-                        BaseUnit[] baseUnitArrA4 = unitList4.a();
+                        BaseUnit[] baseUnitArrA4 = unitList4.getElementsArray();
                         int i16 = unitList4.size;
                         for (int i17 = 0; i17 < i16; i17++) {
                             BaseUnit baseUnit4 = baseUnitArrA4[i17];
-                            if (unitCallback.a(baseUnit4)) {
+                            if (unitCallback.matches(baseUnit4)) {
                                 filteredUnitCallback.callback(orderableUnit, f, baseUnit4);
                             }
                         }
@@ -222,11 +222,11 @@ public final class UnitSpatialIndex {
                 for (int i19 = iB; i19 <= iB2; i19++) {
                     com.corrodinggames.rts.game.units.management.UnitList unitList5 = unitStatisticsManagerArr[i18][i19].c;
                     if (unitList5.size > 0) {
-                        BaseUnit[] baseUnitArrA5 = unitList5.a();
+                        BaseUnit[] baseUnitArrA5 = unitList5.getElementsArray();
                         int i20 = unitList5.size;
                         for (int i21 = 0; i21 < i20; i21++) {
                             BaseUnit baseUnit5 = baseUnitArrA5[i21];
-                            if (unitCallback.a(baseUnit5)) {
+                            if (unitCallback.matches(baseUnit5)) {
                                 filteredUnitCallback.callback(orderableUnit, f, baseUnit5);
                             }
                         }
@@ -243,10 +243,10 @@ public final class UnitSpatialIndex {
                         com.corrodinggames.rts.game.units.management.UnitList unitList6 = unitStatisticsManagerArr[i24][i25].b[i23];
                         int i26 = unitList6.size;
                         if (i26 > 0) {
-                            BaseUnit[] baseUnitArrA6 = unitList6.a();
+                            BaseUnit[] baseUnitArrA6 = unitList6.getElementsArray();
                             for (int i27 = 0; i27 < i26; i27++) {
                                 BaseUnit baseUnit6 = baseUnitArrA6[i27];
-                                if (unitCallback.a(baseUnit6)) {
+                                if (unitCallback.matches(baseUnit6)) {
                                     filteredUnitCallback.callback(orderableUnit, f, baseUnit6);
                                 }
                             }
@@ -303,7 +303,7 @@ public final class UnitSpatialIndex {
         }
         if (baseUnit.isDead || baseUnit.isDestroyed) {
             if (baseUnit.spatialIndexTileX != -1 && baseUnit.spatialIndexTileY != -1) {
-                this.e[baseUnit.spatialIndexTileX][baseUnit.spatialIndexTileY].b(baseUnit);
+                this.e[baseUnit.spatialIndexTileX][baseUnit.spatialIndexTileY].removeUnit(baseUnit);
                 baseUnit.spatialIndexTileX = -1;
                 baseUnit.spatialIndexTileY = -1;
                 return;
@@ -320,7 +320,7 @@ public final class UnitSpatialIndex {
             return;
         }
         if (baseUnit.spatialIndexTileX != -1 && baseUnit.spatialIndexTileY != -1) {
-            this.e[baseUnit.spatialIndexTileX][baseUnit.spatialIndexTileY].b(baseUnit);
+            this.e[baseUnit.spatialIndexTileX][baseUnit.spatialIndexTileY].removeUnit(baseUnit);
         }
         baseUnit.spatialIndexTileX = iA;
         baseUnit.spatialIndexTileY = iB;
@@ -328,7 +328,7 @@ public final class UnitSpatialIndex {
         if (i > this.m && this.m < PlayerTeam.TEAM_NEUTRAL) {
             this.m = i;
         }
-        this.e[baseUnit.spatialIndexTileX][baseUnit.spatialIndexTileY].a(baseUnit);
+        this.e[baseUnit.spatialIndexTileX][baseUnit.spatialIndexTileY].addUnit(baseUnit);
     }
 
     public void a(TileMap tileMap) {

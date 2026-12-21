@@ -16,28 +16,32 @@ public final class PathPoint {
     }
 
     public PathPoint(short s, short s2) {
-        a(s, s2);
+        setTile(s, s2);
     }
 
-    public final PathPoint a(short s, short s2) {
+    /* JADX INFO: renamed from: a */
+    public final PathPoint setTile(short s, short s2) {
         this.tileX = s;
         this.tileY = s2;
         return this;
     }
 
-    public final PathPoint a(PathPoint pathPoint) {
+    /* JADX INFO: renamed from: a */
+    public final PathPoint copyFrom(PathPoint pathPoint) {
         this.tileX = pathPoint.tileX;
         this.tileY = pathPoint.tileY;
         return this;
     }
 
-    public final PathPoint a(PathOpenListNode pathOpenListNode) {
+    /* JADX INFO: renamed from: a */
+    public final PathPoint setFromOpenListNode(PathOpenListNode pathOpenListNode) {
         this.tileX = pathOpenListNode.x;
         this.tileY = pathOpenListNode.y;
         return this;
     }
 
-    public final int a(PathSolver pathSolver) {
+    /* JADX INFO: renamed from: a */
+    public final int getPathScore(PathSolver pathSolver) {
         short s = this.tileX;
         short s2 = this.tileY;
         if (pathSolver.b[(s * pathSolver.h) + s2] == -1 || pathSolver.c[(s * pathSolver.h) + s2] == -1 || pathSolver.d[(s * pathSolver.h) + s2] == -1) {
@@ -46,15 +50,18 @@ public final class PathPoint {
         return pathSolver.b[(s * pathSolver.h) + s2] + pathSolver.c[(s * pathSolver.h) + s2] + (pathSolver.d[(s * pathSolver.h) + s2] * 10);
     }
 
-    public final int a(PathSolver pathSolver, byte b) {
+    /* JADX INFO: renamed from: a */
+    public final int getDistance(PathSolver pathSolver, byte b) {
         return pathSolver.l[b][(this.tileX * pathSolver.h) + this.tileY];
     }
 
-    public final void a(PathSolver pathSolver, byte b, int i) {
+    /* JADX INFO: renamed from: a */
+    public final void setDistance(PathSolver pathSolver, byte b, int i) {
         pathSolver.l[b][(this.tileX * pathSolver.h) + this.tileY] = i;
     }
 
-    public final void a(PathSolver pathSolver, byte b, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public final void setVisited(PathSolver pathSolver, byte b, boolean z) {
         if (z) {
             byte[] bArr = pathSolver.m[b];
             int i = (this.tileX * pathSolver.h) + this.tileY;
@@ -66,19 +73,23 @@ public final class PathPoint {
         }
     }
 
-    public final boolean b(PathSolver pathSolver, byte b) {
+    /* JADX INFO: renamed from: b */
+    public final boolean isVisited(PathSolver pathSolver, byte b) {
         return pathSolver.l[b][(this.tileX * pathSolver.h) + this.tileY] >= pathSolver.i && (pathSolver.m[b][(this.tileX * pathSolver.h) + this.tileY] & 16) != 0;
     }
 
-    public final byte c(PathSolver pathSolver, byte b) {
+    /* JADX INFO: renamed from: c */
+    public final byte getDirection(PathSolver pathSolver, byte b) {
         return (byte) (pathSolver.m[b][(this.tileX * pathSolver.h) + this.tileY] & 7);
     }
 
-    public final boolean d(PathSolver pathSolver, byte b) {
+    /* JADX INFO: renamed from: d */
+    public final boolean isClosed(PathSolver pathSolver, byte b) {
         return (pathSolver.m[b][(this.tileX * pathSolver.h) + this.tileY] & 8) != 0;
     }
 
-    public final void b(PathSolver pathSolver, byte b, boolean z) {
+    /* JADX INFO: renamed from: b */
+    public final void setClosed(PathSolver pathSolver, byte b, boolean z) {
         if (z) {
             byte[] bArr = pathSolver.m[b];
             int i = (this.tileX * pathSolver.h) + this.tileY;
@@ -90,7 +101,8 @@ public final class PathPoint {
         }
     }
 
-    public final void a(PathSolver pathSolver, byte b, byte b2) {
+    /* JADX INFO: renamed from: a */
+    public final void setDirection(PathSolver pathSolver, byte b, byte b2) {
         byte[] bArr = pathSolver.m[b];
         int i = (this.tileX * pathSolver.h) + this.tileY;
         bArr[i] = (byte) (bArr[i] & (-16));
@@ -99,7 +111,8 @@ public final class PathPoint {
         bArr2[i2] = (byte) (bArr2[i2] | (b2 & 15));
     }
 
-    public final void a(PathSolver pathSolver, byte b, float f) {
+    /* JADX INFO: renamed from: a */
+    public final void setDirectionFromAngle(PathSolver pathSolver, byte b, float f) {
         int i = (int) (((f / 360.0f) * 8.0f) + 0.5f);
         if (i < 0) {
             i += 8;
@@ -117,32 +130,35 @@ public final class PathPoint {
             GameEngine.log("setCurrentDirectionFromAngle: dir:" + i + " direction:" + f);
             i = 0;
         }
-        a(pathSolver, b, (byte) i);
+        setDirection(pathSolver, b, (byte) i);
     }
 
-    public final boolean e(PathSolver pathSolver, byte b) {
+    /* JADX INFO: renamed from: e */
+    public final boolean isReached(PathSolver pathSolver, byte b) {
         if (pathSolver.l[b][(this.tileX * pathSolver.h) + this.tileY] >= pathSolver.i) {
             return true;
         }
         return false;
     }
 
-    public final PathPoint f(PathSolver pathSolver, byte b) {
+    /* JADX INFO: renamed from: f */
+    public final PathPoint getNextPoint(PathSolver pathSolver, byte b) {
         PathPoint pathPoint = new PathPoint();
-        if (a(pathSolver, b, pathPoint)) {
+        if (fillNextPoint(pathSolver, b, pathPoint)) {
             return pathPoint;
         }
         return null;
     }
 
-    public final boolean a(PathSolver pathSolver, byte b, PathPoint pathPoint) {
-        if (!e(pathSolver, b)) {
-            pathPoint.a((short) -1, (short) -1);
+    /* JADX INFO: renamed from: a */
+    public final boolean fillNextPoint(PathSolver pathSolver, byte b, PathPoint pathPoint) {
+        if (!isReached(pathSolver, b)) {
+            pathPoint.setTile((short) -1, (short) -1);
             return false;
         }
-        byte bC = c(pathSolver, b);
-        if (d(pathSolver, b)) {
-            pathPoint.a((short) -1, (short) -1);
+        byte bC = getDirection(pathSolver, b);
+        if (isClosed(pathSolver, b)) {
+            pathPoint.setTile((short) -1, (short) -1);
             return false;
         }
         int i = 0;
@@ -175,7 +191,7 @@ public final class PathPoint {
             i2--;
             i++;
         }
-        pathPoint.a((short) (this.tileX - i), (short) (this.tileY - i2));
+        pathPoint.setTile((short) (this.tileX - i), (short) (this.tileY - i2));
         return true;
     }
 }

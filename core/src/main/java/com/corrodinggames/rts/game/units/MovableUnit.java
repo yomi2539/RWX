@@ -8,7 +8,8 @@ public abstract class MovableUnit extends OrderableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean I() {
+    /* JADX INFO: renamed from: I */
+    public boolean isMovableUnit() {
         return true;
     }
 
@@ -18,7 +19,8 @@ public abstract class MovableUnit extends OrderableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean Q() {
+    /* JADX INFO: renamed from: Q */
+    public boolean isSubmerged() {
         return false;
     }
 }

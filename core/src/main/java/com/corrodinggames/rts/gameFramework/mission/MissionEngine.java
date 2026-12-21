@@ -127,7 +127,8 @@ public class MissionEngine extends Serializable {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeBoolean(this.showIntro);
         gameOutputStream.writeInt(this.waveNumber);
         gameOutputStream.writeInt(this.waveStep);
@@ -505,13 +506,13 @@ public class MissionEngine extends Serializable {
             }
         }
         for (final BaseUnit baseUnit : BaseUnit.bE) {
-            if (!baseUnit.u() && !(baseUnit instanceof Tree) && !baseUnit.bI() && baseUnit.transportContainer == null && baseUnit.parentEntity == null) {
+            if (!baseUnit.isExcludedFromUnitLogic() && !(baseUnit instanceof Tree) && !baseUnit.bI() && baseUnit.transportContainer == null && baseUnit.parentEntity == null) {
                 BaseUnit baseUnit2 = null;
                 float float1 = 4900.0f;
                 for (final BaseUnit baseUnit3 : BaseUnit.bE) {
                     if (baseUnit3.canTransportUnits() && baseUnit != baseUnit3 && (baseUnit.team == PlayerTeam.TEAM_ALL || baseUnit3.team.d(baseUnit.team))) {
                         final float distanceSq = Utility.distanceSq(baseUnit3.posX, baseUnit3.posY, baseUnit.posX, baseUnit.posY);
-                        if (distanceSq >= float1 || !baseUnit3.d(baseUnit, true)) {
+                        if (distanceSq >= float1 || !baseUnit3.canLoadUnit(baseUnit, true)) {
                             continue;
                         }
                         baseUnit2 = baseUnit3;
@@ -521,7 +522,7 @@ public class MissionEngine extends Serializable {
                 if (baseUnit2 == null) {
                     continue;
                 }
-                baseUnit2.e(baseUnit, true);
+                baseUnit2.loadUnit(baseUnit, true);
             }
         }
         if (modModeMap) {
@@ -613,7 +614,8 @@ public class MissionEngine extends Serializable {
         if (hasModeEdits) MissionHooks.exportEditorMap(this, targetPath);
     }
 
-    public void a(float f) {
+    /* JADX INFO: renamed from: a */
+    public void draw(float f) {
         GameEngine.getInstance();
     }
 
@@ -763,7 +765,7 @@ public class MissionEngine extends Serializable {
         if (unitType == null) {
             unitType = UnitTypeEnum.tank;
         }
-        UnitType unitTypeC = CustomUnitConfig.c(unitType);
+        UnitType unitTypeC = CustomUnitConfig.getUnitTypeOverride(unitType);
         if (unitTypeC != null) {
             unitType = unitTypeC;
         }
@@ -788,7 +790,7 @@ public class MissionEngine extends Serializable {
         if (waveUnitCount < 1) {
             waveUnitCount = 1;
         }
-        waveunitsVar.b(waveUnitSpawner.unitType, waveUnitCount);
+        waveunitsVar.addUnit(waveUnitSpawner.unitType, waveUnitCount);
     }
 
     /* JADX INFO: renamed from: b */
@@ -806,7 +808,7 @@ public class MissionEngine extends Serializable {
                 if (i2 < 1) {
                     i2 = 1;
                 }
-                waveunitsVar.b(waveUnitSpawner.unitType, i2);
+                waveunitsVar.addUnit(waveUnitSpawner.unitType, i2);
             }
             z2 = true;
         }
@@ -886,7 +888,7 @@ public class MissionEngine extends Serializable {
                 }
             }
         }
-        waveunitsVar.a(unitTypeEnum, i);
+        waveunitsVar.addUnitResolved(unitTypeEnum, i);
         return waveunitsVar;
     }
 
@@ -959,7 +961,7 @@ public class MissionEngine extends Serializable {
                             this.waveCountdown -= (this.aiDifficulty * 9) * 60;
                         }
                     }
-                    waveunitsVarC.a(pointF.x, pointF.y);
+                    waveunitsVarC.spawnUnits(pointF.x, pointF.y);
                     this.nextWaveText = null;
                 }
             } else if (!this.isDefeatWave) {
@@ -1054,7 +1056,7 @@ public class MissionEngine extends Serializable {
                 boolean z4 = true;
                 for (BaseUnit baseUnit3 : BaseUnit.bE) {
                     if ((baseUnit3 instanceof CommandCenter) || baseUnit3.isTargetable) {
-                        if (!baseUnit3.isDead && !baseUnit3.u() && baseUnit3.team == gameEngine.playerTeam) {
+                        if (!baseUnit3.isDead && !baseUnit3.isExcludedFromUnitLogic() && baseUnit3.team == gameEngine.playerTeam) {
                             z4 = false;
                         }
                     }
@@ -1158,7 +1160,7 @@ public class MissionEngine extends Serializable {
 
         for (int var5 = BaseUnit.bE.size(); var4 < var5; var4++) {
             BaseUnit var6 = var3[var4];
-            if (var6.team == PlayerTeam.TEAM_ALL && var6 instanceof OrderableUnit && var6.isAlive() && !var6.o()) {
+            if (var6.team == PlayerTeam.TEAM_ALL && var6 instanceof OrderableUnit && var6.isAlive() && !var6.shouldStayNeutral()) {
                 int var7 = 0;
 
                 for (int var8 = BaseUnit.bE.size(); var7 < var8; var7++) {

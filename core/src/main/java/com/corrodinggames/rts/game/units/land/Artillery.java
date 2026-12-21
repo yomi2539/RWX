@@ -25,11 +25,13 @@ public class Artillery extends LandUnit {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.artillery;
     }
 
-    public static void f() {
+    /* JADX INFO: renamed from: f */
+    public static void initTextures() {
         GameEngine gameEngine = GameEngine.getInstance();
         a = gameEngine.renderGraphicsEngine.a(R.drawable.artillery2);
         b = gameEngine.renderGraphicsEngine.a(R.drawable.artillery1_dead);
@@ -75,8 +77,8 @@ public class Artillery extends LandUnit {
 
     public Artillery(boolean z) {
         super(z);
-        T(28);
-        U(50);
+        setWidth(28);
+        setHeight(50);
         this.radius = 18.0f;
         this.displayRadius = this.radius;
         this.maxHealth = 140.0f;
@@ -88,7 +90,7 @@ public class Artillery extends LandUnit {
     public boolean e() {
         GameEngine.getInstance();
         this.baseTexture = b;
-        S(0);
+        setDrawLayer(0);
         this.isAlive = false;
         a(UnitSize.normal);
         return true;

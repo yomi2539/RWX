@@ -19,12 +19,12 @@ public class OpenALMusicTrack extends MusicTrack {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public void a(com.corrodinggames.rts.gameFramework.Music music) {
+    public void setMusic(com.corrodinggames.rts.gameFramework.Music music) {
         this.a = (OpenALMusic) music;
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public void a(boolean z) {
+    public void prepare(boolean z) {
         synchronized (this.b.f()) {
             this.d = true;
             this.e = z;
@@ -61,7 +61,7 @@ public class OpenALMusicTrack extends MusicTrack {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public void a() {
+    public void pause() {
         synchronized (this.b.f()) {
             if (this.c != null) {
                 this.c.pause();
@@ -70,7 +70,7 @@ public class OpenALMusicTrack extends MusicTrack {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public void b() {
+    public void resume() {
         synchronized (this.b.f()) {
             if (this.c != null && !this.c.isPlaying()) {
                 this.c.play();
@@ -79,7 +79,7 @@ public class OpenALMusicTrack extends MusicTrack {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public void d() {
+    public void stop() {
         synchronized (this.b.f()) {
             if (this.c != null) {
                 this.c.stop();
@@ -91,7 +91,7 @@ public class OpenALMusicTrack extends MusicTrack {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public void e() {
+    public void release() {
         synchronized (this.b.f()) {
             if (this.c != null) {
                 this.c.stop();
@@ -100,7 +100,7 @@ public class OpenALMusicTrack extends MusicTrack {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public boolean c() {
+    public boolean isPlaying() {
         synchronized (this.b.f()) {
             if (this.f && this.c != null) {
                 return this.c.isPlaying();
@@ -110,7 +110,7 @@ public class OpenALMusicTrack extends MusicTrack {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.MusicTrack
-    public void a(float f) {
+    public void setVolume(float f) {
         synchronized (this.b.f()) {
             if (this.c != null) {
                 if (f > 0.05f && !this.f && this.d) {

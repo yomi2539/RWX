@@ -17,43 +17,51 @@ public class AndroidMusicTrack extends MusicTrack {
     }
 
     @Override
-    public void a(Music music) {
+    /* JADX INFO: renamed from: a */
+    public void setMusic(Music music) {
         this.music = (AndroidMusic) music;
     }
 
     @Override
-    public void a(boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void prepare(boolean z) {
         this.playing = true;
     }
 
     @Override
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void pause() {
         this.playing = false;
     }
 
     @Override
-    public void b() {
+    /* JADX INFO: renamed from: b */
+    public void resume() {
         this.playing = true;
     }
 
     @Override
-    public boolean c() {
+    /* JADX INFO: renamed from: c */
+    public boolean isPlaying() {
         return this.playing;
     }
 
     @Override
-    public void d() {
+    /* JADX INFO: renamed from: d */
+    public void stop() {
         this.playing = false;
     }
 
     @Override
-    public void e() {
+    /* JADX INFO: renamed from: e */
+    public void release() {
         this.playing = false;
         this.factory.playingPlayers.remove(this);
     }
 
     @Override
-    public void a(float f) {
+    /* JADX INFO: renamed from: a */
+    public void setVolume(float f) {
         this.volume = f;
     }
 }

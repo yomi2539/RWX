@@ -34,9 +34,10 @@ public final class FastNodeQueue extends NodeQueue {
     int activeBuckets;
     public static int u;
 
-    private void c() {
+    /* JADX INFO: renamed from: c */
+    private void findLowestBucket() {
         if (this.k == this.m) {
-            d();
+            recomputeBucketBounds();
             return;
         }
         int i2 = this.n;
@@ -67,7 +68,8 @@ public final class FastNodeQueue extends NodeQueue {
         this.k = i6;
     }
 
-    private void a(int i2, PathOpenListNode pathOpenListNode) {
+    /* JADX INFO: renamed from: a */
+    private void storeBucket(int i2, PathOpenListNode pathOpenListNode) {
         this.buckets[i2] = pathOpenListNode;
         int i3 = pathOpenListNode.score;
         if (this.j == -1 || this.k >= i3) {
@@ -85,7 +87,8 @@ public final class FastNodeQueue extends NodeQueue {
         }
     }
 
-    private void d() {
+    /* JADX INFO: renamed from: d */
+    private void recomputeBucketBounds() {
         this.j = -1;
         this.k = Integer.MAX_VALUE;
         this.l = -1;
@@ -109,11 +112,12 @@ public final class FastNodeQueue extends NodeQueue {
         }
     }
 
-    private void e() {
+    /* JADX INFO: renamed from: e */
+    private void updateMinScoreFromPriorityQueue() {
         if (this.n < 30) {
             PathOpenListNode pathOpenListNode = (PathOpenListNode) this.q.poll();
             if (pathOpenListNode != null) {
-                b(pathOpenListNode);
+                addToBucket(pathOpenListNode);
             }
             PathOpenListNode pathOpenListNode2 = (PathOpenListNode) this.q.peek();
             if (pathOpenListNode2 != null) {
@@ -130,18 +134,20 @@ public final class FastNodeQueue extends NodeQueue {
     }
 
     public FastNodeQueue() {
-        f();
+        resetFields();
     }
 
-    private void b(PathOpenListNode pathOpenListNode) {
+    /* JADX INFO: renamed from: b */
+    private void addToBucket(PathOpenListNode pathOpenListNode) {
         this.n++;
-        a(this.n, pathOpenListNode);
+        storeBucket(this.n, pathOpenListNode);
         if (this.n > a) {
             a = this.n;
         }
     }
 
-    private void c(PathOpenListNode pathOpenListNode) {
+    /* JADX INFO: renamed from: c */
+    private void addToPriorityQueue(PathOpenListNode pathOpenListNode) {
         this.q.offer(pathOpenListNode);
         if (pathOpenListNode.score < this.minScore) {
             this.minScore = pathOpenListNode.score;
@@ -152,7 +158,8 @@ public final class FastNodeQueue extends NodeQueue {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.pathfinding.NodeQueue
-    public void a(PathOpenListNode pathOpenListNode) {
+    /* JADX INFO: renamed from: a */
+    public void add(PathOpenListNode pathOpenListNode) {
         d++;
         boolean z = false;
         if (this.n < this.buckets.length - 1) {
@@ -160,28 +167,29 @@ public final class FastNodeQueue extends NodeQueue {
         }
         if (z) {
             if (pathOpenListNode.score <= this.minScore) {
-                b(pathOpenListNode);
+                addToBucket(pathOpenListNode);
                 return;
             } else {
-                c(pathOpenListNode);
+                addToPriorityQueue(pathOpenListNode);
                 return;
             }
         }
         if (pathOpenListNode.score < this.m) {
             PathOpenListNode pathOpenListNode2 = this.buckets[this.l];
             this.buckets[this.l] = pathOpenListNode;
-            d();
-            c(pathOpenListNode2);
+            recomputeBucketBounds();
+            addToPriorityQueue(pathOpenListNode2);
             return;
         }
-        c(pathOpenListNode);
+        addToPriorityQueue(pathOpenListNode);
     }
 
     @Override // com.corrodinggames.rts.gameFramework.pathfinding.NodeQueue
-    public PathOpenListNode a() {
+    /* JADX INFO: renamed from: a */
+    public PathOpenListNode poll() {
         if (this.j == -2) {
             int i2 = this.k;
-            c();
+            findLowestBucket();
             this.activeBuckets++;
             if (u < this.activeBuckets) {
                 u = this.activeBuckets;
@@ -207,20 +215,22 @@ public final class FastNodeQueue extends NodeQueue {
             return pathOpenListNode;
         }
         PathOpenListNode pathOpenListNode2 = (PathOpenListNode) this.q.poll();
-        e();
+        updateMinScoreFromPriorityQueue();
         return pathOpenListNode2;
     }
 
     @Override // com.corrodinggames.rts.gameFramework.pathfinding.NodeQueue
-    public void b() {
-        a((PathOpenListPool) null);
+    /* JADX INFO: renamed from: b */
+    public void clear() {
+        clearIntoPool((PathOpenListPool) null);
     }
 
-    public void a(PathOpenListPool pathOpenListPool) {
+    /* JADX INFO: renamed from: a */
+    public void clearIntoPool(PathOpenListPool pathOpenListPool) {
         for (int i2 = 0; i2 < this.buckets.length; i2++) {
             if (this.buckets[i2] != null) {
                 if (pathOpenListPool != null) {
-                    pathOpenListPool.a(this.buckets[i2]);
+                    pathOpenListPool.releaseNode(this.buckets[i2]);
                 }
                 this.buckets[i2] = null;
             }
@@ -228,14 +238,15 @@ public final class FastNodeQueue extends NodeQueue {
         this.n = -1;
         for (PathOpenListNode pathOpenListNode : this.q) {
             if (pathOpenListPool != null) {
-                pathOpenListPool.a(pathOpenListNode);
+                pathOpenListPool.releaseNode(pathOpenListNode);
             }
         }
         this.q.clear();
-        f();
+        resetFields();
     }
 
-    private void f() {
+    /* JADX INFO: renamed from: f */
+    private void resetFields() {
         this.j = -1;
         this.k = Integer.MAX_VALUE;
         this.l = -1;

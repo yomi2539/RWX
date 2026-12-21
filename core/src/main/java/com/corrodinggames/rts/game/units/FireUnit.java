@@ -56,28 +56,31 @@ public class FireUnit extends NaturalUnit {
     static Point s = new Point();
     public static FireUnitFinder t = new FireUnitFinder();
 
-    public static void b() {
+    /* JADX INFO: renamed from: b */
+    public static void initTextures() {
         a[0] = GameEngine.getInstance().renderGraphicsEngine.a(R.drawable.fire);
     }
 
     @Override
     // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeInt(this.fireType);
         gameOutputStream.writeInt(this.frameIndex);
         gameOutputStream.writeFloat(this.frameTimer);
         gameOutputStream.writeByte(0);
-        super.a(gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     @Override
     // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         this.fireType = gameInputStream.readInt();
         this.frameIndex = gameInputStream.readInt();
         this.frameTimer = gameInputStream.readFloat();
         gameInputStream.readByte();
-        super.a(gameInputStream);
+        super.readFromInputStream(gameInputStream);
     }
 
     public Texture d() {
@@ -96,7 +99,7 @@ public class FireUnit extends NaturalUnit {
         this.textureOffsetY = 0;
         this.isInitialized = false;
         this.renderRect = new Rect();
-        a(0);
+        setFireType(0);
         this.radius = 20.0f;
         this.displayRadius = this.radius + 1.0f;
         this.maxHealth = 100.0f;
@@ -105,19 +108,21 @@ public class FireUnit extends NaturalUnit {
         this.isAlive = false;
         this.growth = 0.05f;
         this.p = 120.0f;
-        S(3);
+        setDrawLayer(3);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public void f_() {
+    /* JADX INFO: renamed from: f_ */
+    public void updateAliveState() {
         this.isAlive = false;
     }
 
-    public void a(int i) {
+    /* JADX INFO: renamed from: a */
+    public void setFireType(int i) {
         this.fireType = i;
         if (this.fireType == 0) {
-            T(20);
-            U(20);
+            setWidth(20);
+            setHeight(20);
             this.textureOffsetX = 0;
             this.textureOffsetY = 0;
             this.texture = a[0];
@@ -126,7 +131,8 @@ public class FireUnit extends NaturalUnit {
         throw new RuntimeException("Fire type:" + this.fireType + " is not supported");
     }
 
-    public void f() {
+    /* JADX INFO: renamed from: f */
+    public void initialize() {
         this.isInitialized = true;
         this.i = Utility.getDeterministicRandomInt((GameObject) this, -5, 5, 1);
         this.j = Utility.getDeterministicRandomInt((GameObject) this, -5, 5, 2);
@@ -166,7 +172,7 @@ public class FireUnit extends NaturalUnit {
     public void update(float f) {
         super.update(f);
         if (!this.isInitialized) {
-            f();
+            initialize();
         }
         if (this.growth < this.maxGrowth) {
             this.growth += this.growthRate * f;
@@ -178,7 +184,7 @@ public class FireUnit extends NaturalUnit {
             this.spreadTimer = (float) (((double) this.spreadTimer) + (0.01d * ((double) f)));
             if ((!this.isSpreading && this.spreadTimer > 1.0f) || this.spreadTimer > 8.0f) {
                 this.spreadTimer = Utility.getDeterministicRandomInt((GameObject) this, 0, 10, 10) / 1000.0f;
-                k();
+                startSpreading();
             }
         }
         this.frameTimer += f;
@@ -190,27 +196,29 @@ public class FireUnit extends NaturalUnit {
             }
         }
         if (this.growth < 0.0f) {
-            bv();
+            destroyUnit();
         }
     }
 
-    public void k() {
+    /* JADX INFO: renamed from: k */
+    public void startSpreading() {
         this.isSpreading = true;
-        b(-1, -1);
-        b(0, -1);
-        b(1, -1);
-        b(-1, 0);
-        b(1, 0);
-        b(-1, 1);
-        b(0, 1);
-        b(1, 1);
+        spreadToNeighbor(-1, -1);
+        spreadToNeighbor(0, -1);
+        spreadToNeighbor(1, -1);
+        spreadToNeighbor(-1, 0);
+        spreadToNeighbor(1, 0);
+        spreadToNeighbor(-1, 1);
+        spreadToNeighbor(0, 1);
+        spreadToNeighbor(1, 1);
     }
 
-    public void b(int i, int i2) {
+    /* JADX INFO: renamed from: b */
+    public void spreadToNeighbor(int i, int i2) {
         GameEngine gameEngine = GameEngine.getInstance();
         float f = (int) (this.posX + (i * gameEngine.tileMap.tileWorldSizeX));
         float f2 = (int) (this.posY + (i2 * gameEngine.tileMap.tileWorldSizeY));
-        if (a(f, f2) == null) {
+        if (findNearbyFire(f, f2) == null) {
             FireUnit fireUnit = new FireUnit(false);
             fireUnit.posX = f;
             fireUnit.posY = f2;
@@ -221,9 +229,10 @@ public class FireUnit extends NaturalUnit {
         }
     }
 
-    public static FireUnit a(float f, float f2) {
+    /* JADX INFO: renamed from: a */
+    public static FireUnit findNearbyFire(float f, float f2) {
         GameEngine gameEngine = GameEngine.getInstance();
-        t.a(f, f2);
+        t.setQueryPosition(f, f2);
         gameEngine.unitSpatialIndex.a(f, f2, 30.0f, null, 1.0f, t);
         return t.foundFireUnit;
     }
@@ -266,7 +275,8 @@ public class FireUnit extends NaturalUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean Q() {
+    /* JADX INFO: renamed from: Q */
+    public boolean isSubmerged() {
         return false;
     }
 
@@ -289,23 +299,27 @@ public class FireUnit extends NaturalUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean c_() {
+    /* JADX INFO: renamed from: c_ */
+    public boolean shouldShowOnMinimap() {
         return false;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: s, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.spreadingFire;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public void n() {
-        super.n();
+    /* JADX INFO: renamed from: n */
+    public void initializeAfterPlacement() {
+        super.initializeAfterPlacement();
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public float x() {
+    /* JADX INFO: renamed from: x */
+    public float getHealthFraction() {
         return -1.0f;
     }
 
@@ -316,7 +330,8 @@ public class FireUnit extends NaturalUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean P() {
+    /* JADX INFO: renamed from: P */
+    public boolean isUntransportable() {
         return true;
     }
 

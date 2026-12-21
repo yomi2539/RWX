@@ -10,7 +10,8 @@ public class PlatformHelper {
         return i + 5;
     }
 
-    public static String a() {
+    /* JADX INFO: renamed from: a */
+    public static String getPlatformSignature() {
         if (!GameEngine.isAndroidPlatform()) {
             return null;
         }

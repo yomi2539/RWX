@@ -7,24 +7,27 @@ import com.corrodinggames.rts.game.units.custom.LocaleString;
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/e/a/f.class */
 public class ShieldResource extends AbstractResource {
     public ShieldResource() {
-        this.u = true;
-        this.t = true;
-        this.b = "shield";
-        this.c = LocaleString.fromRawText("shield");
+        this.builtIn = true;
+        this.global = true;
+        this.name = "shield";
+        this.displayName = LocaleString.fromRawText("shield");
     }
 
     @Override // com.corrodinggames.rts.game.units.custom.resources.Resource
-    public double a(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public double getAmount(BaseUnit baseUnit) {
         return baseUnit.shield;
     }
 
     @Override // com.corrodinggames.rts.game.units.custom.resources.Resource
-    public void a(BaseUnit baseUnit, double d) {
+    /* JADX INFO: renamed from: a */
+    public void setAmount(BaseUnit baseUnit, double d) {
         baseUnit.shield = (float) d;
     }
 
     @Override // com.corrodinggames.rts.game.units.custom.resources.Resource
-    public void b(BaseUnit baseUnit, double d) {
+    /* JADX INFO: renamed from: b */
+    public void addAmount(BaseUnit baseUnit, double d) {
         baseUnit.shield = (float) (((double) baseUnit.shield) + d);
     }
 }

@@ -33,8 +33,9 @@ public abstract class UnitAIBehavior extends AIBehavior {
     }
 
     @Override // com.corrodinggames.rts.game.ai.behaviors.AIBehavior
-    public void a(GameOutputStream gameOutputStream) throws IOException {
-        super.a(gameOutputStream);
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
+        super.writeTo(gameOutputStream);
         gameOutputStream.writeInt(this.managedUnits.size());
         Iterator it = this.managedUnits.iterator();
         while (it.hasNext()) {

@@ -20,45 +20,51 @@ public final class PathOpenListPool {
         }
     }
 
-    PathOpenListNode a() {
+    /* JADX INFO: renamed from: a */
+    PathOpenListNode acquireNode() {
         if (this.pool.size == 0) {
             c++;
             return new PathOpenListNode();
         }
-        return this.pool.b();
+        return this.pool.removeLastNode();
     }
 
-    final void a(PathOpenListNode pathOpenListNode) {
+    /* JADX INFO: renamed from: a */
+    final void releaseNode(PathOpenListNode pathOpenListNode) {
         if (pathOpenListNode != null) {
-            this.pool.b(pathOpenListNode);
+            this.pool.addDirect(pathOpenListNode);
         }
     }
 
-    void b() {
+    /* JADX INFO: renamed from: b */
+    void resetPool() {
         if (this.pool.size() > 50000) {
             GameEngine.log("PathOpenList: resetPool:memoryPool over 50000 clearing");
             this.pool.clear();
         }
-        this.queue.a(this);
+        this.queue.clearIntoPool(this);
     }
 
-    public void a(int i, int i2) {
-        b();
+    /* JADX INFO: renamed from: a */
+    public void setTarget(int i, int i2) {
+        resetPool();
         this.a = i;
         this.b = i2;
     }
 
-    public final void a(int i, short s, short s2) {
-        PathOpenListNode pathOpenListNodeA = a();
-        pathOpenListNodeA.a(s, s2);
-        pathOpenListNodeA.a(i, this.a, this.b);
-        this.queue.a(pathOpenListNodeA);
+    /* JADX INFO: renamed from: a */
+    public final void addOpenNode(int i, short s, short s2) {
+        PathOpenListNode pathOpenListNodeA = acquireNode();
+        pathOpenListNodeA.setPosition(s, s2);
+        pathOpenListNodeA.calculateScore(i, this.a, this.b);
+        this.queue.add(pathOpenListNodeA);
     }
 
-    public final PathOpenListNode c() {
-        PathOpenListNode pathOpenListNodeA = this.queue.a();
+    /* JADX INFO: renamed from: c */
+    public final PathOpenListNode pollNode() {
+        PathOpenListNode pathOpenListNodeA = this.queue.poll();
         if (pathOpenListNodeA != null) {
-            a(pathOpenListNodeA);
+            releaseNode(pathOpenListNodeA);
         }
         return pathOpenListNodeA;
     }

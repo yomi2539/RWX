@@ -10,7 +10,8 @@ public class CommandGroup {
     public byte groupId;
     HashMap b = new HashMap();
 
-    public void a(CommandGroup commandGroup) {
+    /* JADX INFO: renamed from: a */
+    public void putGroup(CommandGroup commandGroup) {
         this.b.put(Byte.valueOf(commandGroup.groupId), commandGroup);
     }
 }

@@ -74,14 +74,15 @@ public class UnitStatsAction extends LogicAction {
     /* JADX INFO: renamed from: q */
     VariableScope.CachedWriter setUnitStats;
 
-    public static void a(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, CustomActionDef customActionDef, String str3, boolean z) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public static void loadAction(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, CustomActionDef customActionDef, String str3, boolean z) throws ConfigParseException {
         boolean zBooleanValue = iniFile.getBoolean(str, str2 + "resetUnitStats", (Boolean) false).booleanValue();
         String string = iniFile.getString(str, str2 + "setUnitStats", (String) null);
         if (zBooleanValue || string != null) {
             UnitStatsAction unitStatsAction = new UnitStatsAction();
             unitStatsAction.resetUnitStats = zBooleanValue;
             if (string != null) {
-                unitStatsAction.setUnitStats = UnitStats.a(string, customUnitConfig, str, str2 + "setUnitStats");
+                unitStatsAction.setUnitStats = UnitStats.createWriter(string, customUnitConfig, str, str2 + "setUnitStats");
             }
             customActionDef.logicActions.add(unitStatsAction);
         }
@@ -175,7 +176,7 @@ public class UnitStatsAction extends LogicAction {
             customUnit.y = customUnit.unitConfig.unitStats;
             customUnit.maxHealth = customUnit.y.maxHp;
             if (customUnit.currentHealth > customUnit.maxHealth) {
-                customUnit.o(customUnit.maxHealth);
+                customUnit.setHealth(customUnit.maxHealth);
             }
             customUnit.unitEnergyMax = customUnit.y.maxShield;
             if (customUnit.shield > customUnit.unitEnergyMax) {
@@ -184,12 +185,12 @@ public class UnitStatsAction extends LogicAction {
         }
         if (this.setUnitStats != null) {
             this.setUnitStats.writeToUnit(customUnit);
-            UnitPrice.d(customUnit);
+            UnitPrice.clampResources(customUnit);
         }
         if (this.deleteSelf) {
             customUnit.removeFromGame();
             if (customUnit.bI()) {
-                GameEngine.getInstance().pathfindingEngine.a(customUnit);
+                GameEngine.getInstance().pathfindingEngine.updateCostsForUnit(customUnit);
             }
         }
         if (this.switchToNeutralTeam) {
@@ -202,7 +203,7 @@ public class UnitStatsAction extends LogicAction {
             customUnit.changeTeam(playerTeamK);
         }
         if (this.setBodyRotation != null) {
-            customUnit.h(this.setBodyRotation.readNumber(customUnit));
+            customUnit.setRotation(this.setBodyRotation.readNumber(customUnit));
         }
         if (this.setHeight != null) {
             customUnit.posZ = this.setHeight.readNumber(customUnit);
@@ -214,24 +215,24 @@ public class UnitStatsAction extends LogicAction {
             customUnit.f(pointF.x, pointF.y);
         }
         if (this.clearAllActionCooldowns) {
-            SpecialActionBlockEffect.c(customUnit, AbstractUnitAction.NONE_ACTION_ID);
+            SpecialActionBlockEffect.clearEffects(customUnit, AbstractUnitAction.NONE_ACTION_ID);
         }
         if (this.removeAllQueuedItemsWithoutRefund) {
-            customUnit.i(false);
+            customUnit.clearFactoryQueue(false);
         }
         if (this.refundAllQueuedItems) {
-            customUnit.i(true);
+            customUnit.clearFactoryQueue(true);
         }
         if (this.addAllActionCooldownsTime > 0.0f) {
-            SpecialActionBlockEffect.a(customUnit, AbstractUnitAction.NONE_ACTION_ID, (int) this.addAllActionCooldownsTime);
+            SpecialActionBlockEffect.apply(customUnit, AbstractUnitAction.NONE_ACTION_ID, (int) this.addAllActionCooldownsTime);
         }
         if (this.addActionCooldownTime > 0.0f) {
             if (this.addActionCooldownApplyToActions == null) {
-                SpecialActionBlockEffect.a(customUnit, abstractUnitAction.getActionId(), (int) this.addActionCooldownTime);
+                SpecialActionBlockEffect.apply(customUnit, abstractUnitAction.getActionId(), (int) this.addActionCooldownTime);
             } else {
-                Iterator it = this.addActionCooldownApplyToActions.a().iterator();
+                Iterator it = this.addActionCooldownApplyToActions.getActions().iterator();
                 while (it.hasNext()) {
-                    SpecialActionBlockEffect.a(customUnit, ((AbstractUnitAction) it.next()).getActionId(), (int) this.addActionCooldownTime);
+                    SpecialActionBlockEffect.apply(customUnit, ((AbstractUnitAction) it.next()).getActionId(), (int) this.addActionCooldownTime);
                 }
             }
         }

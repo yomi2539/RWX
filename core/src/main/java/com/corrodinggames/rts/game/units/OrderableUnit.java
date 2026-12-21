@@ -328,7 +328,8 @@ public abstract class OrderableUnit extends UnitBase {
 
     public abstract Texture d(int i);
 
-    public abstract boolean I();
+    /* JADX INFO: renamed from: I */
+    public abstract boolean isMovableUnit();
 
     public abstract float m();
 
@@ -469,7 +470,7 @@ public abstract class OrderableUnit extends UnitBase {
         byte b;
         float f2;
         GameEngine gameEngine = GameEngine.getInstance();
-        gameEngine.performanceProfiler.a(ProfilerSection.update_do_all_collisions);
+        gameEngine.performanceProfiler.beginSection(ProfilerSection.update_do_all_collisions);
         int i = gameEngine.gameTimeMillis;
         UnitList unitList = aM;
         BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
@@ -480,7 +481,7 @@ public abstract class OrderableUnit extends UnitBase {
         for (int i3 = 0; i3 < size; i3++) {
             if (baseUnitArrA[i3] instanceof OrderableUnit) {
                 OrderableUnit orderableUnit = (OrderableUnit) baseUnitArrA[i3];
-                if ((orderableUnit.movementActiveThisFrame || orderableUnit.collisionActive) && orderableUnit.I() && orderableUnit.nextCollisionQueryTick <= i) {
+                if ((orderableUnit.movementActiveThisFrame || orderableUnit.collisionActive) && orderableUnit.isMovableUnit() && orderableUnit.nextCollisionQueryTick <= i) {
                     orderableUnit.collisionActive = false;
                     orderableUnit.movementActiveThisFrame = true;
                     if (orderableUnit.isMoving) {
@@ -509,12 +510,12 @@ public abstract class OrderableUnit extends UnitBase {
                 }
             }
         }
-        gameEngine.performanceProfiler.b(ProfilerSection.update_do_all_collisions);
-        gameEngine.performanceProfiler.a(ProfilerSection.update_do_all_collisions2);
+        gameEngine.performanceProfiler.endSection(ProfilerSection.update_do_all_collisions);
+        gameEngine.performanceProfiler.beginSection(ProfilerSection.update_do_all_collisions2);
         for (int i6 = 0; i6 < size; i6++) {
             if (baseUnitArrA[i6] instanceof OrderableUnit) {
                 OrderableUnit orderableUnit2 = (OrderableUnit) baseUnitArrA[i6];
-                if (orderableUnit2.movementActiveThisFrame && (b = orderableUnit2.nearbyCollisionSize) > 0 && orderableUnit2.I()) {
+                if (orderableUnit2.movementActiveThisFrame && (b = orderableUnit2.nearbyCollisionSize) > 0 && orderableUnit2.isMovableUnit()) {
                     if (!orderableUnit2.collisionActive) {
                         orderableUnit2.collisionActive = true;
                     }
@@ -524,7 +525,7 @@ public abstract class OrderableUnit extends UnitBase {
                 }
             }
         }
-        gameEngine.performanceProfiler.b(ProfilerSection.update_do_all_collisions2);
+        gameEngine.performanceProfiler.endSection(ProfilerSection.update_do_all_collisions2);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
@@ -618,7 +619,8 @@ public abstract class OrderableUnit extends UnitBase {
 
     @Override
     // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject, com.corrodinggames.rts.gameFramework.Serializable
-    public void a(GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void writeTo(GameOutputStream gameOutputStream) throws IOException {
         gameOutputStream.writeFloat(this.blockedRecoveryTime);
         gameOutputStream.writeFloat(this.moveThrottle);
         gameOutputStream.writeFloat(this.movementLevels[0].rotation);
@@ -654,7 +656,7 @@ public abstract class OrderableUnit extends UnitBase {
         gameOutputStream.writeDebugMessage("activePathCount:");
         gameOutputStream.writeInt(this.activePathCount);
         for (int i3 = 0; i3 < this.activePathCount; i3++) {
-            this.pathPositions[i3].a(gameOutputStream);
+            this.pathPositions[i3].writeToStream(gameOutputStream);
         }
         gameOutputStream.writeInt(this.activePathCount);
         gameOutputStream.writeInt(this.totalPathPositions);
@@ -678,20 +680,21 @@ public abstract class OrderableUnit extends UnitBase {
         gameOutputStream.writeFloat(this.previousPathRetryTimer);
         gameOutputStream.writeFloat(this.bodyMovementFreezeTimer);
         gameOutputStream.writeFloat(this.legacyMovementTimer);
-        AirUnitEffectManager.a(this, gameOutputStream);
-        super.a(gameOutputStream);
+        AirUnitEffectManager.writeState(this, gameOutputStream);
+        super.writeTo(gameOutputStream);
     }
 
     public final void j(int i) {
         int techLevel = getTechLevel();
         for (int i2 = 0; i2 < techLevel; i2++) {
-            this.movementLevels[i2].a(i);
+            this.movementLevels[i2].ensureUpwardVelocity(i);
         }
     }
 
     @Override
     // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(GameInputStream gameInputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         this.blockedRecoveryTime = gameInputStream.readFloat();
         this.moveThrottle = gameInputStream.readFloat();
         this.movementLevels[0].rotation = gameInputStream.readFloat();
@@ -717,7 +720,7 @@ public abstract class OrderableUnit extends UnitBase {
         }
         this.attackMode = (AttackMode) gameInputStream.readEnumOrdinalOrNull(AttackMode.class);
         if (this.attackMode == AttackMode.outOfRange) {
-            if (!I()) {
+            if (!isMovableUnit()) {
                 this.attackMode = AttackMode.onlyInRange;
             }
             if (gameInputStream.getProtocolVersion() < 74) {
@@ -750,7 +753,7 @@ public abstract class OrderableUnit extends UnitBase {
                 if (this.pathPositions[i4] == null) {
                     this.pathPositions[i4] = new PositionData();
                 }
-                this.pathPositions[i4].a(gameInputStream);
+                this.pathPositions[i4].readFromStream(gameInputStream);
             }
         } else {
             for (int i5 = 0; i5 < 60; i5++) {
@@ -758,7 +761,7 @@ public abstract class OrderableUnit extends UnitBase {
                 if (this.pathPositions[i5] == null) {
                     this.pathPositions[i5] = new PositionData();
                 }
-                this.pathPositions[i5].a(gameInputStream);
+                this.pathPositions[i5].readFromStream(gameInputStream);
             }
         }
         this.activePathCount = gameInputStream.readInt();
@@ -804,11 +807,11 @@ public abstract class OrderableUnit extends UnitBase {
             this.legacyMovementTimer = gameInputStream.readFloat();
         }
         if (b >= 12) {
-            AirUnitEffectManager.a(this, gameInputStream);
+            AirUnitEffectManager.readState(this, gameInputStream);
         }
-        super.a(gameInputStream);
+        super.readFromInputStream(gameInputStream);
         if (!this.isDead) {
-            this.attackTarget = GameObject.a(attackTargetUnitId, false);
+            this.attackTarget = GameObject.getUnitById(attackTargetUnitId, false);
             for (int i6 = 0; i6 < this.waypointCount; i6++) {
                 if (this.waypoints[i6] == null) {
                     GameEngine.log("readIn: convertUnitIds is null: " + i6 + " waypointsCount:" + this.waypointCount);
@@ -825,8 +828,8 @@ public abstract class OrderableUnit extends UnitBase {
 
     public void a(String str) {
         String unitTypeDescriptionShort;
-        if (r() != null) {
-            unitTypeDescriptionShort = r().getUnitTypeDescriptionShort();
+        if (getUnitType() != null) {
+            unitTypeDescriptionShort = getUnitType().getUnitTypeDescriptionShort();
         } else {
             unitTypeDescriptionShort = "<NO UNIT TYPE>";
         }
@@ -855,7 +858,7 @@ public abstract class OrderableUnit extends UnitBase {
                 this.legacyMovementTimer = Utility.moveTowardsZero(this.legacyMovementTimer, f);
             }
             if (this.activeStatusEffects != null) {
-                AirUnitEffectManager.a(this, f);
+                AirUnitEffectManager.update(this, f);
             }
             float fFastCos2 = this.posX;
             float moveYAxisScaling = this.posY;
@@ -887,7 +890,7 @@ public abstract class OrderableUnit extends UnitBase {
             }
             boolean zIsSlidingMovement = isSlidingMovement();
             boolean z = (this.velocityX == 0.0f && this.velocityY == 0.0f) ? false : true;
-            if ((this.rotation != 0.0f || z) && I()) {
+            if ((this.rotation != 0.0f || z) && isMovableUnit()) {
                 float f2 = this.rotationSpeed;
                 float moveSpeed = getMoveSpeed();
                 if (isIgnoreMoveOrders()) {
@@ -945,7 +948,7 @@ public abstract class OrderableUnit extends UnitBase {
                 this.worldX = 0.0f;
                 this.movementActiveThisFrame = true;
             }
-            if (this.movementActiveThisFrame && I() && this.parentEntity == null) {
+            if (this.movementActiveThisFrame && isMovableUnit() && this.parentEntity == null) {
                 applyPositionChange(f, gameEngine, fFastCos2, moveYAxisScaling);
             }
             if (this.needsRecalculation) {
@@ -981,14 +984,14 @@ public abstract class OrderableUnit extends UnitBase {
                     pointFA = aG;
                 }
                 if (pointFA == null && zA) {
-                    pointFA = PathfindingUtils.a(getMovementType(), f6, f7, f8, f9, iMax, iMax4, false);
+                    pointFA = PathfindingUtils.findBlockingEdgePoint(getMovementType(), f6, f7, f8, f9, iMax, iMax4, false);
                 }
                 if (pointFA == null && zA2) {
-                    pointFA = PathfindingUtils.a(getMovementType(), f6, f7, f8, f9, iMax3, iMax2, false);
+                    pointFA = PathfindingUtils.findBlockingEdgePoint(getMovementType(), f6, f7, f8, f9, iMax3, iMax2, false);
                 }
             }
             if (pointFA == null) {
-                pointFA = PathfindingUtils.a(getMovementType(), f6, f7, f8, f9, iMax3, iMax4, false);
+                pointFA = PathfindingUtils.findBlockingEdgePoint(getMovementType(), f6, f7, f8, f9, iMax3, iMax4, false);
             }
             if (pointFA == null) {
                 z = true;
@@ -999,7 +1002,7 @@ public abstract class OrderableUnit extends UnitBase {
         boolean z2 = false;
         if (pointFA != null) {
             boolean z3 = false;
-            if (gameEngine.pathfindingEngine.isTileBlockedForMovement(getMovementType(), iMax, iMax2) && !gameEngine.pathfindingEngine.b(getMovementType(), iMax3, iMax4)) {
+            if (gameEngine.pathfindingEngine.isTileBlockedForMovement(getMovementType(), iMax, iMax2) && !gameEngine.pathfindingEngine.isTileBlockedIgnoringBuildings(getMovementType(), iMax3, iMax4)) {
                 z3 = true;
             }
             if (!z3) {
@@ -1047,8 +1050,8 @@ public abstract class OrderableUnit extends UnitBase {
 
     public void U() {
         String unitTypeDescriptionShort;
-        if (r() != null) {
-            unitTypeDescriptionShort = r().getUnitTypeDescriptionShort();
+        if (getUnitType() != null) {
+            unitTypeDescriptionShort = getUnitType().getUnitTypeDescriptionShort();
         } else {
             unitTypeDescriptionShort = "<NO UNIT TYPE>";
         }
@@ -1255,7 +1258,7 @@ public abstract class OrderableUnit extends UnitBase {
         }
         PointF pointFG = G(defaultTurretIndex);
         float angleBetweenPoints = Utility.getAngleBetweenPoints(pointFG.x, pointFG.y, f2, f3);
-        this.movementLevels[defaultTurretIndex].a(70);
+        this.movementLevels[defaultTurretIndex].ensureUpwardVelocity(70);
         return a(f, angleBetweenPoints, defaultTurretIndex);
     }
 
@@ -1271,7 +1274,8 @@ public abstract class OrderableUnit extends UnitBase {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public void h(float f) {
+    /* JADX INFO: renamed from: h */
+    public void setRotation(float f) {
         float fEndsWith = Utility.rotateTowardsAngle(this.rotationSpeed, f, 360.0f);
         if (Utility.abs(fEndsWith) > 0.01d) {
             addRotation(fEndsWith);
@@ -1614,7 +1618,7 @@ public abstract class OrderableUnit extends UnitBase {
                     z = true;
                 }
                 float f2 = 21.0f;
-                if (unitCommand.targetUnit.cc().a()) {
+                if (unitCommand.targetUnit.getFootprint().a()) {
                     f2 = 11.0f;
                 }
                 if (this.blockedRecoveryTime > 0.0f) {
@@ -1635,7 +1639,7 @@ public abstract class OrderableUnit extends UnitBase {
                 this.pathTargetY = targetY;
                 this.pathTargetRadius = 0;
                 if (unitCommand.targetUnit.bI()) {
-                    Rect rectCc = unitCommand.targetUnit.cc();
+                    Rect rectCc = unitCommand.targetUnit.getFootprint();
                     this.pathTargetRadius = Utility.min(rectCc.c() / 2, rectCc.b() / 2) + 1;
                 }
                 if (this.repathCooldown > 90.0f) {
@@ -1668,7 +1672,7 @@ public abstract class OrderableUnit extends UnitBase {
             advanceWaypoint();
             unitCommand = null;
         }
-        if (unitCommand != null && !d(unitCommand.targetUnit, false)) {
+        if (unitCommand != null && !canLoadUnit(unitCommand.targetUnit, false)) {
             advanceWaypoint();
         }
         if (unitCommand != null) {
@@ -1694,7 +1698,7 @@ public abstract class OrderableUnit extends UnitBase {
                 }
                 return;
             }
-            e(unitCommand.targetUnit, false);
+            loadUnit(unitCommand.targetUnit, false);
             advanceWaypoint();
         }
     }
@@ -1710,7 +1714,7 @@ public abstract class OrderableUnit extends UnitBase {
         if (!canExecuteMovementCommands()) {
             boolean z2 = false;
             AttachmentSlotDefinition attachmentSlotDefinitionDn = dn();
-            if (attachmentSlotDefinitionDn != null && attachmentSlotDefinitionDn.H) {
+            if (attachmentSlotDefinitionDn != null && attachmentSlotDefinitionDn.detachIfWantingToMove) {
                 bx();
                 z2 = true;
             }
@@ -1933,7 +1937,7 @@ public abstract class OrderableUnit extends UnitBase {
         boolean z2 = true;
         if (fDistanceSq < engagementRange * engagementRange) {
             if (this.attackTarget != baseUnit) {
-                if (PathfindingUtils.a(this, baseUnit)) {
+                if (PathfindingUtils.canAttackTarget(this, baseUnit)) {
                     this.attackTarget = baseUnit;
                     this.turretRotation = 10.0f;
                     M(-1);
@@ -2032,7 +2036,7 @@ public abstract class OrderableUnit extends UnitBase {
                 unitCommand = null;
             }
         }
-        if (unitCommand != null && unitCommand.targetUnit != null && !unitCommand.targetUnit.isDead && !unitCommand.targetUnit.isVisibleToEnemies() && this.team.c(unitCommand.targetUnit.team) && !PathfindingUtils.b(this, unitCommand.targetUnit)) {
+        if (unitCommand != null && unitCommand.targetUnit != null && !unitCommand.targetUnit.isDead && !unitCommand.targetUnit.isVisibleToEnemies() && this.team.c(unitCommand.targetUnit.team) && !PathfindingUtils.canEngageTarget(this, unitCommand.targetUnit)) {
             advanceWaypoint();
             return;
         }
@@ -2054,7 +2058,7 @@ public abstract class OrderableUnit extends UnitBase {
             advanceWaypoint();
             unitCommand = null;
         }
-        if (unitCommand != null && !unitCommand.targetUnit.d(this, false)) {
+        if (unitCommand != null && !unitCommand.targetUnit.canLoadUnit(this, false)) {
             advanceWaypoint();
         }
         if (unitCommand != null) {
@@ -2070,7 +2074,7 @@ public abstract class OrderableUnit extends UnitBase {
                     z = true;
                 }
                 float f2 = 21.0f;
-                if (baseUnit.cc().a()) {
+                if (baseUnit.getFootprint().a()) {
                     f2 = 11.0f;
                 }
                 if (this.blockedRecoveryTime > 0.0f) {
@@ -2104,7 +2108,7 @@ public abstract class OrderableUnit extends UnitBase {
                 }
             }
             if (z) {
-                unitCommand.targetUnit.e(this, false);
+                unitCommand.targetUnit.loadUnit(this, false);
                 advanceWaypoint();
             }
         }
@@ -2112,7 +2116,7 @@ public abstract class OrderableUnit extends UnitBase {
 
     /* JADX INFO: renamed from: a_ */
     public float getRepairProgressRate(BaseUnit baseUnit) {
-        float fD = baseUnit.r().D();
+        float fD = baseUnit.getUnitType().getBuildSpeed();
         if (baseUnit.getUpgradeLevel() == 2) {
             fD *= 0.5f;
         }
@@ -2132,7 +2136,7 @@ public abstract class OrderableUnit extends UnitBase {
         if (baseUnit.additionalCost != null) {
             return baseUnit.additionalCost;
         }
-        return baseUnit.r().B();
+        return baseUnit.getUnitType().getStreamingCost();
     }
 
     /* JADX INFO: renamed from: i */
@@ -2164,7 +2168,7 @@ public abstract class OrderableUnit extends UnitBase {
             if (this.lastReclaimSearchTick < gameEngine.gameTimeMillis - 100) {
                 z3 = false;
             }
-            if (!g(unitCommand.targetUnit, z3)) {
+            if (!canReclaimUnit(unitCommand.targetUnit, z3)) {
                 z = true;
             }
             if (!z) {
@@ -2336,14 +2340,14 @@ public abstract class OrderableUnit extends UnitBase {
                                 d2 = ((double) ((int) (d / 0.0010000000474974513d))) * 0.0010000000474974513d;
                             }
                             boolean z10 = false;
-                            if (d2 > 0.0d && this.team.resourceShortageTracker.a(repairOrReclaimPrice)) {
+                            if (d2 > 0.0d && this.team.resourceShortageTracker.hasMissing(repairOrReclaimPrice)) {
                                 z10 = true;
                             }
-                            if (!z10 && (d2 <= 0.0d || repairOrReclaimPrice.c(this, d2))) {
+                            if (!z10 && (d2 <= 0.0d || repairOrReclaimPrice.tryPayScaled(this, d2))) {
                                 baseUnit.paidBuildProgress = (float) (((double) baseUnit.paidBuildProgress) + d2);
                             } else {
                                 if (!z10) {
-                                    this.team.resourceShortageTracker.a(repairOrReclaimPrice, this, d2);
+                                    this.team.resourceShortageTracker.recordMissing(repairOrReclaimPrice, this, d2);
                                 }
                                 f4 = 0.0f;
                                 z8 = false;
@@ -2406,7 +2410,7 @@ public abstract class OrderableUnit extends UnitBase {
                         }
                         baseUnit.paidBuildProgress = baseUnit.buildProgress;
                         if (repairOrReclaimPrice2 != null) {
-                            repairOrReclaimPrice2.a((BaseUnit) this, reclaimRate, true);
+                            repairOrReclaimPrice2.addResourcesScaled((BaseUnit) this, reclaimRate, true);
                         }
                         if (baseUnit.buildProgress <= 0.0f) {
                             z11 = true;
@@ -2429,15 +2433,15 @@ public abstract class OrderableUnit extends UnitBase {
                             }
                             if (z12 || repairOrReclaimPrice2 != null) {
                             }
-                            if (unitDescription.a() > 0) {
-                                this.pendingCredits += f7 * unitDescription.a();
+                            if (unitDescription.getCredits() > 0) {
+                                this.pendingCredits += f7 * unitDescription.getCredits();
                                 if (this.pendingCredits > 1.0f) {
                                     this.team.credits += (double) ((int) this.pendingCredits);
                                     this.pendingCredits -= (int) this.pendingCredits;
                                 }
-                                unitDescription.a((BaseUnit) this, f7, false);
+                                unitDescription.addResourcesScaled((BaseUnit) this, f7, false);
                             } else {
-                                unitDescription.a((BaseUnit) this, f7, true);
+                                unitDescription.addResourcesScaled((BaseUnit) this, f7, true);
                             }
                         }
                         if (baseUnit.currentHealth <= 0.0f) {
@@ -2449,17 +2453,17 @@ public abstract class OrderableUnit extends UnitBase {
                     if (!zY) {
                         UnitPrice unitDisplayName2 = baseUnit.getReclaimPrice();
                         if (unitDisplayName2 != null) {
-                            GameEngine.log("refund: " + unitDisplayName2.a(false, true, 10, true));
-                            unitDisplayName2.a((BaseUnit) this, 1.0d, true);
+                            GameEngine.log("refund: " + unitDisplayName2.format(false, true, 10, true));
+                            unitDisplayName2.addResourcesScaled((BaseUnit) this, 1.0d, true);
                         } else {
                             UnitPrice unitDescription2 = baseUnit.getBuildPrice();
                             if (baseUnit.price != null) {
                                 unitDescription2 = baseUnit.price;
-                                GameEngine.log("refund==null overridePriceBuildCost: " + unitDescription2.a(false, true, 10, true));
+                                GameEngine.log("refund==null overridePriceBuildCost: " + unitDescription2.format(false, true, 10, true));
                             }
-                            unitDescription2.a((BaseUnit) this, 0.800000011920929d, true);
+                            unitDescription2.addResourcesScaled((BaseUnit) this, 0.800000011920929d, true);
                             if (baseUnit.buildProgress >= 1.0f && repairOrReclaimPrice2 != null) {
-                                repairOrReclaimPrice2.a((BaseUnit) this, 0.800000011920929d, true);
+                                repairOrReclaimPrice2.addResourcesScaled((BaseUnit) this, 0.800000011920929d, true);
                             }
                         }
                     }
@@ -2467,7 +2471,7 @@ public abstract class OrderableUnit extends UnitBase {
                     baseUnit.unitCreationTime = gameEngine.gameTimeMillis;
                     baseUnit.removeFromGame();
                     if ((baseUnit instanceof OrderableUnit) && baseUnit.bI()) {
-                        gameEngine.pathfindingEngine.a((OrderableUnit) baseUnit);
+                        gameEngine.pathfindingEngine.updateCostsForUnit((OrderableUnit) baseUnit);
                     }
                 }
             }
@@ -2508,7 +2512,7 @@ public abstract class OrderableUnit extends UnitBase {
             currentWaypoint = null;
         }
         UnitStateTracker unitStateTracker = aP;
-        unitStateTracker.a();
+        unitStateTracker.reset();
         if (currentWaypoint != null) {
             this.wayPointTimer += f;
             UnitCommandType unitCommandType = currentWaypoint.commandType;
@@ -2554,7 +2558,7 @@ public abstract class OrderableUnit extends UnitBase {
         }
         if (this.isPathingActive) {
             AttachmentSlotDefinition attachmentSlotDefinitionDn = dn();
-            if (attachmentSlotDefinitionDn != null && attachmentSlotDefinitionDn.H) {
+            if (attachmentSlotDefinitionDn != null && attachmentSlotDefinitionDn.detachIfWantingToMove) {
                 bx();
             }
         } else if (this.pathRetryCount != 0) {
@@ -2787,7 +2791,7 @@ public abstract class OrderableUnit extends UnitBase {
     /* JADX INFO: renamed from: a */
     private void updateMovementStateFromCommand(GameEngine gameEngine, float f, UnitCommand unitCommand, UnitStateTracker unitStateTracker) {
         UnitCommand currentWaypoint;
-        boolean zI = I();
+        boolean zI = isMovableUnit();
         if (this.aU != null) {
             applyPendingPathResult(gameEngine);
         }
@@ -3075,11 +3079,11 @@ public abstract class OrderableUnit extends UnitBase {
 
     /* JADX INFO: renamed from: a */
     private void queryNearbyCollisionUnits(GameEngine gameEngine, float f, float f2) {
-        aQ.a(f2);
+        aQ.prepareSearch(f2);
         gameEngine.unitSpatialIndex.a(this.posX, this.posY, f2, this, f, aQ);
         if (aQ.callbackCount != 0) {
             if (this.attackTarget == null || !isWithinEngagementRange(this.attackTarget)) {
-                aR.a(f2);
+                aR.prepareSearch(f2);
                 gameEngine.unitSpatialIndex.a(this.posX, this.posY, f2, this, f, aR);
             }
         }
@@ -3132,7 +3136,7 @@ public abstract class OrderableUnit extends UnitBase {
             return false;
         }
         AttachmentSlotDefinition attachmentSlotDefinitionDn = dn();
-        if (attachmentSlotDefinitionDn != null && !attachmentSlotDefinitionDn.M) {
+        if (attachmentSlotDefinitionDn != null && !attachmentSlotDefinitionDn.canAttack) {
             return false;
         }
         return true;
@@ -3147,7 +3151,7 @@ public abstract class OrderableUnit extends UnitBase {
             boolean z3 = false;
             if (this.attackTarget != null) {
                 AttachmentSlotDefinition attachmentSlotDefinitionDn = dn();
-                if (attachmentSlotDefinitionDn != null && this.parentEntity != null && attachmentSlotDefinitionDn.L && this.parentEntity.attackTarget == this.attackTarget) {
+                if (attachmentSlotDefinitionDn != null && this.parentEntity != null && attachmentSlotDefinitionDn.alwaysAllowedToAttackParentsMainTarget && this.parentEntity.attackTarget == this.attackTarget) {
                     z2 = true;
                 }
                 if (!a(this.attackTarget, false) && !z2 && 1 != 0) {
@@ -3195,10 +3199,10 @@ public abstract class OrderableUnit extends UnitBase {
                                 float angleBetweenPoints = Utility.getAngleBetweenPoints(pointFG.x, pointFG.y, shadowTexture.x, shadowTexture.y);
                                 if (getLinkedTurretIndex(i2) == -1 && i2 != defaultTurretIndex) {
                                     if (!E()) {
-                                        unitMovementData.a(70);
+                                        unitMovementData.ensureUpwardVelocity(70);
                                         unitMovementData.targetY = unitMovementData.targetX;
                                         float fA = 179.0f;
-                                        if (!unitMovementData.b()) {
+                                        if (!unitMovementData.isMovingUp()) {
                                             fA = a(f, angleBetweenPoints, i2);
                                         }
                                         if (Utility.abs(fA) < x(i2)) {
@@ -3376,7 +3380,7 @@ public abstract class OrderableUnit extends UnitBase {
         if (baseUnit.i()) {
             return canAttackFlyingUnits();
         }
-        if (baseUnit.Q()) {
+        if (baseUnit.isSubmerged()) {
             return canAttackSubmergedUnits();
         }
         if (!ah() && !baseUnit.isTouchingWater()) {
@@ -3392,7 +3396,7 @@ public abstract class OrderableUnit extends UnitBase {
 
     /* JADX INFO: renamed from: l */
     public boolean canReclaimTarget(BaseUnit baseUnit) {
-        if (baseUnit.getResourceRate() != 0.0f && h(baseUnit, true)) {
+        if (baseUnit.getResourceRate() != 0.0f && canReclaimResource(baseUnit, true)) {
             return true;
         }
         return canRepairTarget(baseUnit);
@@ -3427,7 +3431,7 @@ public abstract class OrderableUnit extends UnitBase {
                 }
                 if (attachedUnitType == unitType && (i == -1 || i == abstractUnitAction2.getQueueSize())) {
                     abstractUnitAction = abstractUnitAction2;
-                    if (abstractUnitAction2.b(this) && abstractUnitAction2.canAfford((BaseUnit) this, false)) {
+                    if (abstractUnitAction2.isEnabled(this) && abstractUnitAction2.canAfford((BaseUnit) this, false)) {
                         return abstractUnitAction2;
                     }
                 }
@@ -3439,7 +3443,7 @@ public abstract class OrderableUnit extends UnitBase {
     /* JADX INFO: renamed from: b */
     public boolean canUseActionForUnitType(UnitType unitType, boolean z) {
         AbstractUnitAction abstractUnitActionFindActionForUnitType = findActionForUnitType(unitType, z);
-        if (abstractUnitActionFindActionForUnitType == null || abstractUnitActionFindActionForUnitType.isNotAvailable(this) || !abstractUnitActionFindActionForUnitType.b(this)) {
+        if (abstractUnitActionFindActionForUnitType == null || abstractUnitActionFindActionForUnitType.isNotAvailable(this) || !abstractUnitActionFindActionForUnitType.isEnabled(this)) {
             return false;
         }
         return true;
@@ -3448,13 +3452,13 @@ public abstract class OrderableUnit extends UnitBase {
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: aj */
     public boolean canUnitAttack() {
-        return r().m();
+        return getUnitType().canUnitAttack();
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: ak */
     public boolean canMove() {
-        return r().l();
+        return getUnitType().canMove();
     }
 
     public void m(BaseUnit baseUnit) {
@@ -3632,7 +3636,7 @@ public abstract class OrderableUnit extends UnitBase {
             AbstractUnitAction abstractUnitActionFindActionForUnitTypeWithQueueSize = findActionForUnitTypeWithQueueSize(unitCommand.buildUnitType, unitCommand.buildQueueSize, false);
             if (abstractUnitActionFindActionForUnitTypeWithQueueSize == null) {
                 if (z) {
-                    GameEngine.logColored("Unit '" + r().getUnitTypeDescriptionShort() + "' can not queue build:" + unitCommand.buildUnitType.getUnitTypeDescriptionShort());
+                    GameEngine.logColored("Unit '" + getUnitType().getUnitTypeDescriptionShort() + "' can not queue build:" + unitCommand.buildUnitType.getUnitTypeDescriptionShort());
                     return false;
                 }
                 return false;
@@ -3640,14 +3644,14 @@ public abstract class OrderableUnit extends UnitBase {
             if (!unitCommand.isForceMove) {
                 if (abstractUnitActionFindActionForUnitTypeWithQueueSize.isNotAvailable(this)) {
                     if (z) {
-                        GameEngine.logColored("Builder '" + r().getUnitTypeDescriptionShort() + "' tried to queue a locked building:" + abstractUnitActionFindActionForUnitTypeWithQueueSize.getActionIdString());
+                        GameEngine.logColored("Builder '" + getUnitType().getUnitTypeDescriptionShort() + "' tried to queue a locked building:" + abstractUnitActionFindActionForUnitTypeWithQueueSize.getActionIdString());
                         return false;
                     }
                     return false;
                 }
-                if (!abstractUnitActionFindActionForUnitTypeWithQueueSize.b(this)) {
+                if (!abstractUnitActionFindActionForUnitTypeWithQueueSize.isEnabled(this)) {
                     if (z) {
-                        GameEngine.logColored("Builder '" + r().getUnitTypeDescriptionShort() + "' tried to queue a unavailable building:" + abstractUnitActionFindActionForUnitTypeWithQueueSize.getActionIdString());
+                        GameEngine.logColored("Builder '" + getUnitType().getUnitTypeDescriptionShort() + "' tried to queue a unavailable building:" + abstractUnitActionFindActionForUnitTypeWithQueueSize.getActionIdString());
                         return false;
                     }
                     return false;
@@ -3938,7 +3942,7 @@ public abstract class OrderableUnit extends UnitBase {
             this.transportedUnitCount = 0;
         }
         if (orderableUnit != null && (currentWaypoint = orderableUnit.getCurrentWaypoint()) != null && (formationGroup = currentWaypoint.transportTarget) != null) {
-            formationGroup.c();
+            formationGroup.rebuildFormation();
         }
     }
 
@@ -3948,7 +3952,7 @@ public abstract class OrderableUnit extends UnitBase {
             return null;
         }
         if (this.pathPositionProvider != null) {
-            return this.pathPositionProvider.a(this);
+            return this.pathPositionProvider.getCurrentPathPosition(this);
         }
         return this.pathPositions[0];
     }
@@ -3959,7 +3963,7 @@ public abstract class OrderableUnit extends UnitBase {
             return null;
         }
         if (this.pathPositionProvider != null) {
-            return this.pathPositionProvider.b(this);
+            return this.pathPositionProvider.getNextPathPosition(this);
         }
         return this.pathPositions[1];
     }
@@ -4015,7 +4019,7 @@ public abstract class OrderableUnit extends UnitBase {
         this.previousPathRetryTimer = this.pathRetryTimer;
         this.pathRetryTimer = 0.0f;
         if (this.pathPositionProvider != null) {
-            this.pathPositionProvider.c(this);
+            this.pathPositionProvider.advancePathPosition(this);
             return;
         }
         if (this.activePathCount == 0) {
@@ -4043,7 +4047,7 @@ public abstract class OrderableUnit extends UnitBase {
         gameEngine.tileMap.setCursorTileIndexFromWorldPoint(this.posX, this.posY);
         int i = gameEngine.tileMap.cursorTileX;
         int i2 = gameEngine.tileMap.cursorTileY;
-        if (gameEngine.pathfindingEngine.isTileBlockedForMovement(getMovementType(), i, i2) && !gameEngine.pathfindingEngine.b(getMovementType(), i, i2)) {
+        if (gameEngine.pathfindingEngine.isTileBlockedForMovement(getMovementType(), i, i2) && !gameEngine.pathfindingEngine.isTileBlockedIgnoringBuildings(getMovementType(), i, i2)) {
             z = true;
         }
         return z;
@@ -4063,7 +4067,7 @@ public abstract class OrderableUnit extends UnitBase {
         tileMap.setCursorTileIndexFromWorldPoint(this.posX, this.posY);
         int i2 = tileMap.cursorTileX;
         int i3 = tileMap.cursorTileY;
-        if (pathEngine.isTileBlockedForMovement(getMovementType(), i2, i3) && !pathEngine.b(getMovementType(), i2, i3)) {
+        if (pathEngine.isTileBlockedForMovement(getMovementType(), i2, i3) && !pathEngine.isTileBlockedIgnoringBuildings(getMovementType(), i2, i3)) {
             z3 = true;
             z4 = true;
         }
@@ -4100,7 +4104,7 @@ public abstract class OrderableUnit extends UnitBase {
         if (z) {
             i4 = 3;
         }
-        if (PathfindingUtils.a(getMovementType(), this.posX, this.posY, f, f2, 80, i4, 1)) {
+        if (PathfindingUtils.canReachTarget(getMovementType(), this.posX, this.posY, f, f2, 80, i4, 1)) {
             this.isPathIncomplete = false;
             this.activePathCount = 0;
             this.pathPositionProvider = null;
@@ -4157,7 +4161,7 @@ public abstract class OrderableUnit extends UnitBase {
         if (formationGroup != null && formationGroup.commandTargets != null) {
             CommandTarget commandTarget = null;
             for (CommandTarget commandTarget2 : formationGroup.commandTargets) {
-                if (commandTarget2.path != null && commandTarget2.path.a() != null && Utility.abs(commandTarget2.targetX - f) <= 10.0f && Utility.abs(commandTarget2.targetY - f2) <= 10.0f && commandTarget2.createdTick + SlickToAndroidKeycodes.AndroidCodes.KEYCODE_STB_INPUT >= gameEngine.currentTick && commandTarget2.movementType == getMovementType() && Utility.distanceSq(this.posX, this.posY, commandTarget2.startX, commandTarget2.startY) < 3600.0f) {
+                if (commandTarget2.path != null && commandTarget2.path.getPathPoints() != null && Utility.abs(commandTarget2.targetX - f) <= 10.0f && Utility.abs(commandTarget2.targetY - f2) <= 10.0f && commandTarget2.createdTick + SlickToAndroidKeycodes.AndroidCodes.KEYCODE_STB_INPUT >= gameEngine.currentTick && commandTarget2.movementType == getMovementType() && Utility.distanceSq(this.posX, this.posY, commandTarget2.startX, commandTarget2.startY) < 3600.0f) {
                     commandTarget = commandTarget2;
                 }
             }
@@ -4177,34 +4181,34 @@ public abstract class OrderableUnit extends UnitBase {
         GameEngine gameEngine = GameEngine.getInstance();
         PathEngine pathEngine = gameEngine.pathfindingEngine;
         TileMap tileMap = gameEngine.tileMap;
-        Path pathA = pathEngine.a(z2);
+        Path pathA = pathEngine.createPath(z2);
         tileMap.setCursorTileIndexFromWorldPoint(this.posX, this.posY);
         boolean z4 = false;
         if (bb() || this.isRotating) {
             z4 = true;
         }
-        pathA.a(getMovementType(), (short) tileMap.cursorTileX, (short) tileMap.cursorTileY, Float.valueOf(this.rotationSpeed), z4);
+        pathA.setStart(getMovementType(), (short) tileMap.cursorTileX, (short) tileMap.cursorTileY, Float.valueOf(this.rotationSpeed), z4);
         tileMap.setCursorTileIndexFromWorldPoint(f, f2);
-        pathA.a((short) tileMap.cursorTileX, (short) tileMap.cursorTileY, (short) i);
+        pathA.setEnd((short) tileMap.cursorTileX, (short) tileMap.cursorTileY, (short) i);
         pathA.p = z;
         pathA.q = bh();
         pathA.isLowPriority = z3;
         boolean z5 = this.isMoving;
         this.isMoving = true;
-        if (z2 && pathA.b()) {
+        if (z2 && pathA.isDynamic()) {
             Iterator it = aV.iterator();
             while (it.hasNext()) {
                 Path path = (Path) it.next();
                 if (path.creationTick + 60 < gameEngine.currentTick) {
                     it.remove();
-                } else if (path.a(pathA)) {
+                } else if (path.isSamePath(pathA)) {
                     return path;
                 }
             }
         }
-        pathEngine.a(pathA, z2);
+        pathEngine.requestPath(pathA, z2);
         this.isMoving = z5;
-        if (z2 && pathA.b()) {
+        if (z2 && pathA.isDynamic()) {
             aV.add(pathA);
         }
         return pathA;
@@ -4214,9 +4218,9 @@ public abstract class OrderableUnit extends UnitBase {
     void applyPendingPathResult(GameEngine gameEngine) {
         if (this.aU != null) {
             TileMap tileMap = gameEngine.tileMap;
-            LinkedList linkedListA = this.aU.a();
+            LinkedList linkedListA = this.aU.getPathPoints();
             if (linkedListA != null) {
-                this.pathPositionProvider = this.aU.a(this);
+                this.pathPositionProvider = this.aU.getPositionProvider(this);
                 Path path = this.aU;
                 this.activePathCount = 0;
                 this.isPathIncomplete = false;
@@ -4485,10 +4489,10 @@ public abstract class OrderableUnit extends UnitBase {
     /* JADX INFO: renamed from: aR */
     public boolean canExecuteMovementCommands() {
         AttachmentSlotDefinition attachmentSlotDefinitionDn = dn();
-        if (attachmentSlotDefinitionDn != null && !attachmentSlotDefinitionDn.O) {
+        if (attachmentSlotDefinitionDn != null && !attachmentSlotDefinitionDn.keepWaypointsNeedingMovement) {
             return false;
         }
-        return I();
+        return isMovableUnit();
     }
 
     public boolean aS() {
@@ -4946,11 +4950,12 @@ public abstract class OrderableUnit extends UnitBase {
 
     public void bq() {
         if (!isOverLiquid()) {
-            ScorchMark.a(this.posX, this.posY);
+            ScorchMark.addScorchMark(this.posX, this.posY);
         }
     }
 
-    public int s() {
+    /* JADX INFO: renamed from: s */
+    public int getFogOfWarSightRange() {
         return 15;
     }
 
@@ -4958,7 +4963,7 @@ public abstract class OrderableUnit extends UnitBase {
     public void c(boolean z) {
         int iS;
         GameEngine gameEngine = GameEngine.getInstance();
-        if (this.transportContainer == null && this.parentEntity == null && (iS = s()) > 0) {
+        if (this.transportContainer == null && this.parentEntity == null && (iS = getFogOfWarSightRange()) > 0) {
             gameEngine.tileMap.updateFogVisibilityForTeamsAtWorldPoint(this.posX, this.posY, iS, this.team, z);
         }
     }
@@ -4966,7 +4971,7 @@ public abstract class OrderableUnit extends UnitBase {
     public void br() {
         GameEngine gameEngine = GameEngine.getInstance();
         RectF rectF = new RectF();
-        rectF.a(cd());
+        rectF.a(getConstructionFootprint());
         rectF.b *= gameEngine.tileMap.tileWorldSizeY;
         rectF.d *= gameEngine.tileMap.tileWorldSizeY;
         rectF.a *= gameEngine.tileMap.tileWorldSizeX;
@@ -4983,7 +4988,7 @@ public abstract class OrderableUnit extends UnitBase {
                     baseUnit.remove();
                 }
                 if (baseUnit instanceof Tree) {
-                    ((Tree) baseUnit).k();
+                    ((Tree) baseUnit).destroyTree();
                 }
             }
         }
@@ -5003,11 +5008,11 @@ public abstract class OrderableUnit extends UnitBase {
     public String getPlacementFailureReason(boolean z, PlayerTeam playerTeam) {
         String strA;
         GameEngine gameEngine = GameEngine.getInstance();
-        PlacementRules placementRulesQ = r().q();
-        if (placementRulesQ != null && (strA = placementRulesQ.a(this, this.posX, this.posY)) != null) {
+        PlacementRules placementRulesQ = getUnitType().getPlacementRules();
+        if (placementRulesQ != null && (strA = placementRulesQ.checkUnitPosition(this, this.posX, this.posY)) != null) {
             return strA;
         }
-        if (r().p()) {
+        if (getUnitType().placeOnlyOnResourcePool()) {
             gameEngine.tileMap.setCursorTileIndexFromWorldPoint(this.posX, this.posY);
             MapTile pathingOverrideTileAt = gameEngine.tileMap.getPathingOverrideTileAt(gameEngine.tileMap.cursorTileX, gameEngine.tileMap.cursorTileY);
             if (pathingOverrideTileAt == null || !pathingOverrideTileAt.isResourcePool) {
@@ -5017,16 +5022,16 @@ public abstract class OrderableUnit extends UnitBase {
         if (!z && hasBlockingUnitNearby((BaseUnit) null, playerTeam)) {
             return "{0}";
         }
-        if (!r().p()) {
-            Rect rectCd = cd();
+        if (!getUnitType().placeOnlyOnResourcePool()) {
+            Rect rectCd = getConstructionFootprint();
             Point pointA = a(gameEngine.tileMap, tempPoint1);
             int i = pointA.worldX;
             int i2 = pointA.worldY;
-            UnitType unitTypeR = r();
-            UnitMovementType unitMovementTypeO = unitTypeR.o();
+            UnitType unitTypeR = getUnitType();
+            UnitMovementType unitMovementTypeO = unitTypeR.getMovementType();
             for (int i3 = i + rectCd.a; i3 <= i + rectCd.c; i3++) {
                 for (int i4 = i2 + rectCd.b; i4 <= i2 + rectCd.d; i4++) {
-                    String strA2 = BaseBuilding.a(this, unitTypeR, unitMovementTypeO, i3, i4, false, playerTeam);
+                    String strA2 = BaseBuilding.getBuildingPlacementError(this, unitTypeR, unitMovementTypeO, i3, i4, false, playerTeam);
                     if (strA2 != null) {
                         return strA2;
                     }
@@ -5040,12 +5045,12 @@ public abstract class OrderableUnit extends UnitBase {
     /* JADX INFO: renamed from: N */
     public void drawPlacementOverlay(int i) {
         GameEngine gameEngine = GameEngine.getInstance();
-        if (!r().p()) {
-            Rect rectCd = cd();
+        if (!getUnitType().placeOnlyOnResourcePool()) {
+            Rect rectCd = getConstructionFootprint();
             Point pointA = a(gameEngine.tileMap, tempPoint2);
             int i2 = pointA.worldX;
             int i3 = pointA.worldY;
-            r();
+            getUnitType();
             int i4 = i2 + rectCd.a;
             int i5 = i3 + rectCd.b;
             int i6 = i2 + rectCd.c;
@@ -5089,7 +5094,7 @@ public abstract class OrderableUnit extends UnitBase {
             BaseUnit baseUnit2 = baseUnitArrA[i];
             float f6 = baseUnit2.posX;
             float f7 = baseUnit2.posY;
-            if (f2 <= f6 && f6 <= f3 && f4 <= f7 && f7 <= f5 && baseUnit2 != this && ((z || baseUnit2.bI()) && !baseUnit2.isDead && isUnitOverlappingRadius(baseUnit2) && baseUnit2 != baseUnit && (playerTeam == null || baseUnit2.d(playerTeam)))) {
+            if (f2 <= f6 && f6 <= f3 && f4 <= f7 && f7 <= f5 && baseUnit2 != this && ((z || baseUnit2.bI()) && !baseUnit2.isDead && isUnitOverlappingRadius(baseUnit2) && baseUnit2 != baseUnit && (playerTeam == null || baseUnit2.isVisibleToTeam(playerTeam)))) {
                 return true;
             }
         }
@@ -5100,7 +5105,7 @@ public abstract class OrderableUnit extends UnitBase {
     public OrderableUnit findNearbySameTypeUnitForPlacement() {
         for (BaseUnit baseUnit : BaseUnit.bE) {
             if (baseUnit != this && (baseUnit instanceof OrderableUnit orderableUnit)) {
-                if (!orderableUnit.isDead && orderableUnit.team == this.team && orderableUnit.r() == r() && isCollidingWith(orderableUnit)) {
+                if (!orderableUnit.isDead && orderableUnit.team == this.team && orderableUnit.getUnitType() == getUnitType() && isCollidingWith(orderableUnit)) {
                     return orderableUnit;
                 }
             }
@@ -5121,7 +5126,8 @@ public abstract class OrderableUnit extends UnitBase {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public void bt() {
+    /* JADX INFO: renamed from: bt */
+    public void cleanupAfterRemoval() {
         setTransportParent((OrderableUnit) null);
         this.attackTarget = null;
         clearAllWaypoints();
@@ -5129,21 +5135,24 @@ public abstract class OrderableUnit extends UnitBase {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public void bu() {
+    /* JADX INFO: renamed from: bu */
+    public void markDestroyed() {
         if (this.parentEntity != null) {
             bx();
         }
-        super.bu();
+        super.markDestroyed();
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public void bv() {
-        super.bv();
+    /* JADX INFO: renamed from: bv */
+    public void destroyUnit() {
+        super.destroyUnit();
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public int bw() {
-        return (((((((((((0 * 31) + super.bw()) * 31) + ((int) (getMoveSpeed() * 100.0f))) * 31) + ((int) (getMaxTurnSpeed() * 100.0f))) * 31) + ((int) (m() * 100.0f))) * 31) + ((int) b(0))) * 31) + ((int) (getMoveAccelerationSpeed() * 100.0f));
+    /* JADX INFO: renamed from: bw */
+    public int computeUnitChecksum() {
+        return (((((((((((0 * 31) + super.computeUnitChecksum()) * 31) + ((int) (getMoveSpeed() * 100.0f))) * 31) + ((int) (getMaxTurnSpeed() * 100.0f))) * 31) + ((int) (m() * 100.0f))) * 31) + ((int) b(0))) * 31) + ((int) (getMoveAccelerationSpeed() * 100.0f));
     }
 
     @Override
@@ -5159,7 +5168,7 @@ public abstract class OrderableUnit extends UnitBase {
     public PointF getMovementDeltaOffset(float f) {
         float fFastCos = 0.0f;
         float fFastSin = 0.0f;
-        if (I() && this.blockedRecoveryTime == 0.0f) {
+        if (isMovableUnit() && this.blockedRecoveryTime == 0.0f) {
             if (isSlidingMovement()) {
                 fFastCos = this.velocityX * f;
                 fFastSin = this.velocityY * f;
@@ -5238,24 +5247,24 @@ public abstract class OrderableUnit extends UnitBase {
         GameEngine gameEngine = GameEngine.getInstance();
         AbstractUnitAction abstractUnitActionFindActionForUnitTypeWithQueueSize = findActionForUnitTypeWithQueueSize(unitType, i, false);
         if (abstractUnitActionFindActionForUnitTypeWithQueueSize == null) {
-            GameEngine.logColored("Unit '" + r().getUnitTypeDescriptionShort() + "' can not build:" + unitType.getUnitTypeDescriptionShort());
-            return bn.a();
+            GameEngine.logColored("Unit '" + getUnitType().getUnitTypeDescriptionShort() + "' can not build:" + unitType.getUnitTypeDescriptionShort());
+            return bn.reset();
         }
         if (!unitCommand.isForceMove) {
             if (abstractUnitActionFindActionForUnitTypeWithQueueSize.isNotAvailable(this)) {
-                GameEngine.logColored("Builder '" + r().getUnitTypeDescriptionShort() + "' tried to build a locked building:" + abstractUnitActionFindActionForUnitTypeWithQueueSize.getActionIdString());
-                return bn.a();
+                GameEngine.logColored("Builder '" + getUnitType().getUnitTypeDescriptionShort() + "' tried to build a locked building:" + abstractUnitActionFindActionForUnitTypeWithQueueSize.getActionIdString());
+                return bn.reset();
             }
-            if (!abstractUnitActionFindActionForUnitTypeWithQueueSize.b(this) && !abstractUnitActionFindActionForUnitTypeWithQueueSize.isActivated(this)) {
-                GameEngine.logColored("Builder '" + r().getUnitTypeDescriptionShort() + "' tried to build a unavailable building:" + abstractUnitActionFindActionForUnitTypeWithQueueSize.getActionIdString() + " (add isLocked:false to fix)");
-                return bn.a();
+            if (!abstractUnitActionFindActionForUnitTypeWithQueueSize.isEnabled(this) && !abstractUnitActionFindActionForUnitTypeWithQueueSize.isActivated(this)) {
+                GameEngine.logColored("Builder '" + getUnitType().getUnitTypeDescriptionShort() + "' tried to build a unavailable building:" + abstractUnitActionFindActionForUnitTypeWithQueueSize.getActionIdString() + " (add isLocked:false to fix)");
+                return bn.reset();
             }
         }
-        if (!unitType.k() && !abstractUnitActionFindActionForUnitTypeWithQueueSize.isRightClickAction() && this.team.getNonBuildingUnitCountIncludingQueued() >= this.team.getUnitCap()) {
+        if (!unitType.isIgnoredInUnitCount() && !abstractUnitActionFindActionForUnitTypeWithQueueSize.isRightClickAction() && this.team.getNonBuildingUnitCountIncludingQueued() >= this.team.getUnitCap()) {
             if (this.team == gameEngine.playerTeam) {
                 gameEngine.gameUI.showMediumPriorityMessage(gameEngine.gameUI.interfaceRenderer.unitCapReachedText);
             }
-            return bn.a();
+            return bn.reset();
         }
         if (BaseUnit.findTurretPosition(unitType) == null) {
             String unitTypeDescriptionShort = "{build is null}";
@@ -5263,10 +5272,10 @@ public abstract class OrderableUnit extends UnitBase {
                 unitTypeDescriptionShort = unitCommand.buildUnitType.getUnitTypeDescriptionShort();
             }
             GameEngine.log("Build unit type missing: " + unitTypeDescriptionShort);
-            return bn.a();
+            return bn.reset();
         }
         BaseUnit baseUnitG = BaseBuilding.g(unitType);
-        if (!UnitPrice.b(unitType.u(), abstractUnitActionFindActionForUnitTypeWithQueueSize.getPrice()) || !UnitPrice.b(unitType.B(), abstractUnitActionFindActionForUnitTypeWithQueueSize.getAdditionalCost())) {
+        if (!UnitPrice.pricesEqual(unitType.getPrice(), abstractUnitActionFindActionForUnitTypeWithQueueSize.getPrice()) || !UnitPrice.pricesEqual(unitType.getStreamingCost(), abstractUnitActionFindActionForUnitTypeWithQueueSize.getAdditionalCost())) {
             baseUnitG.price = abstractUnitActionFindActionForUnitTypeWithQueueSize.getPrice();
             baseUnitG.additionalCost = abstractUnitActionFindActionForUnitTypeWithQueueSize.getAdditionalCost();
         }
@@ -5279,7 +5288,7 @@ public abstract class OrderableUnit extends UnitBase {
         gameEngine.tileMap.updateCursorTileIndexFromWorldPoint((f - baseUnitG.getTileOffsetX()) + 1.0f, (f2 - baseUnitG.getTileOffsetY()) + 1.0f);
         baseUnitG.posX = gameEngine.tileMap.cursorTileX + baseUnitG.getTileOffsetX();
         baseUnitG.posY = gameEngine.tileMap.cursorTileY + baseUnitG.getTileOffsetY();
-        baseUnitG.f(this.team);
+        baseUnitG.assignTeam(this.team);
         baseUnitG.setCommandTargetUnit(this);
         if (i != 1 && (baseUnitG instanceof OrderableUnit)) {
             ((OrderableUnit) baseUnitG).a(i);
@@ -5302,7 +5311,7 @@ public abstract class OrderableUnit extends UnitBase {
             }
             if (z) {
                 baseUnitG.remove();
-                TriggerDebugAction triggerDebugActionA = bn.a();
+                TriggerDebugAction triggerDebugActionA = bn.reset();
                 OrderableUnit orderableUnitFindNearbySameTypeUnitForPlacement = ((OrderableUnit) baseUnitG).findNearbySameTypeUnitForPlacement();
                 triggerDebugActionA.targetUnit = orderableUnitFindNearbySameTypeUnitForPlacement;
                 triggerDebugActionA.action = abstractUnitActionFindActionForUnitTypeWithQueueSize;
@@ -5313,11 +5322,11 @@ public abstract class OrderableUnit extends UnitBase {
         }
         UnitPrice displayText = abstractUnitActionFindActionForUnitTypeWithQueueSize.getPrice();
         if (unitCommand.isForceMove) {
-            displayText = UnitPrice.a;
+            displayText = UnitPrice.ZERO;
         }
-        if (!displayText.c(this)) {
+        if (!displayText.tryPay(this)) {
             baseUnitG.remove();
-            TriggerDebugAction triggerDebugActionA2 = bn.a();
+            TriggerDebugAction triggerDebugActionA2 = bn.reset();
             this.lastAttackTick = gameEngine.gameTimeMillis;
             if (this.wayPointTimer < 1000.0f) {
                 triggerDebugActionA2.isActive = true;
@@ -5333,11 +5342,11 @@ public abstract class OrderableUnit extends UnitBase {
             OrderableUnit orderableUnit3 = (OrderableUnit) baseUnitG;
             orderableUnit3.br();
             if (baseUnitG.bI()) {
-                gameEngine.pathfindingEngine.a(orderableUnit3);
+                gameEngine.pathfindingEngine.updateCostsForUnit(orderableUnit3);
             }
         }
         PlayerTeam.c(baseUnitG);
-        TriggerDebugAction triggerDebugActionA3 = bn.a();
+        TriggerDebugAction triggerDebugActionA3 = bn.reset();
         triggerDebugActionA3.sourceUnit = baseUnitG;
         triggerDebugActionA3.action = abstractUnitActionFindActionForUnitTypeWithQueueSize;
         return triggerDebugActionA3;
@@ -5384,7 +5393,7 @@ public abstract class OrderableUnit extends UnitBase {
     }
 
     public UnitPrice by() {
-        return UnitPrice.a;
+        return UnitPrice.ZERO;
     }
 
     /* JADX INFO: renamed from: bz */
@@ -5413,12 +5422,12 @@ public abstract class OrderableUnit extends UnitBase {
         } else if (queuedActionPriceDelta == null) {
             unitPriceA = repairOrReclaimPriceDelta;
         } else {
-            unitPriceA = UnitPrice.a(repairOrReclaimPriceDelta, queuedActionPriceDelta);
+            unitPriceA = UnitPrice.add(repairOrReclaimPriceDelta, queuedActionPriceDelta);
         }
         if (this.unitCustomData == null && unitPriceA == null) {
             return;
         }
-        if (this.unitCustomData != null && unitPriceA != null && this.unitCustomData.b(unitPriceA)) {
+        if (this.unitCustomData != null && unitPriceA != null && this.unitCustomData.equalsCost(unitPriceA)) {
             return;
         }
         PlayerTeam.b((BaseUnit) this);
@@ -5440,7 +5449,7 @@ public abstract class OrderableUnit extends UnitBase {
                 UnitPrice repairOrReclaimPrice = getRepairOrReclaimPrice(currentRepairOrReclaimTarget);
                 float repairProgressRate = getRepairProgressRate(currentRepairOrReclaimTarget) * 60.0f;
                 if (repairOrReclaimPrice != null) {
-                    return UnitPrice.a(repairOrReclaimPrice, -repairProgressRate);
+                    return UnitPrice.multiply(repairOrReclaimPrice, -repairProgressRate);
                 }
             }
             if (currentWaypoint.commandType != UnitCommandType.reclaim) {
@@ -5450,7 +5459,7 @@ public abstract class OrderableUnit extends UnitBase {
                 UnitPrice repairOrReclaimPrice2 = getRepairOrReclaimPrice(currentRepairOrReclaimTarget);
                 float reclaimRate = getReclaimRate(currentRepairOrReclaimTarget) * 60.0f;
                 if (repairOrReclaimPrice2 != null) {
-                    return UnitPrice.a(repairOrReclaimPrice2, reclaimRate);
+                    return UnitPrice.multiply(repairOrReclaimPrice2, reclaimRate);
                 }
                 return null;
             }
@@ -5461,7 +5470,7 @@ public abstract class OrderableUnit extends UnitBase {
                 if (unitDisplayName != null) {
                     unitDescription = unitDisplayName;
                 }
-                return UnitPrice.a(unitDescription, (fZ * 60.0f) / currentRepairOrReclaimTarget.maxHealth);
+                return UnitPrice.multiply(unitDescription, (fZ * 60.0f) / currentRepairOrReclaimTarget.maxHealth);
             }
             return null;
         }

@@ -21,9 +21,9 @@ public enum StatType {
                 return 0;
             case income: {
                 int scaledIncomeRate = n.getScaledIncomeRate();
-                for (final Resource a : Resource.f()) {
-                    if (a.d()) {
-                        final float b = a.b();
+                for (final Resource a : Resource.getActiveResources()) {
+                    if (a.isGlobal()) {
+                        final float b = a.getValueInStats();
                         if (b == 0.0f) {
                             continue;
                         }

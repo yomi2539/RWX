@@ -34,7 +34,8 @@ public class ResourceAction extends LogicAction {
     /* JADX INFO: renamed from: d */
     float resourceMultiplyBy = 1.0f;
 
-    public static void a(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, CustomActionDef customActionDef, String str3, boolean z) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public static void loadAction(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, CustomActionDef customActionDef, String str3, boolean z) throws ConfigParseException {
         Resource attachmentData = iniFile.getAttachmentData(customUnitConfig, str, str2 + "resourceAmount", (Resource) null, true);
         if (attachmentData != null) {
             ResourceAction resourceAction = new ResourceAction();
@@ -44,8 +45,8 @@ public class ResourceAction extends LogicAction {
             resourceAction.resourceMultiplyBy = iniFile.getFloat(str, str2 + "resourceAmount_multiplyBy", Float.valueOf(1.0f)).floatValue();
             customActionDef.logicActions.add(resourceAction);
         }
-        DynamicResourcePrice dynamicResourcePriceA = DynamicResourcePrice.a(customUnitConfig, iniFile, str, str2 + "addResourcesWithLogic", null);
-        DynamicResourcePrice dynamicResourcePriceA2 = DynamicResourcePrice.a(customUnitConfig, iniFile, str, str2 + "setResourcesWithLogic", null);
+        DynamicResourcePrice dynamicResourcePriceA = DynamicResourcePrice.load(customUnitConfig, iniFile, str, str2 + "addResourcesWithLogic", null);
+        DynamicResourcePrice dynamicResourcePriceA2 = DynamicResourcePrice.load(customUnitConfig, iniFile, str, str2 + "setResourcesWithLogic", null);
         if (dynamicResourcePriceA != null || dynamicResourcePriceA2 != null) {
             ResourceAction resourceAction2 = new ResourceAction();
             resourceAction2.setResourcesWithLogic = dynamicResourcePriceA2;
@@ -62,18 +63,18 @@ public class ResourceAction extends LogicAction {
             if (this.resourceSetValue != -1.7976931348623157E308d) {
                 dA = this.resourceSetValue;
             } else {
-                dA = this.resourceAmount.a(customUnit);
+                dA = this.resourceAmount.getAmount(customUnit);
             }
             if (this.addResourceAmount != null) {
-                dA += this.addResourceAmount.a(customUnit);
+                dA += this.addResourceAmount.getAmount(customUnit);
             }
-            this.resourceAmount.a(customUnit, dA * ((double) this.resourceMultiplyBy));
+            this.resourceAmount.setAmount(customUnit, dA * ((double) this.resourceMultiplyBy));
         }
         if (this.setResourcesWithLogic != null) {
-            this.setResourcesWithLogic.d(customUnit);
+            this.setResourcesWithLogic.setResources(customUnit);
         }
         if (this.addResourcesWithLogic != null) {
-            this.addResourcesWithLogic.e(customUnit);
+            this.addResourcesWithLogic.addResources(customUnit);
             return true;
         }
         return true;

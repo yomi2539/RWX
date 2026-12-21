@@ -17,7 +17,8 @@ public final class AreaUnitCallback extends UnitCallback {
     public float h;
 
     @Override // com.corrodinggames.rts.game.units.management.UnitCallback
-    public final boolean a(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public final boolean matches(BaseUnit baseUnit) {
         float f = baseUnit.posX;
         float f2 = baseUnit.posY;
         return this.b <= f && f <= this.c && this.d <= f2 && f2 <= this.e && Utility.distanceSq(this.f, this.g, f, f2) < this.h;

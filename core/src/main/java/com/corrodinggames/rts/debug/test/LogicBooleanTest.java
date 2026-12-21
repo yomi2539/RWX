@@ -27,10 +27,10 @@ public class LogicBooleanTest extends Test {
         defineMemory(customUnitConfig, "number[] numArrayB");
         defineMemory(customUnitConfig, "bool[] boolArrayA");
         defineMemory(customUnitConfig, "unit[] unitArrayA");
-        BaseUnit baseUnitA = CustomUnitConfig.a(false, customUnitConfig);
-        OrderableUnit orderableUnitA = CustomUnitConfig.a(false, customUnitConfig);
+        BaseUnit baseUnitA = CustomUnitConfig.createCustomUnit(false, customUnitConfig);
+        OrderableUnit orderableUnitA = CustomUnitConfig.createCustomUnit(false, customUnitConfig);
         orderableUnitA.setUnitTeam(PlayerTeam.TEAM_ALL);
-        OrderableUnit orderableUnitA2 = CustomUnitConfig.a(false, customUnitConfig);
+        OrderableUnit orderableUnitA2 = CustomUnitConfig.createCustomUnit(false, customUnitConfig);
         orderableUnitA2.setUnitTeam(PlayerTeam.TEAM_ALL);
         orderableUnitA2.currentHealth = 44.0f;
         setMemory(orderableUnitA2, "numA=5");
@@ -99,7 +99,7 @@ public class LogicBooleanTest extends Test {
         assertInvalid("memory.numArrayA[5]][5]");
         assertInvalid("memory.numArrayA[5[]][5]");
         assertInvalid("memory.numArrayA[[5[]][5]");
-        CustomUnit customUnitA = CustomUnitConfig.a(false, customUnitConfig);
+        CustomUnit customUnitA = CustomUnitConfig.createCustomUnit(false, customUnitConfig);
         customUnitA.setUnitTeam(PlayerTeam.TEAM_ALL);
         customUnitA.posX = 10.0f;
         customUnitA.currentHealth = 55.0f;
@@ -107,33 +107,33 @@ public class LogicBooleanTest extends Test {
         orderableUnitA2.unitTarget2 = customUnitA;
         setMemory(customUnitA, "numA=309");
         setMemory(customUnitA, "numB=409");
-        CustomUnit customUnitA2 = CustomUnitConfig.a(false, customUnitConfig);
+        CustomUnit customUnitA2 = CustomUnitConfig.createCustomUnit(false, customUnitConfig);
         customUnitA2.setUnitTeam(PlayerTeam.TEAM_ALL);
         customUnitA2.posY = 5.0f;
         customUnitA2.currentHealth = 66.0f;
         customUnitA2.maxHealth = 1000.0f;
         customUnitA.unitTarget3 = customUnitA2;
-        CustomUnit customUnitA3 = CustomUnitConfig.a(false, customUnitConfig);
+        CustomUnit customUnitA3 = CustomUnitConfig.createCustomUnit(false, customUnitConfig);
         customUnitA3.setUnitTeam(PlayerTeam.TEAM_ALL);
         customUnitA3.posX = 2.0f;
         setMemory(customUnitA3, "numA=99");
         setMemory(customUnitA3, "numB=88");
-        CustomUnit customUnitA4 = CustomUnitConfig.a(false, customUnitConfig);
+        CustomUnit customUnitA4 = CustomUnitConfig.createCustomUnit(false, customUnitConfig);
         customUnitA4.setUnitTeam(PlayerTeam.TEAM_ALL);
         customUnitA4.posX = 3.0f;
         setMemory(customUnitA4, "numA=239");
         setMemory(customUnitA4, "numB=268");
-        CustomUnit customUnitA5 = CustomUnitConfig.a(false, customUnitConfig);
+        CustomUnit customUnitA5 = CustomUnitConfig.createCustomUnit(false, customUnitConfig);
         customUnitA5.setUnitTeam(PlayerTeam.TEAM_ALL);
         customUnitA5.posX = 3.0f;
         customUnitA3.loadTransportedUnit(customUnitA4);
         customUnitA3.loadTransportedUnit(customUnitA5);
-        CustomUnit customUnitA6 = CustomUnitConfig.a(false, customUnitConfig);
+        CustomUnit customUnitA6 = CustomUnitConfig.createCustomUnit(false, customUnitConfig);
         customUnitA6.setUnitTeam(PlayerTeam.TEAM_ALL);
-        customUnitA6.a(AnimationTag.a("globalTag1, globalTag2"), false);
+        customUnitA6.setAnimationSet(AnimationTag.parse("globalTag1, globalTag2"), false);
         customUnitA6.posX = 2.0f;
         GameEngine.log("=== logic boolean tests == (runs:50)");
-        Long lValueOf = Long.valueOf(PerformanceProfiler.a());
+        Long lValueOf = Long.valueOf(PerformanceProfiler.getCurrentTimeNanos());
         for (int i = 0; i < 50; i++) {
             if (i == 1) {
             }
@@ -428,7 +428,7 @@ public class LogicBooleanTest extends Test {
             assertFalse(orderableUnitA2, parseLogicBoolean("self.hasFlag(15+15)"));
             assertFalse(orderableUnitA2, parseLogicBoolean("self.hasFlag(id=15*2)"));
         }
-        GameEngine.log("Took: " + PerformanceProfiler.a(lValueOf.longValue(), Long.valueOf(PerformanceProfiler.a()).longValue()));
+        GameEngine.log("Took: " + PerformanceProfiler.millisBetween(lValueOf.longValue(), Long.valueOf(PerformanceProfiler.getCurrentTimeNanos()).longValue()));
         GameEngine.log("=== logic boolean memory tests ==");
         defineMemory(customUnitConfig, "unit testUnit1, float testFloat1");
         defineMemory(customUnitConfig, "unit testUnit2, float testFloat2");

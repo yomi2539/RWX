@@ -5,17 +5,21 @@ import java.util.HashMap;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.f.d */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/f/d.class */
 public class VariableMap {
-    HashMap a = new HashMap();
+    /* JADX INFO: renamed from: a */
+    HashMap values = new HashMap();
 
-    public void a(String str, String str2) {
-        this.a.put(str, str2);
+    /* JADX INFO: renamed from: a */
+    public void put(String str, String str2) {
+        this.values.put(str, str2);
     }
 
-    public String a(String str) {
-        return (String) this.a.get(str);
+    /* JADX INFO: renamed from: a */
+    public String get(String str) {
+        return (String) this.values.get(str);
     }
 
-    public void a() {
-        this.a.clear();
+    /* JADX INFO: renamed from: a */
+    public void clear() {
+        this.values.clear();
     }
 }

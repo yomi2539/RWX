@@ -14,7 +14,8 @@ public class PlaceholderUnit extends DummyUnit {
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: b, reason: merged with bridge method [inline-methods] */
-    public UnitTypeEnum r() {
+    /* JADX INFO: renamed from: r */
+    public UnitTypeEnum getUnitType() {
         return UnitTypeEnum.fogRevealer;
     }
 
@@ -34,12 +35,14 @@ public class PlaceholderUnit extends DummyUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean t() {
+    /* JADX INFO: renamed from: t */
+    public boolean isUnselectable() {
         return true;
     }
 
     @Override // com.corrodinggames.rts.game.units.DummyUnit, com.corrodinggames.rts.game.units.BaseUnit
-    public boolean u() {
+    /* JADX INFO: renamed from: u */
+    public boolean isExcludedFromUnitLogic() {
         return true;
     }
 

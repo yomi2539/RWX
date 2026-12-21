@@ -35,7 +35,8 @@ public class AnimationAction extends LogicAction {
     /* JADX INFO: renamed from: g */
     int animationDelay = Integer.MIN_VALUE;
 
-    public static void a(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, CustomActionDef customActionDef, String str3, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public static void loadAction(CustomUnitConfig customUnitConfig, IniFile iniFile, String str, String str2, CustomActionDef customActionDef, String str3, boolean z) {
         boolean zBooleanValue = iniFile.getBoolean(str, str2 + "finishPlayingLastAnimation", (Boolean) false).booleanValue();
         boolean zBooleanValue2 = iniFile.getBoolean(str, str2 + "stopLastAnimation", (Boolean) false).booleanValue();
         CustomUnitAnimationReference customUnitAnimationReferenceLoadCore = customUnitConfig.loadCore(iniFile.getString(str, str2 + "playAnimation", (String) null), (CustomUnitAnimationReference) null);
@@ -61,25 +62,25 @@ public class AnimationAction extends LogicAction {
     /* JADX INFO: renamed from: a */
     public boolean doAction(CustomUnit customUnit, AbstractUnitAction abstractUnitAction, PointF pointF, BaseUnit baseUnit, int i) {
         if (this.finishPlayingLastAnimation) {
-            customUnit.animationController.b();
+            customUnit.animationController.finishAnimation();
         }
         if (this.stopLastAnimation) {
-            customUnit.animationController.a();
+            customUnit.animationController.stopAnimation();
         }
         if (this.playAnimation != null) {
             int i2 = 15;
             if (this.playAnimationLowPriority) {
                 i2 = 4;
             }
-            customUnit.animationController.a(this.playAnimation.b(), i2, true);
+            customUnit.animationController.play(this.playAnimation.getAnimationConfig(), i2, true);
         }
         if (this.playAnimationIfNotPlaying != null) {
             int i3 = 15;
             if (this.playAnimationLowPriority) {
                 i3 = 4;
             }
-            if (!customUnit.animationController.a(this.playAnimationIfNotPlaying.b())) {
-                customUnit.animationController.a(this.playAnimationIfNotPlaying.b(), i3, true);
+            if (!customUnit.animationController.isPlaying(this.playAnimationIfNotPlaying.getAnimationConfig())) {
+                customUnit.animationController.play(this.playAnimationIfNotPlaying.getAnimationConfig(), i3, true);
                 return true;
             }
             return true;

@@ -568,12 +568,12 @@ public class IniFile {
         if (string.contains(",")) {
             throw new ConfigParseException("[" + str + "]" + str2 + ": Expected single tag, got:" + string);
         }
-        return AnimationTag.c(string);
+        return AnimationTag.getOrCreate(string);
     }
 
     /* JADX INFO: renamed from: a */
     public AnimationSet getAnimationSet(CustomUnitConfig customUnitConfig, String str, String str2, AnimationSet animationSet) {
-        return AnimationTag.a(getString(str, str2, (String) null), animationSet);
+        return AnimationTag.parse(getString(str, str2, (String) null), animationSet);
     }
 
     /* JADX INFO: renamed from: a */
@@ -592,7 +592,7 @@ public class IniFile {
         if (string == null) {
             return resource;
         }
-        if (z && (resourceA = Resource.a(string)) != null) {
+        if (z && (resourceA = Resource.getByName(string)) != null) {
             return resourceA;
         }
         Resource resourceFindCustomResourceInList = customUnitConfig.findCustomResourceInList(string);
@@ -1110,6 +1110,6 @@ public class IniFile {
         if (strTrim.contains(" ")) {
             throw new ConfigParseException("[" + str + "]" + str2 + ": tag cannot contain space, got:'" + strTrim + "'");
         }
-        return AnimationTag.c(strTrim);
+        return AnimationTag.getOrCreate(strTrim);
     }
 }

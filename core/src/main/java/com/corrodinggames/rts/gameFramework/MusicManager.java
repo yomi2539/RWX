@@ -147,9 +147,9 @@ public class MusicManager {
         if (GameEngine.isDedicatedServer()) {
             return;
         }
-        musicFactory.a(this);
-        this.currentTrack = musicFactory.a();
-        this.nextTrack = musicFactory.a();
+        musicFactory.initialize(this);
+        this.currentTrack = musicFactory.createTrack();
+        this.nextTrack = musicFactory.createTrack();
         MusicCategory.loadAll();
         if (musicFactory.isThreaded()) {
             this.musicUpdateThread = new MusicUpdateThread(this);
@@ -176,7 +176,7 @@ public class MusicManager {
             return music;
         }
         try {
-            Music musicA = musicFactory.a(str);
+            Music musicA = musicFactory.createMusic(str);
             if (z) {
                 musicCache.put(str, musicA);
             }
@@ -290,7 +290,7 @@ public class MusicManager {
             this.updateCoreRunning = true;
         }
         this.lastUpdate = GameEngine.getCurrentTimeMillis();
-        if (GameEngine.getInstance().inputController.H.a()) {
+        if (GameEngine.getInstance().inputController.H.isJustPressed()) {
             skipToNextTrack();
         }
         if (this.lastMessage != null) {
@@ -360,7 +360,7 @@ public class MusicManager {
         }
         musicFactory.update(f);
         if (!isMusicEnabled()) {
-            if (this.isPlaying && this.currentTrack.c()) {
+            if (this.isPlaying && this.currentTrack.isPlaying()) {
                 pauseMusic();
                 this.isPlaying = false;
                 this.fadingIn = false;
@@ -380,7 +380,7 @@ public class MusicManager {
                 this.trackTimeoutRetry += f;
                 if (this.trackTimeoutRetry > 100.0f) {
                     this.trackTimeoutRetry = 0.0f;
-                    if (!this.isPlaying || !this.currentTrack.c()) {
+                    if (!this.isPlaying || !this.currentTrack.isPlaying()) {
                         z = true;
                         this.trackTimeout = 0.0f;
                     }
@@ -485,8 +485,8 @@ public class MusicManager {
                 this.nextTrack = musicTrack;
                 try {
                     try {
-                        this.currentTrack.a(loadMusic(randomMusicPath, false));
-                        this.currentTrack.a(!this.noLoop);
+                        this.currentTrack.setMusic(loadMusic(randomMusicPath, false));
+                        this.currentTrack.prepare(!this.noLoop);
                         this.crossfade = false;
                         if (!z2 && this.fadingIn) {
                             this.crossfade = true;
@@ -556,29 +556,29 @@ public class MusicManager {
                     this.crossfade = false;
                     if (this.fadingIn && !this.fadedOut) {
                         this.fadedOut = true;
-                        this.nextTrack.d();
+                        this.nextTrack.stop();
                     }
                     if (this.isPlaying) {
-                        this.currentTrack.a(getMusicVolume(), getMusicVolume());
+                        this.currentTrack.setVolume(getMusicVolume(), getMusicVolume());
                     }
                 } else {
                     this.fadeTimer += f;
                     if (this.fadeTimer > 10.0f) {
                         this.fadeTimer = 0.0f;
                         if (this.fadingIn && !this.fadedOut) {
-                            this.nextTrack.a(fClampTo255, fClampTo255);
+                            this.nextTrack.setVolume(fClampTo255, fClampTo255);
                             if (fClampTo255 < 0.02f) {
                                 this.fadedOut = true;
-                                this.nextTrack.d();
+                                this.nextTrack.stop();
                             }
                         }
                         if (this.isPlaying) {
-                            this.currentTrack.a(fClampTo2552, fClampTo2552);
+                            this.currentTrack.setVolume(fClampTo2552, fClampTo2552);
                         }
                     }
                 }
             } else if (this.isPlaying) {
-                this.currentTrack.a(fClampTo2552, fClampTo2552);
+                this.currentTrack.setVolume(fClampTo2552, fClampTo2552);
             }
         }
         this.volumeChanged = false;
@@ -606,10 +606,10 @@ public class MusicManager {
     /* JADX INFO: renamed from: g */
     public void pauseMusic() {
         if (this.isPlaying) {
-            this.currentTrack.a();
+            this.currentTrack.pause();
         }
         if (this.fadingIn) {
-            this.nextTrack.a();
+            this.nextTrack.pause();
         }
     }
 
@@ -620,13 +620,13 @@ public class MusicManager {
             public void run() {
                 synchronized (MusicManager.this.pauseLock) {
                     if (MusicManager.this.isPlaying) {
-                        MusicManager.this.currentTrack.b();
+                        MusicManager.this.currentTrack.resume();
                         if (!MusicManager.this.fadingOut) {
-                            MusicManager.this.currentTrack.a(MusicManager.this.getMusicVolume(), MusicManager.this.getMusicVolume());
+                            MusicManager.this.currentTrack.setVolume(MusicManager.this.getMusicVolume(), MusicManager.this.getMusicVolume());
                         }
                     }
                     if (MusicManager.this.fadingIn) {
-                        MusicManager.this.nextTrack.b();
+                        MusicManager.this.nextTrack.resume();
                     }
                 }
             }
@@ -637,12 +637,12 @@ public class MusicManager {
     public void release() {
         musicFactory.release();
         if (this.fadingIn) {
-            this.nextTrack.d();
-            this.nextTrack.e();
+            this.nextTrack.stop();
+            this.nextTrack.release();
         }
         if (this.currentTrack != null) {
-            this.currentTrack.d();
-            this.currentTrack.e();
+            this.currentTrack.stop();
+            this.currentTrack.release();
         }
         this.currentTrack = null;
         this.currentTrackPath = null;

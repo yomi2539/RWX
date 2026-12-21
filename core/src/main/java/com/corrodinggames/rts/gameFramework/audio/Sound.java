@@ -19,7 +19,8 @@ public abstract class Sound {
     /* JADX INFO: renamed from: a */
     public abstract void play(float f, float f2, int i, int i2, float f3);
 
-    public abstract int a();
+    /* JADX INFO: renamed from: a */
+    public abstract int getBytesUsed();
 
     public Sound(String str, SoundFactory soundFactory) {
         this.name = Utility.getFileNameWithoutExtension(str);

@@ -22,43 +22,50 @@ public class ActionWithCost extends UnitAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitAction
-    public boolean b(BaseUnit baseUnit) {
-        return this.wrappedAction.b(baseUnit);
+    /* JADX INFO: renamed from: b */
+    public boolean isHighlighted(BaseUnit baseUnit) {
+        return this.wrappedAction.isHighlighted(baseUnit);
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitAction
-    public String c(BaseUnit baseUnit) {
-        return this.wrappedAction.c(baseUnit);
+    /* JADX INFO: renamed from: c */
+    public String getHighlightText(BaseUnit baseUnit) {
+        return this.wrappedAction.getHighlightText(baseUnit);
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitAction
-    public boolean a(BaseUnit baseUnit, boolean z) {
-        return this.wrappedAction.a(baseUnit, z);
+    /* JADX INFO: renamed from: a */
+    public boolean isEnabled(BaseUnit baseUnit, boolean z) {
+        return this.wrappedAction.isEnabled(baseUnit, z);
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitAction
-    public boolean d(BaseUnit baseUnit) {
-        return this.wrappedAction.d(baseUnit);
+    /* JADX INFO: renamed from: d */
+    public boolean isGuiBlinking(BaseUnit baseUnit) {
+        return this.wrappedAction.isGuiBlinking(baseUnit);
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitAction
-    public UnitPrice a() {
+    /* JADX INFO: renamed from: a */
+    public UnitPrice getBuildCost() {
         if (this.buildCost != null) {
             return this.buildCost;
         }
-        return this.wrappedAction.a();
+        return this.wrappedAction.getBuildCost();
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitAction
-    public UnitPrice b() {
+    /* JADX INFO: renamed from: b */
+    public UnitPrice getResourceCost() {
         if (this.resourceCost != null) {
             return this.resourceCost;
         }
-        return this.wrappedAction.b();
+        return this.wrappedAction.getResourceCost();
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitAction
-    public void a(BaseUnit baseUnit, BaseUnit baseUnit2) {
-        this.wrappedAction.a(baseUnit, baseUnit2);
+    /* JADX INFO: renamed from: a */
+    public void applyCosts(BaseUnit baseUnit, BaseUnit baseUnit2) {
+        this.wrappedAction.applyCosts(baseUnit, baseUnit2);
     }
 }

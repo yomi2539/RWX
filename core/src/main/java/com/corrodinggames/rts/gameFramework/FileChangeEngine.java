@@ -14,7 +14,8 @@ public class FileChangeEngine {
     /* JADX INFO: renamed from: b */
     static FileChangeThread watchThread;
 
-    public static long a(String str, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public static long getFileTimestamp(String str, boolean z) {
         if (str == null) {
             return 0L;
         }
@@ -22,7 +23,7 @@ public class FileChangeEngine {
         if (l != null) {
             return l.longValue();
         }
-        Long lValueOf = Long.valueOf(a(str));
+        Long lValueOf = Long.valueOf(readLastModified(str));
         if (!z) {
             fileTimestamps.put(str, lValueOf);
             if (watchThread == null) {
@@ -31,15 +32,18 @@ public class FileChangeEngine {
         return lValueOf.longValue();
     }
 
-    private static long a(String str) {
+    /* JADX INFO: renamed from: a */
+    private static long readLastModified(String str) {
         return new File(str).lastModified();
     }
 
-    public static synchronized void a() {
-        a(GameEngine.getInstance().settingsEngine.liveReloading);
+    /* JADX INFO: renamed from: a */
+    public static synchronized void updateWatchingFromSettings() {
+        setWatchingEnabled(GameEngine.getInstance().settingsEngine.liveReloading);
     }
 
-    public static synchronized void a(boolean z) {
+    /* JADX INFO: renamed from: a */
+    public static synchronized void setWatchingEnabled(boolean z) {
         if (!GameEngine.isPC()) {
             return;
         }
@@ -59,12 +63,13 @@ public class FileChangeEngine {
         }
     }
 
-    public static void b() {
+    /* JADX INFO: renamed from: b */
+    public static void checkForChanges() {
         int i = 0;
         Enumeration enumerationKeys = fileTimestamps.keys();
         while (enumerationKeys.hasMoreElements()) {
             String str = (String) enumerationKeys.nextElement();
-            long jA = a(str);
+            long jA = readLastModified(str);
             Long l = (Long) fileTimestamps.get(str);
             if (l == null) {
                 GameEngine.log("FileChangeEngine: old lastModified null for " + str);

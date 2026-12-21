@@ -360,7 +360,7 @@ internal fun startingUnitsLabel(value: Int): String =
         5 -> I18n.battleroom.options.units.spider()
         9 -> I18n.battleroom.options.units.custom()
         else -> runCatching {
-            CustomUnitConfig.c(value)?.unitName
+            CustomUnitConfig.getConfigByUnitTypeId(value)?.unitName
         }.getOrNull() ?: I18n.common.unknown()
     }
 

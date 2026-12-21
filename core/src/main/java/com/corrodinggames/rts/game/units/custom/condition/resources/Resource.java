@@ -17,144 +17,190 @@ import java.util.Locale;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.e.a */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/e/a.class */
 public class Resource {
-    public boolean a;
-    public String b;
-    protected LocaleString c;
-    protected LocaleString d;
-    protected boolean e;
-    protected boolean f;
-    protected LocaleString g;
-    protected LocaleString h;
-    public Resource i;
-    public boolean j;
-    public boolean k;
-    public Integer m;
-    public boolean n;
-    public boolean o;
-    public boolean p;
-    boolean r;
-    float s;
-    public boolean t;
-    public boolean u;
-    public Resource v;
-    public boolean w;
-    public float x;
-    public Texture y;
-    public boolean z;
-    static ArrayList<Resource> A = new ArrayList();
-    static ArrayList B = new ArrayList();
-    public static ArrayList<Resource> C = new ArrayList();
-    public static final Resource D = a(new CreditsResource());
-    public static final Resource E = a(new EnergyResource());
-    public static final Resource F = a(new AmmoResource());
-    public static final Resource H = a(new ShieldResource());
-    public static final Resource G = a(new HpResource());
-    public boolean l = true;
-    public DigitGroupingStyle q = DigitGroupingStyle.none;
+    /* JADX INFO: renamed from: a */
+    public boolean active;
+    /* JADX INFO: renamed from: b */
+    public String name;
+    /* JADX INFO: renamed from: c */
+    protected LocaleString displayName;
+    /* JADX INFO: renamed from: d */
+    protected LocaleString displayNameShort;
+    /* JADX INFO: renamed from: e */
+    protected boolean displayNameHideWhenIconShownInHUD;
+    /* JADX INFO: renamed from: f */
+    protected boolean displayNameHideWhenIconShownInText;
+    /* JADX INFO: renamed from: g */
+    protected LocaleString displayTextPrefix;
+    /* JADX INFO: renamed from: h */
+    protected LocaleString displayTextPostfix;
+    /* JADX INFO: renamed from: i */
+    public Resource appendResource;
+    /* JADX INFO: renamed from: j */
+    public boolean appendResourceWhenZero;
+    /* JADX INFO: renamed from: k */
+    public boolean displayTextAppendResourceWithGap;
+    /* JADX INFO: renamed from: m */
+    public Integer displayColor;
+    /* JADX INFO: renamed from: n */
+    public boolean displayColorUseInText;
+    /* JADX INFO: renamed from: o */
+    public boolean displayRoundedDown;
+    /* JADX INFO: renamed from: p */
+    public boolean displayWhenZero;
+    /* JADX INFO: renamed from: r */
+    boolean hidden;
+    /* JADX INFO: renamed from: s */
+    float valueInStats;
+    /* JADX INFO: renamed from: t */
+    public boolean global;
+    /* JADX INFO: renamed from: u */
+    public boolean builtIn;
+    /* JADX INFO: renamed from: v */
+    public Resource equivalentGlobalResource;
+    /* JADX INFO: renamed from: w */
+    public boolean stackHorizontal;
+    /* JADX INFO: renamed from: x */
+    public float displayPos;
+    /* JADX INFO: renamed from: y */
+    public Texture iconImage;
+    /* JADX INFO: renamed from: z */
+    public boolean iconImageUseInText;
+    /* JADX INFO: renamed from: A */
+    static ArrayList<Resource> ALL_RESOURCES = new ArrayList();
+    /* JADX INFO: renamed from: B */
+    static ArrayList ACTIVE_RESOURCES = new ArrayList();
+    /* JADX INFO: renamed from: C */
+    public static ArrayList<Resource> LOOKUP_RESOURCES = new ArrayList();
+    /* JADX INFO: renamed from: D */
+    public static final Resource CREDITS = registerBuiltIn(new CreditsResource());
+    /* JADX INFO: renamed from: E */
+    public static final Resource ENERGY = registerBuiltIn(new EnergyResource());
+    /* JADX INFO: renamed from: F */
+    public static final Resource AMMO = registerBuiltIn(new AmmoResource());
+    /* JADX INFO: renamed from: H */
+    public static final Resource SHIELD = registerBuiltIn(new ShieldResource());
+    /* JADX INFO: renamed from: G */
+    public static final Resource HP = registerBuiltIn(new HpResource());
+    /* JADX INFO: renamed from: l */
+    public boolean displayInHud = true;
+    /* JADX INFO: renamed from: q */
+    public DigitGroupingStyle displayDigitGrouping = DigitGroupingStyle.none;
 
-    public boolean a() {
-        return this.r;
+    /* JADX INFO: renamed from: a */
+    public boolean isHidden() {
+        return this.hidden;
     }
 
-    public float b() {
-        return this.s;
+    /* JADX INFO: renamed from: b */
+    public float getValueInStats() {
+        return this.valueInStats;
     }
 
-    public boolean c() {
-        return this.u;
+    /* JADX INFO: renamed from: c */
+    public boolean isBuiltIn() {
+        return this.builtIn;
     }
 
-    public boolean d() {
-        return this.t;
+    /* JADX INFO: renamed from: d */
+    public boolean isGlobal() {
+        return this.global;
     }
 
-    public static void e() {
-        Iterator it = A.iterator();
+    /* JADX INFO: renamed from: e */
+    public static void refresh() {
+        Iterator it = ALL_RESOURCES.iterator();
         while (it.hasNext()) {
-            ((Resource) it.next()).g();
+            ((Resource) it.next()).updateDefinition();
         }
         ArrayList arrayList = new ArrayList();
-        for (Resource resource : A) {
-            if (resource.a) {
+        for (Resource resource : ALL_RESOURCES) {
+            if (resource.active) {
                 arrayList.add(resource);
             }
         }
-        B = arrayList;
+        ACTIVE_RESOURCES = arrayList;
     }
 
-    public static ArrayList<Resource> f() {
-        return B;
+    /* JADX INFO: renamed from: f */
+    public static ArrayList<Resource> getActiveResources() {
+        return ACTIVE_RESOURCES;
     }
 
-    public void g() {
-        if (this.u) {
-            this.a = true;
+    /* JADX INFO: renamed from: g */
+    public void updateDefinition() {
+        if (this.builtIn) {
+            this.active = true;
             return;
         }
         ResourceDefinition resourceDefinition = null;
         Iterator it = CustomUnitConfig.activeConfigs.iterator();
         while (it.hasNext()) {
-            ResourceDefinition resourceDefinitionA = ((CustomUnitConfig) it.next()).a(this);
-            if (resourceDefinitionA != null && (resourceDefinition == null || resourceDefinition.c < resourceDefinitionA.c)) {
+            ResourceDefinition resourceDefinitionA = ((CustomUnitConfig) it.next()).findResourceDefinition(this);
+            if (resourceDefinitionA != null && (resourceDefinition == null || resourceDefinition.priority < resourceDefinitionA.priority)) {
                 resourceDefinition = resourceDefinitionA;
             }
         }
-        this.a = resourceDefinition != null;
+        this.active = resourceDefinition != null;
         if (resourceDefinition != null) {
-            this.c = resourceDefinition.g;
-            this.d = resourceDefinition.h;
-            this.e = resourceDefinition.i;
-            this.f = resourceDefinition.j;
-            this.m = resourceDefinition.d;
-            this.n = resourceDefinition.e;
-            this.o = resourceDefinition.o;
-            this.p = resourceDefinition.p;
-            this.q = resourceDefinition.r;
-            this.g = resourceDefinition.t;
-            this.h = resourceDefinition.u;
-            this.i = resourceDefinition.w;
-            this.j = resourceDefinition.y;
-            this.l = resourceDefinition.q;
-            this.k = resourceDefinition.x;
-            this.r = resourceDefinition.l;
-            this.s = resourceDefinition.m;
-            this.v = resourceDefinition.A;
-            this.w = resourceDefinition.k;
-            this.x = resourceDefinition.s;
-            this.y = resourceDefinition.B;
-            this.z = resourceDefinition.C;
+            this.displayName = resourceDefinition.displayName;
+            this.displayNameShort = resourceDefinition.displayNameShort;
+            this.displayNameHideWhenIconShownInHUD = resourceDefinition.displayNameHideWhenIconShownInHUD;
+            this.displayNameHideWhenIconShownInText = resourceDefinition.displayNameHideWhenIconShownInText;
+            this.displayColor = resourceDefinition.displayColor;
+            this.displayColorUseInText = resourceDefinition.displayColorUseInText;
+            this.displayRoundedDown = resourceDefinition.displayRoundedDown;
+            this.displayWhenZero = resourceDefinition.displayWhenZero;
+            this.displayDigitGrouping = resourceDefinition.displayDigitGrouping;
+            this.displayTextPrefix = resourceDefinition.displayTextPrefix;
+            this.displayTextPostfix = resourceDefinition.displayTextPostfix;
+            this.appendResource = resourceDefinition.appendResource;
+            this.appendResourceWhenZero = resourceDefinition.appendResourceWhenZero;
+            this.displayInHud = resourceDefinition.displayInHud;
+            this.displayTextAppendResourceWithGap = resourceDefinition.displayTextAppendResourceWithGap;
+            this.hidden = resourceDefinition.hidden;
+            this.valueInStats = resourceDefinition.valueInStats;
+            this.equivalentGlobalResource = resourceDefinition.equivalentGlobalResource;
+            this.stackHorizontal = resourceDefinition.stackHorizontal;
+            this.displayPos = resourceDefinition.displayPos;
+            this.iconImage = resourceDefinition.iconImage;
+            this.iconImageUseInText = resourceDefinition.iconImageUseInText;
         }
     }
 
-    public Integer h() {
-        return this.m;
+    /* JADX INFO: renamed from: h */
+    public Integer getDisplayColor() {
+        return this.displayColor;
     }
 
-    public String i() {
-        if (this.c == null) {
-            return this.b;
+    /* JADX INFO: renamed from: i */
+    public String getDisplayName() {
+        if (this.displayName == null) {
+            return this.name;
         }
-        return this.c.resolveText();
+        return this.displayName.resolveText();
     }
 
-    public String j() {
-        if (this.d != null) {
-            return this.d.resolveText();
+    /* JADX INFO: renamed from: j */
+    public String getDisplayNameShort() {
+        if (this.displayNameShort != null) {
+            return this.displayNameShort.resolveText();
         }
-        return i();
+        return getDisplayName();
     }
 
-    public String a(double d, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public String formatAmount(double d, boolean z) {
         String strMd5;
-        if (this.o) {
+        if (this.displayRoundedDown) {
             strMd5 = VariableScope.nullOrMissingString + ((int) d);
         } else {
             strMd5 = Utility.formatNumberWithTwoDecimals(d);
         }
-        return a(z) + a(strMd5, this.q) + b(z);
+        return getPrefix(z) + formatDigitGrouping(strMd5, this.displayDigitGrouping) + getPostfix(z);
     }
 
-    public static String a(String str, DigitGroupingStyle digitGroupingStyle) {
+    /* JADX INFO: renamed from: a */
+    public static String formatDigitGrouping(String str, DigitGroupingStyle digitGroupingStyle) {
         String str2;
         if (digitGroupingStyle == DigitGroupingStyle.none) {
             return str;
@@ -196,7 +242,8 @@ public class Resource {
         return sb.toString() + strSubstring2;
     }
 
-    public static String a(long j, DigitGroupingStyle digitGroupingStyle) {
+    /* JADX INFO: renamed from: a */
+    public static String formatDigitGrouping(long j, DigitGroupingStyle digitGroupingStyle) {
         if (digitGroupingStyle == DigitGroupingStyle.none) {
             return VariableScope.nullOrMissingString + j;
         }
@@ -209,125 +256,137 @@ public class Resource {
         throw new RuntimeException("Unhandled grouping style: " + digitGroupingStyle);
     }
 
-    public String a(boolean z) {
-        if (this.g != null) {
-            return this.g.resolveText();
+    /* JADX INFO: renamed from: a */
+    public String getPrefix(boolean z) {
+        if (this.displayTextPrefix != null) {
+            return this.displayTextPrefix.resolveText();
         }
-        if (z && this.e) {
+        if (z && this.displayNameHideWhenIconShownInHUD) {
             return VariableScope.nullOrMissingString;
         }
-        return i() + ": ";
+        return getDisplayName() + ": ";
     }
 
-    public String b(boolean z) {
-        if (this.h != null) {
-            return this.h.resolveText();
+    /* JADX INFO: renamed from: b */
+    public String getPostfix(boolean z) {
+        if (this.displayTextPostfix != null) {
+            return this.displayTextPostfix.resolveText();
         }
         return VariableScope.nullOrMissingString;
     }
 
-    public Texture k() {
-        return this.y;
+    /* JADX INFO: renamed from: k */
+    public Texture getIcon() {
+        return this.iconImage;
     }
 
     protected Resource() {
     }
 
-    public static Resource a(String str) {
+    /* JADX INFO: renamed from: a */
+    public static Resource getByName(String str) {
         String lowerCase = str.toLowerCase(Locale.ENGLISH);
-        for (Resource resource : C) {
-            if (resource.b.equalsIgnoreCase(lowerCase)) {
+        for (Resource resource : LOOKUP_RESOURCES) {
+            if (resource.name.equalsIgnoreCase(lowerCase)) {
                 return resource;
             }
         }
         return null;
     }
 
-    public static Resource a(Resource resource) {
-        Iterator it = A.iterator();
+    /* JADX INFO: renamed from: a */
+    public static Resource registerBuiltIn(Resource resource) {
+        Iterator it = ALL_RESOURCES.iterator();
         while (it.hasNext()) {
-            if (((Resource) it.next()).b.equals(resource.b)) {
-                throw new RuntimeException("Built in resource already exists:" + resource.b);
+            if (((Resource) it.next()).name.equals(resource.name)) {
+                throw new RuntimeException("Built in resource already exists:" + resource.name);
             }
         }
-        A.add(resource);
-        C.add(resource);
+        ALL_RESOURCES.add(resource);
+        LOOKUP_RESOURCES.add(resource);
         return resource;
     }
 
-    public static Resource a(String str, boolean z, boolean z2) {
-        for (Resource resource : A) {
-            if (resource.b.equals(str)) {
+    /* JADX INFO: renamed from: a */
+    public static Resource getOrCreate(String str, boolean z, boolean z2) {
+        for (Resource resource : ALL_RESOURCES) {
+            if (resource.name.equals(str)) {
                 return resource;
             }
         }
         Resource resource2 = new Resource();
-        resource2.b = str;
-        resource2.u = z;
-        resource2.t = z2;
-        A.add(resource2);
+        resource2.name = str;
+        resource2.builtIn = z;
+        resource2.global = z2;
+        ALL_RESOURCES.add(resource2);
         return resource2;
     }
 
-    public static Resource b(String str) {
-        for (Resource resource : A) {
-            if (resource.b.equals(str)) {
+    /* JADX INFO: renamed from: b */
+    public static Resource findByName(String str) {
+        for (Resource resource : ALL_RESOURCES) {
+            if (resource.name.equals(str)) {
                 return resource;
             }
         }
         return null;
     }
 
-    private String a(double d) {
-        return a(Utility.padString(d, 1), this.q);
+    /* JADX INFO: renamed from: a */
+    private String formatNumber(double d) {
+        return formatDigitGrouping(Utility.padString(d, 1), this.displayDigitGrouping);
     }
 
-    public String a(double d, boolean z, boolean z2) {
+    /* JADX INFO: renamed from: a */
+    public String formatValue(double d, boolean z, boolean z2) {
         String str;
-        if (z2 && this.f) {
+        if (z2 && this.displayNameHideWhenIconShownInText) {
             str = VariableScope.nullOrMissingString;
         } else {
-            str = j() + ": ";
+            str = getDisplayNameShort() + ": ";
         }
-        if (this == D) {
+        if (this == CREDITS) {
             str = "$";
         }
         if (z) {
             if (d > 0.0d) {
-                return "+" + str + a(d);
+                return "+" + str + formatNumber(d);
             }
-            return "-" + str + a(-d);
+            return "-" + str + formatNumber(-d);
         }
         if (d > 0.0d) {
-            return str + a(d);
+            return str + formatNumber(d);
         }
-        return str + a(d);
+        return str + formatNumber(d);
     }
 
     public String toString() {
-        return "resource(" + this.b + ")";
+        return "resource(" + this.name + ")";
     }
 
-    public double a(BaseUnit baseUnit) {
-        if (this.t) {
+    /* JADX INFO: renamed from: a */
+    public double getAmount(BaseUnit baseUnit) {
+        if (this.global) {
             return baseUnit.team.c(this);
         }
         return baseUnit.a(this);
     }
 
-    public void a(BaseUnit baseUnit, double d) {
-        if (this.t) {
-            baseUnit.team.getCustomResources().a(this, d);
+    /* JADX INFO: renamed from: a */
+    public void setAmount(BaseUnit baseUnit, double d) {
+        if (this.global) {
+            baseUnit.team.getCustomResources().setAmount(this, d);
         } else {
-            baseUnit.getCustomResources().a(this, d);
+            baseUnit.getCustomResources().setAmount(this, d);
         }
     }
 
-    public void b(BaseUnit baseUnit, double d) {
-        if (this.t) {
-            baseUnit.team.getCustomResources().b(this, d);
+    /* JADX INFO: renamed from: b */
+    public void addAmount(BaseUnit baseUnit, double d) {
+        if (this.global) {
+            baseUnit.team.getCustomResources().addAmount(this, d);
         } else {
-            baseUnit.getCustomResources().b(this, d);
+            baseUnit.getCustomResources().addAmount(this, d);
         }
     }
 }

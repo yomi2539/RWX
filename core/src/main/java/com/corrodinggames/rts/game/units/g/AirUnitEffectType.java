@@ -7,7 +7,8 @@ enum AirUnitEffectType {
 
         @Override
             // com.corrodinggames.rts.game.units.g.AirUnitEffectType
-        AirUnitEffect a() {
+        /* JADX INFO: renamed from: a */
+        AirUnitEffect createEffect() {
             return new MovementSpeedEffect();
         }
     },
@@ -15,10 +16,12 @@ enum AirUnitEffectType {
 
         @Override
             // com.corrodinggames.rts.game.units.g.AirUnitEffectType
-        AirUnitEffect a() {
+        /* JADX INFO: renamed from: a */
+        AirUnitEffect createEffect() {
             return new SpecialActionBlockEffect();
         }
     };
 
-    abstract AirUnitEffect a();
+    /* JADX INFO: renamed from: a */
+    abstract AirUnitEffect createEffect();
 }

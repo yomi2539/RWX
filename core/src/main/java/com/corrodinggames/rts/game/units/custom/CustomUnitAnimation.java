@@ -20,7 +20,8 @@ class CustomUnitAnimation extends CustomUnitData {
         super(f, f2);
     }
 
-    public void a(CustomUnitConfig customUnitConfig, String str, String str2) throws ConfigParseException {
+    /* JADX INFO: renamed from: a */
+    public void parseKey(CustomUnitConfig customUnitConfig, String str, String str2) throws ConfigParseException {
         try {
             if (str.equalsIgnoreCase("x")) {
                 this.offsetX = Float.parseFloat(str2);
@@ -45,11 +46,12 @@ class CustomUnitAnimation extends CustomUnitData {
         }
     }
 
-    public void a(CustomUnit customUnit) {
+    /* JADX INFO: renamed from: a */
+    public void trigger(CustomUnit customUnit) {
         if (this.effect != null) {
             float f = customUnit.posX;
             float f2 = customUnit.posY;
-            this.effect.a(f + this.offsetX, f2 + this.offsetY, customUnit.posZ, customUnit.rotationSpeed, customUnit);
+            this.effect.spawn(f + this.offsetX, f2 + this.offsetY, customUnit.posZ, customUnit.rotationSpeed, customUnit);
         }
     }
 }

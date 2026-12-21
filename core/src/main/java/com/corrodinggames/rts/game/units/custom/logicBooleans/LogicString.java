@@ -111,7 +111,7 @@ public abstract class LogicString extends LogicBoolean {
             if (gameEngine.isGameStarted && gameEngine.isDebugTempMode) {
                 String str = VariableScope.nullOrMissingString;
                 if (orderableUnit != null) {
-                    str = orderableUnit.r().getUnitTypeDescriptionShort() + "(" + orderableUnit.objectId + ") ";
+                    str = orderableUnit.getUnitType().getUnitTypeDescriptionShort() + "(" + orderableUnit.objectId + ") ";
                 }
                 NetworkEngine.a((String) null, str + "DebugPassthrough: " + this.children[0].getMatchFailReasonForPlayer(orderableUnit));
             }

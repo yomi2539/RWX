@@ -15,7 +15,8 @@ import java.util.Locale;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.as */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/as.class */
 public class UnitStats implements Cloneable {
-    public boolean a;
+    /* JADX INFO: renamed from: a */
+    public boolean isShared;
 
     /* JADX INFO: renamed from: b */
     public float mass;
@@ -65,14 +66,17 @@ public class UnitStats implements Cloneable {
 
     /* JADX INFO: renamed from: r */
     public float nanoFactorySpeed;
-    static LinkedHashMap<String, CustomUnitDataField> s = new LinkedHashMap();
-    static LinkedHashMap<String, CustomUnitDataField> t;
+    /* JADX INFO: renamed from: s */
+    static LinkedHashMap<String, CustomUnitDataField> fieldsByName = new LinkedHashMap();
+    /* JADX INFO: renamed from: t */
+    static LinkedHashMap<String, CustomUnitDataField> statsFieldsByName;
 
     public UnitStats(boolean z) {
-        this.a = z;
+        this.isShared = z;
     }
 
-    public static VariableScope.CachedWriter a(String str, CustomUnitConfig customUnitConfig, String str2, String str3) {
+    /* JADX INFO: renamed from: a */
+    public static VariableScope.CachedWriter createWriter(String str, CustomUnitConfig customUnitConfig, String str2, String str3) {
         try {
             return VariableScope.CachedWriter.create(str, new CustomDataWriterFactory(customUnitConfig));
         } catch (ConfigParseException e) {
@@ -84,305 +88,354 @@ public class UnitStats implements Cloneable {
     public UnitStats clone() {
         try {
             UnitStats unitStats = (UnitStats) super.clone();
-            unitStats.a = false;
+            unitStats.isShared = false;
             return unitStats;
         } catch (CloneNotSupportedException e) {
             throw new RuntimeException(e);
         }
     }
 
-    static void a(LinkedHashMap linkedHashMap, CustomUnitDataField customUnitDataField) {
+    /* JADX INFO: renamed from: a */
+    static void registerField(LinkedHashMap linkedHashMap, CustomUnitDataField customUnitDataField) {
         linkedHashMap.put(customUnitDataField.b, customUnitDataField);
     }
 
     static {
-        a(s, new UnitStatsDataField(s.size(), "mass") { // from class: com.corrodinggames.rts.game.units.custom.as.1
+        registerField(fieldsByName, new UnitStatsDataField(fieldsByName.size(), "mass") { // from class: com.corrodinggames.rts.game.units.custom.as.1
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public double a(UnitStats unitStats) {
+            /* JADX INFO: renamed from: a */
+            public double getValue(UnitStats unitStats) {
                 return unitStats.mass;
             }
 
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public void a(UnitStats unitStats, double d) {
+            /* JADX INFO: renamed from: a */
+            public void setValue(UnitStats unitStats, double d) {
                 unitStats.mass = (float) d;
             }
         });
-        a(s, new UnitStatsDataField(s.size(), "maxenergy") { // from class: com.corrodinggames.rts.game.units.custom.as.12
+        registerField(fieldsByName, new UnitStatsDataField(fieldsByName.size(), "maxenergy") { // from class: com.corrodinggames.rts.game.units.custom.as.12
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public double a(UnitStats unitStats) {
+            /* JADX INFO: renamed from: a */
+            public double getValue(UnitStats unitStats) {
                 return unitStats.maxEnergy;
             }
 
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public void a(UnitStats unitStats, double d) {
+            /* JADX INFO: renamed from: a */
+            public void setValue(UnitStats unitStats, double d) {
                 unitStats.maxEnergy = (float) d;
             }
         });
-        a(s, new UnitDataField(s.size(), "energy") { // from class: com.corrodinggames.rts.game.units.custom.as.13
+        registerField(fieldsByName, new UnitDataField(fieldsByName.size(), "energy") { // from class: com.corrodinggames.rts.game.units.custom.as.13
             @Override // com.corrodinggames.rts.game.units.custom.UnitDataField
-            public double a(CustomUnit customUnit) {
+            /* JADX INFO: renamed from: a */
+            public double getValue(CustomUnit customUnit) {
                 return customUnit.currentEnergy;
             }
 
             @Override // com.corrodinggames.rts.game.units.custom.UnitDataField
-            public void b(CustomUnit customUnit, double d) {
+            /* JADX INFO: renamed from: b */
+            public void setCustomUnitValue(CustomUnit customUnit, double d) {
                 customUnit.currentEnergy = (float) d;
             }
 
             @Override
             // com.corrodinggames.rts.game.units.custom.UnitDataField, com.corrodinggames.rts.game.units.custom.CustomUnitDataField
-            public void a(CustomUnit customUnit, double d) {
-                super.a(customUnit, d);
+            /* JADX INFO: renamed from: a */
+            public void setValue(CustomUnit customUnit, double d) {
+                super.setValue(customUnit, d);
                 customUnit.currentEnergy = (float) d;
             }
         });
-        a(s, new UnitStatsDataField(s.size(), "maxhp") { // from class: com.corrodinggames.rts.game.units.custom.as.14
+        registerField(fieldsByName, new UnitStatsDataField(fieldsByName.size(), "maxhp") { // from class: com.corrodinggames.rts.game.units.custom.as.14
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public double a(UnitStats unitStats) {
+            /* JADX INFO: renamed from: a */
+            public double getValue(UnitStats unitStats) {
                 return unitStats.maxHp;
             }
 
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public void a(UnitStats unitStats, double d) {
+            /* JADX INFO: renamed from: a */
+            public void setValue(UnitStats unitStats, double d) {
                 unitStats.maxHp = (int) d;
             }
 
             @Override
             // com.corrodinggames.rts.game.units.custom.UnitStatsDataField, com.corrodinggames.rts.game.units.custom.CustomUnitDataField
-            public void a(CustomUnit customUnit, double d) {
-                super.a(customUnit, d);
+            /* JADX INFO: renamed from: a */
+            public void setValue(CustomUnit customUnit, double d) {
+                super.setValue(customUnit, d);
                 customUnit.maxHealth = (float) d;
             }
         });
-        a(s, new UnitDataField(s.size(), "hp") { // from class: com.corrodinggames.rts.game.units.custom.as.15
+        registerField(fieldsByName, new UnitDataField(fieldsByName.size(), "hp") { // from class: com.corrodinggames.rts.game.units.custom.as.15
             @Override // com.corrodinggames.rts.game.units.custom.UnitDataField
-            public double a(CustomUnit customUnit) {
+            /* JADX INFO: renamed from: a */
+            public double getValue(CustomUnit customUnit) {
                 return customUnit.currentHealth;
             }
 
             @Override // com.corrodinggames.rts.game.units.custom.UnitDataField
-            public void b(CustomUnit customUnit, double d) {
+            /* JADX INFO: renamed from: b */
+            public void setCustomUnitValue(CustomUnit customUnit, double d) {
                 customUnit.currentHealth = (float) d;
             }
 
             @Override
             // com.corrodinggames.rts.game.units.custom.UnitDataField, com.corrodinggames.rts.game.units.custom.CustomUnitDataField
-            public void a(CustomUnit customUnit, double d) {
-                super.a(customUnit, d);
-                customUnit.o((float) d);
+            /* JADX INFO: renamed from: a */
+            public void setValue(CustomUnit customUnit, double d) {
+                super.setValue(customUnit, d);
+                customUnit.setHealth((float) d);
             }
         });
-        a(s, new UnitStatsDataField(s.size(), "maxshield") { // from class: com.corrodinggames.rts.game.units.custom.as.16
+        registerField(fieldsByName, new UnitStatsDataField(fieldsByName.size(), "maxshield") { // from class: com.corrodinggames.rts.game.units.custom.as.16
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public double a(UnitStats unitStats) {
+            /* JADX INFO: renamed from: a */
+            public double getValue(UnitStats unitStats) {
                 return unitStats.maxShield;
             }
 
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public void a(UnitStats unitStats, double d) {
+            /* JADX INFO: renamed from: a */
+            public void setValue(UnitStats unitStats, double d) {
                 unitStats.maxShield = (int) d;
             }
 
             @Override
             // com.corrodinggames.rts.game.units.custom.UnitStatsDataField, com.corrodinggames.rts.game.units.custom.CustomUnitDataField
-            public void a(CustomUnit customUnit, double d) {
-                super.a(customUnit, d);
+            /* JADX INFO: renamed from: a */
+            public void setValue(CustomUnit customUnit, double d) {
+                super.setValue(customUnit, d);
                 customUnit.unitEnergyMax = (float) d;
             }
         });
-        a(s, new UnitDataField(s.size(), "shield") { // from class: com.corrodinggames.rts.game.units.custom.as.17
+        registerField(fieldsByName, new UnitDataField(fieldsByName.size(), "shield") { // from class: com.corrodinggames.rts.game.units.custom.as.17
             @Override // com.corrodinggames.rts.game.units.custom.UnitDataField
-            public double a(CustomUnit customUnit) {
+            /* JADX INFO: renamed from: a */
+            public double getValue(CustomUnit customUnit) {
                 return customUnit.shield;
             }
 
             @Override // com.corrodinggames.rts.game.units.custom.UnitDataField
-            public void b(CustomUnit customUnit, double d) {
+            /* JADX INFO: renamed from: b */
+            public void setCustomUnitValue(CustomUnit customUnit, double d) {
                 customUnit.shield = (float) d;
             }
 
             @Override
             // com.corrodinggames.rts.game.units.custom.UnitDataField, com.corrodinggames.rts.game.units.custom.CustomUnitDataField
-            public void a(CustomUnit customUnit, double d) {
-                super.a(customUnit, d);
+            /* JADX INFO: renamed from: a */
+            public void setValue(CustomUnit customUnit, double d) {
+                super.setValue(customUnit, d);
                 customUnit.shield = (float) d;
             }
         });
-        a(s, new UnitStatsDataField(s.size(), "shieldregen") { // from class: com.corrodinggames.rts.game.units.custom.as.18
+        registerField(fieldsByName, new UnitStatsDataField(fieldsByName.size(), "shieldregen") { // from class: com.corrodinggames.rts.game.units.custom.as.18
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public double a(UnitStats unitStats) {
+            /* JADX INFO: renamed from: a */
+            public double getValue(UnitStats unitStats) {
                 return unitStats.shieldRegen;
             }
 
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public void a(UnitStats unitStats, double d) {
+            /* JADX INFO: renamed from: a */
+            public void setValue(UnitStats unitStats, double d) {
                 unitStats.shieldRegen = (float) d;
             }
 
             @Override
             // com.corrodinggames.rts.game.units.custom.UnitStatsDataField, com.corrodinggames.rts.game.units.custom.CustomUnitDataField
-            public void a(CustomUnit customUnit, double d) {
-                super.a(customUnit, d);
+            /* JADX INFO: renamed from: a */
+            public void setValue(CustomUnit customUnit, double d) {
+                super.setValue(customUnit, d);
             }
         });
-        a(s, new UnitStatsDataField(s.size(), "armour") { // from class: com.corrodinggames.rts.game.units.custom.as.19
+        registerField(fieldsByName, new UnitStatsDataField(fieldsByName.size(), "armour") { // from class: com.corrodinggames.rts.game.units.custom.as.19
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public double a(UnitStats unitStats) {
+            /* JADX INFO: renamed from: a */
+            public double getValue(UnitStats unitStats) {
                 return unitStats.armour;
             }
 
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public void a(UnitStats unitStats, double d) {
+            /* JADX INFO: renamed from: a */
+            public void setValue(UnitStats unitStats, double d) {
                 unitStats.armour = (float) d;
             }
         });
-        a(s, new UnitStatsDataField(s.size(), "maxattackrange") { // from class: com.corrodinggames.rts.game.units.custom.as.2
+        registerField(fieldsByName, new UnitStatsDataField(fieldsByName.size(), "maxattackrange") { // from class: com.corrodinggames.rts.game.units.custom.as.2
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public double a(UnitStats unitStats) {
+            /* JADX INFO: renamed from: a */
+            public double getValue(UnitStats unitStats) {
                 return unitStats.maxAttackRange;
             }
 
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public void a(UnitStats unitStats, double d) {
+            /* JADX INFO: renamed from: a */
+            public void setValue(UnitStats unitStats, double d) {
                 unitStats.maxAttackRange = (float) d;
             }
         });
-        a(s, new UnitStatsDataField(s.size(), "shootdelaymultiplier") { // from class: com.corrodinggames.rts.game.units.custom.as.3
+        registerField(fieldsByName, new UnitStatsDataField(fieldsByName.size(), "shootdelaymultiplier") { // from class: com.corrodinggames.rts.game.units.custom.as.3
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public double a(UnitStats unitStats) {
+            /* JADX INFO: renamed from: a */
+            public double getValue(UnitStats unitStats) {
                 return unitStats.shootDelayMultiplier;
             }
 
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public void a(UnitStats unitStats, double d) {
+            /* JADX INFO: renamed from: a */
+            public void setValue(UnitStats unitStats, double d) {
                 unitStats.shootDelayMultiplier = (float) d;
             }
 
             @Override
             // com.corrodinggames.rts.game.units.custom.UnitStatsDataField, com.corrodinggames.rts.game.units.custom.CustomUnitDataField
-            public void a(CustomUnit customUnit, double d) {
-                super.a(customUnit, d);
+            /* JADX INFO: renamed from: a */
+            public void setValue(CustomUnit customUnit, double d) {
+                super.setValue(customUnit, d);
                 customUnit.clampMovementLevelRotations();
             }
         });
-        a(s, new UnitStatsDataField(s.size(), "shootdamagemultiplier") { // from class: com.corrodinggames.rts.game.units.custom.as.4
+        registerField(fieldsByName, new UnitStatsDataField(fieldsByName.size(), "shootdamagemultiplier") { // from class: com.corrodinggames.rts.game.units.custom.as.4
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public double a(UnitStats unitStats) {
+            /* JADX INFO: renamed from: a */
+            public double getValue(UnitStats unitStats) {
                 return unitStats.shootDamageMultiplier;
             }
 
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public void a(UnitStats unitStats, double d) {
+            /* JADX INFO: renamed from: a */
+            public void setValue(UnitStats unitStats, double d) {
                 unitStats.shootDamageMultiplier = (float) d;
             }
         });
-        a(s, new UnitStatsDataField(s.size(), "movespeed") { // from class: com.corrodinggames.rts.game.units.custom.as.5
+        registerField(fieldsByName, new UnitStatsDataField(fieldsByName.size(), "movespeed") { // from class: com.corrodinggames.rts.game.units.custom.as.5
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public double a(UnitStats unitStats) {
+            /* JADX INFO: renamed from: a */
+            public double getValue(UnitStats unitStats) {
                 return unitStats.moveSpeed;
             }
 
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public void a(UnitStats unitStats, double d) {
+            /* JADX INFO: renamed from: a */
+            public void setValue(UnitStats unitStats, double d) {
                 unitStats.moveSpeed = (float) d;
             }
         });
-        a(s, new UnitStatsDataField(s.size(), "maxturnspeed") { // from class: com.corrodinggames.rts.game.units.custom.as.6
+        registerField(fieldsByName, new UnitStatsDataField(fieldsByName.size(), "maxturnspeed") { // from class: com.corrodinggames.rts.game.units.custom.as.6
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public double a(UnitStats unitStats) {
+            /* JADX INFO: renamed from: a */
+            public double getValue(UnitStats unitStats) {
                 return unitStats.maxTurnSpeed;
             }
 
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public void a(UnitStats unitStats, double d) {
+            /* JADX INFO: renamed from: a */
+            public void setValue(UnitStats unitStats, double d) {
                 unitStats.maxTurnSpeed = (float) d;
             }
         });
-        a(s, new UnitStatsDataField(s.size(), "fogofwarsightrange") { // from class: com.corrodinggames.rts.game.units.custom.as.7
+        registerField(fieldsByName, new UnitStatsDataField(fieldsByName.size(), "fogofwarsightrange") { // from class: com.corrodinggames.rts.game.units.custom.as.7
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public double a(UnitStats unitStats) {
+            /* JADX INFO: renamed from: a */
+            public double getValue(UnitStats unitStats) {
                 return unitStats.fogOfWarSightRange;
             }
 
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public void a(UnitStats unitStats, double d) {
+            /* JADX INFO: renamed from: a */
+            public void setValue(UnitStats unitStats, double d) {
                 unitStats.fogOfWarSightRange = (int) d;
             }
 
             @Override
             // com.corrodinggames.rts.game.units.custom.UnitStatsDataField, com.corrodinggames.rts.game.units.custom.CustomUnitDataField
-            public void a(CustomUnit customUnit, double d) {
-                int iS = customUnit.s();
-                super.a(customUnit, d);
-                if (customUnit.s() > iS && !customUnit.needsRecalculation) {
+            /* JADX INFO: renamed from: a */
+            public void setValue(CustomUnit customUnit, double d) {
+                int iS = customUnit.getFogOfWarSightRange();
+                super.setValue(customUnit, d);
+                if (customUnit.getFogOfWarSightRange() > iS && !customUnit.needsRecalculation) {
                     customUnit.c(false);
                 }
             }
         });
-        a(s, new UnitStatsDataField(s.size(), "nanorange") { // from class: com.corrodinggames.rts.game.units.custom.as.8
+        registerField(fieldsByName, new UnitStatsDataField(fieldsByName.size(), "nanorange") { // from class: com.corrodinggames.rts.game.units.custom.as.8
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public double a(UnitStats unitStats) {
+            /* JADX INFO: renamed from: a */
+            public double getValue(UnitStats unitStats) {
                 return unitStats.nanoRange;
             }
 
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public void a(UnitStats unitStats, double d) {
+            /* JADX INFO: renamed from: a */
+            public void setValue(UnitStats unitStats, double d) {
                 unitStats.nanoRange = (int) d;
             }
         });
-        a(s, new UnitStatsDataField(s.size(), "selfregenrate") { // from class: com.corrodinggames.rts.game.units.custom.as.9
+        registerField(fieldsByName, new UnitStatsDataField(fieldsByName.size(), "selfregenrate") { // from class: com.corrodinggames.rts.game.units.custom.as.9
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public double a(UnitStats unitStats) {
+            /* JADX INFO: renamed from: a */
+            public double getValue(UnitStats unitStats) {
                 return unitStats.selfRegenRate;
             }
 
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public void a(UnitStats unitStats, double d) {
+            /* JADX INFO: renamed from: a */
+            public void setValue(UnitStats unitStats, double d) {
                 unitStats.selfRegenRate = (float) d;
             }
         });
-        a(s, new UnitStatsDataField(s.size(), "targetHeight") { // from class: com.corrodinggames.rts.game.units.custom.as.10
+        registerField(fieldsByName, new UnitStatsDataField(fieldsByName.size(), "targetHeight") { // from class: com.corrodinggames.rts.game.units.custom.as.10
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public double a(UnitStats unitStats) {
+            /* JADX INFO: renamed from: a */
+            public double getValue(UnitStats unitStats) {
                 return unitStats.targetHeight;
             }
 
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public void a(UnitStats unitStats, double d) {
+            /* JADX INFO: renamed from: a */
+            public void setValue(UnitStats unitStats, double d) {
                 unitStats.targetHeight = (float) d;
             }
         });
-        a(s, new UnitStatsDataField(s.size(), "nanoFactorySpeed") { // from class: com.corrodinggames.rts.game.units.custom.as.11
+        registerField(fieldsByName, new UnitStatsDataField(fieldsByName.size(), "nanoFactorySpeed") { // from class: com.corrodinggames.rts.game.units.custom.as.11
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public double a(UnitStats unitStats) {
+            /* JADX INFO: renamed from: a */
+            public double getValue(UnitStats unitStats) {
                 return unitStats.nanoFactorySpeed;
             }
 
             @Override // com.corrodinggames.rts.game.units.custom.UnitStatsDataField
-            public void a(UnitStats unitStats, double d) {
+            /* JADX INFO: renamed from: a */
+            public void setValue(UnitStats unitStats, double d) {
                 unitStats.nanoFactorySpeed = (float) d;
             }
         });
-        t = new LinkedHashMap();
-        for (String str : s.keySet()) {
+        statsFieldsByName = new LinkedHashMap();
+        for (String str : fieldsByName.keySet()) {
             if (!str.equals(str.toLowerCase(Locale.ROOT))) {
                 throw new RuntimeException(str);
             }
-            CustomUnitDataField customUnitDataField = (CustomUnitDataField) s.get(str);
-            if (!customUnitDataField.b()) {
-                t.put(str, customUnitDataField);
+            CustomUnitDataField customUnitDataField = (CustomUnitDataField) fieldsByName.get(str);
+            if (!customUnitDataField.isStoredOnCustomUnit()) {
+                statsFieldsByName.put(str, customUnitDataField);
             }
         }
     }
 
-    public UnitStats b() {
+    /* JADX INFO: renamed from: b */
+    public UnitStats copy() {
         UnitStats unitStatsClone = clone();
-        unitStatsClone.a = false;
+        unitStatsClone.isShared = false;
         return unitStatsClone;
     }
 
-    public static CustomUnitDataField a(int i) {
-        for (CustomUnitDataField customUnitDataField : s.values()) {
+    /* JADX INFO: renamed from: a */
+    public static CustomUnitDataField getFieldByIndex(int i) {
+        for (CustomUnitDataField customUnitDataField : fieldsByName.values()) {
             if (i == customUnitDataField.a) {
                 return customUnitDataField;
             }
@@ -390,34 +443,37 @@ public class UnitStats implements Cloneable {
         return null;
     }
 
-    public static void a(CustomUnit customUnit, UnitStats unitStats, CustomUnitDataField[] customUnitDataFieldArr) {
+    /* JADX INFO: renamed from: a */
+    public static void syncFields(CustomUnit customUnit, UnitStats unitStats, CustomUnitDataField[] customUnitDataFieldArr) {
         for (CustomUnitDataField customUnitDataField : customUnitDataFieldArr) {
-            double dA = customUnitDataField.a(customUnit, customUnit.y);
-            double dA2 = customUnitDataField.a(customUnit, unitStats);
+            double dA = customUnitDataField.getValue(customUnit, customUnit.y);
+            double dA2 = customUnitDataField.getValue(customUnit, unitStats);
             if (dA != dA2) {
-                customUnit.dJ();
-                customUnitDataField.a(customUnit, dA2);
+                customUnit.ensureOwnUnitStats();
+                customUnitDataField.setValue(customUnit, dA2);
             }
         }
     }
 
-    public static void a(CustomUnit customUnit, UnitStats unitStats, CustomUnitConfig customUnitConfig) {
+    /* JADX INFO: renamed from: a */
+    public static void syncStatsFieldsFromConfig(CustomUnit customUnit, UnitStats unitStats, CustomUnitConfig customUnitConfig) {
         if (!(unitStats != customUnitConfig.unitStats)) {
             return;
         }
-        Iterator it = t.keySet().iterator();
+        Iterator it = statsFieldsByName.keySet().iterator();
         while (it.hasNext()) {
-            CustomUnitDataField customUnitDataField = (CustomUnitDataField) t.get((String) it.next());
-            double dA = customUnitDataField.a(customUnit, customUnitConfig.unitStats);
-            double dA2 = customUnitDataField.a(customUnit, unitStats);
+            CustomUnitDataField customUnitDataField = (CustomUnitDataField) statsFieldsByName.get((String) it.next());
+            double dA = customUnitDataField.getValue(customUnit, customUnitConfig.unitStats);
+            double dA2 = customUnitDataField.getValue(customUnit, unitStats);
             if (dA != dA2) {
-                customUnit.dJ();
-                customUnitDataField.a(customUnit, dA2);
+                customUnit.ensureOwnUnitStats();
+                customUnitDataField.setValue(customUnit, dA2);
             }
         }
     }
 
-    public static void a(UnitStats unitStats, CustomUnit customUnit, GameOutputStream gameOutputStream) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public static void saveToStream(UnitStats unitStats, CustomUnit customUnit, GameOutputStream gameOutputStream) throws IOException {
         CustomUnitConfig customUnitConfig = customUnit.unitConfig;
         if (!(unitStats != customUnitConfig.unitStats)) {
             gameOutputStream.writeBoolean(true);
@@ -425,20 +481,20 @@ public class UnitStats implements Cloneable {
         }
         gameOutputStream.writeBoolean(false);
         short s2 = 0;
-        Iterator it = t.keySet().iterator();
+        Iterator it = statsFieldsByName.keySet().iterator();
         while (it.hasNext()) {
-            CustomUnitDataField customUnitDataField = (CustomUnitDataField) t.get((String) it.next());
-            if (customUnitDataField.a(customUnit, customUnitConfig.unitStats) != customUnitDataField.a(customUnit, unitStats)) {
+            CustomUnitDataField customUnitDataField = (CustomUnitDataField) statsFieldsByName.get((String) it.next());
+            if (customUnitDataField.getValue(customUnit, customUnitConfig.unitStats) != customUnitDataField.getValue(customUnit, unitStats)) {
                 s2 = (short) (s2 + 1);
             }
         }
         gameOutputStream.writeShort(s2);
         int i = 0;
-        Iterator it2 = t.keySet().iterator();
+        Iterator it2 = statsFieldsByName.keySet().iterator();
         while (it2.hasNext()) {
-            CustomUnitDataField customUnitDataField2 = (CustomUnitDataField) t.get((String) it2.next());
-            double dA = customUnitDataField2.a(customUnit, customUnitConfig.unitStats);
-            double dA2 = customUnitDataField2.a(customUnit, unitStats);
+            CustomUnitDataField customUnitDataField2 = (CustomUnitDataField) statsFieldsByName.get((String) it2.next());
+            double dA = customUnitDataField2.getValue(customUnit, customUnitConfig.unitStats);
+            double dA2 = customUnitDataField2.getValue(customUnit, unitStats);
             if (dA != dA2) {
                 i++;
                 if (s2 < i) {
@@ -451,7 +507,8 @@ public class UnitStats implements Cloneable {
         }
     }
 
-    public static void a(CustomUnit customUnit, GameInputStream gameInputStream, int i) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public static void loadFromStream(CustomUnit customUnit, GameInputStream gameInputStream, int i) throws IOException {
         CustomUnitConfig customUnitConfig = customUnit.unitConfig;
         if (gameInputStream.readBoolean()) {
             return;
@@ -461,37 +518,39 @@ public class UnitStats implements Cloneable {
             short shortValue2 = gameInputStream.readShortValue();
             double d = gameInputStream.readDouble();
             gameInputStream.readDouble();
-            CustomUnitDataField customUnitDataFieldA = a(shortValue2);
+            CustomUnitDataField customUnitDataFieldA = getFieldByIndex(shortValue2);
             if (customUnitDataFieldA == null) {
                 throw new IOException("Field " + ((int) shortValue2) + " doesn't exist");
             }
-            customUnit.dJ();
-            customUnitDataFieldA.a(customUnit, d);
+            customUnit.ensureOwnUnitStats();
+            customUnitDataFieldA.setValue(customUnit, d);
         }
     }
 
-    public static CustomUnitDataField[] a(IniFile iniFile, String str, String str2, CustomUnitDataField[] customUnitDataFieldArr) {
+    /* JADX INFO: renamed from: a */
+    public static CustomUnitDataField[] parseFields(IniFile iniFile, String str, String str2, CustomUnitDataField[] customUnitDataFieldArr) {
         try {
-            return a(iniFile.getString(str, str2, (String) null), customUnitDataFieldArr);
+            return parseFields(iniFile.getString(str, str2, (String) null), customUnitDataFieldArr);
         } catch (RuntimeException e) {
             throw new RuntimeException("[" + str + "]" + str2 + ": " + e.getMessage(), e);
         }
     }
 
-    public static CustomUnitDataField[] a(String str, CustomUnitDataField[] customUnitDataFieldArr) {
+    /* JADX INFO: renamed from: a */
+    public static CustomUnitDataField[] parseFields(String str, CustomUnitDataField[] customUnitDataFieldArr) {
         if (str == null) {
             return customUnitDataFieldArr;
         }
         ArrayList arrayList = new ArrayList();
         for (String str2 : Utility.splitByChar(str, ',')) {
             String lowerCase = str2.trim().toLowerCase(Locale.ROOT);
-            CustomUnitDataField customUnitDataField = (CustomUnitDataField) t.get(lowerCase);
+            CustomUnitDataField customUnitDataField = (CustomUnitDataField) statsFieldsByName.get(lowerCase);
             if (arrayList.contains(customUnitDataField)) {
                 throw new RuntimeException("Value: " + lowerCase + " is repeated");
             }
             if (customUnitDataField == null) {
                 String str3 = VariableScope.nullOrMissingString;
-                for (String str4 : t.keySet()) {
+                for (String str4 : statsFieldsByName.keySet()) {
                     if (!str3.equals(VariableScope.nullOrMissingString)) {
                         str3 = str3 + ", ";
                     }

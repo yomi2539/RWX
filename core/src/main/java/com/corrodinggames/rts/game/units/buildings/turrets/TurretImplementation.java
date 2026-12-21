@@ -28,12 +28,14 @@ public abstract class TurretImplementation {
     /* JADX INFO: renamed from: b */
     public abstract int getTechLevel();
 
-    public abstract String c();
+    /* JADX INFO: renamed from: c */
+    public abstract String getTurretTypeName();
 
     /* JADX INFO: renamed from: a */
     public abstract void copyFrom(TurretImplementation turretImplementation);
 
-    public abstract int d();
+    /* JADX INFO: renamed from: d */
+    public abstract int getPriceCredits();
 
     TurretImplementation(TurretFactory turretFactory) {
         this.a = turretFactory;
@@ -46,7 +48,7 @@ public abstract class TurretImplementation {
 
     /* JADX INFO: renamed from: a */
     public boolean isSameType(String str) {
-        return c().equals(str);
+        return getTurretTypeName().equals(str);
     }
 
     /* JADX INFO: renamed from: a */

@@ -17,15 +17,17 @@ public class TeamColorShader extends ShaderProgram {
     }
 
     @Override
-    public boolean a() {
+    /* JADX INFO: renamed from: a */
+    public boolean isEnabled() {
         return this.isEnabled;
     }
 
     @Override
-    public boolean b() {
+    /* JADX INFO: renamed from: b */
+    public boolean applyDefaultUniforms() {
         boolean z = false;
         if (-16711936 != this.lastAppliedColor) {
-            a("teamColor", -16711936);
+            setUniformColor("teamColor", -16711936);
             z = true;
             this.lastAppliedColor = -16711936;
         }
@@ -33,17 +35,18 @@ public class TeamColorShader extends ShaderProgram {
     }
 
     @Override
-    public boolean a(Paint paint, Texture texture) {
+    /* JADX INFO: renamed from: a */
+    public boolean applyUniforms(Paint paint, Texture texture) {
         boolean z = false;
         if (texture instanceof TeamColorTexture) {
             TeamColorTexture teamColorTexture = (TeamColorTexture) texture;
             if (teamColorTexture.getTeamColor() != this.lastAppliedColor) {
-                a("teamColor", teamColorTexture.getTeamColor());
+                setUniformColor("teamColor", teamColorTexture.getTeamColor());
                 z = true;
                 this.lastAppliedColor = teamColorTexture.getTeamColor();
             }
         }
-        super.a(paint, texture);
+        super.applyUniforms(paint, texture);
         return z;
     }
 }

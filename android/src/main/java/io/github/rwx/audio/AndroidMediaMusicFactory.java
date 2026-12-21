@@ -20,17 +20,17 @@ public final class AndroidMediaMusicFactory extends MusicFactory {
     }
 
     @Override
-    public Music a(String path) {
+    public Music createMusic(String path) {
         return new AndroidMediaMusic(path, this);
     }
 
     @Override
-    public MusicTrack a() {
+    public MusicTrack createTrack() {
         return new AndroidMediaMusicTrack(this);
     }
 
     @Override
-    public void a(MusicManager musicManager) {
+    public void initialize(MusicManager musicManager) {
         this.musicManager = musicManager;
         if (this.loaded) {
             GameEngine.log("AndroidMusicFactory already loaded");
@@ -79,7 +79,7 @@ public final class AndroidMediaMusicFactory extends MusicFactory {
     @Override
     public void release() {
         for (AndroidMediaMusicTrack track : new ArrayList<>(this.activePlayers)) {
-            track.e();
+            track.release();
         }
         for (MediaPlayer player : this.allPlayers) {
             player.release();

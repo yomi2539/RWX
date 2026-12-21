@@ -141,9 +141,9 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
                 if (query.teamId != null && unit.team?.teamId != query.teamId) continue
                 if (query.definitionIds.isNotEmpty() && unit.modDefinitionId() !in query.definitionIds) continue
                 if (radiusSquared != null) {
-                    val center = checkNotNull(query.center)
-                    val dx = unit.posX - center.x;
-                    val dy = unit.posY - center.y
+                    (val x, val y) = checkNotNull(query.center)
+                    val dx = unit.posX - x
+                    val dy = unit.posY - y
                     if (dx * dx + dy * dy > radiusSquared) continue
                 }
                 add(
@@ -179,11 +179,11 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
     override fun spawn(request: UnitSpawnRequest): UnitRuntimeRef? {
         val nativeType = nativeUnits[request.unitId] ?: return null
         val team = PlayerTeam.k(request.teamId) ?: return null
-        val unit = nativeType.a()
+        val unit = nativeType.createUnitInstance()
         unit.posX = request.position.x
         unit.posY = request.position.y
         unit.posZ = request.position.height
-        unit.h(request.rotationDegrees)
+        unit.setRotation(request.rotationDegrees)
         request.initialHealth?.let { unit.currentHealth = it.coerceAtMost(unit.maxHealth) }
         unit.buildProgress = request.constructionProgress
         unit.paidBuildProgress = request.constructionProgress
@@ -191,7 +191,7 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
         unit.setCommandTargetUnit(null)
         if (unit is OrderableUnit) {
             unit.br()
-            if (unit.bI()) GameEngine.getInstance().pathfindingEngine.a(unit)
+            if (unit.bI()) GameEngine.getInstance().pathfindingEngine.updateCostsForUnit(unit)
         }
         PlayerTeam.c(unit)
         return UnitRuntimeRef(
@@ -223,7 +223,7 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
 
     private fun BaseUnit.toRuntimeState(): UnitRuntimeState {
         val definitionId = modDefinitionId()
-        val unitType = r()
+        val unitType = getUnitType()
         val orderableUnit = this as? OrderableUnit
         val availableActions = orderableUnit?.toAvailableActions().orEmpty()
         return UnitRuntimeState(
@@ -234,7 +234,7 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
             ),
             position = WorldPosition(posX, posY, posZ),
             rotationDegrees = rotationSpeed,
-            typeId = unitType.v(),
+            typeId = unitType.getUnitTypeId(),
             health = currentHealth,
             maxHealth = maxHealth,
             shield = shield,
@@ -257,7 +257,7 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
             isBuilder = availableActions.any(UnitAvailableAction::unitTypeIsBuilding),
             isFactory = availableActions.any { it.unitTypeId != null && !it.unitTypeIsBuilding },
             currentTargetId = attackTargetUnit?.objectId,
-            tags = tags?.a
+            tags = tags?.tags
                 ?.map { nativeTag -> nativeTag.toString() }
                 ?.toSet()
                 .orEmpty(),
@@ -271,16 +271,16 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
     private fun OrderableUnit.toAvailableActions(): List<UnitAvailableAction> =
         availableActions.map { action ->
             val unitType = action.attachedUnitType ?: action.getUnitType()
-            val cooldown = SpecialActionBlockEffect.b(this, action.actionId)
-            val cooldownRemainingTicks = cooldown?.d()?.coerceAtLeast(0) ?: 0
+            val cooldown = SpecialActionBlockEffect.findEffect(this, action.actionId)
+            val cooldownRemainingTicks = cooldown?.remainingTime?.coerceAtLeast(0) ?: 0
             UnitAvailableAction(
                 actionId = action.getActionIdString(),
                 displayName = runCatching { action.getDisplayName() }.getOrNull(),
                 actionType = runCatching { action.getActionType().name }.getOrNull(),
-                unitTypeId = unitType?.v(),
+                unitTypeId = unitType?.getUnitTypeId(),
                 unitTypeIsBuilding = unitType?.isBuildingUnit() ?: false,
                 queueSize = action.queueSize,
-                available = cooldownRemainingTicks == 0 && !action.isNotAvailable(this) && action.b(this),
+                available = cooldownRemainingTicks == 0 && !action.isNotAvailable(this) && action.isEnabled(this),
                 queued = action.isQueuable,
                 active = action.isActivated(this),
                 stockpileCount = (action as? CustomAction)
@@ -288,7 +288,7 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
                     ?.getActiveCount(this, true)
                     ?.coerceAtLeast(0),
                 cooldownRemainingTicks = cooldownRemainingTicks,
-                cooldownRemainingFraction = cooldown?.c()?.coerceIn(0f, 1f) ?: 0f,
+                cooldownRemainingFraction = cooldown?.getRemainingFraction()?.coerceIn(0f, 1f) ?: 0f,
             )
         }
 }

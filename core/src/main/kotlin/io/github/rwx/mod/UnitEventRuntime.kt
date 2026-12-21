@@ -297,7 +297,7 @@ object UnitEventRuntime {
     }
 
     private fun spawn(template: EffectTemplate, subject: BaseUnit) {
-        template.a(
+        template.spawn(
             subject.posX,
             subject.posY,
             subject.posZ,
@@ -320,7 +320,7 @@ object UnitEventRuntime {
 
     private fun referencedEffects(definition: UnitDefinition): Set<String> =
         definition.eventHandlers.flatMap { binding ->
-            binding.actions.mapNotNull { action ->
+            binding.actions.map { action ->
                 when (action) {
                     is UnitEventAction.SpawnEffect -> action.effectId
                 }
@@ -358,7 +358,7 @@ object UnitEventRuntime {
         UnitSubject.TARGET -> target
     }
 
-    private fun AnimationSet?.toApiTags(): Set<String> = this?.a
+    private fun AnimationSet?.toApiTags(): Set<String> = this?.tags
         ?.map { nativeTag -> nativeTag.toString() }
         ?.toSet()
         .orEmpty()
@@ -473,7 +473,7 @@ object UnitEventRuntime {
         }
 
         override fun hasTag(tag: String): Boolean =
-            unit.getTags()?.a?.any { it.toString() == tag.lowercase() } == true
+            unit.tags?.tags?.any { it.toString() == tag.lowercase() } == true
 
         private fun ratio(value: Float, maximum: Float): Float = if (maximum > 0f) value / maximum else 0f
     }

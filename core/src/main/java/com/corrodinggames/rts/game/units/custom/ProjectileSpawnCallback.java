@@ -9,11 +9,16 @@ import com.corrodinggames.rts.game.units.spatial.FilteredUnitCallback;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.custom.bj */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/custom/bj.class */
 public class ProjectileSpawnCallback extends FilteredUnitCallback {
-    Projectile a;
-    UnitSpawnEntry b;
-    BaseUnit c;
-    Projectile d;
-    BaseUnit e;
+    /* JADX INFO: renamed from: a */
+    Projectile spawnedProjectile;
+    /* JADX INFO: renamed from: b */
+    UnitSpawnEntry spawnEntry;
+    /* JADX INFO: renamed from: c */
+    BaseUnit spawnerUnit;
+    /* JADX INFO: renamed from: d */
+    Projectile sourceProjectile;
+    /* JADX INFO: renamed from: e */
+    BaseUnit sourceUnit;
 
     @Override // com.corrodinggames.rts.game.units.spatial.FilteredUnitCallback
     public void setup(OrderableUnit orderableUnit, float f) {

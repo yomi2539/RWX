@@ -89,7 +89,7 @@ public final class TeamColorTexture extends UnitTexture {
             if (z2) {
                 GameEngine.log("Loading in lazy loaded bitmap:" + this.H.a() + " team:" + this.E);
             }
-            long startTime = PerformanceProfiler.a();
+            long startTime = PerformanceProfiler.getCurrentTimeNanos();
             this.H.e();
             this.I = this.H.clone();
             this.I.e();
@@ -104,10 +104,10 @@ public final class TeamColorTexture extends UnitTexture {
             this.I.k();
             this.H.k();
             this.H = null;
-            double elapsed = PerformanceProfiler.a(startTime);
+            double elapsed = PerformanceProfiler.getElapsedMillisSince(startTime);
             if (elapsed > 1.0d) {
                 GameEngine.log((this.F == teamColorsHueType.pureGreen ? "Standard " : "Hue ")
-                        + "Colouring took:" + PerformanceProfiler.a(elapsed));
+                        + "Colouring took:" + PerformanceProfiler.formatMillis(elapsed));
             }
             G = (float) (G + elapsed);
         } catch (OutOfMemoryError error) {

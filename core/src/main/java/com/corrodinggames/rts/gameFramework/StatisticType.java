@@ -17,7 +17,8 @@ public enum StatisticType {
         this.statType = statType;
     }
 
-    public StatType a() {
+    /* JADX INFO: renamed from: a */
+    public StatType getStatType() {
         return this.statType;
     }
 }

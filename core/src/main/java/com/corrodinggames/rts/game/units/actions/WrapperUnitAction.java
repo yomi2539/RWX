@@ -173,9 +173,10 @@ public class WrapperUnitAction extends AbstractUnitAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public String d() {
+    /* JADX INFO: renamed from: d */
+    public String getSelectionDisplayText() {
         saveSelectedUnits();
-        String strD = this.wrappedAction.d();
+        String strD = this.wrappedAction.getSelectionDisplayText();
         restoreSelectedUnits();
         return strD;
     }
@@ -379,8 +380,9 @@ public class WrapperUnitAction extends AbstractUnitAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public void c(BaseUnit baseUnit) {
-        this.wrappedAction.c(this.unit);
+    /* JADX INFO: renamed from: c */
+    public void onDirectAction(BaseUnit baseUnit) {
+        this.wrappedAction.onDirectAction(this.unit);
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
@@ -429,11 +431,12 @@ public class WrapperUnitAction extends AbstractUnitAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public boolean b(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: b */
+    public boolean isEnabled(BaseUnit baseUnit) {
         if (!this.actionFilter.isAvailable(this, baseUnit)) {
             return false;
         }
-        return this.wrappedAction.b(this.unit);
+        return this.wrappedAction.isEnabled(this.unit);
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction

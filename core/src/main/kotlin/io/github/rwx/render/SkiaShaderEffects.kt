@@ -48,10 +48,10 @@ internal class SkiaShaderEffects(private val readAsset: (String) -> ByteArray?) 
         resolveImage: (Texture) -> Image?,
     ): Shader? {
         val program = (paint as? GamePaint)?.shaderProgram() ?: texture.B() ?: return null
-        if (program is TeamColorShader && !program.a()) return null
+        if (program is TeamColorShader && !program.isEnabled()) return null
         val effect = effectFor(program) ?: return null
         return try {
-            program.a(paint, texture)
+            program.applyUniforms(paint, texture)
             buildShader(program, image, src, dst, sampling, resolveImage, effect)
         } catch (error: Exception) {
             if (program.skslSource != null) throw error

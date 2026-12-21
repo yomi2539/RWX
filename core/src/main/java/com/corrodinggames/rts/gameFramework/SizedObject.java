@@ -11,24 +11,28 @@ public abstract class SizedObject extends PositionedObject {
     public float ev;
     public boolean ew;
 
-    public void b(Texture texture) {
-        T(texture.p);
-        U(texture.q);
+    /* JADX INFO: renamed from: b */
+    public void setSizeFromTexture(Texture texture) {
+        setWidth(texture.p);
+        setHeight(texture.q);
         this.ew = true;
     }
 
-    public void a(Texture texture, int i) {
-        T(texture.p / i);
-        U(texture.q);
+    /* JADX INFO: renamed from: a */
+    public void setSizeFromTextureFrames(Texture texture, int i) {
+        setWidth(texture.p / i);
+        setHeight(texture.q);
         this.ew = false;
     }
 
-    public void T(int i) {
+    /* JADX INFO: renamed from: T */
+    public void setWidth(int i) {
         this.es = i;
         this.eu = i / 2;
     }
 
-    public void U(int i) {
+    /* JADX INFO: renamed from: U */
+    public void setHeight(int i) {
         this.et = i;
         this.ev = i / 2;
     }

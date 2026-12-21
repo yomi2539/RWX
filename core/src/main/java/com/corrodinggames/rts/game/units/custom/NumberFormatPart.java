@@ -13,7 +13,8 @@ public class NumberFormatPart extends LogicFormatPart {
 
     @Override
         // com.corrodinggames.rts.game.units.custom.LocalePart
-    String a(OrderableUnit orderableUnit) {
+    /* JADX INFO: renamed from: a */
+    String format(OrderableUnit orderableUnit) {
         return Utility.padString(this.logicBoolean.readNumber(orderableUnit));
     }
 }

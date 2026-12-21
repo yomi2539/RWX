@@ -21,7 +21,7 @@ public class TeamStatistics extends StatisticsData {
             this.i += statisticsData.i;
             this.j = Math.max(this.j, statisticsData.j);
             this.k += statisticsData.k;
-            this.teamHistory.a(statisticsData.teamHistory);
+            this.teamHistory.mergeFrom(statisticsData.teamHistory);
         }
     }
 }
