@@ -42,7 +42,6 @@ class HeadlessGameSession(
 
     val tick: Int get() = synchronized(gameLock) { gameEngine?.currentTick ?: 0 }
 
-    override fun prepareForNewSession() = Unit
 
     fun step(deltaSeconds: Float = 1f / 60f) = updateFrame(defaultPreloadViewport, deltaSeconds)
 

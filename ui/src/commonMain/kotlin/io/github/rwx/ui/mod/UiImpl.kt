@@ -6,8 +6,16 @@ import com.corrodinggames.rts.gameFramework.GameEngine
 import io.github.rwx.mod.api.*
 import io.github.rwx.mod.impl.ApiImpl
 import io.github.rwx.session.SessionEventQueue
+import io.github.rwx.ui.toUiPalette
 
 internal class UiImpl(private val api: ApiImpl) : Ui {
+    override fun registerStyle(style: UiStyleDefinition) = UiRegistry.registerStyle(api, style)
+    override fun unregisterStyle(id: String) = UiRegistry.unregisterStyle(api, id)
+    override fun registerColorScheme(scheme: UiColorSchemeDefinition) = UiRegistry.registerColorScheme(api, scheme)
+    override fun unregisterColorScheme(id: String) = UiRegistry.unregisterColorScheme(api, id)
+    override fun colorSchemes(): List<UiColorSchemeDefinition> = io.github.rwx.ui.ColorSchemeRegistry.schemes.map {
+        UiColorSchemeDefinition(it.id.value, LocalizedText.literal(it.displayName), it.palette.toUiPalette())
+    }
     override fun addInGameMenuItem(menuId: Int?, text: LocalizedText, onClick: (Int) -> Unit): Int =
         UiRegistry.addInGameMenuItem(api, menuId, text, onClick)
 
@@ -90,4 +98,3 @@ internal class UiImpl(private val api: ApiImpl) : Ui {
         onCancelled: () -> Unit,
     ): WorldPositionSelection = UiRegistry.requestWorldPosition(api, onSelected, onCancelled)
 }
-

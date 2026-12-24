@@ -20,8 +20,10 @@ composeVersion = "1.13.0"
 skikoVersion = "0.156.1"
 composeMaterial3Version = "1.9.0"
 navigationeventVersion = "1.1.0"
+navigationVersion = "2.10.0"
+lifecycleVersion = "2.11.0"
 koinCoreVersion = "4.2.2"
-activityVersion = "1.13.0"
+activityVersion = "1.13.1"
 slf4jVersion = "2.0.20"
 steamworks4j = "1.10.0"
 logbackVersion = "1.6.10"
@@ -35,6 +37,11 @@ kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-c
 kotlinx-coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinxCoroutinesVersion" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutinesVersion" }
 navigationevent-compose = { module = "org.jetbrains.androidx.navigationevent:navigationevent-compose", version.ref = "navigationeventVersion" }
+navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigationVersion" }
+lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycleVersion" }
+lifecycle-viewmodel-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycleVersion" }
+lifecycle-viewmodel-core = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel", version.ref = "lifecycleVersion" }
+lifecycle-viewmodel-savedstate = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate", version.ref = "lifecycleVersion" }
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeVersion" }
 skiko-awt = { module = "org.jetbrains.skiko:skiko-awt", version.ref = "skikoVersion" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "composeVersion" }

@@ -84,8 +84,6 @@ public class GameLogic extends GameEngine {
     /* JADX INFO: renamed from: k */
     public ConcurrentLinkedQueue gameThreadRunnableQueue;
 
-    public transient Runnable worldFrameRenderedListener;
-
     Paint l;
 
     /* JADX INFO: renamed from: m */
@@ -1729,13 +1727,6 @@ public class GameLogic extends GameEngine {
             if (f2 != 1.0f) {
                 this.renderGraphicsEngine.j();
             }
-        }
-    }
-
-    private void notifyWorldFrameRendered() {
-        Runnable listener = this.worldFrameRenderedListener;
-        if (listener != null) {
-            listener.run();
         }
     }
 

@@ -1,94 +1,87 @@
 package io.github.rwx.ui.di
 
 import io.github.rwx.PlatformStorage
-import io.github.rwx.ui.host.*
+import io.github.rwx.ui.data.MapCatalog
+import io.github.rwx.ui.data.MapCatalogFactory
+import io.github.rwx.ui.data.ReplayCatalog
+import io.github.rwx.ui.data.ReplayCatalogFactory
 import io.github.rwx.ui.model.*
 import io.github.rwx.ui.settings.GameSettingsRepository
+import io.github.rwx.ui.viewmodel.*
 import org.koin.dsl.module
 
 val uiModule = module {
     single { GameSettingsRepository(preferenceStorage = get()) }
-    single<LevelSelectViewModelFactory> {
+    single<MapCatalogFactory> {
         val storage = get<PlatformStorage>()
-        val viewModels = mutableMapOf<LevelSelectMode, LevelSelectViewModel>()
-        object : LevelSelectViewModelFactory {
-            override fun create(mode: LevelSelectMode): LevelSelectViewModel =
-                synchronized(viewModels) {
-                    viewModels.getOrPut(mode) { LevelSelectViewModel(mode, storage) }
+        val catalogs = mutableMapOf<LevelSelectMode, MapCatalog>()
+        object : MapCatalogFactory {
+            override fun create(mode: LevelSelectMode): MapCatalog =
+                synchronized(catalogs) {
+                    catalogs.getOrPut(mode) { MapCatalog(mode, storage) }
                 }
 
             override fun invalidateCaches() {
-                synchronized(viewModels) {
-                    viewModels.values.forEach { it.invalidateCache() }
+                synchronized(catalogs) {
+                    catalogs.values.forEach { it.invalidateCache() }
                 }
             }
         }
     }
-    single<ReplaySelectViewModelFactory> {
-        ReplaySelectViewModelFactory { ReplaySelectViewModel() }
+    single<ReplayCatalogFactory> {
+        ReplayCatalogFactory { ReplayCatalog() }
     }
 
     factory { parameters ->
-        MainMenuSceneHost(
-            model = parameters.getOrNull<SettingsModel>() ?: SettingsModel(),
+        MainMenuViewModel(
             onAction = parameters.getOrNull<(MainMenuAction) -> Unit>() ?: {},
         )
     }
     factory { parameters ->
-        PauseMenuSceneHost(
-            model = parameters.getOrNull<SettingsModel>() ?: SettingsModel(),
-            onAction = parameters.getOrNull<(PauseMenuAction) -> Unit>() ?: {},
-        )
-    }
-    factory { parameters ->
-        LevelSelectSceneHost(
-            model = parameters.getOrNull<SettingsModel>() ?: SettingsModel(),
-            viewModelFactory = get(),
+        LevelSelectViewModel(
+            catalogFactory = get(),
             onAction = parameters.getOrNull<LevelSelectActionHandler>() ?: LevelSelectActionHandler {},
         )
     }
     factory { parameters ->
-        ReplaySelectSceneHost(
-            model = parameters.getOrNull<SettingsModel>() ?: SettingsModel(),
-            viewModelFactory = get(),
+        ReplaySelectViewModel(
+            catalogFactory = get(),
             onAction = parameters.getOrNull<ReplaySelectActionHandler>() ?: ReplaySelectActionHandler {},
         )
     }
     factory { parameters ->
-        SettingsSceneHost(
+        SettingsViewModel(
             model = parameters.getOrNull<SettingsModel>() ?: SettingsModel(),
             onAction = parameters.getOrNull<(SettingsAction) -> Unit>() ?: {},
         )
     }
     factory { parameters ->
-        DialogSceneHost(
-            model = parameters.getOrNull<SettingsModel>() ?: SettingsModel(),
+        DialogViewModel(
             onVisibilityChanged = parameters.getOrNull<(Boolean) -> Unit>() ?: {},
         )
     }
     factory { parameters ->
-        LoadingDialogSceneHost(
-            model = parameters.getOrNull<SettingsModel>() ?: SettingsModel(),
+        LoadingDialogViewModel(
             onVisibilityChanged = parameters.getOrNull<(Boolean) -> Unit>() ?: {},
         )
     }
     factory { parameters ->
-        MultiplayerSceneHost(
+        MultiplayerViewModel(
             onAction = parameters.getOrNull<(MultiplayerAction) -> Unit>() ?: {},
         )
     }
     factory { parameters ->
-        ModsSceneHost(
+        ModsViewModel(
             onAction = parameters.getOrNull<(ModsAction) -> Unit>() ?: {},
         )
     }
     factory { parameters ->
-        ResourceBrowserSceneHost(
+        ResourceBrowserViewModel(
             onAction = parameters.getOrNull<(ResourceBrowserAction) -> Unit>() ?: {},
         )
     }
     factory { parameters ->
-        BattleRoomSceneHost(
+        BattleRoomViewModel(
             onAction = parameters.getOrNull<(BattleRoomAction) -> Unit>() ?: {},
         )
     }

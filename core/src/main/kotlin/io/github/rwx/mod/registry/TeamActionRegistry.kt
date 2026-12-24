@@ -69,10 +69,7 @@ private open class TeamStateImpl(protected val team: PlayerTeam) : TeamState {
         )
     override val spectator: Boolean get() = team.teamId < 0 || team.isSpectatorTeamColor
     override val color: RgbaColor
-        get() {
-            val value = PlayerTeam.i(team.teamColorId)
-            return RgbaColor((value ushr 16) and 255, (value ushr 8) and 255, value and 255)
-        }
+        get() = RgbaColor.fromArgb(PlayerTeam.i(team.teamColorId))
 
     override fun resource(id: String): Double = when (id) {
         Cost.CREDITS_ID -> team.credits

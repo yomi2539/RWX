@@ -14,11 +14,10 @@ import io.github.rwx.app.AppSession
 import io.github.rwx.geometry.Viewport
 import io.github.rwx.skia.SkiaOverlayPanelHost
 import io.github.rwx.skia.acceptsDirectSkiaInput
+import io.github.rwx.skia.acceptsSkiaGameInput
 import io.github.rwx.skia.createSkiaGamePanel
 import io.github.rwx.slick.SlickAwtGLCanvas
 import io.github.rwx.slick.SlickCanvasHost
-import io.github.rwx.slick.SlickFrameSnapshot
-import io.github.rwx.slick.SlickSnapshotPanel
 import io.github.rwx.ui.AppScreen
 import io.github.rwx.ui.AppUiState
 import io.github.rwx.ui.DesktopComposeOverlay
@@ -49,17 +48,15 @@ class SwingAppHost private constructor(
     val menuPanel: ComposePanel,
     private val shutdownRenderer: () -> Unit,
     private val gameCursor: Cursor,
-    skiaGameContent: (@Composable (inputEnabled: Boolean) -> Unit)? = null,
+    skiaGameContent: (@Composable (inputEnabled: Boolean, pointerInside: Boolean) -> Unit)? = null,
 ) : PlatformFilePickerHost {
     private val skiaOverlayContent = mutableStateOf<(@Composable () -> Unit)?>(null)
     private val skiaInputEnabled = mutableStateOf(false)
     private val skiaGamePanel: ComposePanel? = skiaGameContent?.let { game ->
         createSkiaGamePanel(isVsyncEnabled = SettingsEngine.getInstance().renderVsync).apply {
             setContent {
-                val captured = mouseCapture.isCaptured
-                val cursor = if (captured) mouseCapture.hiddenCursor else gameCursor
-                Box(Modifier.fillMaxSize().pointerHoverIcon(PointerIcon(cursor), overrideDescendants = captured)) {
-                    game(skiaInputEnabled.value)
+                Box(Modifier.fillMaxSize().pointerHoverIcon(PointerIcon(gameCursor), overrideDescendants = mouseCapture.isCaptured)) {
+                    game(skiaInputEnabled.value, mouseCapture.isPointerInside)
                     skiaOverlayContent.value?.invoke()
                 }
             }
@@ -67,7 +64,6 @@ class SwingAppHost private constructor(
     }
     private val content = JLayeredPane()
     private val composeTexturePanel = ComposeTexturePanel(menuPanel)
-    private val snapshotPanel = SlickSnapshotPanel()
     private var composeHost: DesktopComposeOverlay? = null
     private var session: AppSession? = null
     private val backInput = CanvasBackInput(
@@ -80,12 +76,11 @@ class SwingAppHost private constructor(
     private val closing = AtomicBoolean(false)
     private val mouseCapture = DesktopMouseCapture(skiaGamePanel ?: gameCanvas) {
         val engine = GameEngine.getInstance()
-        !closing.get() && frame.isFocused && acceptsDirectSkiaInput(uiState) &&
+        !closing.get() && frame.isFocused && acceptsDirectSkiaInput(uiState) && composeHost?.hasRetainedOverlay != true &&
             engine?.settingsEngine?.enableMouseCapture == true && engine.hasLoadedLevel &&
             !engine.isStopped && !engine.isMenuBackgroundMap
     }
-    private val closed = CompletableFuture<Unit>()
-    val closeCompletion: java.util.concurrent.CompletionStage<Unit> get() = closed
+     val closed = CompletableFuture<Unit>()
 
     @Volatile
     var viewport: Viewport = Viewport(1280, 720)
@@ -106,7 +101,6 @@ class SwingAppHost private constructor(
         gameCanvas.isVisible = false
         content.add(gameCanvas, JLayeredPane.MODAL_LAYER, 0)
         skiaGamePanel?.let { content.add(it, JLayeredPane.DEFAULT_LAYER, 0) }
-        content.add(snapshotPanel, 50, 0)
         content.add(composeTexturePanel, JLayeredPane.PALETTE_LAYER, 0)
         content.addComponentListener(object : ComponentAdapter() {
             override fun componentResized(e: ComponentEvent) = resizeContent()
@@ -151,11 +145,6 @@ class SwingAppHost private constructor(
         composeHost!!.attach(session)
     }
 
-    fun presentSnapshot(snapshot: SlickFrameSnapshot?) {
-        checkEdt()
-        if (!closing.get()) snapshotPanel.present(snapshot)
-    }
-
     fun showGame(overlay: Boolean = false) {
         checkEdt()
         if (closing.get()) return
@@ -179,11 +168,10 @@ class SwingAppHost private constructor(
         if (mergedPanel != null) {
             // Skia renders game and menu overlay in one GPU composition; the Slick
             // widgets stay parked. Overlay content gates itself on UI state.
-            skiaInputEnabled.value = acceptsDirectSkiaInput(uiState)
+            skiaInputEnabled.value = acceptsSkiaGameInput(uiState) && composeHost?.hasRetainedOverlay != true
             gameCanvas.isVisible = false
             menuPanel.isVisible = false
             composeTexturePanel.isVisible = false
-            snapshotPanel.isVisible = false
             if (!mergedPanel.isVisible) {
                 mergedPanel.isVisible = true
                 content.revalidate()
@@ -194,15 +182,13 @@ class SwingAppHost private constructor(
         }
         val state = uiState
         val showGame = gameRequested
-        val showUi = !showGame || overlayRequested || state?.showComposeOverlay == true ||
+        val showUi = !showGame || overlayRequested || state?.showComposeOverlay == true || composeHost?.hasRetainedOverlay == true ||
             state?.inGameOverlay?.visible == true
         val changed = gameCanvas.isVisible != showGame || menuPanel.isVisible != showUi
         gameCanvas.isVisible = showGame
         menuPanel.isVisible = showUi
         composeTexturePanel.isVisible = showUi
         composeTexturePanel.nativePresentation = showGame && showUi
-        snapshotPanel.isVisible = !showGame && true && (state == null ||
-                state.menuBackgroundVisible || state.screen == AppScreen.Paused || state.screen == AppScreen.InGame)
         if (changed) {
             content.revalidate()
             content.repaint()
@@ -216,7 +202,6 @@ class SwingAppHost private constructor(
         val height = content.height.coerceAtLeast(1)
         gameCanvas.setBounds(0, 0, width, height)
         skiaGamePanel?.setBounds(0, 0, width, height)
-        snapshotPanel.setBounds(0, 0, width, height)
         composeTexturePanel.setBounds(0, 0, width, height)
         composeTexturePanel.doLayout()
         val scale = gameCanvas.graphicsConfiguration?.defaultTransform
@@ -299,7 +284,7 @@ class SwingAppHost private constructor(
         fun create(
             fullscreen: Boolean = false,
             shutdownRenderer: () -> Unit = SlickCanvasHost::shutdownRenderer,
-            skiaGameContent: (@Composable (inputEnabled: Boolean) -> Unit)? = null,
+            skiaGameContent: (@Composable (inputEnabled: Boolean, pointerInside: Boolean) -> Unit)? = null,
         ): SwingAppHost {
             checkEdt() // Check before creating even the first Swing/Compose/native component.
             val frame = JFrame(System.getProperty("rwx.windowTitle")

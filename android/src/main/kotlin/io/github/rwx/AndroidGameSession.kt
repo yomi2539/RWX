@@ -56,8 +56,8 @@ internal class AndroidGameSession(
     @Volatile
     private var requestedPausedBackground = false
 
-    private var pausedForResumeBackground = false
-    private var resumeBackgroundFrameReady = false
+    private var pausedForBackground = false
+    private var pausedBackgroundFrameReady = false
 
 
     fun attach(activity: ComponentActivity, host: FrameLayout, composeView: ComposeView) {
@@ -186,7 +186,7 @@ internal class AndroidGameSession(
             visibilityRequestInitialized = false
             appliedViewport = Viewport(0, 0)
             appliedRenderSurfaceScale = 0f
-            resumeBackgroundFrameReady = false
+            pausedBackgroundFrameReady = false
             view.clearTouchSnapshot()
         }
     }
@@ -201,7 +201,7 @@ internal class AndroidGameSession(
 
     fun onResume() {
         resumed = true
-        resumeBackgroundFrameReady = false
+        pausedBackgroundFrameReady = false
         view.onResume()
         framePresenter?.takeIf { it.view.isVisible }?.resume()
         resumeMusicPlayback()
@@ -243,20 +243,20 @@ internal class AndroidGameSession(
             val presenter = framePresenter
             val androidGraphics = graphicsEngine
             if (presenter == null || androidGraphics == null || !presenter.isReady()) {
-                if (pausedForResumeBackground) {
+                if (pausedForBackground) {
                     return
                 }
                 runGameLoop(engine, deltaSeconds, skipDraw = true)
                 return
             }
 
-            if (pausedForResumeBackground && resumeBackgroundFrameReady) {
+            if (pausedForBackground && pausedBackgroundFrameReady) {
                 return
             }
 
             val frame = presenter.acquireFrame()
             if (frame == null) {
-                if (pausedForResumeBackground) {
+                if (pausedForBackground) {
                     return
                 }
                 runGameLoop(engine, deltaSeconds, skipDraw = true)
@@ -265,7 +265,7 @@ internal class AndroidGameSession(
             var submitFrame = false
             try {
                 androidGraphics.beginFrame(frame.graphics, engine.screenWidth.toInt(), engine.screenHeight.toInt())
-                if (pausedForResumeBackground) {
+                if (pausedForBackground) {
                     renderPausedBackgroundFrame(engine)
                 } else {
                     runGameLoop(engine, deltaSeconds)
@@ -282,8 +282,8 @@ internal class AndroidGameSession(
                     frame.cancel()
                 }
             }
-            if (pausedForResumeBackground) {
-                resumeBackgroundFrameReady = true
+            if (pausedForBackground) {
+                pausedBackgroundFrameReady = true
             }
         }
     }
@@ -414,9 +414,9 @@ internal class AndroidGameSession(
                 engine?.hasLoadedLevel == true &&
                 !engine.isMenuBackgroundMap &&
                 !engine.isNetworkGameActive()
-            if (pausedForResumeBackground != shouldPauseForBackground) {
-                pausedForResumeBackground = shouldPauseForBackground
-                resumeBackgroundFrameReady = false
+            if (pausedForBackground != shouldPauseForBackground) {
+                pausedForBackground = shouldPauseForBackground
+                pausedBackgroundFrameReady = false
             }
         }
         visibilityUpdate?.let(mainHandler::removeCallbacks)

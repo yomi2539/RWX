@@ -1,6 +1,5 @@
 package io.github.rwx.ui.screen
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,39 +11,49 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import io.github.rwx.ui.viewmodel.rememberPageTextField
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import io.github.rwx.ui.viewmodel.rememberPageValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.rwx.i18n.I18n
+import io.github.rwx.ui.Corners
+import io.github.rwx.ui.Layout
+import io.github.rwx.ui.LocalColorScheme
+import io.github.rwx.ui.Spacing
 import io.github.rwx.ui.component.MapPreviewImage
 import io.github.rwx.ui.component.MapPreviewLoader
 import io.github.rwx.ui.component.defaultMapPreviewLoader
 import io.github.rwx.ui.component.itemAppear
 import io.github.rwx.ui.component.pressScale
 import io.github.rwx.ui.model.*
-import io.github.rwx.ui.Corners
-import io.github.rwx.ui.Layout
-import io.github.rwx.ui.LocalColorScheme
-import io.github.rwx.ui.Spacing
+import io.github.rwx.ui.style.CircularProgressIndicator
+import io.github.rwx.ui.style.OutlinedButton
+import io.github.rwx.ui.style.OutlinedTextField
+import io.github.rwx.ui.style.RadioButton
+import io.github.rwx.ui.style.stylePanelShape
 
 @Composable
 fun LevelSelectScreen(
     state: LevelSelectUiState,
     onAction: (LevelSelectAction) -> Unit,
     previewLoader: MapPreviewLoader = defaultMapPreviewLoader,
+    menuBackgroundVisible: Boolean = false,
     enableAnimations: Boolean = true,
 ) {
-    var query by rememberSaveable { mutableStateOf("") }
-    var playerCount by rememberSaveable(state.currentMode) { mutableStateOf<Int?>(null) }
-    var rwxOnly by rememberSaveable(state.currentMode) { mutableStateOf(false) }
-    var sort by rememberSaveable { mutableStateOf(LevelSelectSortOption.Default) }
+    val queryState = rememberPageTextField("query")
+    val query = queryState.text.toString()
+    var playerCount by rememberPageValue<Int?>("players:${state.currentMode.name}", null)
+    var rwxOnly by rememberPageValue("compatible:${state.currentMode.name}", false)
+    var sort by rememberPageValue("sort", LevelSelectSortOption.Default)
     val filters = remember(state.maps) { LevelSelectMapBrowser.filterOptions(state.maps) }
     val filter = filters.firstOrNull { it.playerCount == playerCount && it.rwxOnly == rwxOnly }
         ?: LevelSelectFilterOption.All
@@ -58,11 +67,18 @@ fun LevelSelectScreen(
         LevelSelectMapBrowser.visibleMaps(state.maps, query, filter, sort)
     }
     val gridState = rememberLazyGridState()
-    LaunchedEffect(state.revision, query, filter, sort) { gridState.scrollToItem(0) }
+    val contentKey = "${state.revision}:$query:$filter:$sort"
+    var previousContentKey by rememberSaveable { mutableStateOf(contentKey) }
+    LaunchedEffect(contentKey) {
+        if (contentKey != previousContentKey) {
+            previousContentKey = contentKey
+            gridState.scrollToItem(0)
+        }
+    }
     val palette = LocalColorScheme.current.palette
     val loadError = state.loadError
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(palette.panelOverlay)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(if (menuBackgroundVisible) Color.Transparent else palette.panelOverlay)) {
         val shortLandscape = maxWidth > maxHeight && maxHeight < Layout.shortHeightBreakpoint
         Column(
             Modifier.widthIn(max = Layout.mainMenuMaxContentWidth).fillMaxSize().align(Alignment.Center)
@@ -78,8 +94,7 @@ fun LevelSelectScreen(
                     Text(I18n.common.back())
                 }
                 OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
+                    state = queryState,
                     label = { Text(I18n.levelselect.searchHint()) },
                     singleLine = true,
                     modifier = Modifier.weight(1f).testTag("level-select-query"),
@@ -167,8 +182,8 @@ private fun MapTile(map: MapEntry, revision: Long, compact: Boolean, previewLoad
     val palette = LocalColorScheme.current.palette
     Column(
         Modifier.fillMaxWidth().height(if (compact) 160.dp else 204.dp)
-            .background(palette.surfaceSunken, RoundedCornerShape(Corners.sm))
-            .border(1.dp, palette.borderSubtle, RoundedCornerShape(Corners.sm))
+            .background(palette.surfaceSunken, stylePanelShape(RoundedCornerShape(Corners.sm)))
+            .border(1.dp, palette.borderSubtle, stylePanelShape(RoundedCornerShape(Corners.sm)))
             .testTag("map:${map.mapAssetPath}")
             .clickable(role = Role.Button, onClick = onClick).padding(Spacing.xs)
             .pressScale(enableAnimations),

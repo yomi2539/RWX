@@ -21,6 +21,7 @@ sealed interface SettingsItemState {
         val formattedValue: String,
     ) : SettingsItemState
     data class ColorScheme(val id: ColorSchemeId, val label: String, val selected: Boolean) : SettingsItemState
+    data class UiStyle(val id: String, val label: String, val description: String, val selected: Boolean) : SettingsItemState
     data class StorageLocation(val selectedType: Int) : SettingsItemState
     data class RenderBackend(val selectedId: String) : SettingsItemState
 }
@@ -32,6 +33,7 @@ sealed interface SettingsUiAction {
     data class PreviewSlider(val page: SettingsPage, val key: String, val value: Float) : SettingsUiAction
     data class CommitSlider(val page: SettingsPage, val key: String) : SettingsUiAction
     data class SelectColorScheme(val id: ColorSchemeId) : SettingsUiAction
+    data class SelectUiStyle(val id: String) : SettingsUiAction
     data class BeginKeyCapture(val capture: KeyBindingCapture) : SettingsUiAction
     data class CaptureKey(val requestId: Long, val keyCode: Int, val modifiers: Int) : SettingsUiAction
     data class CancelKeyCapture(val requestId: Long) : SettingsUiAction
@@ -53,6 +55,7 @@ fun SettingsPageContent.snapshot(): SettingsPageState = SettingsPageState(
                 SettingsItemState.Slider(text.key, text(), state.value, min, max, step, formatted(state.value))
             }
             is SettingsPageItem.ColorSchemeSelector -> SettingsItemState.ColorScheme(item.id, item.label, item.selected)
+            is SettingsPageItem.UiStyleSelector -> SettingsItemState.UiStyle(item.id, item.label, item.description, item.selected)
             is SettingsPageItem.StorageLocation -> SettingsItemState.StorageLocation(item.selectedType)
             is SettingsPageItem.RenderBackend -> SettingsItemState.RenderBackend(item.selectedId)
         }

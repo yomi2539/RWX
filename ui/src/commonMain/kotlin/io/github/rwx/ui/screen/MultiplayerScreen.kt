@@ -1,27 +1,21 @@
 package io.github.rwx.ui.screen
 
-import androidx.compose.foundation.MarqueeAnimationMode
-import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -32,32 +26,36 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.rwx.i18n.I18n
-import io.github.rwx.ui.component.AssetIcon
-import io.github.rwx.ui.component.itemAppear
-import io.github.rwx.ui.component.pressScale
-import io.github.rwx.ui.component.withStableKeys
-import io.github.rwx.ui.generated.resources.Res
-import io.github.rwx.ui.generated.resources.add
-import io.github.rwx.ui.generated.resources.mods
-import io.github.rwx.ui.generated.resources.refresh
-import io.github.rwx.ui.generated.resources.replay
-import io.github.rwx.ui.generated.resources.room_password
-import io.github.rwx.ui.generated.resources.send
-import io.github.rwx.ui.generated.resources.settings
-import io.github.rwx.ui.model.*
 import io.github.rwx.ui.Corners
 import io.github.rwx.ui.Layout
 import io.github.rwx.ui.LocalColorScheme
 import io.github.rwx.ui.Spacing
+import io.github.rwx.ui.component.AssetIcon
+import io.github.rwx.ui.component.itemAppear
+import io.github.rwx.ui.component.pressScale
+import io.github.rwx.ui.component.withStableKeys
+import io.github.rwx.ui.generated.resources.*
+import io.github.rwx.ui.model.*
+import io.github.rwx.ui.style.CircularProgressIndicator
+import io.github.rwx.ui.style.ExtendedFloatingActionButton
+import io.github.rwx.ui.style.FilterChip
+import io.github.rwx.ui.style.FloatingActionButton
+import io.github.rwx.ui.style.IconButton
+import io.github.rwx.ui.style.LinearProgressIndicator
+import io.github.rwx.ui.style.OutlinedButton
+import io.github.rwx.ui.style.OutlinedTextField
+import io.github.rwx.ui.style.stylePanelShape
+import io.github.rwx.ui.viewmodel.rememberPageTextField
 
 @Composable
 fun MultiplayerScreen(
     state: MultiplayerRoomListModel,
     onAction: (MultiplayerAction) -> Unit,
+    menuBackgroundVisible: Boolean = false,
     enableAnimations: Boolean = true,
 ) {
     val palette = LocalColorScheme.current.palette
-    BoxWithConstraints(Modifier.fillMaxSize().background(palette.panelOverlay).semantics { paneTitle = state.title }) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(if (menuBackgroundVisible) Color.Transparent else palette.panelOverlay).semantics { paneTitle = state.title }) {
         val shortWindow = maxHeight < Layout.shortHeightBreakpoint
         val compactRooms = maxWidth < 960.dp
         // Short windows (phone landscape) give most of the height to the room list.
@@ -72,8 +70,15 @@ fun MultiplayerScreen(
                 .padding(if (shortWindow) Spacing.sm else Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(listSpacing),
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                OutlinedButton(onClick = { onAction(MultiplayerAction.Back) }, modifier = Modifier.headerButton().testTag("multiplayer-back")) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+            ) {
+                OutlinedButton(
+                    onClick = { onAction(MultiplayerAction.Back) },
+                    modifier = Modifier.headerButton().testTag("multiplayer-back")
+                ) {
                     Text(I18n.common.back())
                 }
                 MultiplayerLobbyKind.entries.forEach { kind ->
@@ -92,13 +97,15 @@ fun MultiplayerScreen(
                     AssetIcon(Res.drawable.settings)
                 }
             }
-            var joinAddress by remember(state.lobbyKind) { mutableStateOf("") }
+            val joinAddressState = key(state.lobbyKind) {
+                rememberPageTextField("join-address:${state.lobbyKind.name}")
+            }
+            val joinAddress = joinAddressState.text.toString()
             fun submitJoin() {
                 if (joinAddress.isNotBlank()) onAction(MultiplayerAction.JoinDirectWithAddress(joinAddress))
             }
             OutlinedTextField(
-                value = joinAddress,
-                onValueChange = { joinAddress = it },
+                state = joinAddressState,
                 modifier = Modifier.fillMaxWidth().testTag("multiplayer-join-input"),
                 placeholder = {
                     Text(
@@ -118,7 +125,7 @@ fun MultiplayerScreen(
                 },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { submitJoin() }),
+                onKeyboardAction = { submitJoin() },
             )
             if (state.isRefreshing) {
                 LinearProgressIndicator(Modifier.fillMaxWidth().testTag("multiplayer-refreshing"))
@@ -157,8 +164,18 @@ fun MultiplayerScreen(
                             contentPadding = PaddingValues(bottom = Layout.pageBottomReserve),
                         ) {
                             itemsIndexed(state.rooms, key = { index, _ -> roomKeys[index] }) { _, room ->
-                                Box(Modifier.then(if (enableAnimations) Modifier.animateItem() else Modifier).then(Modifier.itemAppear(enableAnimations))) {
-                                    MultiplayerRoomCard(room, compactRooms, state.errorText == null, enableAnimations, cardMinHeight, cardPadding) {
+                                Box(
+                                    Modifier.then(if (enableAnimations) Modifier.animateItem() else Modifier)
+                                        .then(Modifier.itemAppear(enableAnimations))
+                                ) {
+                                    MultiplayerRoomCard(
+                                        room,
+                                        compactRooms,
+                                        state.errorText == null,
+                                        enableAnimations,
+                                        cardMinHeight,
+                                        cardPadding
+                                    ) {
                                         onAction(MultiplayerAction.JoinRoom(room.roomId))
                                     }
                                 }
@@ -173,7 +190,7 @@ fun MultiplayerScreen(
                     containerColor = palette.primaryContainer,
                     contentColor = palette.onPrimary,
                 ) {
-                    AssetIcon(Res.drawable.add,  tint=palette.onPrimary)
+                    AssetIcon(Res.drawable.add, tint = palette.onPrimary)
                 }
                 if (!state.lastJoinAddress.isNullOrBlank()) {
                     ExtendedFloatingActionButton(
@@ -183,7 +200,7 @@ fun MultiplayerScreen(
                         containerColor = palette.primaryContainer,
                         contentColor = palette.onPrimary,
                     ) {
-                        AssetIcon(Res.drawable.replay,  tint = palette.onPrimary)
+                        AssetIcon(Res.drawable.replay, tint = palette.onPrimary)
                         Spacer(Modifier.width(Spacing.sm))
                         Text(I18n.multiplayer.joinLastGame())
                     }
@@ -198,13 +215,15 @@ fun MultiplayerScreen(
                     if (state.isRefreshing) {
                         CircularProgressIndicator(Modifier.size(24.dp), color = palette.onPrimary, strokeWidth = 2.dp)
                     } else {
-                        AssetIcon(Res.drawable.refresh,  tint = palette.onPrimary)
+                        AssetIcon(Res.drawable.refresh, tint = palette.onPrimary)
                     }
                 }
             }
             if (state.rooms.isNotEmpty() && status.isNotBlank()) {
-                Text(status, color = if (state.errorText != null) palette.danger else palette.textSecondary,
-                    modifier = Modifier.testTag("multiplayer-status"))
+                Text(
+                    status, color = if (state.errorText != null) palette.danger else palette.textSecondary,
+                    modifier = Modifier.testTag("multiplayer-status")
+                )
             }
         }
     }
@@ -226,8 +245,8 @@ private fun MultiplayerRoomCard(
         I18n.battleroom.flag.mods().takeIf { room.hasMods },
     ).joinToString(", ")
     val modifier = Modifier.fillMaxWidth().heightIn(min = minHeight)
-        .background(palette.surfaceSunken, RoundedCornerShape(Corners.sm))
-        .border(1.dp, palette.borderSubtle, RoundedCornerShape(Corners.sm))
+        .background(palette.surfaceSunken, stylePanelShape(RoundedCornerShape(Corners.sm)))
+        .border(1.dp, palette.borderSubtle, stylePanelShape(RoundedCornerShape(Corners.sm)))
         .testTag("multiplayer-room:${room.roomId}")
         .clickable(enabled = available && room.roomId.isNotBlank(), role = Role.Button, onClick = onJoin)
         .padding(padding)
@@ -235,19 +254,46 @@ private fun MultiplayerRoomCard(
     if (compact) {
         val singleLineDescription =
             "${room.hostName} | ${room.mapName}, ${room.statusLabel()}" +
-                flagsDescription.takeIf { it.isNotEmpty() }?.let { ", $it" }.orEmpty()
+                    flagsDescription.takeIf { it.isNotEmpty() }?.let { ", $it" }.orEmpty()
         Box(
             modifier.semantics { contentDescription = singleLineDescription },
             contentAlignment = Alignment.CenterStart,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                Text(room.hostName, Modifier.weight(2f).basicMarquee(iterations = Int.MAX_VALUE, animationMode = MarqueeAnimationMode.Immediately),
-                    color = palette.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(room.mapName, Modifier.weight(3f).basicMarquee(iterations = Int.MAX_VALUE, animationMode = MarqueeAnimationMode.Immediately),
-                    color = palette.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(room.playersLabel, Modifier.weight(1.3f), color = palette.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+            ) {
+                Text(
+                    room.hostName,
+                    Modifier.weight(2f)
+                        .basicMarquee(iterations = Int.MAX_VALUE, animationMode = MarqueeAnimationMode.Immediately),
+                    color = palette.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    room.mapName,
+                    Modifier.weight(3f)
+                        .basicMarquee(iterations = Int.MAX_VALUE, animationMode = MarqueeAnimationMode.Immediately),
+                    color = palette.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    room.playersLabel,
+                    Modifier.weight(1.3f),
+                    color = palette.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
                 Row(Modifier.weight(1.2f), verticalAlignment = Alignment.CenterVertically) {
-                    Text(room.stateLabel, Modifier.weight(1f), color = palette.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        room.stateLabel,
+                        Modifier.weight(1f),
+                        color = palette.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                     RoomFlagIcons(room)
                 }
             }
@@ -255,12 +301,16 @@ private fun MultiplayerRoomCard(
     } else {
         val desktopDescription =
             "${room.hostName} | ${room.mapName}, ${room.statusLabel()}" +
-                flagsDescription.takeIf { it.isNotEmpty() }?.let { ", $it" }.orEmpty()
+                    flagsDescription.takeIf { it.isNotEmpty() }?.let { ", $it" }.orEmpty()
         Box(
             modifier.semantics { contentDescription = desktopDescription },
             contentAlignment = Alignment.Center,
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+            ) {
                 RoomCell(room.hostName, Modifier.weight(2f))
                 RoomCell(room.mapName, Modifier.weight(3f))
                 RoomCell(room.playersLabel, Modifier.weight(1f))
@@ -280,7 +330,12 @@ private fun RoomFlagIcons(room: MultiplayerRoomItem) {
     val palette = LocalColorScheme.current.palette
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         if (room.requiresPassword) {
-            AssetIcon(Res.drawable.room_password, Layout.flagIconSize, palette.textSecondary, Modifier.testTag("room-flag-password"))
+            AssetIcon(
+                Res.drawable.room_password,
+                Layout.flagIconSize,
+                palette.textSecondary,
+                Modifier.testTag("room-flag-password")
+            )
         }
         if (room.hasMods) {
             AssetIcon(Res.drawable.mods, Layout.flagIconSize, palette.textSecondary, Modifier.testTag("room-flag-mods"))
@@ -296,15 +351,19 @@ private fun MultiplayerRoomHeaderRow(contentPadding: Dp, cells: List<Pair<String
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         cells.forEach { (text, weight) ->
-            Text(text, Modifier.weight(weight), color = palette.secondary, style = MaterialTheme.typography.labelLarge,
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                text, Modifier.weight(weight), color = palette.secondary, style = MaterialTheme.typography.labelLarge,
+                maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
 
 @Composable
 private fun RoomCell(text: String, modifier: Modifier) {
-    Text(text, modifier.basicMarquee(iterations = Int.MAX_VALUE, animationMode = MarqueeAnimationMode.Immediately),
+    Text(
+        text, modifier.basicMarquee(iterations = Int.MAX_VALUE, animationMode = MarqueeAnimationMode.Immediately),
         color = LocalColorScheme.current.palette.textPrimary,
-        style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis
+    )
 }

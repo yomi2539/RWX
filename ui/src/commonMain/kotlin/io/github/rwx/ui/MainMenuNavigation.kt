@@ -19,7 +19,6 @@ sealed interface MainMenuOutcome {
 
 }
 
-/** Decides what each [io.github.rwx.ui.model.MainMenuAction] does. Pure and platform-neutral. */
 object MainMenuNavigation {
     fun outcomeFor(action: MainMenuAction): MainMenuOutcome = when (action) {
         MainMenuAction.Continue -> MainMenuOutcome.Navigate(AppScreen.InGame)

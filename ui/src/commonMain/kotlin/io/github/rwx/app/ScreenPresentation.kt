@@ -1,7 +1,6 @@
 package io.github.rwx.app
 
 import io.github.rwx.ui.AppScreen
-import io.github.rwx.ui.AppScreenLayout
 import io.github.rwx.ui.InGameOverlayState
 
 internal enum class BackgroundBattleState {
@@ -14,7 +13,6 @@ internal enum class GameSurface {
     Hidden,
     InGame,
     MenuBackground,
-    ResumeBackground,
     PreparingMenuBackground,
 }
 
@@ -46,7 +44,7 @@ internal object ScreenPresentationPolicy {
         val supportsBackground = supportsBackgroundBattle(screen)
         val gameSurface = when {
             screen == AppScreen.InGame -> GameSurface.InGame
-            supportsBackground && canResume -> GameSurface.ResumeBackground
+            supportsBackground && canResume -> GameSurface.Hidden
             supportsBackground && showBackgroundBattle &&
                     backgroundBattle == BackgroundBattleState.Active ->
                 GameSurface.MenuBackground
@@ -66,21 +64,16 @@ internal object ScreenPresentationPolicy {
             }
 
             gameSurface != GameSurface.Hidden -> UiOverlay.Surface
-            AppScreenLayout.visibilityFor(screen).hud && hasActiveHudLayers -> UiOverlay.Hud
             else -> UiOverlay.None
         }
-        val menuBackgroundVisible =
-            gameSurface == GameSurface.MenuBackground ||
-                    gameSurface == GameSurface.ResumeBackground
+        val menuBackgroundVisible = gameSurface == GameSurface.MenuBackground
 
         return ScreenPresentation(
             gameSurface = gameSurface,
             uiOverlay = uiOverlay,
-            settingsActive = AppScreenLayout.visibilityFor(screen).settings,
+            settingsActive = screen == AppScreen.Settings,
             menuBackgroundVisible = menuBackgroundVisible,
-            pausedBackground = screen == AppScreen.Paused ||
-                    screen == AppScreen.ModWindow ||
-                    gameSurface == GameSurface.ResumeBackground ||
+            pausedBackground = screen == AppScreen.ModWindow ||
                     inGameOverlay?.pausesGame == true,
         )
     }

@@ -1,5 +1,6 @@
 package io.github.rwx.app
 
+import io.github.rwx.ui.viewmodel.*
 import io.github.rwx.geometry.Viewport
 import io.github.rwx.session.GameSession
 import io.github.rwx.ui.AppScreen
@@ -11,49 +12,49 @@ internal class FrameLoopInstaller(
     private val clock: FrameClock = SystemNanoFrameClock(),
     private val onFrame: () -> Unit,
     private val gameSession: GameSession,
-    private val screenPresenter: ScreenPresenter,
-    private val startupPreparationController: StartupPreparationController,
+    private val gameSurfaceCoordinator: GameSurfaceCoordinator,
+    private val enginePreparation: EnginePreparation,
     private val presenter: GameFramePresenter,
     private val currentScreen: () -> AppScreen,
-    private val multiplayerLobbyController: MultiplayerLobbyController,
-    private val battleRoomController: BattleRoomController,
-    private val battleRoomLaunchController: BattleRoomLaunchController,
-    private val resourceBrowserController: ResourceBrowserController,
-    private val inGameDialogController: InGameDialogController,
-    private val sessionActions: SessionActions,
-    private val updateController: UpdateController,
-    private val battleRoomJoinController: BattleRoomJoinController,
-    private val p2pPreparation: P2PJoinPreparationController,
-    private val pendingStartController: PendingStartController,
-    private val modsController: ModsController,
-    private val gameReadyController: GameReadyController,
+    private val multiplayerViewModel: MultiplayerViewModel,
+    private val battleRoomViewModel: BattleRoomViewModel,
+    private val battleRoomLaunchCommands: BattleRoomLaunchCommands,
+    private val resourceBrowserViewModel: ResourceBrowserViewModel,
+    private val gameDialogCommands: GameDialogCommands,
+    private val sessionCommands: SessionCommands,
+    private val updateViewModel: UpdateViewModel,
+    private val battleRoomJoinViewModel: BattleRoomJoinViewModel,
+    private val p2pPreparation: P2PJoinPreparationViewModel,
+    private val gameStartMonitor: GameStartMonitor,
+    private val modsViewModel: ModsViewModel,
+    private val gameReadyObserver: GameReadyObserver,
     private val onBattleRoomClosed: (reason: String?, message: String?) -> Unit,
 ) {
     fun install(): OwnedFrameLoop {
-        SessionEventQueue.setEventObserver(inGameDialogController::requestOverlayForQueuedEvent)
+        SessionEventQueue.setEventObserver(gameDialogCommands::requestOverlayForQueuedEvent)
 
         val coreEventDispatcher = CoreEventDispatcher(
             currentScreen = currentScreen,
-            multiplayerLobbyController = multiplayerLobbyController,
-            battleRoomController = battleRoomController,
-            battleRoomLaunchController = battleRoomLaunchController,
-            resourceBrowserController = resourceBrowserController,
-            inGameDialogController = inGameDialogController,
-            openInGameSettings = sessionActions::openInGameSettings,
-            requestInGameSurrender = sessionActions::requestInGameSurrender,
-            exitRwGameToMainMenu = sessionActions::exitRwGameToMainMenu,
-            returnRwGameToBattleRoom = sessionActions::returnRwGameToBattleRoom,
-            openInGameModWindow = sessionActions::openInGameModWindow,
-            closeInGameModWindow = sessionActions::closeInGameModWindow,
+            multiplayerViewModel = multiplayerViewModel,
+            battleRoomViewModel = battleRoomViewModel,
+            battleRoomLaunchCommands = battleRoomLaunchCommands,
+            resourceBrowserViewModel = resourceBrowserViewModel,
+            gameDialogCommands = gameDialogCommands,
+            openInGameSettings = sessionCommands::openInGameSettings,
+            requestInGameSurrender = sessionCommands::requestInGameSurrender,
+            exitRwGameToMainMenu = sessionCommands::exitRwGameToMainMenu,
+            returnRwGameToBattleRoom = sessionCommands::returnRwGameToBattleRoom,
+            openInGameModWindow = sessionCommands::openInGameModWindow,
+            closeInGameModWindow = sessionCommands::closeInGameModWindow,
             refreshMenuBackground = {
-                screenPresenter.apply(currentScreen())
+                gameSurfaceCoordinator.apply(currentScreen())
             },
             onBattleRoomClosed = onBattleRoomClosed,
         )
-        val frameRenderController = FrameRenderController(
+        val gameFrameRenderer = GameFrameRenderer(
             gameSession = gameSession,
-            screenPresenter = screenPresenter,
-            startupPreparationController = startupPreparationController,
+            gameSurfaceCoordinator = gameSurfaceCoordinator,
+            enginePreparation = enginePreparation,
             presenter = presenter,
         )
         val frameDriver = FrameDriver(
@@ -61,16 +62,16 @@ internal class FrameLoopInstaller(
             currentScreen = currentScreen,
             canvasViewport = { viewportProvider() },
             coreEventDispatcher = coreEventDispatcher,
-            updateController = updateController,
-            battleRoomController = battleRoomController,
-            battleRoomLaunchController = battleRoomLaunchController,
-            battleRoomJoinController = battleRoomJoinController,
+            updateViewModel = updateViewModel,
+            battleRoomViewModel = battleRoomViewModel,
+            battleRoomLaunchCommands = battleRoomLaunchCommands,
+            battleRoomJoinViewModel = battleRoomJoinViewModel,
             p2pPreparation = p2pPreparation,
-            pendingStartController = pendingStartController,
-            gameLifecycleController = GameLifecycleController(gameSession, sessionActions::exitRwGameToMainMenu),
-            modsController = modsController,
-            frameRenderController = frameRenderController,
-            gameReadyController = gameReadyController,
+            gameStartMonitor = gameStartMonitor,
+            gameLifecycleObserver = GameLifecycleObserver(gameSession, sessionCommands::exitRwGameToMainMenu),
+            modsViewModel = modsViewModel,
+            gameFrameRenderer = gameFrameRenderer,
+            gameReadyObserver = gameReadyObserver,
         )
         return OwnedFrameLoop(scheduler, clock) { delta ->
             frameDriver.drive(delta, isRenderLoopFrame = true)

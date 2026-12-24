@@ -7,7 +7,6 @@ import io.github.rwx.Preference
 import io.github.rwx.PreferenceStorage
 import io.github.rwx.settings.KEY_ANDROID_OPENGL_RENDERER
 import io.github.rwx.ui.ColorSchemeId
-import io.github.rwx.ui.ColorSchemeRegistry
 import io.github.rwx.ui.DEFAULT_OVERLAY_OPACITY
 import io.github.rwx.ui.normalizeOverlayOpacity
 import io.github.rwx.ui.model.SettingsModel
@@ -91,6 +90,7 @@ class GameSettingsRepository(
 
     private fun loadFromPreferences(model: SettingsModel) {
         val prefs = preferences
+        model.selectedUiStyleId.value = prefs.getString(KEY_UI_STYLE, "tactical") ?: "tactical"
         model.batterySaving.value = prefs.getBoolean(KEY_BATTERY_SAVING, false)
         model.highRefreshRate.value = prefs.getBoolean(KEY_HIGH_REFRESH_RATE, GameEngine.isPC())
         model.slick2dFullScreen.value = prefs.getBoolean(KEY_SLICK2D_FULL_SCREEN, GameEngine.isPC())
@@ -127,7 +127,7 @@ class GameSettingsRepository(
         model.enableAnimations.value = prefs.getBoolean(KEY_ENABLE_ANIMATIONS, true)
         model.overlayOpacity.value = normalizeOverlayOpacity(prefs.getFloat(KEY_OVERLAY_OPACITY, DEFAULT_OVERLAY_OPACITY))
         model.desktopRenderBackend.value =
-            normalizeDesktopRenderBackend(prefs.getString(KEY_DESKTOP_RENDER_BACKEND, "slick"))
+            normalizeDesktopRenderBackend(prefs.getString(KEY_DESKTOP_RENDER_BACKEND, "slick") ?: "slick")
 
         model.quickRally.value = prefs.getBoolean(KEY_QUICK_RALLY, true)
         model.doubleClickToAttackMove.value = prefs.getBoolean(KEY_DOUBLE_CLICK_TO_ATTACK_MOVE, true)
@@ -150,7 +150,7 @@ class GameSettingsRepository(
         model.scrollSpeed.value = prefs.getFloat(KEY_SCROLL_SPEED, 1.0f)
         model.edgeScrollSpeed.value = prefs.getFloat(KEY_EDGE_SCROLL_SPEED, 1.0f)
         val storedStorageType = prefs.getInt(KEY_STORAGE_TYPE, if (GameEngine.isAndroidPlatform()) 2 else 0)
-        val externalStorageLink = prefs.getString(KEY_EXTERNAL_SAF_LINK, null)
+        val externalStorageLink = prefs.getString(KEY_EXTERNAL_SAF_LINK)
         model.storageType.value = if (
             GameEngine.isAndroidPlatform() &&
             storedStorageType >= 2 &&
@@ -160,11 +160,7 @@ class GameSettingsRepository(
         } else {
             storedStorageType
         }
-
-        prefs.getString(KEY_RWX_COLOR_SCHEME, null)
-            ?.let(::ColorSchemeId)
-            ?.takeIf { id -> ColorSchemeRegistry.schemes.any { it.id == id } }
-            ?.let { model.selectedColorSchemeId.value = it }
+        prefs.getString(KEY_COLOR_SCHEME)?.let { model.selectedColorSchemeId.value = ColorSchemeId(it) }
     }
 
     /**
@@ -287,6 +283,7 @@ class GameSettingsRepository(
 
     private fun writePreferences(model: SettingsModel) {
         preferences
+            .putString(KEY_UI_STYLE, model.selectedUiStyleId.value)
             .putBoolean(KEY_BATTERY_SAVING, model.batterySaving.value)
             .putBoolean(KEY_HIGH_REFRESH_RATE, model.highRefreshRate.value)
             .putBoolean(KEY_SLICK2D_FULL_SCREEN, model.slick2dFullScreen.value)
@@ -342,11 +339,12 @@ class GameSettingsRepository(
             .putFloat(KEY_SCROLL_SPEED, model.scrollSpeed.value)
             .putFloat(KEY_EDGE_SCROLL_SPEED, model.edgeScrollSpeed.value)
             .putInt(KEY_STORAGE_TYPE, model.storageType.value)
-            .putString(KEY_RWX_COLOR_SCHEME, model.selectedColorSchemeId.value.value)
+            .putString(KEY_COLOR_SCHEME, model.selectedColorSchemeId.value.value)
     }
 
     companion object {
-        private const val KEY_RWX_COLOR_SCHEME = "rwxColorSchemeId"
+        private const val KEY_UI_STYLE = "uiStyle"
+        private const val KEY_COLOR_SCHEME = "colorSchemeId"
         private const val KEY_ENABLE_ANIMATIONS = "enableAnimations"
         private const val KEY_OVERLAY_OPACITY = "overlayOpacity"
         private const val KEY_BATTERY_SAVING = "batterySaving"

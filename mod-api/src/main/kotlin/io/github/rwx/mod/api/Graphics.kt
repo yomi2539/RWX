@@ -281,6 +281,15 @@ data class RenderPassDefinition(
 )
 
 interface Ui {
+    /** Registers a style implemented by the optional frontend's ComposeUiStyle API. */
+    fun registerStyle(style: UiStyleDefinition) = Unit
+    fun unregisterStyle(id: String) = Unit
+
+    /** Host and mod color schemes are shared by every UI style. Registrations belong to this mod. */
+    fun registerColorScheme(scheme: UiColorSchemeDefinition) = Unit
+    fun unregisterColorScheme(id: String) = Unit
+    fun colorSchemes(): List<UiColorSchemeDefinition> = emptyList()
+
     fun addInGameMenuItem(menuId: Int? = null, text: LocalizedText, onClick: (id: Int) -> Unit): Int
     fun removeInGameMenuItem(menuId: Int)
     fun selectedUnits(): List<UnitRuntimeState>

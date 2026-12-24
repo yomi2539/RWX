@@ -29,11 +29,20 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            api(libs.lifecycle.viewmodel.core)
             api(libs.compose.runtime)
             api(libs.compose.foundation)
             api(libs.compose.material3)
             api(libs.compose.resources)
+            implementation(libs.navigation.compose)
+            implementation(libs.navigationevent.compose)
+            implementation(libs.lifecycle.runtime.compose)
+            implementation(libs.lifecycle.viewmodel.compose)
+            implementation(libs.lifecycle.viewmodel.savedstate)
             api(project(":core"))
+        }
+        jvmMain.dependencies {
+            implementation(libs.kotlinx.coroutines.swing)
         }
         jvmTest.dependencies {
             implementation(kotlin("test-junit5"))

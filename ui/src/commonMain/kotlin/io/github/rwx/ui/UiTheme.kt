@@ -9,9 +9,15 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import io.github.rwx.i18n.I18n
+import io.github.rwx.mod.api.RgbaColor
+import io.github.rwx.mod.api.UiColorSchemeDefinition
+import io.github.rwx.mod.api.UiPalette
+import io.github.rwx.ui.mod.UiRegistry
 import io.github.rwx.ui.generated.resources.NotoSansCJKsc_Regular
 import io.github.rwx.ui.generated.resources.Res
 import io.github.rwx.ui.generated.resources.ZenDots_Regular
@@ -51,14 +57,12 @@ data class Scheme(
 )
 
 object ColorSchemeRegistry {
-    val defaultSchemeId: ColorSchemeId = ColorSchemeId("rwx")
+    val defaultSchemeId: ColorSchemeId = ColorSchemeId("rw")
 
-    private val materialDarkDefaults = MaterialSeed()
-
-    val schemes: List<Scheme> = listOf(
+    val materialSchemes: List<Scheme> = listOf(
         scheme(
-            id = "rwx",
-            displayName = "RWX",
+            id = "rw",
+            displayName = "RW",
             scheme = MaterialSeed(
                 surface = Color(0xFF1B1212),
                 surfaceContainer = Color(0xFF444444),
@@ -74,17 +78,9 @@ object ColorSchemeRegistry {
             ),
         ),
         scheme(
-            id = "material-purple",
-            displayName = "Material Purple",
-            scheme = materialDarkDefaults.copy(
-                background = Color(0xFF302838),
-                surfaceContainer = Color(0xFF443C4C),
-            ),
-        ),
-        scheme(
             id = "material-default",
             displayName = "Material Default",
-            scheme = materialDarkDefaults.copy(
+            scheme = MaterialSeed(
                 primary = Color(0xFFBB86FC),
                 onPrimary = Color.Black,
                 primaryContainer = Color(0xFF6200EE),
@@ -98,73 +94,9 @@ object ColorSchemeRegistry {
             ),
         ),
         scheme(
-            id = "amber-blue",
-            displayName = "Amber Blue",
-            scheme = materialDarkDefaults.copy(
-                primary = Color(0xFFFFB300),
-                onPrimary = Color.Black,
-                primaryContainer = Color(0xFFC87200),
-                secondary = Color(0xFF82B1FF),
-                secondaryContainer = Color(0xFF3770CF),
-                tertiary = Color(0xFF448AFF),
-                tertiaryContainer = Color(0xFF0B429C),
-                inversePrimary = Color(0xFF6A510A),
-                background = Color(0xFF302C28),
-                surfaceContainer = Color(0xFF44403C),
-            ),
-        ),
-        scheme(
-            id = "aqua-blue",
-            displayName = "Aqua Blue",
-            scheme = materialDarkDefaults.copy(
-                primary = Color(0xFF5DB3D5),
-                onPrimary = Color.Black,
-                primaryContainer = Color(0xFF297EA0),
-                secondary = Color(0xFFA1E9DF),
-                secondaryContainer = Color(0xFF005049),
-                tertiary = Color(0xFFA0E5E5),
-                tertiaryContainer = Color(0xFF004F50),
-                inversePrimary = Color(0xFF2F515F),
-                background = Color(0xFF283238),
-                surfaceContainer = Color(0xFF3C464C),
-            ),
-        ),
-        scheme(
-            id = "bahama-and-trinidad",
-            displayName = "Bahama And Trinidad",
-            scheme = materialDarkDefaults.copy(
-                primary = Color(0xFF4585B5),
-                onPrimary = Color.White,
-                primaryContainer = Color(0xFF095D9E),
-                secondary = Color(0xFFE57C4A),
-                secondaryContainer = Color(0xFFDD520F),
-                tertiary = Color(0xFF9CD5F9),
-                tertiaryContainer = Color(0xFF3A7292),
-                inversePrimary = Color(0xFF253F52),
-                background = Color(0xFF283038),
-                surfaceContainer = Color(0xFF3C444C),
-            ),
-        ),
-        scheme(
-            id = "gold-sunset",
-            displayName = "Gold Sunset",
-            scheme = materialDarkDefaults.copy(
-                primary = Color(0xFFEDA85E),
-                onPrimary = Color.Black,
-                primaryContainer = Color(0xFFB86914),
-                secondary = Color(0xFFD28F60),
-                secondaryContainer = Color(0xFFB5642C),
-                tertiary = Color(0xFFDDAB88),
-                tertiaryContainer = Color(0xFFBF7D4E),
-                inversePrimary = Color(0xFF684D2F),
-                background = Color(0xFF383028),
-                surfaceContainer = Color(0xFF4C443C),
-            ),
-        ),
-        scheme(
             id = "flutter-dash",
             displayName = "Flutter Dash",
-            scheme = materialDarkDefaults.copy(
+            scheme = MaterialSeed(
                 primary = Color(0xFFB4E6FF),
                 onPrimary = Color.Black,
                 primaryContainer = Color(0xFF1E8FDB),
@@ -178,25 +110,9 @@ object ColorSchemeRegistry {
             ),
         ),
         scheme(
-            id = "hippie-blue",
-            displayName = "Hippie Blue",
-            scheme = materialDarkDefaults.copy(
-                primary = Color(0xFF669DB3),
-                onPrimary = Color.White,
-                primaryContainer = Color(0xFF078282),
-                secondary = Color(0xFFFC6E75),
-                secondaryContainer = Color(0xFF92001A),
-                tertiary = Color(0xFFF75F67),
-                tertiaryContainer = Color(0xFF580810),
-                inversePrimary = Color(0xFF324851),
-                background = Color(0xFF283238),
-                surfaceContainer = Color(0xFF3C464C),
-            ),
-        ),
-        scheme(
             id = "pink-sakura",
             displayName = "Pink Sakura",
-            scheme = materialDarkDefaults.copy(
+            scheme = MaterialSeed(
                 primary = Color(0xFFEEC4D8),
                 onPrimary = Color.Black,
                 primaryContainer = Color(0xFFCE5B78),
@@ -210,73 +126,9 @@ object ColorSchemeRegistry {
             ),
         ),
         scheme(
-            id = "blumine",
-            displayName = "Blumine",
-            scheme = materialDarkDefaults.copy(
-                primary = Color(0xFF82BACE),
-                onPrimary = Color.Black,
-                primaryContainer = Color(0xFF04666F),
-                secondary = Color(0xFFFFD682),
-                secondaryContainer = Color(0xFF9E7910),
-                tertiary = Color(0xFF243E4D),
-                tertiaryContainer = Color(0xFF426173),
-                inversePrimary = Color(0xFF3E545C),
-                background = Color(0xFF283238),
-                surfaceContainer = Color(0xFF3C464C),
-            ),
-        ),
-        scheme(
-            id = "green-money",
-            displayName = "Green Money",
-            scheme = materialDarkDefaults.copy(
-                primary = Color(0xFF7AB893),
-                onPrimary = Color.Black,
-                primaryContainer = Color(0xFF224430),
-                secondary = Color(0xFFD5D6A8),
-                secondaryContainer = Color(0xFF515402),
-                tertiary = Color(0xFFBBBE74),
-                tertiaryContainer = Color(0xFF404204),
-                inversePrimary = Color(0xFF3A5344),
-                background = Color(0xFF28322C),
-                surfaceContainer = Color(0xFF3C4640),
-            ),
-        ),
-        scheme(
-            id = "rosewood",
-            displayName = "Rosewood",
-            scheme = materialDarkDefaults.copy(
-                primary = Color(0xFF9C5A69),
-                onPrimary = Color.White,
-                primaryContainer = Color(0xFF5F111E),
-                secondary = Color(0xFFEDCE9B),
-                secondaryContainer = Color(0xFF805E23),
-                tertiary = Color(0xFFF5DFB9),
-                tertiaryContainer = Color(0xFF8E6E3C),
-                inversePrimary = Color(0xFF482E34),
-                background = Color(0xFF382C30),
-                surfaceContainer = Color(0xFF4C4044),
-            ),
-        ),
-        scheme(
-            id = "verdun-lime",
-            displayName = "Verdun Lime",
-            scheme = materialDarkDefaults.copy(
-                primary = Color(0xFFBCD063),
-                onPrimary = Color.Black,
-                primaryContainer = Color(0xFF3F4C00),
-                secondary = Color(0xFFFFE17B),
-                secondaryContainer = Color(0xFF3B2F00),
-                tertiary = Color(0xFF78D3EC),
-                tertiaryContainer = Color(0xFF224E43),
-                inversePrimary = Color(0xFF555D31),
-                background = Color(0xFF303228),
-                surfaceContainer = Color(0xFF44463C),
-            ),
-        ),
-        scheme(
             id = "grey-law",
             displayName = "Grey Law",
-            scheme = materialDarkDefaults.copy(
+            scheme = MaterialSeed(
                 primary = Color(0xFF90A4AE),
                 onPrimary = Color.Black,
                 primaryContainer = Color(0xFF37474F),
@@ -290,26 +142,61 @@ object ColorSchemeRegistry {
             ),
         ),
         scheme(
-            id = "red-tornado",
-            displayName = "Red Tornado",
-            scheme = materialDarkDefaults.copy(
-                primary = Color(0xFFEF9A9A),
-                onPrimary = Color.Black,
-                primaryContainer = Color(0xFFB71C1C),
-                secondary = Color(0xFFF8BBD0),
-                secondaryContainer = Color(0xFFAD1457),
-                tertiary = Color(0xFFFCE4EC),
-                tertiaryContainer = Color(0xFFC2185B),
-                inversePrimary = Color(0xFF694747),
-                background = Color(0xFF382C2C),
-                surfaceContainer = Color(0xFF4C4040),
+            id = "phosphor",
+            displayName = "Phosphor",
+            scheme = MaterialSeed(
+                primary = Color(0xFF39C59A),
+                onPrimary = Color(0xFF0B1110),
+                primaryContainer = Color(0xFF39C59A).copy(alpha = 65f / 255f),
+                secondary = Color(0xFF84A198),
+                background = Color(0xFF0B1110),
+                surface = Color(0xFF121C1A),
+                surfaceContainer = Color(0xFF192724),
+                onSurface = Color(0xFFDCEBE6),
+                danger = Color(0xFFD9534F),
+                borderSubtle = Color(0xFF2A423C),
+            ),
+        ),
+        scheme(
+            id = "amber",
+            displayName = "Amber",
+            scheme = MaterialSeed(
+                primary = Color(0xFFD89638),
+                onPrimary = Color(0xFF12100C),
+                primaryContainer = Color(0xFFD89638).copy(alpha = 65f / 255f),
+                secondary = Color(0xFFA3947C),
+                background = Color(0xFF12100C),
+                surface = Color(0xFF1B1712),
+                surfaceContainer = Color(0xFF262018),
+                onSurface = Color(0xFFEFE6D5),
+                danger = Color(0xFFD9534F),
+                borderSubtle = Color(0xFF463A29),
+            ),
+        ),
+        scheme(
+            id = "glacier",
+            displayName = "Glacier",
+            scheme = MaterialSeed(
+                primary = Color(0xFF4DA6E0),
+                onPrimary = Color(0xFF0C1117),
+                primaryContainer = Color(0xFF4DA6E0).copy(alpha = 65f / 255f),
+                secondary = Color(0xFF8BA1B5),
+                background = Color(0xFF0C1117),
+                surface = Color(0xFF131B24),
+                surfaceContainer = Color(0xFF1B2633),
+                onSurface = Color(0xFFE1ECF5),
+                danger = Color(0xFFD9534F),
+                borderSubtle = Color(0xFF2E4157),
             ),
         ),
     )
 
-    fun schemeFor(id: ColorSchemeId): Scheme {
-        return schemes.firstOrNull { it.id == id } ?: schemes.first()
-    }
+    val schemes: List<Scheme>
+        get() = materialSchemes + UiRegistry.registeredColorSchemes().map { it.toScheme() }
+
+    fun schemeFor(id: ColorSchemeId): Scheme = schemes.firstOrNull { it.id == id }
+        ?: materialSchemes.firstOrNull { it.id == defaultSchemeId }
+        ?: materialSchemes.first()
 
     private data class MaterialSeed(
         val primary: Color = Color(0xFFD0BCFF),
@@ -325,6 +212,8 @@ object ColorSchemeRegistry {
         val surfaceContainer: Color = Color(0xFF211F26),
         val onSurface: Color = Color(0xFFE6E0E9),
         val surfaceTint: Color = primary,
+        val danger: Color = Color(0xFFFF6B6B),
+        val borderSubtle: Color = surfaceContainer,
     )
 
     private fun scheme(
@@ -352,8 +241,8 @@ object ColorSchemeRegistry {
         primaryContainer = primaryContainer,
         onPrimary = onPrimary,
         secondary = secondary,
-        danger = Color(0xFFFF6B6B),
-        borderSubtle = surfaceContainer,
+        danger = danger,
+        borderSubtle = borderSubtle,
     )
 }
 
@@ -412,21 +301,15 @@ val LocalColorScheme = staticCompositionLocalOf {
 
 val LocalOverlayOpacity = staticCompositionLocalOf { DEFAULT_OVERLAY_OPACITY }
 
-@Composable
-fun UiTheme(colorSchemeId: ColorSchemeId, content: @Composable () -> Unit) =
-    UiTheme(colorSchemeId, DEFAULT_OVERLAY_OPACITY, content)
+
 
 @Composable
-fun UiTheme(
-    colorSchemeId: ColorSchemeId,
-    overlayOpacity: Float,
-    content: @Composable () -> Unit,
-) {
+fun UiTheme(scheme: Scheme, overlayOpacity: Float, content: @Composable () -> Unit) {
     val opacity = normalizeOverlayOpacity(overlayOpacity)
-    val scheme = ColorSchemeRegistry.schemeFor(colorSchemeId).withOverlayOpacity(opacity)
-    val palette = scheme.palette
+    val renderedScheme = scheme.withOverlayOpacity(opacity)
+    val palette = renderedScheme.palette
     CompositionLocalProvider(
-        LocalColorScheme provides scheme,
+        LocalColorScheme provides renderedScheme,
         LocalOverlayOpacity provides opacity,
     ) {
         MaterialTheme(
@@ -435,14 +318,38 @@ fun UiTheme(
                 onPrimary = palette.onPrimary,
                 primaryContainer = palette.primaryContainer,
                 onPrimaryContainer = palette.textPrimary,
+                inversePrimary = palette.primary,
                 secondary = palette.secondary,
-                surface = palette.surfaceBase,
-                onSurface = palette.textPrimary,
-                onSurfaceVariant = palette.textSecondary,
+                onSecondary = palette.onPrimary,
+                secondaryContainer = palette.primaryContainer,
+                onSecondaryContainer = palette.textPrimary,
+                tertiary = palette.primary,
+                onTertiary = palette.onPrimary,
+                tertiaryContainer = palette.primaryContainer,
+                onTertiaryContainer = palette.textPrimary,
                 background = palette.panelOverlay,
                 onBackground = palette.textPrimary,
-                outline = palette.borderSubtle,
+                surface = palette.surfaceBase,
+                onSurface = palette.textPrimary,
+                surfaceVariant = palette.surfaceRaised,
+                onSurfaceVariant = palette.textSecondary,
+                surfaceTint = palette.primary,
+                inverseSurface = palette.textPrimary,
+                inverseOnSurface = palette.surfaceBase,
                 error = palette.danger,
+                onError = palette.textPrimary,
+                errorContainer = palette.danger.copy(alpha = 0.24f),
+                onErrorContainer = palette.danger,
+                outline = palette.borderSubtle,
+                outlineVariant = palette.borderSubtle,
+                scrim = Color.Black,
+                surfaceBright = palette.surfaceRaised,
+                surfaceContainer = palette.surfaceRaised,
+                surfaceContainerHigh = palette.surfaceRaised,
+                surfaceContainerHighest = palette.surfaceRaised,
+                surfaceContainerLow = palette.surfaceBase,
+                surfaceContainerLowest = palette.surfaceSunken,
+                surfaceDim = palette.surfaceSunken,
             ),
             typography = typography(),
             content = {
@@ -455,3 +362,24 @@ fun UiTheme(
         )
     }
 }
+//api Color helper
+fun UiColorSchemeDefinition.toScheme(): Scheme = Scheme(
+    ColorSchemeId(id), name.resolve(I18n.currentLocale.toLanguageTag()), palette.toPalette(),
+)
+
+fun Palette.toUiPalette(): UiPalette = UiPalette(
+    panelOverlay.toRgbaColor(), panelOverlayDark.toRgbaColor(), panelOverlayLight.toRgbaColor(), panelHud.toRgbaColor(),
+    surfaceBase.toRgbaColor(), surfaceRaised.toRgbaColor(), surfaceSunken.toRgbaColor(), textPrimary.toRgbaColor(),
+    textSecondary.toRgbaColor(), textDisabled.toRgbaColor(), primary.toRgbaColor(), primaryContainer.toRgbaColor(),
+    onPrimary.toRgbaColor(), secondary.toRgbaColor(), danger.toRgbaColor(), borderSubtle.toRgbaColor(),
+)
+
+private fun UiPalette.toPalette() = Palette(
+    panelOverlay.toComposeColor(), panelOverlayDark.toComposeColor(), panelOverlayLight.toComposeColor(), panelHud.toComposeColor(),
+    surfaceBase.toComposeColor(), surfaceRaised.toComposeColor(), surfaceSunken.toComposeColor(), textPrimary.toComposeColor(),
+    textSecondary.toComposeColor(), textDisabled.toComposeColor(), primary.toComposeColor(), primaryContainer.toComposeColor(),
+    onPrimary.toComposeColor(), secondary.toComposeColor(), danger.toComposeColor(), borderSubtle.toComposeColor(),
+)
+
+fun RgbaColor.toComposeColor(): Color = Color(toArgb())
+fun Color.toRgbaColor(): RgbaColor = RgbaColor.fromArgb(toArgb())

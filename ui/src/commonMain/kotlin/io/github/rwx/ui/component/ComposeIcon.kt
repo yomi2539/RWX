@@ -22,11 +22,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import io.github.rwx.ui.Scheme
 import io.github.rwx.ui.Fonts
 import io.github.rwx.ui.Layout
 import io.github.rwx.ui.LocalColorScheme
+import io.github.rwx.ui.Scheme
 import io.github.rwx.ui.Spacing
+import io.github.rwx.ui.style.stylePanelShape
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
@@ -50,8 +51,8 @@ fun IconButton(
         modifier = Modifier
             .size(size)
             .padding(Spacing.xs)
-            .background(background, RoundedCornerShape(Spacing.xs))
-            .border(2.dp, border, RoundedCornerShape(Spacing.xs))
+            .background(background, stylePanelShape(RoundedCornerShape(Spacing.xs)))
+            .border(2.dp, border, stylePanelShape(RoundedCornerShape(Spacing.xs)))
             .hoverable(interactionSource)
             .clickable(role = Role.Button, onClick = onPressed),
         contentAlignment = Alignment.Center
@@ -91,8 +92,8 @@ fun TextIconButton(
             .then(if (width != null) Modifier.width(width) else Modifier.wrapContentWidth())
             .height(height)
             .padding(Spacing.xs)
-            .background(background, RoundedCornerShape(Spacing.xs))
-            .border(1.dp, border, RoundedCornerShape(Spacing.xs))
+            .background(background, stylePanelShape(RoundedCornerShape(Spacing.xs)))
+            .border(1.dp, border, stylePanelShape(RoundedCornerShape(Spacing.xs)))
             .hoverable(interactionSource)
             .clickable(role = Role.Button, onClick = onPressed)
     ) {

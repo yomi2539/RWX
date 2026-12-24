@@ -1,32 +1,41 @@
 package io.github.rwx.app
 
-import io.github.rwx.session.GameMenuCallbacks
-
-
-import io.github.rwx.session.SessionEventQueue
 
 import io.github.rwx.geometry.Viewport
 import io.github.rwx.net.ResourceType
-import io.github.rwx.ui.*
-import io.github.rwx.ui.model.*
+import io.github.rwx.session.GameMenuCallbacks
+import io.github.rwx.session.SessionEventQueue
+import io.github.rwx.ui.AppNavigator
+import io.github.rwx.ui.AppScreen
+import io.github.rwx.ui.AppUiState
+import io.github.rwx.ui.model.BattleRoomAction
+import io.github.rwx.ui.model.LevelSelectAction
+import io.github.rwx.ui.model.LevelSelectMode
+import io.github.rwx.ui.model.ReplayEntry
+import io.github.rwx.ui.viewmodel.BattleRoomJoinViewModel
+import io.github.rwx.ui.viewmodel.P2PJoinPreparationViewModel
+import io.github.rwx.ui.viewmodel.UiViewModelOwner
+import io.github.rwx.ui.viewmodel.UpdateViewModel
 import kotlinx.coroutines.flow.StateFlow
 
 class AppSession internal constructor(
-    private val uiController: AppUiController,
-    private val onBack: () -> Unit,
+    private val appViewModel: AppViewModel,
+    val viewModelOwner: UiViewModelOwner,
     private val onClose: () -> Unit = {},
 ) : AutoCloseable {
     private var closed = false
     override fun close() {
         if (closed) return
         closed = true
-        uiController.close()
-        onClose()
+        viewModelOwner.use {
+            onClose()
+        }
     }
-    fun dispatch(action: AppAction) = uiController.dispatch(action)
-    val uiState: StateFlow<AppUiState> get() = uiController.state
-    fun navigateBack() = onBack()
-    fun setComposeUiEnabled(enabled: Boolean) = uiController.setComposeEnabled(enabled)
+
+    fun dispatch(action: AppAction) = appViewModel.dispatch(action)
+    val uiState: StateFlow<AppUiState> get() = appViewModel.state
+    fun navigateBack() = appViewModel.navigateBack()
+    fun setComposeUiEnabled(enabled: Boolean) = appViewModel.setComposeEnabled(enabled)
 
 }
 
@@ -47,178 +56,181 @@ fun installApp(
     val settingsRepository = bootstrap.settingsRepository
     val actions = bootstrap.actions
     val settingsModel = bootstrap.settingsModel
-    val loadingSceneHost = bootstrap.loadingSceneHost
-    val mainMenuSceneHost = bootstrap.mainMenuSceneHost
-    val levelSelectSceneHost = bootstrap.levelSelectSceneHost
-    val levelSelectViewModelFactory = bootstrap.levelSelectViewModelFactory
-    val replaySelectSceneHost = bootstrap.replaySelectSceneHost
-    val settingsSceneHost = bootstrap.settingsSceneHost
-    val multiplayerSceneHost = bootstrap.multiplayerSceneHost
-    val modsSceneHost = bootstrap.modsSceneHost
-    val resourceBrowserSceneHost = bootstrap.resourceBrowserSceneHost
-    val loadingDialogSceneHost = bootstrap.loadingDialogSceneHost
-    val battleRoomSceneHost = bootstrap.battleRoomSceneHost
-    val dialogSceneHost = bootstrap.dialogSceneHost
+    val loadingViewModel = bootstrap.loadingViewModel
+    val mainMenuViewModel = bootstrap.mainMenuViewModel
+    val levelSelectViewModel = bootstrap.levelSelectViewModel
+    val mapCatalogFactory = bootstrap.mapCatalogFactory
+    val replaySelectViewModel = bootstrap.replaySelectViewModel
+    val settingsViewModel = bootstrap.settingsViewModel
+    val multiplayerViewModel = bootstrap.multiplayerViewModel
+    val modsViewModel = bootstrap.modsViewModel
+    val resourceBrowserViewModel = bootstrap.resourceBrowserViewModel
+    val loadingDialogViewModel = bootstrap.loadingDialogViewModel
+    val battleRoomViewModel = bootstrap.battleRoomViewModel
+    val dialogViewModel = bootstrap.dialogViewModel
 
-    lateinit var p2pPreparation: P2PJoinPreparationController
+    lateinit var p2pPreparation: P2PJoinPreparationViewModel
 
     val startupTargetScreen = if (options.initialScreen == AppScreen.Loading) {
         AppScreen.MainMenu
     } else {
         options.initialScreen
     }
-    lateinit var navigator: ScreenNavigator
-    lateinit var pendingStartController: PendingStartController
+    lateinit var navigator: AppNavigator
+    lateinit var gameStartMonitor: GameStartMonitor
 
     fun rwGameViewport(): Viewport = viewportProvider()
 
-    val screenPresenter = ScreenPresenter(
+    val gameSurfaceCoordinator = GameSurfaceCoordinator(
         bootstrap = bootstrap,
         viewport = ::rwGameViewport,
     )
 
-    val startupPreparationController = StartupPreparationController(
+    val enginePreparation = EnginePreparation(
         gameSession = gameSession,
-        loadingSceneHost = loadingSceneHost,
-        navigateTo = { screen -> navigator.navigateTo(screen) },
+        loadingViewModel = loadingViewModel,
+        navigator = { navigator },
         isBackgroundBattleDemoEnabled = { settingsModel.showBackgroundBattleDemo.value },
     )
 
-    lateinit var updateController: UpdateController
-    val dialogController = DialogController(
+    lateinit var updateViewModel: UpdateViewModel
+    val appDialogCommands = AppDialogCommands(
         platformBridge = platformBridge,
         appMetadata = appMetadata,
-        dialogSceneHost = dialogSceneHost,
-        requestManualUpdateCheck = { updateController.request(manual = true) },
+        dialogViewModel = dialogViewModel,
+        requestManualUpdateCheck = { updateViewModel.request(manual = true) },
     )
 
-    val battleRoomController = BattleRoomController(
+    battleRoomViewModel.configure(
         gameSession = gameSession,
-        levelSelectViewModelFactory = levelSelectViewModelFactory,
-        sceneHost = battleRoomSceneHost,
+        mapCatalogFactory = mapCatalogFactory,
         initialMode = options.levelSelectMode ?: LevelSelectMode.Skirmish,
-        showUnavailableDialog = dialogController::showUnavailable,
+        showUnavailableDialog = appDialogCommands::showUnavailable,
         onRoomClosed = { p2pPreparation.onRoomClosed() },
+
     )
 
     fun refreshMainMenu() {
-        mainMenuSceneHost.updateItems(gameSession.canResume())
+        mainMenuViewModel.updateItems(gameSession.canResume())
     }
 
-    pendingStartController = PendingStartController(
+    gameStartMonitor = GameStartMonitor(
         gameSession = gameSession,
-        dialogSceneHost = dialogSceneHost,
+        dialogViewModel = dialogViewModel,
         refreshMainMenu = ::refreshMainMenu,
-        navigateTo = { screen -> navigator.navigateTo(screen) },
+        navigator = { navigator },
     )
 
-    val gameLaunchController = GameLaunchController(
+    val gameLaunchCommands = GameLaunchCommands(
         gameSession = gameSession,
-        battleRoomController = battleRoomController,
-        startupPreparationController = startupPreparationController,
-        pendingStartController = pendingStartController,
-        dialogSceneHost = dialogSceneHost,
+        battleRoomViewModel = battleRoomViewModel,
+        enginePreparation = enginePreparation,
+        gameStartMonitor = gameStartMonitor,
+        dialogViewModel = dialogViewModel,
         viewport = ::rwGameViewport,
         currentScreen = { navigator.current },
-        navigateTo = { screen -> navigator.navigateTo(screen) },
+        navigator = { navigator },
     )
 
-    updateController = UpdateController(
-        appMetadata = appMetadata,
-        checkLatestRelease = updateRepository::checkLatestRelease,
-        loadingDialogSceneHost = loadingDialogSceneHost,
-        dialogSceneHost = dialogSceneHost,
-        openLink = dialogController::openLink,
-    )
-    val multiplayerLobbyController = MultiplayerLobbyController(
-        sceneHost = multiplayerSceneHost,
-    )
-    val inGameDialogController = InGameDialogController(
+    updateViewModel = bootstrap.viewModelOwner.get(UpdateViewModel::class) {
+        UpdateViewModel(
+            appMetadata = appMetadata,
+            checkLatestRelease = updateRepository::checkLatestRelease,
+            loadingDialogViewModel = loadingDialogViewModel,
+            dialogViewModel = dialogViewModel,
+            openLink = appDialogCommands::openLink,
+        )
+    }
+    val gameDialogCommands = GameDialogCommands(
         gameSession = gameSession,
-        dialogSceneHost = dialogSceneHost,
-        loadingDialogSceneHost = loadingDialogSceneHost,
+        dialogViewModel = dialogViewModel,
+        loadingDialogViewModel = loadingDialogViewModel,
         currentScreen = { navigator.current },
         viewport = ::rwGameViewport,
-        showUnavailableDialog = dialogController::showUnavailable
+        showUnavailableDialog = appDialogCommands::showUnavailable
     )
 
-    val battleRoomJoinController = BattleRoomJoinController(
+    val battleRoomJoinViewModel = bootstrap.viewModelOwner.get(BattleRoomJoinViewModel::class) {
+        BattleRoomJoinViewModel(
+            gameSession = gameSession,
+            loadingDialogViewModel = loadingDialogViewModel,
+            onStarted = battleRoomViewModel::markJoinedRoomStarted,
+            onConnected = { snapshot ->
+                if (battleRoomViewModel.updateConnectedRoom(snapshot)) navigator.push(AppScreen.BattleRoom)
+            },
+            onFailed = { message ->
+                if (!p2pPreparation.recordJoinError(message)) appDialogCommands.showUnavailable(message)
+            },
+        )
+    }
+    p2pPreparation = bootstrap.viewModelOwner.get(P2PJoinPreparationViewModel::class) {
+        P2PJoinPreparationViewModel(
+            gameSession,
+            { platformBridge?.storage ?: error("Platform storage is unavailable") }, battleRoomJoinViewModel,
+            loadingDialogViewModel, dialogViewModel, appDialogCommands::showUnavailable
+        )
+    }
+    battleRoomJoinViewModel.onSettled = p2pPreparation::onGameJoinFinished
+    val multiplayerConnectionCommands = MultiplayerConnectionCommands(
         gameSession = gameSession,
-        loadingDialogSceneHost = loadingDialogSceneHost,
-        onStarted = battleRoomController::markJoinedRoomStarted,
-        onConnected = { snapshot ->
-            if (battleRoomController.updateConnectedRoom(snapshot)) navigator.navigateTo(AppScreen.BattleRoom)
-        },
-        onFailed = { message ->
-            if (!p2pPreparation.recordJoinError(message)) dialogController.showUnavailable(message)
-        },
-    )
-    p2pPreparation = P2PJoinPreparationController(
-        gameSession,
-        { platformBridge?.storage ?: error("Platform storage is unavailable") }, battleRoomJoinController,
-        loadingDialogSceneHost, dialogSceneHost, dialogController::showUnavailable
-    )
-    battleRoomJoinController.onSettled = p2pPreparation::onGameJoinFinished
-    val multiplayerConnectionController = MultiplayerConnectionController(
-        gameSession = gameSession,
-        lobbyController = multiplayerLobbyController,
-        battleRoomJoinController = battleRoomJoinController,
+        lobbyController = multiplayerViewModel,
+        battleRoomJoinViewModel = battleRoomJoinViewModel,
         p2pPreparation = p2pPreparation,
-        dialogSceneHost = dialogSceneHost,
-        multiplayerSceneHost = multiplayerSceneHost,
-        selectHostMap = battleRoomController::selectedOrDefaultMap,
-        onHostPreparing = battleRoomController::prepareHostRoom,
-        updateBattleRoomFromNetwork = battleRoomController::updateFromNetwork,
-        navigateToBattleRoom = { navigator.navigateTo(AppScreen.BattleRoom) },
-        showUnavailableDialog = dialogController::showUnavailable,
+        dialogViewModel = dialogViewModel,
+        multiplayerViewModel = multiplayerViewModel,
+        selectHostMap = battleRoomViewModel::selectedOrDefaultMap,
+        onHostPreparing = battleRoomViewModel::prepareHostRoom,
+        updateBattleRoomFromNetwork = battleRoomViewModel::updateFromNetwork,
+        openBattleRoom = { navigator.push(AppScreen.BattleRoom) },
+        showUnavailableDialog = appDialogCommands::showUnavailable,
     )
-    multiplayerConnectionController.refreshLastJoinState()
-    val battleRoomAdminController = BattleRoomAdminController(
-        currentRoomRevision = { battleRoomSceneHost.snapshot().revision },
+    multiplayerConnectionCommands.refreshLastJoinState()
+    val battleRoomAdminCommands = BattleRoomAdminCommands(
+        currentRoomRevision = { battleRoomViewModel.state.value.revision },
         gameSession = gameSession,
-        dialogSceneHost = dialogSceneHost,
-        updateBattleRoomFromNetwork = battleRoomController::updateFromNetwork,
-        showUnavailableDialog = dialogController::showUnavailable,
+        dialogViewModel = dialogViewModel,
+        updateBattleRoomFromNetwork = battleRoomViewModel::updateFromNetwork,
+        showUnavailableDialog = appDialogCommands::showUnavailable,
     )
-    val battleRoomLaunchController = BattleRoomLaunchController(
+    val battleRoomLaunchCommands = BattleRoomLaunchCommands(
         gameSession = gameSession,
         viewport = ::rwGameViewport,
         currentScreen = { navigator.current },
-        enterRwGame = gameLaunchController::enterRwGame,
-        clearPendingRwStartState = startupPreparationController::clear,
-        clearPendingStartState = pendingStartController::clear,
-        setPendingStartState = pendingStartController::set,
-        navigateToInGame = { navigator.navigateTo(AppScreen.InGame) },
-        showUnavailableDialog = dialogController::showUnavailable,
+        enterRwGame = gameLaunchCommands::enterRwGame,
+        clearPendingRwStartState = enginePreparation::clear,
+        clearPendingStartState = gameStartMonitor::clear,
+        setPendingStartState = gameStartMonitor::set,
+        showGame = { navigator.push(AppScreen.InGame) },
+        showUnavailableDialog = appDialogCommands::showUnavailable,
     )
 
     gameSession.setInGameMenuCallbacks(object : GameMenuCallbacks {
         override fun requestSettings() {
-            inGameDialogController.requestInGameOverlay { SessionEventQueue.requestInGameSettings() }
+            gameDialogCommands.requestInGameOverlay { SessionEventQueue.requestInGameSettings() }
         }
 
         override fun requestSave() {
-            inGameDialogController.requestInGameOverlay { SessionEventQueue.requestInGameSave() }
+            gameDialogCommands.requestInGameOverlay { SessionEventQueue.requestInGameSave() }
         }
 
         override fun requestExportMap() {
-            inGameDialogController.requestInGameOverlay { SessionEventQueue.requestInGameExportMap() }
+            gameDialogCommands.requestInGameOverlay { SessionEventQueue.requestInGameExportMap() }
         }
 
         override fun requestChat(teamOnly: Boolean) {
-            inGameDialogController.requestInGameOverlay { SessionEventQueue.requestInGameChat(teamOnly) }
+            gameDialogCommands.requestInGameOverlay { SessionEventQueue.requestInGameChat(teamOnly) }
         }
 
         override fun requestPlayerList() {
-            inGameDialogController.requestInGameOverlay { SessionEventQueue.requestInGamePlayerList() }
+            gameDialogCommands.requestInGameOverlay { SessionEventQueue.requestInGamePlayerList() }
         }
 
         override fun requestSurrender() {
-            inGameDialogController.requestInGameOverlay { SessionEventQueue.requestInGameSurrender() }
+            gameDialogCommands.requestInGameOverlay { SessionEventQueue.requestInGameSurrender() }
         }
 
         override fun requestExit() {
-            inGameDialogController.requestInGameOverlay { SessionEventQueue.requestInGameExit() }
+            gameDialogCommands.requestInGameOverlay { SessionEventQueue.requestInGameExit() }
         }
 
         override fun requestBattleRoomRefresh() {
@@ -230,197 +242,194 @@ fun installApp(
         }
     })
 
-    val modsController = ModsController(
+    modsViewModel.configure(
         modRepository = modRepository,
         gameSession = gameSession,
-        sceneHost = modsSceneHost,
-        loadingDialogSceneHost = loadingDialogSceneHost,
-        dialogSceneHost = dialogSceneHost,
+        loadingDialogViewModel = loadingDialogViewModel,
+        dialogViewModel = dialogViewModel,
         onModsReloaded = {
-            levelSelectViewModelFactory.invalidateCaches()
+            mapCatalogFactory.invalidateCaches()
         },
+
     )
 
-    val sessionActions = SessionActions(
+    val sessionCommands = SessionCommands(
         gameSession = gameSession,
-        startupPreparationController = startupPreparationController,
-        pendingStartController = pendingStartController,
-        settingsSceneHost = settingsSceneHost,
+        enginePreparation = enginePreparation,
+        gameStartMonitor = gameStartMonitor,
+        settingsViewModel = settingsViewModel,
         settingsRepository = settingsRepository,
         settingsModel = settingsModel,
-        modsController = modsController,
-        currentScreen = { navigator.current },
-        navigateTo = { screen -> navigator.navigateTo(screen) },
+        modsViewModel = modsViewModel,
+        navigator = { navigator },
         refreshMainMenu = ::refreshMainMenu,
         onQuit = onQuit,
     )
-    val gameReadyController = GameReadyController(
-        gameLaunchController = gameLaunchController,
-        exitRwGameToMainMenu = sessionActions::exitRwGameToMainMenu,
+    val gameReadyObserver = GameReadyObserver(
+        gameLaunchCommands = gameLaunchCommands,
+        exitRwGameToMainMenu = sessionCommands::exitRwGameToMainMenu,
         autoReturnMainMenuAfterGameReady = options.autoReturnMainMenuAfterGameReady,
         autoStartSecondBattleRoom = options.autoStartBattleRoomTwice
     )
 
-    val resourceBrowserController = ResourceBrowserController(
+    resourceBrowserViewModel.configure(
         searchResources = resourceBrowserRepository::searchBlocking,
         downloadResource = resourceBrowserRepository::download,
-        sceneHost = resourceBrowserSceneHost,
-        loadingDialogSceneHost = loadingDialogSceneHost,
-        dialogSceneHost = dialogSceneHost,
-        showUnavailableDialog = dialogController::showUnavailable,
+        loadingDialogViewModel = loadingDialogViewModel,
+        dialogViewModel = dialogViewModel,
+        showUnavailableDialog = appDialogCommands::showUnavailable,
         onDownloaded = { type ->
             when (type) {
                 ResourceType.Mod -> {
-                    modsController.reloadAvailableAndRefresh()
+                    modsViewModel.reloadAvailableAndRefresh()
                     // A downloaded mod may bundle maps; drop cached built-in lists so they appear.
-                    levelSelectViewModelFactory.invalidateCaches()
+                    mapCatalogFactory.invalidateCaches()
                 }
 
                 ResourceType.Map -> {
-                    levelSelectSceneHost.updateMaps(LevelSelectMode.CustomMaps)
+                    levelSelectViewModel.updateMaps(LevelSelectMode.CustomMaps)
                 }
             }
         },
+
     )
 
-    val screenLifecycleController = ScreenLifecycleController(
-        screenPresenter = screenPresenter,
+    val navigationEffects = NavigationEffects(
+        gameSurfaceCoordinator = gameSurfaceCoordinator,
         actions = actions,
-        battleRoomController = battleRoomController,
-        battleRoomLaunchController = battleRoomLaunchController,
-        replaySelectSceneHost = replaySelectSceneHost,
-        multiplayerLobbyController = multiplayerLobbyController,
-        modsController = modsController,
-        resourceBrowserController = resourceBrowserController,
+        battleRoomViewModel = battleRoomViewModel,
+        battleRoomLaunchCommands = battleRoomLaunchCommands,
+        replaySelectViewModel = replaySelectViewModel,
+        multiplayerViewModel = multiplayerViewModel,
+        modsViewModel = modsViewModel,
+        resourceBrowserViewModel = resourceBrowserViewModel,
         settingsRepository = settingsRepository,
         settingsModel = settingsModel,
         refreshMainMenu = ::refreshMainMenu,
         autoStartSinglePlayerFromUi = options.autoStartSinglePlayerFromUi,
         autoStartBattleRoom = options.autoStartBattleRoom,
     )
-    navigator = ScreenNavigator(
+    navigator = AppNavigator(
         initialScreen = AppScreen.Loading,
-        onScreenChanged = screenLifecycleController::onScreenChanged,
+        onScreenChanged = navigationEffects::onScreenChanged,
     )
     val onBack: () -> Unit = {
         when (backActionForScreen(navigator.current)) {
             BackNavigationAction.ShowExitDialog -> {
-                inGameDialogController.showExitGameDialog(sessionActions::exitRwGameToMainMenu)
+                gameDialogCommands.showExitGameDialog(sessionCommands::exitRwGameToMainMenu)
             }
 
             BackNavigationAction.MainMenu -> {
-                sessionActions.saveCurrentScreenStateBeforeMainMenu()
-                navigator.navigateTo(AppScreen.MainMenu)
+                sessionCommands.saveCurrentScreenStateBeforeMainMenu()
+                if (!navigator.pop()) navigator.resetTo(AppScreen.MainMenu)
             }
 
             BackNavigationAction.LevelSelect -> actions.levelSelect(LevelSelectAction.Back)
             BackNavigationAction.BattleRoom -> actions.battleRoom(BattleRoomAction.Back)
-            BackNavigationAction.CloseModWindow -> sessionActions.closeInGameModWindow()
+            BackNavigationAction.CloseModWindow -> sessionCommands.closeInGameModWindow()
         }
     }
-    val uiController = AppUiController(
-        bootstrap = bootstrap,
-        currentScreen = { navigator.current },
-        canResumeMainMenu = gameSession::canResume,
-        menuBackgroundVisible = { screenPresenter.presentation.menuBackgroundVisible },
-        onBack = onBack,
-        closeModWindow = sessionActions::closeInGameModWindow,
-        refreshInGameOverlay = { screenPresenter.updateInGameOverlay(it, navigator.current) },
-    )
+    val appViewModel = bootstrap.viewModelOwner.get(AppViewModel::class) {
+        AppViewModel(
+            bootstrap = bootstrap,
+            navigator = navigator,
+            canResumeMainMenu = gameSession::canResume,
+            menuBackgroundVisible = { gameSurfaceCoordinator.presentation.menuBackgroundVisible },
+            onBack = onBack,
+            closeModWindow = sessionCommands::closeInGameModWindow,
+            refreshInGameOverlay = { gameSurfaceCoordinator.updateInGameOverlay(it, navigator.current) },
+        )
+    }
     var frameLoop: OwnedFrameLoop? = null
     val session = AppSession(
-        uiController = uiController,
+        appViewModel = appViewModel,
         onClose = {
             p2pPreparation.close()
             frameLoop?.close()
             scheduler.stop()
             SessionEventQueue.setEventObserver(null)
         },
-        onBack = onBack,
+        viewModelOwner = bootstrap.viewModelOwner,
     )
-    StartupController(
-        battleRoomController = battleRoomController,
-        startupPreparationController = startupPreparationController,
+    StartupCoordinator(
+        battleRoomViewModel = battleRoomViewModel,
+        enginePreparation = enginePreparation,
     ).start(startupTargetScreen)
 
-    ActionRouter(
+    AppUseCases(
         actions = actions,
         navigator = navigator,
         platformBridge = platformBridge,
         settingsRepository = settingsRepository,
         settingsModel = settingsModel,
-        refreshScreen = { screenPresenter.apply(navigator.current) },
-        levelSelectSceneHost = levelSelectSceneHost,
-        battleRoomController = battleRoomController,
-        multiplayerLobbyController = multiplayerLobbyController,
-        multiplayerConnectionController = multiplayerConnectionController,
-        battleRoomAdminController = battleRoomAdminController,
-        battleRoomLaunchController = battleRoomLaunchController,
-        modsController = modsController,
-        resourceBrowserController = resourceBrowserController,
-        resumeRwGame = gameLaunchController::resumeRwGame,
-        enterRwGame = gameLaunchController::enterRwGame,
-        enterReplay = gameLaunchController::enterReplay,
-        enterSavedGame = gameLaunchController::enterSavedGame,
-        quitApp = sessionActions::quitApp,
-        showAboutDialog = dialogController::showAboutDialog,
-        clearPendingStartState = pendingStartController::clear,
-        openInGameSettings = sessionActions::openInGameSettings,
-        showSaveGameDialog = inGameDialogController::showSaveGameDialog,
-        showExitGameDialog = inGameDialogController::showExitGameDialog,
-        showInGameChatDialog = inGameDialogController::showInGameChatDialog,
-        showMultiplayerPlayerList = inGameDialogController::showInGamePlayerListDialog,
-        requestInGameSurrender = sessionActions::requestInGameSurrender,
-        exitRwGameToMainMenu = sessionActions::exitRwGameToMainMenu,
-        showUnavailableDialog = dialogController::showUnavailable,
+        refreshScreen = { gameSurfaceCoordinator.apply(navigator.current) },
+        levelSelectViewModel = levelSelectViewModel,
+        battleRoomViewModel = battleRoomViewModel,
+        multiplayerViewModel = multiplayerViewModel,
+        multiplayerConnectionCommands = multiplayerConnectionCommands,
+        battleRoomAdminCommands = battleRoomAdminCommands,
+        battleRoomLaunchCommands = battleRoomLaunchCommands,
+        modsViewModel = modsViewModel,
+        resourceBrowserViewModel = resourceBrowserViewModel,
+        resumeRwGame = gameLaunchCommands::resumeRwGame,
+        enterRwGame = gameLaunchCommands::enterRwGame,
+        enterReplay = gameLaunchCommands::enterReplay,
+        enterSavedGame = gameLaunchCommands::enterSavedGame,
+        quitApp = sessionCommands::quitApp,
+        discardGame = { gameLaunchCommands.showDiscardGameDialog(sessionCommands::discardRunningGame) },
+        showAboutDialog = appDialogCommands::showAboutDialog,
+        clearPendingStartState = gameStartMonitor::clear,
+        showUnavailableDialog = appDialogCommands::showUnavailable,
         canResume = gameSession::canResume,
-        showStartNewGameDialog = gameLaunchController::showStartNewGameDialog,
+        showStartNewGameDialog = gameLaunchCommands::showStartNewGameDialog,
     ).install()
 
-    screenPresenter.apply(navigator.current)
+    gameSurfaceCoordinator.apply(navigator.current)
+    appViewModel.observeModels()
 
     frameLoop = FrameLoopInstaller(
         viewportProvider = ::rwGameViewport,
         scheduler = scheduler,
-        onFrame = { uiController.refresh() },
+        onFrame = { appViewModel.refresh() },
         gameSession = gameSession,
-        screenPresenter = screenPresenter,
-        startupPreparationController = startupPreparationController,
+        gameSurfaceCoordinator = gameSurfaceCoordinator,
+        enginePreparation = enginePreparation,
         presenter = presenter,
         currentScreen = { navigator.current },
-        multiplayerLobbyController = multiplayerLobbyController,
-        battleRoomController = battleRoomController,
-        battleRoomLaunchController = battleRoomLaunchController,
-        resourceBrowserController = resourceBrowserController,
-        inGameDialogController = inGameDialogController,
-        sessionActions = sessionActions,
-        updateController = updateController,
-        battleRoomJoinController = battleRoomJoinController,
+        multiplayerViewModel = multiplayerViewModel,
+        battleRoomViewModel = battleRoomViewModel,
+        battleRoomLaunchCommands = battleRoomLaunchCommands,
+        resourceBrowserViewModel = resourceBrowserViewModel,
+        gameDialogCommands = gameDialogCommands,
+        sessionCommands = sessionCommands,
+        updateViewModel = updateViewModel,
+        battleRoomJoinViewModel = battleRoomJoinViewModel,
         p2pPreparation = p2pPreparation,
-        pendingStartController = pendingStartController,
-        modsController = modsController,
-        gameReadyController = gameReadyController,
+        gameStartMonitor = gameStartMonitor,
+        modsViewModel = modsViewModel,
+        gameReadyObserver = gameReadyObserver,
         onBattleRoomClosed = { reason, message ->
-            battleRoomJoinController.handleBattleRoomClosed()
-            battleRoomLaunchController.clearPendingGameStart()
-            val showingRoom = isBattleRoomOwnedScreen(navigator.current, battleRoomController.isSelectingMapForBattleRoom)
-            val returnScreen = battleRoomController.closeRoom()
-            if (showingRoom) navigator.navigateTo(returnScreen)
+            battleRoomJoinViewModel.handleBattleRoomClosed()
+            battleRoomLaunchCommands.clearPendingGameStart()
+            val showingRoom =
+                isBattleRoomOwnedScreen(navigator.current, battleRoomViewModel.isSelectingMapForBattleRoom)
+            val returnScreen = battleRoomViewModel.closeRoom()
+            if (showingRoom && !navigator.popTo(returnScreen)) navigator.resetTo(returnScreen)
             val text = listOfNotNull(reason, message).joinToString("\n").ifBlank { null }
-            text?.let { dialogController.showUnavailable(it) }
+            text?.let { appDialogCommands.showUnavailable(it) }
         },
     ).install()
 
     StartupFinalizer(
         currentScreen = { navigator.current },
-        multiplayerLobbyController = multiplayerLobbyController,
-        resourceBrowserController = resourceBrowserController,
+        multiplayerViewModel = multiplayerViewModel,
+        resourceBrowserViewModel = resourceBrowserViewModel,
     ).finish()
     options.joinServer?.let { address ->
-        multiplayerConnectionController.joinOriginalServer(address, roomLabel = address)
+        multiplayerConnectionCommands.joinOriginalServer(address, roomLabel = address)
     }
     options.autoReplay?.let { replayName ->
-        gameLaunchController.enterReplay(
+        gameLaunchCommands.enterReplay(
             ReplayEntry(
                 id = 0,
                 fileName = replayName,
@@ -432,6 +441,6 @@ fun installApp(
             startNew = true,
         )
     }
-    uiController.refresh(force = true)
+    appViewModel.refresh(force = true)
     return session
 }

@@ -1,13 +1,21 @@
 package io.github.rwx.ui
 
 import io.github.rwx.ui.model.*
+import io.github.rwx.ui.style.ComposeUiStyle
+import io.github.rwx.ui.style.console.TacticalStyle
 
-/** Immutable presentation state shared by the legacy frontend and the Compose host. */
 data class AppUiState(
     val screen: AppScreen = AppScreen.Loading,
+    val navigation: NavigationSnapshot = NavigationSnapshot(listOf(NavigationEntry(0L, screen))),
+    /** Retained models for destinations below the top; snapshots never contain other snapshots. */
+    val pageSnapshots: Map<Long, AppUiState> = emptyMap(),
     val composeEnabled: Boolean = false,
     val mainMenuItems: List<MainMenuItem> = emptyList(),
+    val mainMenuOverview: MainMenuOverview? = null,
     val colorSchemeId: ColorSchemeId = ColorSchemeRegistry.defaultSchemeId,
+    val uiStyle: ComposeUiStyle = TacticalStyle,
+    /** Recompose even when only a selected mod palette is registered or removed. */
+    val uiCatalogRevision: Long = 0L,
     val enableAnimations: Boolean = true,
     val overlayOpacity: Float = DEFAULT_OVERLAY_OPACITY,
     val menuBackgroundVisible: Boolean = false,
@@ -15,7 +23,6 @@ data class AppUiState(
     val settings: SettingsPageState? = null,
     val settingsPages: List<SettingsPage> = emptyList(),
     val levelSelect: LevelSelectUiState? = null,
-    val pauseMenuItems: List<PauseMenuItem> = emptyList(),
     val multiplayer: MultiplayerRoomListModel? = null,
     val battleRoom: BattleRoomModel? = null,
     val dialog: DialogUiState? = null,
@@ -46,7 +53,6 @@ data class AppUiState(
             AppScreen.MainMenu -> true
             AppScreen.Loading -> loading != null
             AppScreen.LevelSelect -> levelSelect != null
-            AppScreen.Paused -> pauseMenuItems.isNotEmpty()
             AppScreen.Multiplayer -> multiplayer != null
             AppScreen.BattleRoom -> battleRoom != null
             AppScreen.Mods -> mods != null

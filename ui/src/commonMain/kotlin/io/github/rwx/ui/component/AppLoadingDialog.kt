@@ -1,10 +1,5 @@
 package io.github.rwx.ui.component
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.scaleIn
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
@@ -25,22 +20,32 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.github.rwx.i18n.I18n
-import io.github.rwx.ui.model.LoadingDialogUiState
 import io.github.rwx.ui.Corners
 import io.github.rwx.ui.Layout
 import io.github.rwx.ui.LocalColorScheme
 import io.github.rwx.ui.Spacing
+import io.github.rwx.ui.model.LoadingDialogUiState
+import io.github.rwx.ui.style.CircularProgressIndicator
+import io.github.rwx.ui.style.LinearProgressIndicator
+import io.github.rwx.ui.style.OutlinedButton
+import io.github.rwx.ui.style.Surface
+import io.github.rwx.ui.style.stylePanelShape
 import kotlin.math.roundToInt
 
 @Composable
-fun AppLoadingDialog(state: LoadingDialogUiState, enableAnimations: Boolean = true, onCancel: () -> Unit) {
+fun AppLoadingDialog(
+    state: LoadingDialogUiState,
+    enableAnimations: Boolean = true,
+    visibility: MutableTransitionState<Boolean>? = null,
+    onCancel: () -> Unit,
+) {
     val palette = LocalColorScheme.current.palette
     val focus = remember { FocusRequester() }
     var cancelSent by remember(state.revision) { mutableStateOf(false) }
     var escapeDown by remember(state.revision) { mutableStateOf(false) }
-    val appear = remember(state.revision) { MutableTransitionState(false).apply { targetState = true } }
+    val appear = visibility ?: remember(state.revision) { MutableTransitionState(false).apply { targetState = true } }
     fun cancel() {
-        if (cancelSent || state.cancelRequested || !state.cancellable) return
+        if (!appear.targetState || cancelSent || state.cancelRequested || !state.cancellable) return
         cancelSent = true
         onCancel()
     }
@@ -51,7 +56,7 @@ fun AppLoadingDialog(state: LoadingDialogUiState, enableAnimations: Boolean = tr
             Modifier.fillMaxSize().padding(Spacing.lg).testTag("loading-dialog")
                 .semantics { paneTitle = state.title }.focusRequester(focus)
                 .onPreviewKeyEvent { event ->
-                    if (event.key != Key.Escape) false else when (event.type) {
+                    if (!appear.targetState) true else if (event.key != Key.Escape) false else when (event.type) {
                         KeyEventType.KeyDown -> { escapeDown = true; true }
                         KeyEventType.KeyUp -> {
                             val handled = escapeDown
@@ -64,13 +69,9 @@ fun AppLoadingDialog(state: LoadingDialogUiState, enableAnimations: Boolean = tr
                 }.focusable(),
             contentAlignment = Alignment.Center,
         ) {
-            AnimatedVisibility(
-                appear,
-                enter = if (enableAnimations) scaleIn() + fadeIn() else EnterTransition.None,
-                exit = ExitTransition.None,
-            ) {
+            DialogReveal(appear, enableAnimations) {
             Surface(Modifier.widthIn(max = 680.dp).fillMaxWidth().heightIn(max = maxHeight),
-                shape = RoundedCornerShape(Corners.lg), color = palette.surfaceBase, tonalElevation = Layout.dialogElevation) {
+                shape = stylePanelShape(RoundedCornerShape(Corners.lg)), color = palette.surfaceBase, tonalElevation = Layout.dialogElevation) {
                 Column(Modifier.padding(Layout.dialogContentPadding), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
                     Text(state.title, style = MaterialTheme.typography.headlineSmall, color = palette.primary)
                     Text(state.message, color = palette.textSecondary,
@@ -83,13 +84,13 @@ fun AppLoadingDialog(state: LoadingDialogUiState, enableAnimations: Boolean = tr
                         Text("${(progress * 100).roundToInt()}%", modifier = Modifier.align(Alignment.End).testTag("loading-percent"))
                     }
                     OutlinedButton(
-                        onClick = ::cancel, enabled = state.cancellable && !cancelSent && !state.cancelRequested,
+                        onClick = ::cancel, enabled = appear.targetState && state.cancellable && !cancelSent && !state.cancelRequested,
                         modifier = Modifier.align(Alignment.End).testTag("loading-cancel")) { Text(I18n.common.cancel()) }
                 }
             }
             }
             // Request after constrained content has been attached to the modal's focus tree.
-            LaunchedEffect(state.revision) { focus.requestFocus() }
+            LaunchedEffect(state.revision, appear.targetState) { if (appear.targetState) focus.requestFocus() }
         }
     }
 }

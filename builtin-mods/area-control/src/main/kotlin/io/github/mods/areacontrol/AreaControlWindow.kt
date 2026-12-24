@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -21,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.rwx.mod.api.RgbaColor
 
 @Composable
 internal fun AreaControlWindow(state: AreaHudState?) {
@@ -32,9 +30,13 @@ internal fun AreaControlWindow(state: AreaHudState?) {
         if (state == null || state.zones.isEmpty()) {
             Text("No active area control match", color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
-            Text("Victory at ${state.scoreLimit} points", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Victory at ${state.scoreLimit} points",
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.titleMedium,
+            )
             state.scores.forEach { score -> AreaScorePanel(score, state.scoreLimit) }
-            Text("Zones", style = MaterialTheme.typography.titleSmall)
+            Text("Zones", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall)
             state.zones.forEach { zone -> AreaZonePanel(zone) }
         }
     }
@@ -42,11 +44,11 @@ internal fun AreaControlWindow(state: AreaHudState?) {
 
 @Composable
 private fun AreaScorePanel(score: ScoreView, scoreLimit: Int) {
-    val color = score.color.composeColor()
+    val color = Color(score.color.toArgb())
     Surface(
         Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
-        color = color.copy(alpha = 0.12f),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainer,
         border = BorderStroke(1.dp, color.copy(alpha = 0.7f)),
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -73,12 +75,12 @@ private fun AreaScorePanel(score: ScoreView, scoreLimit: Int) {
 
 @Composable
 private fun AreaZonePanel(zone: ZoneView) {
-    val color = if (zone.contested) Color(0xFFFFCD48) else zone.color.composeColor()
-    val progressColor = if (zone.contested) color else zone.targetColor.composeColor()
+    val color = if (zone.contested) Color(0xFFFFCD48) else Color(zone.color.toArgb())
+    val progressColor = if (zone.contested) color else Color(zone.targetColor.toArgb())
     Surface(
         Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
-        color = color.copy(alpha = 0.10f),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainer,
         border = BorderStroke(1.dp, color.copy(alpha = 0.6f)),
     ) {
         Row(
@@ -101,5 +103,3 @@ private fun AreaZonePanel(zone: ZoneView) {
         }
     }
 }
-
-private fun RgbaColor.composeColor() = Color(red / 255f, green / 255f, blue / 255f, alpha / 255f)

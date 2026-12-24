@@ -9,6 +9,8 @@ import io.github.rwx.di.coreModule
 import io.github.rwx.ui.di.uiModule
 import io.github.rwx.mod.api.LogLevel
 import io.github.rwx.render.canvas.GameFontMetrics
+import io.github.rwx.mod.registry.ModFrontendBridge
+import io.github.rwx.ui.mod.UiRegistry
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 import org.koin.mp.KoinPlatform.getKoin
@@ -33,6 +35,7 @@ class RwxApplication : Application() {
             androidContext(this@RwxApplication)
             modules(coreModule, uiModule, androidModule(this@RwxApplication))
         }
+        ModFrontendBridge.install(UiRegistry)
 
         val storage = getKoin().get<PlatformStorage>()
         storage.createDirectories()

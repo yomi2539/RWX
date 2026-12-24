@@ -35,6 +35,24 @@ data class RgbaColor(
             "RGBA color channels must be between 0 and 255"
         }
     }
+
+    fun toArgb(): Int = (alpha shl 24) or (red shl 16) or (green shl 8) or blue
+
+    companion object {
+        fun fromArgb(argb: Int): RgbaColor = RgbaColor(
+            red = (argb ushr 16) and 255,
+            green = (argb ushr 8) and 255,
+            blue = argb and 255,
+            alpha = (argb ushr 24) and 255,
+        )
+
+        fun rgb(hex: Int, alpha: Int = 255): RgbaColor = RgbaColor(
+            red = (hex ushr 16) and 255,
+            green = (hex ushr 8) and 255,
+            blue = hex and 255,
+            alpha = alpha,
+        )
+    }
 }
 
 data class LocalizedText(
@@ -52,18 +70,20 @@ data class LocalizedText(
     )
 
     fun resolve(locale: String? = null): String {
-        val normalized = locale?.let(::normalizeLocale)
-        val exact = normalized?.let { translations[it] }
-        val language = normalized?.substringBefore('-')?.let { languageTag ->
-            translations.entries.firstOrNull { normalizeLocale(it.key).substringBefore('-') == languageTag }?.value
+        val normalized = locale?.takeIf { it.isNotBlank() }?.let(::normalizeLocale)
+            ?: return literal ?: key.orEmpty()
+        translations[normalized]?.let { return it }
+        val language = normalized.substringBefore('-').let { tag ->
+            translations.entries.firstOrNull { normalizeLocale(it.key).substringBefore('-') == tag }?.value
         }
-        return exact ?: language ?: literal ?: key.orEmpty()
+        return language ?: literal ?: key.orEmpty()
     }
 
     companion object {
-        fun key(key: String) = LocalizedText(key = key)
         fun literal(value: String) = LocalizedText(literal = value)
-
+        fun String.localized(key: String?=null)= LocalizedText(key?.let {
+            normalizeLocale(it)
+        },this)
         private fun normalizeLocale(locale: String): String = locale.trim().lowercase().replace('_', '-')
     }
 }

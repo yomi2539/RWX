@@ -48,4 +48,3 @@ data class ModSettingsPanelUiState(
     val title: String = "",
     val content: (@Composable () -> Unit)? = null,
 )
-

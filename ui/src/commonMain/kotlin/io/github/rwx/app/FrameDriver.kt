@@ -1,5 +1,6 @@
 package io.github.rwx.app
 
+import io.github.rwx.ui.viewmodel.*
 import com.corrodinggames.rts.gameFramework.GameEngine
 import io.github.rwx.geometry.Viewport
 import io.github.rwx.session.GameSession
@@ -10,39 +11,39 @@ internal class FrameDriver(
     private val currentScreen: () -> AppScreen,
     private val canvasViewport: () -> Viewport,
     private val coreEventDispatcher: CoreEventDispatcher,
-    private val updateController: UpdateController,
-    private val battleRoomController: BattleRoomController,
-    private val battleRoomLaunchController: BattleRoomLaunchController,
-    private val battleRoomJoinController: BattleRoomJoinController,
-    private val p2pPreparation: P2PJoinPreparationController,
-    private val pendingStartController: PendingStartController,
-    private val gameLifecycleController: GameLifecycleController,
-    private val modsController: ModsController,
-    private val frameRenderController: FrameRenderController,
-    private val gameReadyController: GameReadyController,
+    private val updateViewModel: UpdateViewModel,
+    private val battleRoomViewModel: BattleRoomViewModel,
+    private val battleRoomLaunchCommands: BattleRoomLaunchCommands,
+    private val battleRoomJoinViewModel: BattleRoomJoinViewModel,
+    private val p2pPreparation: P2PJoinPreparationViewModel,
+    private val gameStartMonitor: GameStartMonitor,
+    private val gameLifecycleObserver: GameLifecycleObserver,
+    private val modsViewModel: ModsViewModel,
+    private val gameFrameRenderer: GameFrameRenderer,
+    private val gameReadyObserver: GameReadyObserver,
 ) {
     private var nextBattleRoomNetworkPollMillis: Long = 0L
 
     fun drive(deltaSeconds: Float, isRenderLoopFrame: Boolean = false) {
         p2pPreparation.drive()
-        if (modsController.driveReload()) {
+        if (modsViewModel.driveReload()) {
             return
         }
         coreEventDispatcher.drain()
-        battleRoomLaunchController.driveDeferredNetworkGameStart()
-        updateController.maybeRequestAutomatic(currentScreen() == AppScreen.MainMenu)
-        updateController.drive()
+        battleRoomLaunchCommands.driveDeferredNetworkGameStart()
+        updateViewModel.maybeRequestAutomatic(currentScreen() == AppScreen.MainMenu)
+        updateViewModel.drive()
         driveBattleRoomNetworkPolling(isRenderLoopFrame)
-        battleRoomJoinController.drive()
-        pendingStartController.drive()
-        gameLifecycleController.drive(
+        battleRoomJoinViewModel.drive()
+        gameStartMonitor.drive()
+        gameLifecycleObserver.drive(
             screen = currentScreen(),
-            isStartingMap = pendingStartController.isPending ||
-                    battleRoomJoinController.isPending,
+            isStartingMap = gameStartMonitor.isPending ||
+                    battleRoomJoinViewModel.isPending,
         )
-        val isExternalBattleRoomJoinPending = battleRoomJoinController.isPending
+        val isExternalBattleRoomJoinPending = battleRoomJoinViewModel.isPending
         val canResumeForFrame = !isExternalBattleRoomJoinPending && gameSession.canResume()
-        frameRenderController.render(
+        gameFrameRenderer.render(
             screen = currentScreen(),
             isBattleRoomJoinPending = isExternalBattleRoomJoinPending,
             canResumeForFrame = canResumeForFrame,
@@ -53,7 +54,7 @@ internal class FrameDriver(
         val isVisibleRwGameReady = currentScreen() == AppScreen.InGame &&
                 !isExternalBattleRoomJoinPending &&
                 gameSession.isReadyForDisplay()
-        gameReadyController.drive(
+        gameReadyObserver.drive(
             isRenderLoopFrame = isRenderLoopFrame,
             currentScreen = currentScreen(),
             isVisibleRwGameReady = isVisibleRwGameReady,
@@ -71,7 +72,7 @@ internal class FrameDriver(
         if (!shouldPoll) return
 
         nextBattleRoomNetworkPollMillis = nowMillis + BATTLE_ROOM_NETWORK_POLL_INTERVAL_MILLIS
-        battleRoomController.updateFromNetwork(refreshNetworkStatus = false)
+        battleRoomViewModel.updateFromNetwork(refreshNetworkStatus = false)
     }
 
     private fun driveMusicOutsideRwFrame(screen: AppScreen, deltaSeconds: Float) {

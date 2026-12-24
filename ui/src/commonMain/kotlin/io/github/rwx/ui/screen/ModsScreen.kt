@@ -8,40 +8,47 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import io.github.rwx.ui.viewmodel.rememberPageTextField
 import androidx.compose.material3.*
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.rwx.i18n.I18n
-import io.github.rwx.ui.component.AssetIcon
-import io.github.rwx.ui.component.itemAppear
-import io.github.rwx.ui.generated.resources.Res
-import io.github.rwx.ui.generated.resources.apply
 import io.github.rwx.mod.ModCatalogEntry
-import io.github.rwx.ui.model.ModsAction
-import io.github.rwx.ui.model.ModsUiState
 import io.github.rwx.ui.Corners
 import io.github.rwx.ui.Layout
 import io.github.rwx.ui.LocalColorScheme
 import io.github.rwx.ui.Spacing
-import kotlinx.coroutines.launch
+import io.github.rwx.ui.component.AssetIcon
+import io.github.rwx.ui.component.itemAppear
+import io.github.rwx.ui.generated.resources.Res
+import io.github.rwx.ui.generated.resources.apply
+import io.github.rwx.ui.model.ModsAction
+import io.github.rwx.ui.model.ModsUiState
+import io.github.rwx.ui.style.FloatingActionButton
+import io.github.rwx.ui.style.OutlinedButton
+import io.github.rwx.ui.style.OutlinedTextField
+import io.github.rwx.ui.style.TextButton
+import io.github.rwx.ui.style.stylePanelShape
 
 @Composable
 fun ModsScreen(
     state: ModsUiState,
     onAction: (ModsAction) -> Unit,
     previewLoader: ModPreviewLoader = defaultModPreviewLoader,
+    menuBackgroundVisible: Boolean = false,
     enableAnimations: Boolean = true,
 ) {
-    var filter by rememberSaveable { mutableStateOf("") }
+    val filterState = rememberPageTextField("query")
+    val filter = filterState.text.toString()
     val visible = remember(state.mods, filter) {
         val query = filter.trim()
         state.mods.withIndex().filter { query.isEmpty() || it.value.name.contains(query, ignoreCase = true) }
@@ -52,10 +59,16 @@ fun ModsScreen(
         state.mods.groupingBy { it.id }.eachCount().filter { it.key.isBlank() || it.value != 1 }.keys
     }
     val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
+    var previousFilter by rememberSaveable { mutableStateOf(filter) }
+    LaunchedEffect(filter) {
+        if (filter != previousFilter) {
+            previousFilter = filter
+            listState.scrollToItem(0)
+        }
+    }
     val palette = LocalColorScheme.current.palette
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(palette.panelOverlay)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(if (menuBackgroundVisible) Color.Transparent else palette.panelOverlay)) {
         val compact = maxWidth < 720.dp
         val padding = if (maxHeight < Layout.compactHeightBreakpoint) Spacing.sm else Spacing.xl
         Column(
@@ -67,11 +80,7 @@ fun ModsScreen(
                     Text(I18n.common.back())
                 }
                 OutlinedTextField(
-                    value = filter,
-                    onValueChange = {
-                        filter = it
-                        scope.launch { listState.scrollToItem(0) }
-                    },
+                    state = filterState,
                     singleLine = true,
                     label = { Text(I18n.mods.filter()) },
                     modifier = Modifier.weight(1f).testTag("mods-filter"),
@@ -158,8 +167,8 @@ private fun ModCard(
     val error = mod.errorMessage?.takeIf { it.isNotBlank() }
     Column(
         Modifier.fillMaxWidth()
-            .background(palette.surfaceSunken, RoundedCornerShape(Corners.sm))
-            .border(if (error == null) 1.dp else 2.dp, if (error == null) palette.borderSubtle else palette.danger, RoundedCornerShape(Corners.sm))
+            .background(palette.surfaceSunken, stylePanelShape(RoundedCornerShape(Corners.sm)))
+            .border(if (error == null) 1.dp else 2.dp, if (error == null) palette.borderSubtle else palette.danger, stylePanelShape(RoundedCornerShape(Corners.sm)))
             .testTag("mod:$index:${mod.id}")
             .padding(Spacing.md),
         verticalArrangement = Arrangement.spacedBy(Spacing.tight),

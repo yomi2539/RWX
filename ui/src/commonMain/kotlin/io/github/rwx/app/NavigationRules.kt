@@ -6,7 +6,6 @@ import io.github.rwx.ui.AppScreen.*
 internal fun supportsBackgroundBattle(screen: AppScreen): Boolean =
     screen != BattleRoom &&
             screen != Loading &&
-            screen != Paused &&
             screen != InGame &&
             screen != ModWindow
 
@@ -58,7 +57,6 @@ internal fun mapStartFailureReturnScreen(requestedReturnScreen: AppScreen?): App
         BattleRoom -> requestedReturnScreen
 
         Loading,
-        Paused,
         InGame,
         null -> MainMenu
     }
@@ -75,16 +73,15 @@ internal fun backActionForScreen(
     screen: AppScreen,
 ): BackNavigationAction =
     when (screen) {
-        AppScreen.InGame -> BackNavigationAction.ShowExitDialog
+        InGame -> BackNavigationAction.ShowExitDialog
 
-        AppScreen.Paused -> BackNavigationAction.ShowExitDialog
-        AppScreen.LevelSelect -> BackNavigationAction.LevelSelect
-        AppScreen.BattleRoom -> BackNavigationAction.BattleRoom
+        LevelSelect -> BackNavigationAction.LevelSelect
+        BattleRoom -> BackNavigationAction.BattleRoom
         // A mod window is opened from the running game; Back returns there rather than to the menu.
-        AppScreen.ModWindow -> BackNavigationAction.CloseModWindow
+        ModWindow -> BackNavigationAction.CloseModWindow
         else -> BackNavigationAction.MainMenu
     }
 
 /** A server disconnect should leave its map picker too, but not redirect unrelated screens. */
 internal fun isBattleRoomOwnedScreen(screen: AppScreen, selectingRoomMap: Boolean): Boolean =
-    screen == AppScreen.BattleRoom || (screen == AppScreen.LevelSelect && selectingRoomMap)
+    screen == BattleRoom || (screen == AppScreen.LevelSelect && selectingRoomMap)

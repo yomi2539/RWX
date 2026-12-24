@@ -8,6 +8,11 @@ import io.github.rwx.mod.api.ModSettingsContext
 import io.github.rwx.mod.api.ModWindowContext
 import io.github.rwx.mod.api.WorldPosition
 import io.github.rwx.mod.api.WorldPositionSelection
+import io.github.rwx.mod.api.UiStyleDefinition
+import io.github.rwx.mod.api.UiColorSchemeDefinition
+import io.github.rwx.ui.ColorSchemeRegistry
+import io.github.rwx.ui.style.ComposeUiStyle
+import io.github.rwx.ui.style.console.TacticalStyle
 import io.github.rwx.mod.impl.ApiImpl
 import io.github.rwx.mod.registry.ModFrontend
 import io.github.rwx.mod.registry.ModMenuItem
@@ -33,6 +38,70 @@ object UiRegistry : ModFrontend {
     private val hudLayers = RegistrationTable<String, ModHudLayerUiState>("Mod HUD", lock)
     private val windows = RegistrationTable<String, RegisteredWindow>("Mod window", lock)
     private val settingsPanels = RegistrationTable<String, RegisteredSettingsPanel>("Mod settings panel", lock)
+    private val styles = RegistrationTable<String, ComposeUiStyle>("UI style", lock)
+    private val colorSchemes = RegistrationTable<String, UiColorSchemeDefinition>("UI color scheme", lock)
+    @Volatile private var stylesSnapshot: List<ComposeUiStyle> = emptyList()
+    @Volatile private var colorsSnapshot: List<UiColorSchemeDefinition> = emptyList()
+    @Volatile private var catalogRevision = 0L
+
+    fun availableStyles(): List<ComposeUiStyle> = listOf(TacticalStyle) + stylesSnapshot
+    fun styleFor(id: String): ComposeUiStyle = availableStyles().firstOrNull { it.id == id } ?: TacticalStyle
+    fun registeredColorSchemes(): List<UiColorSchemeDefinition> = colorsSnapshot
+    fun catalogRevision(): Long = catalogRevision
+
+    @Synchronized
+    fun registerStyle(owner: ApiImpl, style: UiStyleDefinition) {
+        require(style is ComposeUiStyle) { "A UI style must implement ComposeUiStyle" }
+        requireRegistrationId(style.id)
+        require(style.id != TacticalStyle.id) { "The default UI style id is reserved" }
+        styles.register(owner, style.id, RegisteredStyle(style))
+        publishStyles()
+    }
+
+    @Synchronized
+    fun unregisterStyle(owner: ApiImpl, id: String) {
+        val registration = styles.owned(id) ?: return
+        check(registration.owner === owner) { "UI style belongs to another mod: $id" }
+        styles.remove(id)
+        publishStyles()
+    }
+
+    @Synchronized
+    fun registerColorScheme(owner: ApiImpl, scheme: UiColorSchemeDefinition) {
+        requireRegistrationId(scheme.id)
+        require(ColorSchemeRegistry.materialSchemes.none { it.id.value == scheme.id }) { "Host color scheme ids are reserved" }
+        colorSchemes.register(owner, scheme.id, scheme.copy(name = scheme.name.copy(translations = scheme.name.translations.toMap())))
+        publishStyles()
+    }
+
+    @Synchronized
+    fun unregisterColorScheme(owner: ApiImpl, id: String) {
+        val registration = colorSchemes.owned(id) ?: return
+        check(registration.owner === owner) { "UI color scheme belongs to another mod: $id" }
+        colorSchemes.remove(id)
+        publishStyles()
+    }
+
+    private fun publishStyles() {
+        val nextStyles = styles.snapshot().values.toList()
+        val nextColors = colorSchemes.snapshot().values.toList()
+        if (stylesSnapshot != nextStyles || colorsSnapshot != nextColors) {
+            stylesSnapshot = nextStyles
+            colorsSnapshot = nextColors
+            catalogRevision++
+        }
+    }
+
+    private fun requireRegistrationId(id: String) {
+        require(id.matches(Regex("[a-z][a-z0-9._:-]*"))) { "UI registration ids must be stable lowercase identifiers" }
+    }
+
+    /** Freeze identity and display metadata; rendering continues to delegate to the provider. */
+    private class RegisteredStyle(style: ComposeUiStyle) : ComposeUiStyle by style {
+        override val id = style.id
+        override val name = style.name.copy(translations = style.name.translations.toMap())
+        override val description = style.description.copy(translations = style.description.translations.toMap())
+    }
     private val nativeHudHiddenOwners = linkedSetOf<ApiImpl>()
     private var activeWindowId: String? = null
     private var worldPositionSelection: RegisteredWorldPositionSelection? = null
@@ -92,6 +161,9 @@ object UiRegistry : ModFrontend {
 
     @Synchronized
     override fun clear() {
+        styles.clear()
+        colorSchemes.clear()
+        publishStyles()
         items.clear()
         hudLayers.clear()
         publishHud()
@@ -225,6 +297,9 @@ object UiRegistry : ModFrontend {
 
     @Synchronized
     override fun unregister(owner: ApiImpl) {
+        styles.removeOwned(owner)
+        colorSchemes.removeOwned(owner)
+        publishStyles()
         items.removeOwned(owner)
         val removedWindows = windows.removeOwned(owner)
         if (activeWindowId in removedWindows.keys) {

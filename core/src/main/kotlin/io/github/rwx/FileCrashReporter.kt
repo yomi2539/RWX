@@ -94,7 +94,12 @@ class FileCrashReporter private constructor(
                 thread = thread,
                 throwable = throwable,
             )
-            previous?.uncaughtException(thread, throwable)
+            if (previous != null) {
+                previous.uncaughtException(thread, throwable)
+            } else {
+                System.err.print("Exception in thread \"${thread.name}\" ")
+                throwable.printStackTrace(System.err)
+            }
         }
     }
 

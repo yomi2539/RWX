@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -13,10 +11,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.rwx.ui.model.LoadingUiState
 import io.github.rwx.ui.Layout
 import io.github.rwx.ui.LocalColorScheme
 import io.github.rwx.ui.Spacing
+import io.github.rwx.ui.model.LoadingUiState
+import io.github.rwx.ui.style.CircularProgressIndicator
+import io.github.rwx.ui.style.LinearProgressIndicator
 
 @Composable
 fun LoadingScreen(state: LoadingUiState) {

@@ -1,20 +1,23 @@
 package io.github.rwx.p2p.transfer
 
-import io.github.rwx.PlatformStorage
 import io.github.rwx.logger
 import io.github.rwx.p2p.WebRtcTransferConnection
 import io.github.rwx.session.GameSession
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
+import java.nio.file.LinkOption
 import java.nio.file.Path
+import java.nio.file.StandardCopyOption
+import java.nio.file.attribute.BasicFileAttributes
+import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 internal class TransferHostRepository(
     private val session: GameSession,
-    private val storage: PlatformStorage,
     private val identity: TransferIdentity,
     private val cache: ArtifactCache,
     private val onAdvertisement: (String, TransferAdvertisement) -> Unit,
@@ -29,8 +32,7 @@ internal class TransferHostRepository(
     @Volatile private var failure: TransferErrorCode? = null
     private var attemptedRevision = -1L
     private var restart: (() -> Unit)? = null
-    private var cachedRevision = -1L
-    private val cachedSources = mutableMapOf<String, Pair<TransferArtifact, Path>>()
+    private val processKey = UUID.randomUUID().toString()
 
     fun prepare(roomId: String, share: Boolean, services: List<String>, password: () -> String?, available: () -> Boolean) {
         val closing = connections.toList()
@@ -59,20 +61,19 @@ internal class TransferHostRepository(
                     return@launch
                 }
                 transferRequire(!engine.usesMods || (!engine.hasLoadErrors && !engine.hasJvmMods), TransferErrorCode.UNSUPPORTED_MOD)
-                if (cachedRevision != engine.revision) {
-                    cachedSources.clear()
-                    cachedRevision = engine.revision
-                }
                 val artifacts = mutableListOf<TransferArtifact>()
                 val files = mutableMapOf<String, Path>()
                 val owners = mutableMapOf<Pair<String, Int>, String>()
                 if (engine.usesMods) {
                     transferRequire(engine.sources.size <= TransferLimits.ARTIFACTS, TransferErrorCode.LIMIT_EXCEEDED)
-                    cache.reserve(TransferLimits.TOTAL_BYTES, cachedSources.values.map { it.second })
-                    for (source in engine.sources) {
+                    val prepared = engine.sources.map { source ->
+                        val key = sourceKey(source)
+                        Triple(source, key, key?.let { cache.findSource(it, source.title) })
+                    }
+                    cache.reserve(TransferLimits.TOTAL_BYTES, prepared.mapNotNull { it.third?.second })
+                    for ([source, key, cached] in prepared) {
                         ensureActive()
-                        val cached = cachedSources[source.uuid]?.takeIf { cache.find(it.first) != null }
-                        val packaged = cached ?: run {
+                        (val first, val second) = cached ?: run {
                             val path = cache.root.resolve("${UUID.randomUUID()}.rwmod")
                             try {
                                 val sourcePath = java.io.File(source.path).toPath()
@@ -80,7 +81,7 @@ internal class TransferHostRepository(
                                     ensureActive()
                                     transferRequire(TransferRevision.current == engine.revision, TransferErrorCode.MANIFEST_CHANGED)
                                 }
-                                val built = try {
+                                (val sha256, val size, val summary) = try {
                                     if (Files.isDirectory(sourcePath)) PackageBuilder.fromDirectory(
                                         sourcePath,
                                         path,
@@ -106,17 +107,26 @@ internal class TransferHostRepository(
                                     )
                                 }
                                 val artifact = TransferArtifact(UUID.randomUUID().toString(), source.title, null, "legacy-data", "rwmod",
-                                    built.sha256, built.size, built.summary.unpackedBytes, built.summary.fileCount)
-                                cache.remember(path, artifact)
-                                (artifact to path).also { cachedSources[source.uuid] = it }
+                                    sha256,
+                                    size, summary.unpackedBytes, summary.fileCount)
+                                val canonical = cache.root.resolve("$sha256.rwmod")
+                                if (canonical != path) {
+                                    try {
+                                        Files.move(path, canonical, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+                                    } catch (_: AtomicMoveNotSupportedException) {
+                                        Files.move(path, canonical, StandardCopyOption.REPLACE_EXISTING)
+                                    }
+                                }
+                                cache.remember(canonical, artifact, key)
+                                artifact to canonical
                             } catch (error: Throwable) {
                                 Files.deleteIfExists(path)
                                 throw error
                             }
                         }
-                        artifacts += packaged.first
-                        files[packaged.first.artifactId] = packaged.second
-                        source.units.forEach { owners[it.name to it.configHash] = packaged.first.artifactId }
+                        artifacts += first
+                        files[first.artifactId] = second
+                        source.units.forEach { owners[it.name to it.configHash] = first.artifactId }
                         transferRequire(artifacts.sumOf { it.size } <= TransferLimits.TOTAL_BYTES, TransferErrorCode.LIMIT_EXCEEDED)
                     }
                 }
@@ -171,5 +181,47 @@ internal class TransferHostRepository(
     override fun close() {
         stopRoom()
         scope.cancel()
+    }
+
+    private fun sourceKey(source: LoadedModSource): String? {
+        val digest = MessageDigest.getInstance("SHA-256")
+        fun update(value: String) {
+            digest.update(value.utf8())
+            digest.update(0)
+        }
+        update(source.uuid)
+        update(source.path)
+        update(source.abstractPath)
+        update(source.units.joinToString("\n") { "${it.name}\u0000${it.configHash}" })
+        try {
+            val path = java.io.File(source.path).toPath()
+            when {
+                Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS) -> {
+                    update("file")
+                    update(Files.size(path).toString())
+                    update(Files.getLastModifiedTime(path).toMillis().toString())
+                }
+                Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS) -> {
+                    update("dir")
+                    val entries = Files.walk(path).use { walk ->
+                        walk.filter { it != path }.map { item ->
+                            val attrs = Files.readAttributes(item, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
+                            val relative = path.relativize(item).joinToString("/")
+                            "$relative\u0000${attrs.isDirectory}\u0000${attrs.size()}\u0000${attrs.lastModifiedTime().toMillis()}"
+                        }.iterator().asSequence().toList().sorted()
+                    }
+                    update(entries.size.toString())
+                    entries.forEach(::update)
+                }
+                else -> {
+                    update("virtual")
+                    update(processKey)
+                    update(TransferRevision.current.toString())
+                }
+            }
+        } catch (_: Exception) {
+            return null
+        }
+        return digest.digest().hex()
     }
 }

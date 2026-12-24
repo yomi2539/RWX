@@ -8,6 +8,7 @@ data class LoadingUiState(
     val text: String = I18n.loading.loading(),
     val progress: Float? = null,
     val completedSteps: List<String> = emptyList(),
+    val uiTexturesWarmingUp: Boolean = false,
 ) {
     companion object {
         const val HISTORY_ROW_COUNT = 4

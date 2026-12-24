@@ -6,12 +6,14 @@ sealed interface AppAction {
 
     data class Menu(val action: MainMenuAction) : AppAction
 
+    data class MenuReplay(val revision: Long, val replayName: String) : AppAction
+
+    data object DiscardGame : AppAction
+
     data class LevelSelect(
         val revision: Long,
         val action: LevelSelectAction,
     ) : AppAction
-
-    data class Pause(val action: PauseMenuAction) : AppAction
 
     data class BattleRoom(
         val revision: Long,
@@ -54,4 +56,3 @@ sealed interface AppAction {
 
     data class GameInput(val event: GameInputEvent) : AppAction
 }
-

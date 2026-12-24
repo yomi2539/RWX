@@ -7,8 +7,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,21 +19,23 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import io.github.rwx.session.BattleRoomPlayerSnapshot
 import io.github.rwx.session.MultiplayerChatSnapshot
-import io.github.rwx.ui.generated.resources.Res
-import io.github.rwx.ui.generated.resources.send
-import io.github.rwx.ui.model.BattleRoomTeamColors
-import io.github.rwx.ui.model.battleRoomChatColorIndexFor
 import io.github.rwx.ui.Corners
 import io.github.rwx.ui.Layout
 import io.github.rwx.ui.LocalColorScheme
 import io.github.rwx.ui.Spacing
+import io.github.rwx.ui.generated.resources.Res
+import io.github.rwx.ui.generated.resources.send
+import io.github.rwx.ui.model.BattleRoomTeamColors
+import io.github.rwx.ui.model.battleRoomChatColorIndexFor
+import io.github.rwx.ui.style.Button
+import io.github.rwx.ui.style.OutlinedTextField
+import io.github.rwx.ui.style.stylePanelShape
 
 @Composable
 fun ChatPanel(
     lines: List<MultiplayerChatSnapshot>,
     players: List<BattleRoomPlayerSnapshot>,
-    draft: String,
-    onDraftChange: (String) -> Unit,
+    draft: TextFieldState,
     onSend: () -> Unit,
     placeholder: String,
     emptyText: String,
@@ -45,6 +47,7 @@ fun ChatPanel(
     sendTestTag: String? = null,
 ) {
     val palette = LocalColorScheme.current.palette
+    val hasDraft by remember(draft) { derivedStateOf { draft.text.isNotBlank() } }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.tight)) {
         title?.let {
             Text(it, style = MaterialTheme.typography.titleMedium, color = palette.primary)
@@ -62,20 +65,19 @@ fun ChatPanel(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             OutlinedTextField(
-                value = draft,
-                onValueChange = onDraftChange,
+                state = draft,
                 singleLine = true,
                 label = { Text(placeholder) },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = {
-                    if (draft.isNotBlank()) onSend()
-                }),
+                onKeyboardAction = {
+                    if (draft.text.isNotBlank()) onSend() else it()
+                },
                 modifier = Modifier.weight(1f)
                     .then(if (inputTestTag != null) Modifier.testTag(inputTestTag) else Modifier),
             )
             Button(
                 onClick = onSend,
-                enabled = draft.isNotBlank(),
+                enabled = hasDraft,
                 modifier = Modifier.then(if (sendTestTag != null) Modifier.testTag(sendTestTag) else Modifier),
             ) {
                 AssetIcon(Res.drawable.send, Layout.contentIconSize, MaterialTheme.colorScheme.onPrimary)
@@ -94,7 +96,7 @@ private fun ChatLog(
     modifier: Modifier,
 ) {
     val palette = LocalColorScheme.current.palette
-    val shape = RoundedCornerShape(Corners.sm)
+    val shape = stylePanelShape(RoundedCornerShape(Corners.sm))
     val container = modifier
         .background(palette.surfaceSunken, shape)
         .border(1.dp, palette.borderSubtle, shape)
@@ -105,10 +107,11 @@ private fun ChatLog(
         return
     }
     val logState = rememberLazyListState()
-    val followingLatest = logState.layoutInfo.visibleItemsInfo.let { visible ->
-        visible.isEmpty() || visible.last().index >= lines.lastIndex - 1
-    }
-    LaunchedEffect(lines.size) {
+    var previousLineCount by remember { mutableIntStateOf(0) }
+    LaunchedEffect(lines) {
+        val lastVisible = logState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
+        val followingLatest = previousLineCount == 0 || lastVisible == null || lastVisible >= previousLineCount - 2
+        previousLineCount = lines.size
         if (followingLatest) logState.scrollToItem(lines.lastIndex)
     }
     val chatKeys = remember(lines) { lines.withStableKeys { it.text } }

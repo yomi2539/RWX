@@ -5,20 +5,22 @@ import io.github.rwx.PlatformBridge
 import io.github.rwx.i18n.I18n
 import io.github.rwx.mod.ModRepository
 import io.github.rwx.mod.registry.ModFrontendBridge
-import io.github.rwx.ui.mod.UiRegistry
 import io.github.rwx.net.ResourceBrowserRepository
 import io.github.rwx.net.UpdateRepository
 import io.github.rwx.session.GameSession
-import io.github.rwx.ui.settings.GameSettingsRepository
 import io.github.rwx.ui.ColorSchemeRegistry
-import io.github.rwx.ui.host.*
+import io.github.rwx.ui.data.MapCatalogFactory
+import io.github.rwx.ui.mod.UiRegistry
 import io.github.rwx.ui.model.*
+import io.github.rwx.ui.settings.GameSettingsRepository
+import io.github.rwx.ui.viewmodel.*
 import org.koin.core.parameter.parametersOf
 import org.koin.mp.KoinPlatform.getKoin
 
 internal class ActionHandlers {
     var menu: (MainMenuAction) -> Unit = {}
-    var pause: (PauseMenuAction) -> Unit = {}
+    var menuReplay: (ReplayEntry) -> Unit = {}
+    var discardGame: () -> Unit = {}
     var levelSelect: (LevelSelectAction) -> Unit = {}
     var replaySelect: (ReplaySelectAction) -> Unit = {}
     var settings: (SettingsAction) -> Unit = {}
@@ -29,6 +31,7 @@ internal class ActionHandlers {
 }
 
 internal data class AppBootstrap(
+    val viewModelOwner: UiViewModelOwner,
     val platformBridge: PlatformBridge?,
     val appMetadata: AppMetadata,
     val gameSession: GameSession,
@@ -39,36 +42,35 @@ internal data class AppBootstrap(
     val settingsRepository: GameSettingsRepository,
     val actions: ActionHandlers,
     val settingsModel: SettingsModel,
-    val loadingSceneHost: LoadingSceneHost,
-    val mainMenuSceneHost: MainMenuSceneHost,
-    val pauseSceneHost: PauseMenuSceneHost,
-    val levelSelectSceneHost: LevelSelectSceneHost,
-    val levelSelectViewModelFactory: LevelSelectViewModelFactory,
-    val replaySelectSceneHost: ReplaySelectSceneHost,
-    val settingsSceneHost: SettingsSceneHost,
-    val multiplayerSceneHost: MultiplayerSceneHost,
-    val modsSceneHost: ModsSceneHost,
-    val resourceBrowserSceneHost: ResourceBrowserSceneHost,
-    val loadingDialogSceneHost: LoadingDialogSceneHost,
-    val battleRoomSceneHost: BattleRoomSceneHost,
-    val dialogSceneHost: DialogSceneHost,
+    val gameOverlayViewModel: GameOverlayViewModel,
+    val loadingViewModel: LoadingViewModel,
+    val mainMenuViewModel: MainMenuViewModel,
+    val levelSelectViewModel: LevelSelectViewModel,
+    val mapCatalogFactory: MapCatalogFactory,
+    val replaySelectViewModel: ReplaySelectViewModel,
+    val settingsViewModel: SettingsViewModel,
+    val multiplayerViewModel: MultiplayerViewModel,
+    val modsViewModel: ModsViewModel,
+    val resourceBrowserViewModel: ResourceBrowserViewModel,
+    val loadingDialogViewModel: LoadingDialogViewModel,
+    val battleRoomViewModel: BattleRoomViewModel,
+    val dialogViewModel: DialogViewModel,
 )
 
 internal fun createAppBootstrap(
     options: AppOptions,
 ): AppBootstrap {
-    ModFrontendBridge.install(UiRegistry)
     val koin = getKoin()
     val platformBridge = runCatching { koin.get<PlatformBridge>() }.getOrNull()
     val appMetadata = platformBridge?.appMetadata ?: runCatching { koin.get<AppMetadata>() }.getOrDefault(AppMetadata())
 
     val gameSession = koin.get<GameSession>()
-    val menuBackgroundSession = gameSession
     val modRepository = koin.get<ModRepository>()
     val resourceBrowserRepository = koin.get<ResourceBrowserRepository>()
     val updateRepository = koin.get<UpdateRepository>()
     val settingsRepository = koin.get<GameSettingsRepository>()
     val actions = ActionHandlers()
+    val viewModelOwner = UiViewModelOwner()
 
     val settingsModel = SettingsModel()
     settingsRepository.loadInto(settingsModel)
@@ -76,66 +78,90 @@ internal fun createAppBootstrap(
         settingsModel.selectedColorSchemeId.value = options.colorSchemeId
     }
 
-    val loadingDialogSceneHost = koin.get<LoadingDialogSceneHost> {
-        parametersOf(settingsModel)
+    val loadingDialogViewModel = viewModelOwner.get(LoadingDialogViewModel::class) {
+        koin.get<LoadingDialogViewModel> {
+            parametersOf(settingsModel)
+        }
     }
 
-    val loadingSceneHost = LoadingSceneHost(settingsModel)
+    val gameOverlayViewModel = viewModelOwner.get(GameOverlayViewModel::class) { GameOverlayViewModel(gameSession) }
 
-    val mainMenuSceneHost = koin.get<MainMenuSceneHost> {
-        parametersOf(settingsModel, { action: MainMenuAction -> actions.menu(action) })
+    val loadingViewModel = viewModelOwner.get(LoadingViewModel::class) { LoadingViewModel() }
+
+    val mainMenuViewModel = viewModelOwner.get(MainMenuViewModel::class) {
+        koin.get<MainMenuViewModel> {
+            parametersOf(settingsModel, { action: MainMenuAction -> actions.menu(action) })
+        }
     }
-    mainMenuSceneHost.updateItems()
+    mainMenuViewModel.updateItems()
 
-    val pauseSceneHost = koin.get<PauseMenuSceneHost> {
-        parametersOf(settingsModel, { action: PauseMenuAction -> actions.pause(action) })
+    val levelSelectViewModel = viewModelOwner.get(LevelSelectViewModel::class) {
+        koin.get<LevelSelectViewModel> {
+            parametersOf(
+                settingsModel,
+                LevelSelectActionHandler { actions.levelSelect(it) },
+            )
+        }
     }
-    pauseSceneHost.updateItems(PauseMenuConditions(canSave = true))
+    val mapCatalogFactory = koin.get<MapCatalogFactory>()
 
-    val levelSelectSceneHost = koin.get<LevelSelectSceneHost> {
-        parametersOf(
-            settingsModel,
-            LevelSelectActionHandler { actions.levelSelect(it) },
-        )
-    }
-    val levelSelectViewModelFactory = koin.get<LevelSelectViewModelFactory>()
-
-    val replaySelectSceneHost = koin.get<ReplaySelectSceneHost> {
-        parametersOf(
-            settingsModel,
-            ReplaySelectActionHandler { actions.replaySelect(it) },
-        )
-    }
-
-    val settingsSceneHost = koin.get<SettingsSceneHost> {
-        parametersOf(settingsModel, { action: SettingsAction -> actions.settings(action) })
-    }
-
-    val multiplayerSceneHost = koin.get<MultiplayerSceneHost> {
-        parametersOf(settingsModel, { action: MultiplayerAction -> actions.multiplayer(action) })
+    val replaySelectViewModel = viewModelOwner.get(ReplaySelectViewModel::class) {
+        koin.get<ReplaySelectViewModel> {
+            parametersOf(
+                settingsModel,
+                ReplaySelectActionHandler { actions.replaySelect(it) },
+            )
+        }
     }
 
-    val modsSceneHost = koin.get<ModsSceneHost> {
-        parametersOf(settingsModel, { action: ModsAction -> actions.mods(action) })
-    }
-    modsSceneHost.updateMods(modRepository.listMods())
-
-    val resourceBrowserSceneHost = koin.get<ResourceBrowserSceneHost> {
-        parametersOf(settingsModel, { action: ResourceBrowserAction -> actions.resourceBrowser(action) })
+    val settingsViewModel = viewModelOwner.get(SettingsViewModel::class) {
+        koin.get<SettingsViewModel> {
+            parametersOf(settingsModel, { action: SettingsAction -> actions.settings(action) })
+        }
     }
 
-    val battleRoomSceneHost = koin.get<BattleRoomSceneHost> {
-        parametersOf(settingsModel, { action: BattleRoomAction -> actions.battleRoom(action) })
+    val multiplayerViewModel = viewModelOwner.get(MultiplayerViewModel::class) {
+        koin.get<MultiplayerViewModel> {
+            parametersOf(settingsModel, { action: MultiplayerAction -> actions.multiplayer(action) })
+        }
     }
 
-    val dialogSceneHost = koin.get<DialogSceneHost> {
-        parametersOf(settingsModel)
+    val modsViewModel = viewModelOwner.get(ModsViewModel::class) {
+        koin.get<ModsViewModel> {
+            parametersOf(settingsModel, { action: ModsAction -> actions.mods(action) })
+        }
+    }
+    modsViewModel.updateMods(modRepository.listMods())
+
+    val resourceBrowserViewModel = viewModelOwner.get(ResourceBrowserViewModel::class) {
+        koin.get<ResourceBrowserViewModel> {
+            parametersOf(settingsModel, { action: ResourceBrowserAction -> actions.resourceBrowser(action) })
+        }
     }
 
-    options.levelSelectMode?.let(levelSelectSceneHost::updateMaps)
-    options.settingsPage?.let(settingsSceneHost::showPage)
+    val battleRoomViewModel = viewModelOwner.get(BattleRoomViewModel::class) {
+        koin.get<BattleRoomViewModel> {
+            parametersOf(settingsModel, { action: BattleRoomAction -> actions.battleRoom(action) })
+        }
+    }
+
+    val dialogViewModel = viewModelOwner.get(DialogViewModel::class) {
+        koin.get<DialogViewModel> {
+            parametersOf(settingsModel)
+        }
+    }
+
+    settingsViewModel.configure(settingsRepository, platformBridge)
+    mainMenuViewModel.configure(
+        gameSession,
+        { replaySelectViewModel.state.value.replays },
+        replaySelectViewModel::refresh
+    )
+
+    options.levelSelectMode?.let(levelSelectViewModel::updateMaps)
+    options.settingsPage?.let(settingsViewModel::showPage)
     if (options.showDemoDialog) {
-        dialogSceneHost.show(
+        dialogViewModel.show(
             Dialog(
                 title = "Connection Error",
                 message = "Unable to reach the server.\nPlease check your connection and try again.",
@@ -145,28 +171,29 @@ internal fun createAppBootstrap(
     }
 
     return AppBootstrap(
+        viewModelOwner = viewModelOwner,
         platformBridge = platformBridge,
         appMetadata = appMetadata,
         gameSession = gameSession,
-        menuBackgroundSession = menuBackgroundSession,
+        menuBackgroundSession = gameSession,
         modRepository = modRepository,
         resourceBrowserRepository = resourceBrowserRepository,
         updateRepository = updateRepository,
         settingsRepository = settingsRepository,
         actions = actions,
         settingsModel = settingsModel,
-        loadingSceneHost = loadingSceneHost,
-        mainMenuSceneHost = mainMenuSceneHost,
-        pauseSceneHost = pauseSceneHost,
-        levelSelectSceneHost = levelSelectSceneHost,
-        levelSelectViewModelFactory = levelSelectViewModelFactory,
-        replaySelectSceneHost = replaySelectSceneHost,
-        settingsSceneHost = settingsSceneHost,
-        multiplayerSceneHost = multiplayerSceneHost,
-        modsSceneHost = modsSceneHost,
-        resourceBrowserSceneHost = resourceBrowserSceneHost,
-        loadingDialogSceneHost = loadingDialogSceneHost,
-        battleRoomSceneHost = battleRoomSceneHost,
-        dialogSceneHost = dialogSceneHost,
+        gameOverlayViewModel = gameOverlayViewModel,
+        loadingViewModel = loadingViewModel,
+        mainMenuViewModel = mainMenuViewModel,
+        levelSelectViewModel = levelSelectViewModel,
+        mapCatalogFactory = mapCatalogFactory,
+        replaySelectViewModel = replaySelectViewModel,
+        settingsViewModel = settingsViewModel,
+        multiplayerViewModel = multiplayerViewModel,
+        modsViewModel = modsViewModel,
+        resourceBrowserViewModel = resourceBrowserViewModel,
+        loadingDialogViewModel = loadingDialogViewModel,
+        battleRoomViewModel = battleRoomViewModel,
+        dialogViewModel = dialogViewModel,
     )
 }

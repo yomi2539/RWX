@@ -1593,6 +1593,90 @@ object I18n {
             ),
         )
 
+        val operations = entry(
+            key = "mainmenu.operations",
+            translations = linkedMapOf(
+                "en" to "OPERATIONS",
+                "ru" to "ОПЕРАЦИИ",
+                "zh-CN" to "作战行动",
+            ),
+        )
+
+        object overview {
+            val currentGame = entry(
+                key = "mainmenu.overview.currentGame",
+                translations = linkedMapOf(
+                    "en" to "CURRENT GAME",
+                    "ru" to "ТЕКУЩАЯ ИГРА",
+                    "zh-CN" to "当前对局",
+                ),
+            )
+
+            val currentMap = entry(
+                key = "mainmenu.overview.currentMap",
+                translations = linkedMapOf(
+                    "en" to "Current map",
+                    "ru" to "Текущая карта",
+                    "zh-CN" to "当前地图",
+                ),
+            )
+
+            val discardGame = entry(
+                key = "mainmenu.overview.discardGame",
+                translations = linkedMapOf(
+                    "en" to "Discard Game",
+                    "ru" to "Сбросить игру",
+                    "zh-CN" to "放弃对局",
+                ),
+            )
+
+            val discardGameConfirm = entry(
+                key = "mainmenu.overview.discardGameConfirm",
+                translations = linkedMapOf(
+                    "en" to "Discard the current game? Unsaved progress will be lost.",
+                    "ru" to "Сбросить текущую игру? Несохранённый прогресс будет потерян.",
+                    "zh-CN" to "放弃当前对局？未保存的进度将会丢失。",
+                ),
+            )
+
+            val elapsed = entry(
+                key = "mainmenu.overview.elapsed",
+                translations = linkedMapOf(
+                    "en" to "Elapsed",
+                    "ru" to "Длительность",
+                    "zh-CN" to "对局时长",
+                ),
+            )
+
+            val noGame = entry(
+                key = "mainmenu.overview.noGame",
+                translations = linkedMapOf(
+                    "en" to "No game to resume",
+                    "ru" to "Нет игры для продолжения",
+                    "zh-CN" to "暂无可继续的对局",
+                ),
+            )
+
+            val noReplays = entry(
+                key = "mainmenu.overview.noReplays",
+                translations = linkedMapOf(
+                    "en" to "No recorded replays yet",
+                    "ru" to "Записанных повторов пока нет",
+                    "zh-CN" to "暂无已录制的回放",
+                ),
+            )
+
+            val recentReplays = entry(
+                key = "mainmenu.overview.recentReplays",
+                translations = linkedMapOf(
+                    "en" to "RECENT REPLAYS",
+                    "ru" to "НЕДАВНИЕ ПОВТОРЫ",
+                    "zh-CN" to "最近回放",
+                ),
+            )
+
+        }
+
         val p2pMultiplayer = entry(
             key = "mainmenu.p2pMultiplayer",
             translations = linkedMapOf(
@@ -1626,6 +1710,15 @@ object I18n {
                 "en" to "Single Player",
                 "ru" to "Одиночная игра",
                 "zh-CN" to "单人游戏",
+            ),
+        )
+
+        val toolsAndSettings = entry(
+            key = "mainmenu.toolsAndSettings",
+            translations = linkedMapOf(
+                "en" to "TOOLS & SETTINGS",
+                "ru" to "ИНСТРУМЕНТЫ И НАСТРОЙКИ",
+                "zh-CN" to "工具与设置",
             ),
         )
 
@@ -2547,6 +2640,15 @@ object I18n {
             ),
         )
 
+        val operationPaused = entry(
+            key = "pausemenu.operationPaused",
+            translations = linkedMapOf(
+                "en" to "OPERATION PAUSED",
+                "ru" to "ОПЕРАЦИЯ ПРИОСТАНОВЛЕНА",
+                "zh-CN" to "行动暂停",
+            ),
+        )
+
         val players = entry(
             key = "pausemenu.players",
             translations = linkedMapOf(
@@ -3379,6 +3481,18 @@ object I18n {
         }
 
         object keybindings {
+            object category {
+                val general = entry(
+                    key = "settings.keybindings.category.general",
+                    translations = linkedMapOf(
+                        "en" to "General",
+                        "ru" to "Общие",
+                        "zh-CN" to "通用",
+                    ),
+                )
+
+            }
+
             val clear = entry(
                 key = "settings.keybindings.clear",
                 translations = linkedMapOf(
@@ -3553,6 +3667,15 @@ object I18n {
         }
 
         object theme {
+            val colorScheme = entry(
+                key = "settings.theme.colorScheme",
+                translations = linkedMapOf(
+                    "en" to "Color scheme",
+                    "ru" to "Цветовая схема",
+                    "zh-CN" to "配色方案",
+                ),
+            )
+
             val enableAnimations = entry(
                 key = "settings.theme.enableAnimations",
                 translations = linkedMapOf(
@@ -3568,6 +3691,15 @@ object I18n {
                     "en" to "UI background opacity",
                     "ru" to "Прозрачность фона интерфейса",
                     "zh-CN" to "界面背景不透明度",
+                ),
+            )
+
+            val uiStyle = entry(
+                key = "settings.theme.uiStyle",
+                translations = linkedMapOf(
+                    "en" to "Interface theme",
+                    "ru" to "Стиль интерфейса",
+                    "zh-CN" to "界面主题",
                 ),
             )
 

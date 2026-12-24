@@ -40,6 +40,7 @@ data class ResourceBrowserModel(
     val statusText: String = "",
     val revision: Long = 0,
     val provider: ResourceBrowserProvider = ResourceBrowserProvider.RtsBox,
+    val searchRevision: Long = 0L,
 ) {
     val source: ResourceSource
         get() = when (provider) {

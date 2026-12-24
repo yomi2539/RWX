@@ -11,16 +11,17 @@ import io.github.rwx.ui.di.uiModule
 import io.github.rwx.di.desktopModule
 import io.github.rwx.headless.HeadlessDesktopRunner
 import io.github.rwx.i18n.LocaleSettings
+import io.github.rwx.mod.registry.ModFrontendBridge
 import io.github.rwx.render.canvas.GameFontMetrics
 import io.github.rwx.ui.settings.GameSettingsRepository
 import io.github.rwx.skia.SkiaGameSession
 import io.github.rwx.skia.SkiaGameView
-import io.github.rwx.slick.SlickFramePresenter
-import io.github.rwx.slick.SlickGameSession
 import io.github.rwx.steam.SteamBridge
+import io.github.rwx.ui.model.LoadingUiState
 import io.github.rwx.ui.AppUiState
 import io.github.rwx.ui.ColorSchemeRegistry
-import io.github.rwx.ui.host.LoadingSceneHost
+import io.github.rwx.ui.mod.UiRegistry
+import io.github.rwx.ui.viewmodel.LoadingViewModel
 import io.github.rwx.ui.model.SettingsModel
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
@@ -48,6 +49,7 @@ object DesktopMain : KoinComponent {
         GameEngine.isDesktopInitialized = true
         GameEngine.isJavaDesktopVersion = true
         GameEngine.isPCOrIOSVersion = true
+        ModFrontendBridge.install(UiRegistry)
         InputController.b = DesktopInputHandler()
         ensureDesktopOpenAlMusicFactory()
         GlobalContext.startKoin { modules(coreModule, uiModule, desktopModule, module { single { options } }) }
@@ -79,8 +81,8 @@ object DesktopMain : KoinComponent {
                 DesktopRenderBackend.Skia -> SwingAppHost.create(
                     fullscreen = SettingsEngine.getInstance().slick2dFullScreen,
                     shutdownRenderer = { get<SkiaGameSession>().close() },
-                    skiaGameContent = { inputEnabled ->
-                        SkiaGameView(session = get<SkiaGameSession>(), inputEnabled = inputEnabled)
+                    skiaGameContent = { inputEnabled, pointerInside ->
+                        SkiaGameView(session = get<SkiaGameSession>(), inputEnabled = inputEnabled, pointerInside = pointerInside)
                     },
                 )
 
@@ -90,7 +92,7 @@ object DesktopMain : KoinComponent {
                 DesktopRenderBackend.Headless -> error("Headless mode does not create a desktop host")
             }
             bridge.filePickerHost = host
-            host.closeCompletion.whenComplete { _, error ->
+            host.closed.whenComplete { _, error ->
                 if (error != null) {
                     logger.error(error) { "Desktop shutdown failed; native frame was not disposed" }
                 } else {
@@ -103,12 +105,12 @@ object DesktopMain : KoinComponent {
                 composeEnabled = true,
                 colorSchemeId = settings.selectedColorSchemeId.value,
                 overlayOpacity = settings.overlayOpacity.value,
-                loading = LoadingSceneHost(settings).snapshot(),
+                loading = LoadingUiState(),
             ))
             try {
                 val presenter: GameFramePresenter = when (renderBackend) {
                     DesktopRenderBackend.Skia -> GameFramePresenter { }
-                    DesktopRenderBackend.Slick -> SlickFramePresenter { host.presentSnapshot(get<SlickGameSession>().currentSnapshot()) }
+                    DesktopRenderBackend.Slick -> GameFramePresenter { }
                     DesktopRenderBackend.Headless -> error("Headless mode does not create a frame presenter")
                 }
                 val session = installApp(

@@ -17,10 +17,6 @@ import io.github.rwx.map.MapMetadata
 import io.github.rwx.net.SessionNetworkCallbacks
 import io.github.rwx.platform.CoreGameView
 import io.github.rwx.render.RenderBackend
-import io.github.rwx.session.BattleRoomRuntime
-import io.github.rwx.session.GameMenuCallbacks
-import io.github.rwx.session.GameMenuController
-import io.github.rwx.session.BattleRoomPlayerSnapshot
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
@@ -450,7 +446,7 @@ abstract class GameSession {
             return false
         }
         return runBattleRoomCommand("join battle room") { engine, networkEngine ->
-            activeBattleRoomJoinConnector?.a()
+            activeBattleRoomJoinConnector?.cancel()
             activeBattleRoomJoinConnector = null
             latestBattleRoomJoinError = null
             networkEngine.serverAddress = serverId
@@ -494,7 +490,7 @@ abstract class GameSession {
                 },
             )
             activeBattleRoomJoinConnector = connector
-            connector.b()
+            connector.startConnection()
             true
         }
     }
@@ -505,14 +501,14 @@ abstract class GameSession {
     open fun cancelBattleRoomJoin() {
         val connector = activeBattleRoomJoinConnector
         activeBattleRoomJoinConnector = null
-        connector?.a()
+        connector?.cancel()
         // A completed connect may still be waiting to hand its socket to the engine owner.
         runCatching { connector?.connectedSocket?.close() }
             .onFailure { error -> logger.warn(error) { "Failed to close a pending battle room connection" } }
     }
 
     open fun leaveBattleRoom() {
-        activeBattleRoomJoinConnector?.a()
+        activeBattleRoomJoinConnector?.cancel()
         activeBattleRoomJoinConnector = null
         latestBattleRoomJoinError = null
         publishedBattleRoom.set(null)
@@ -797,6 +793,46 @@ abstract class GameSession {
 
     open fun runningMapPath(): String? = loadState.runningMapPath
 
+    /** Read once on menu entry; never update the world or move its camera for a preview. */
+    open fun currentGameSnapshot(): RunningGameSnapshot? {
+        if (gameEngine == null || isEngineBusyForUiReads() || loadState.menuBackgroundActive) return null
+        return runEngineCommand("menu-game-snapshot") { engine ->
+            if (!engine.hasLoadedLevel || engine.isMenuBackgroundMap || activeRunningMapPath(engine) == null) {
+                return@runEngineCommand null
+            }
+            val minimap = engine.minimap
+            val texture = minimap?.unitsTexture
+            val preview = runCatching {
+                val pixels = texture?.argbPixelsCopy ?: return@runCatching null
+                val width = texture.p
+                val height = texture.q
+                if (width <= 0 || height <= 0 || pixels.size != width * height) return@runCatching null
+                if (minimap.mapWidth > 0 && minimap.mapHeight > 0) {
+                    val units = BaseUnit.bE.getElements()
+                    for (index in BaseUnit.bE.indices) {
+                        val unit = units[index] ?: continue
+                        if (unit.isDead || !unit.hasMinimapPosition || !unit.isVisibleToLocalPlayer) continue
+                        val x = (unit.posX / minimap.mapWidth * width).toInt().coerceIn(0, width - 1)
+                        val y = (unit.posY / minimap.mapHeight * height).toInt().coerceIn(0, height - 1)
+                        val color = unit.team?.teamColorPaint?.e() ?: continue
+                        for (row in (y - 1).coerceAtLeast(0)..(y + 1).coerceAtMost(height - 1)) {
+                            for (column in (x - 1).coerceAtLeast(0)..(x + 1).coerceAtMost(width - 1)) {
+                                pixels[row * width + column] = color
+                            }
+                        }
+                    }
+                }
+                GameMapPreview(width, height, pixels)
+            }.getOrNull()
+            RunningGameSnapshot(
+                mapPath = engine.currentMapPath?.takeIf { it.isNotBlank() } ?: activeRunningMapPath(engine),
+                mapName = engine.getCurrentMapName().orEmpty(),
+                elapsedSeconds = (engine.gameTimeMillis / 1000).coerceAtLeast(0),
+                preview = preview,
+            )
+        }
+    }
+
     open fun currentMapDisplayName(): String? {
         if (gameEngine == null || isEngineBusyForUiReads()) return null
         return synchronized(gameLock) {
@@ -944,8 +980,6 @@ abstract class GameSession {
         }
     }
 
-    /** Prepare a replacement world; platforms with an in-place loader keep their renderer alive. */
-    open fun prepareForNewSession() = discardRunningGame()
 
     open fun discardRunningGame() {
         publishedBattleRoom.set(null)
@@ -1301,7 +1335,7 @@ abstract class GameSession {
                 options = settings,
             ),
             mapDisplayName = settings.mapPath?.let(MapMetadata::getMapName) ?: "Unknown map",
-            mapTypeLabel = settings.gameModeType?.a() ?: "Multiplayer",
+            mapTypeLabel = settings.gameModeType?.getDisplayName() ?: "Multiplayer",
             players = players,
             isHost = networkEngine.isServer || networkEngine.isProxyController,
             isNetworkMultiplayer = engine.isNetworkGameActive(),

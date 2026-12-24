@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
+import androidx.compose.foundation.text.input.clearText
+import io.github.rwx.ui.viewmodel.rememberPageTextField
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -21,12 +23,14 @@ import io.github.rwx.ui.Layout
 import io.github.rwx.ui.LocalColorScheme
 import io.github.rwx.ui.Spacing
 import io.github.rwx.ui.component.*
-import io.github.rwx.ui.generated.resources.Res
-import io.github.rwx.ui.generated.resources.addPerson
-import io.github.rwx.ui.generated.resources.select_all
-import io.github.rwx.ui.generated.resources.select_none
-import io.github.rwx.ui.generated.resources.start
-import io.github.rwx.ui.model.*
+import io.github.rwx.ui.generated.resources.*
+import io.github.rwx.ui.model.BattleRoomAction
+import io.github.rwx.ui.model.BattleRoomModel
+import io.github.rwx.ui.model.BattleRoomPlayerOperation
+import io.github.rwx.ui.style.FloatingActionButton
+import io.github.rwx.ui.style.OutlinedButton
+import io.github.rwx.ui.style.TextButton
+import io.github.rwx.ui.style.stylePanelShape
 
 @Composable
 fun BattleRoomScreen(
@@ -121,8 +125,8 @@ private fun RoomInfo(
     contentPadding: Dp = Spacing.md,
 ) {
     val palette = LocalColorScheme.current.palette
-    Column(modifier.fillMaxWidth().testTag("battle-room-info").border(1.dp, palette.borderSubtle, RoundedCornerShape(
-        Corners.sm)).padding(contentPadding),
+    Column(modifier.fillMaxWidth().testTag("battle-room-info").border(1.dp, palette.borderSubtle, stylePanelShape(RoundedCornerShape(
+        Corners.sm))).padding(contentPadding),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Box(Modifier.fillMaxWidth().height(mapPreviewHeight).testTag("battle-room-map")
             .clickable(enabled = model.isHost, role = Role.Button, onClick = { onAction(BattleRoomAction.SelectMap) })
@@ -264,19 +268,18 @@ private fun RoomPlayers(
 }
 @Composable
 private fun RoomChat(model: BattleRoomModel, onAction: (BattleRoomAction) -> Unit, modifier: Modifier) {
-    var draft by rememberSaveable { mutableStateOf("") }
+    val draft = rememberPageTextField("query")
     fun send() {
-        val text = draft.trim()
+        val text = draft.text.toString().trim()
         if (text.isNotEmpty()) {
             onAction(BattleRoomAction.SendChat(text))
-            draft = ""
+            draft.clearText()
         }
     }
     ChatPanel(
         lines = model.chatLines,
         players = model.players,
         draft = draft,
-        onDraftChange = { draft = it },
         onSend = ::send,
         title = I18n.battleroom.chat(),
         placeholder = I18n.battleroom.sendMessage(),

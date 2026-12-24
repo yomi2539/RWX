@@ -27,8 +27,8 @@ internal class ModPreferencesImpl(
         preference.getFloat(key, default)
     }
 
-    override fun getString(key: String, default: String?): String? = synchronized(lock) {
-        preference.getString(key, default)
+    override fun getString(key: String, default: String): String = synchronized(lock) {
+        preference.getString(key, default) ?: default
     }
 
     override fun putBoolean(key: String, value: Boolean) {
@@ -59,7 +59,7 @@ internal class ModPreferencesImpl(
         }
     }
 
-    override fun putString(key: String, value: String?) {
+    override fun putString(key: String, value: String) {
         synchronized(lock) {
             preference.putString(key, value)
             storage?.flush()

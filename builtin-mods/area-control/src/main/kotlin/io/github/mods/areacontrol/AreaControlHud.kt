@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -18,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.rwx.mod.api.RgbaColor
 
 @Composable
 internal fun AreaControlHud(state: AreaHudState) {
@@ -32,7 +30,8 @@ internal fun AreaControlHud(state: AreaHudState) {
         Box(Modifier.fillMaxSize().padding(padding)) {
             Surface(
                 Modifier.align(Alignment.TopCenter).widthIn(min = if (compact) 150.dp else 180.dp, max = 560.dp),
-                shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.surfaceContainer,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Column(
@@ -48,7 +47,7 @@ internal fun AreaControlHud(state: AreaHudState) {
                             Column {
                                 Text(
                                     "${score.label}: ${score.score} / ${state.scoreLimit}",
-                                    color = score.color.composeColor(),
+                                    color = Color(score.color.toArgb()),
                                     style = MaterialTheme.typography.labelMedium,
                                     maxLines = 1
                                 )
@@ -56,7 +55,7 @@ internal fun AreaControlHud(state: AreaHudState) {
                                     val expanded = expandedMembers[score.label] == true
                                     Text(
                                         "×${score.members.size} ${if (expanded) "▾" else "▸"}",
-                                        color = score.color.composeColor().copy(alpha = 0.82f),
+                                        color = Color(score.color.toArgb()).copy(alpha = 0.82f),
                                         style = MaterialTheme.typography.labelSmall, maxLines = 1,
                                         modifier = Modifier.width(scoreWidth).clickable {
                                             expandedMembers[score.label] = !expanded
@@ -65,7 +64,7 @@ internal fun AreaControlHud(state: AreaHudState) {
                                         score.members.forEach { member ->
                                             Text(
                                                 member,
-                                                color = score.color.composeColor().copy(alpha = 0.82f),
+                                                color = Color(score.color.toArgb()).copy(alpha = 0.82f),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
@@ -77,7 +76,7 @@ internal fun AreaControlHud(state: AreaHudState) {
                                 LinearProgressIndicator(
                                     progress = { (score.score.toFloat() / state.scoreLimit).coerceIn(0f, 1f) },
                                     modifier = Modifier.width(scoreWidth).height(3.dp),
-                                    color = score.color.composeColor()
+                                    color = Color(score.color.toArgb())
                                 )
                             }
                         }
@@ -103,10 +102,11 @@ internal fun AreaControlHud(state: AreaHudState) {
 
 @Composable
 private fun AreaZoneChip(zone: ZoneView, modifier: Modifier) {
-    val color = if (zone.contested) Color(0xFFFFCD48) else zone.color.composeColor()
-    val progressColor = if (zone.contested) color else zone.targetColor.composeColor()
+    val color = if (zone.contested) Color(0xFFFFCD48) else Color(zone.color.toArgb())
+    val progressColor = if (zone.contested) color else Color(zone.targetColor.toArgb())
     Surface(
-        modifier, shape = RoundedCornerShape(4.dp), color = color.copy(alpha = 0.18f),
+        modifier, shape = MaterialTheme.shapes.extraSmall,
+        color = MaterialTheme.colorScheme.surfaceContainer,
         border = BorderStroke(1.dp, color.copy(alpha = 0.8f))
     ) {
         Column(
@@ -125,5 +125,3 @@ private fun AreaZoneChip(zone: ZoneView, modifier: Modifier) {
         }
     }
 }
-
-private fun RgbaColor.composeColor() = Color(red / 255f, green / 255f, blue / 255f, alpha / 255f)

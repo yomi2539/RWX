@@ -9,12 +9,13 @@ class SlickTexture(
     private var image: Image?,
     private val sourceKey: String? = null,
 ) : Texture() {
-    private var reloadContext: SlickGlContext? = null
+    private var glContext: SlickGlContext? =
+        (SlickCanvasHost.gameCanvas() as? SlickAwtGLCanvas)?.let(::SlickGlContext)
 
-    internal fun confineTo(context: SlickGlContext): SlickTexture = apply { reloadContext = context }
+    internal fun confineTo(context: SlickGlContext): SlickTexture = apply { glContext = context }
 
     private fun <T> inContext(action: () -> T): T {
-        val context = reloadContext
+        val context = glContext
         return if (context == null) action() else context.execute(action)
     }
 
@@ -49,7 +50,7 @@ class SlickTexture(
             }
             texture.p()
         }
-        reloadContext?.let(texture::confineTo)
+        glContext?.let(texture::confineTo)
         texture
     }
 

@@ -24,8 +24,6 @@ import io.github.rwx.platform.CoreGameView
 import io.github.rwx.session.*
 import io.github.rwx.session.GameMenuController
 import kotlinx.coroutines.CompletableDeferred
-import org.lwjgl.BufferUtils
-import org.lwjgl.opengl.GL11
 import org.newdawn.slick.BasicGame
 import org.newdawn.slick.GameContainer
 import org.newdawn.slick.Graphics
@@ -255,11 +253,6 @@ class SlickGame(
     private var preparedModReload: PreparedModReload? = null
     private var completedModReload: CompletedModReload? = null
 
-    @Volatile
-    private var latestFrameSnapshot: SlickFrameSnapshot? = null
-    private var latestFrameSnapshotSequence: Long = 0L
-    private val pendingFrameSnapshotRequest = AtomicReference<CompletableFuture<SlickFrameSnapshot?>?>(null)
-
     override fun init(container: GameContainer) {
         GameEngine.screenSize = Point(initialWidth, initialHeight)
         SlickGraphicsBinding.bind(graphicsEngine)
@@ -272,11 +265,6 @@ class SlickGame(
             platformCallbacks = SlickLoadingCallbacks(onLoadingStatus),
         )
         resetSlickRenderCaches(activeEngine)
-        if (activeEngine is GameLogic) {
-            activeEngine.worldFrameRenderedListener = Runnable {
-                captureFrameSnapshotAfterWorldRender(container)
-            }
-        }
         installNetworkCallbacks(activeEngine)
         activeEngine.colorizeLogMessage(view, false)
         view.onResume()
@@ -383,11 +371,6 @@ class SlickGame(
             renderPendingLayerRedraws(activeEngine)
         }
         notifyReadyAfterVisibleFrames(activeEngine)
-        if (container.isMouseGrabbed) {
-            val cursor = (graphicsEngine.a(R.drawable.pointer, true) as? SlickTexture)?.image()
-            val position = SlickCanvasHost.mouseCapture?.position()
-            if (cursor != null && position != null) graphics.drawImage(cursor, position.x.toFloat(), position.y.toFloat())
-        }
         } finally {
             if (probeOn) frameProbe.frame(System.nanoTime() - startNanos)
         }
@@ -774,7 +757,6 @@ class SlickGame(
     }
 
     fun submit(request: SlickSessionRequest) {
-        resetFrameSnapshot()
         if (request !is SlickSessionRequest.StartedGame) {
             startedBattleRoomGameSetupComplete = false
         }
@@ -785,17 +767,12 @@ class SlickGame(
         pendingRequest = request
     }
 
-    fun currentFrameSnapshot(): SlickFrameSnapshot? = latestFrameSnapshot
-
-    fun requestFrameSnapshot(timeoutMillis: Long): SlickFrameSnapshot? {
-        val request = CompletableFuture<SlickFrameSnapshot?>()
-        pendingFrameSnapshotRequest.getAndSet(request)?.complete(latestFrameSnapshot)
-        return runCatching {
-            request.get(timeoutMillis, TimeUnit.MILLISECONDS)
-        }.getOrElse {
-            pendingFrameSnapshotRequest.compareAndSet(request, null)
-            latestFrameSnapshot
-        }
+    internal fun clearRunningGameState() {
+        pendingRequest = null
+        runningMenuBackground = false
+        startedBattleRoomGameSetupComplete = false
+        pausedBackground = false
+        beginRunningMap(null)
     }
 
     fun setGameVisible(visible: Boolean, pausedBackground: Boolean = false) {
@@ -955,68 +932,6 @@ class SlickGame(
             }
         }
         return didWork
-    }
-
-    private fun captureFrameSnapshotAfterWorldRender(container: GameContainer) {
-        val request = pendingFrameSnapshotRequest.get()
-        if (request == null) {
-            return
-        }
-        if (runningMapPath == null || (!runningMenuBackground && !gameVisible)) {
-            completeFrameSnapshotRequest(request, latestFrameSnapshot)
-            return
-        }
-        val snapshot = captureFrameSnapshot(container) ?: latestFrameSnapshot
-        completeFrameSnapshotRequest(request, snapshot)
-    }
-
-    private fun resetFrameSnapshot() {
-        latestFrameSnapshot = null
-    }
-
-    private fun captureFrameSnapshot(container: GameContainer): SlickFrameSnapshot? {
-        val framebufferSize = (container as? EmbeddedSlickGameContainer)?.currentFramebufferSize()
-        val width = framebufferSize?.width?.takeIf { it > 0 }
-            ?: container.width.takeIf { it > 0 }
-        val height = framebufferSize?.height?.takeIf { it > 0 }
-            ?: container.height.takeIf { it > 0 }
-        if (width == null || height == null) {
-            return null
-        }
-        return runCatching {
-            readBackBufferSnapshot(width, height, ++latestFrameSnapshotSequence).also { latestFrameSnapshot = it }
-        }.onFailure { error ->
-            logger.warn(error) { "Failed to capture Slick frame snapshot" }
-        }.getOrNull()
-    }
-
-    private fun completeFrameSnapshotRequest(
-        request: CompletableFuture<SlickFrameSnapshot?>,
-        snapshot: SlickFrameSnapshot?,
-    ) {
-        if (pendingFrameSnapshotRequest.compareAndSet(request, null)) {
-            request.complete(snapshot)
-        }
-    }
-
-    private fun readBackBufferSnapshot(width: Int, height: Int, sequence: Long): SlickFrameSnapshot {
-        val buffer = BufferUtils.createByteBuffer(width * height * 4)
-        GL11.glReadBuffer(GL11.GL_BACK)
-        GL11.glPixelStorei(GL11.GL_PACK_ALIGNMENT, 1)
-        GL11.glReadPixels(0, 0, width, height, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, buffer)
-
-        val pixels = IntArray(width * height)
-        for (y in 0 until height) {
-            val sourceRow = height - 1 - y
-            for (x in 0 until width) {
-                val sourceOffset = (sourceRow * width + x) * 4
-                val red = buffer.get(sourceOffset).toInt() and 0xff
-                val green = buffer.get(sourceOffset + 1).toInt() and 0xff
-                val blue = buffer.get(sourceOffset + 2).toInt() and 0xff
-                pixels[y * width + x] = 0xff000000.toInt() or (red shl 16) or (green shl 8) or blue
-            }
-        }
-        return SlickFrameSnapshot(width, height, pixels, sequence)
     }
 
     private fun applyPendingInputEvents(activeEngine: GameEngine) {
@@ -1234,11 +1149,4 @@ private data class PendingTextInputResponse(
     val requestId: Int,
     val text: String?,
     val cancel: Boolean,
-)
-
-data class SlickFrameSnapshot(
-    val width: Int,
-    val height: Int,
-    val pixels: IntArray,
-    val sequence: Long,
 )

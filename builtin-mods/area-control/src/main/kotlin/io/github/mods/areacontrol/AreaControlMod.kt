@@ -13,7 +13,7 @@ class AreaControlMod : JvmMod() {
 
     override fun init() {
         progressDisplay = api.preferences.getString(PREF_PROGRESS_DISPLAY, DISPLAY_HUD)
-            ?.takeIf { it == DISPLAY_HUD || it == DISPLAY_WINDOW } ?: DISPLAY_HUD
+            .takeIf { it == DISPLAY_HUD || it == DISPLAY_WINDOW } ?: DISPLAY_HUD
         api.rules.registerGameMode(
             GameModeDefinition(
                 id = MODE_ID,

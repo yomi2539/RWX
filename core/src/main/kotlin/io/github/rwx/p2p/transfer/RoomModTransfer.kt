@@ -37,7 +37,7 @@ class RoomModTransfer(
 ) : AutoCloseable {
     private val cache by lazy { ArtifactCache(storage().cacheDir.file.toPath().resolve("transfer")) }
     private val host by lazy {
-        TransferHostRepository(game, storage(), lobby.transferIdentity, cache, lobby::updateTransferAdvertisement)
+        TransferHostRepository(game, lobby.transferIdentity, cache, lobby::updateTransferAdvertisement)
     }
 
     fun beginJoin(roomId: String): Join = Join(roomId)

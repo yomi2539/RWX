@@ -50,7 +50,6 @@ data class AppOptions(
             "replays" to AppScreen.ReplaySelect,
             "settings" to AppScreen.Settings,
             "loading" to AppScreen.Loading,
-            "paused" to AppScreen.Paused,
             "in-game" to AppScreen.InGame,
             "multiplayer" to AppScreen.Multiplayer,
             "mods" to AppScreen.Mods,

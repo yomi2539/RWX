@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,11 +16,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.rwx.i18n.I18n
 import io.github.rwx.session.BattleRoomPlayerSnapshot
-import io.github.rwx.ui.model.BattleRoomTeamColors
 import io.github.rwx.ui.Corners
 import io.github.rwx.ui.Layout
 import io.github.rwx.ui.LocalColorScheme
 import io.github.rwx.ui.Spacing
+import io.github.rwx.ui.model.BattleRoomTeamColors
+import io.github.rwx.ui.style.Checkbox
+import io.github.rwx.ui.style.stylePanelShape
 
 @Composable
 fun PlayerTableHeader(
@@ -31,8 +32,8 @@ fun PlayerTableHeader(
     val palette = LocalColorScheme.current.palette
     Row(
         modifier.fillMaxWidth()
-            .background(palette.surfaceRaised, RoundedCornerShape(Corners.sm))
-            .border(1.dp, palette.borderSubtle, RoundedCornerShape(Corners.sm))
+            .background(palette.surfaceRaised, stylePanelShape(RoundedCornerShape(Corners.sm)))
+            .border(1.dp, palette.borderSubtle, stylePanelShape(RoundedCornerShape(Corners.sm)))
             .padding(Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -55,7 +56,7 @@ fun PlayerTableRow(
     animatePress: Boolean = false,
 ) {
     val palette = LocalColorScheme.current.palette
-    val shape = RoundedCornerShape(Corners.sm)
+    val shape = stylePanelShape(RoundedCornerShape(Corners.sm))
     val nameColor = if (player.isSpectator || !player.isReady) palette.textDisabled
     else teamColor(player.nameColorIndex, palette.textPrimary)
     val base = if (multiSelect && selected) palette.primaryContainer else palette.surfaceSunken

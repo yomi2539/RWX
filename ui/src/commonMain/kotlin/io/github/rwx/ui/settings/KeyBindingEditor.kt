@@ -53,7 +53,7 @@ class KeyBindingEditor(
         if (current.request.requestId != requestId) return false
         if (keyCode == AndroidCodes.KEYCODE_ESCAPE) return cancelCapture(requestId)
         if (!KeyBindingInput.isBindable(keyCode) || modifiers and KeyBindingInput.MODIFIERS != modifiers) return false
-        current.binding.a(keyCode, current.request.target.slot, modifiers, true)
+        current.binding.setKeyboardBinding(keyCode, current.request.target.slot, modifiers, true)
         active = null
         onChanged()
         persist(current.controller)
@@ -64,7 +64,7 @@ class KeyBindingEditor(
         if (!enabled) return false
         val controller = controllerProvider()
         val binding = editableBinding(controller, target) ?: return false
-        binding.a(0, target.slot, 0, true)
+        binding.setKeyboardBinding(0, target.slot, 0, true)
         active = null
         onChanged()
         persist(controller)
@@ -78,11 +78,11 @@ class KeyBindingEditor(
             if (!binding.isDefault) return@mapIndexedNotNull null
             KeyBindingRowState(
                 index = index,
-                bindingId = binding.e(),
+                bindingId = binding.normalizedName,
                 name = binding.name,
-                isSection = binding.d(),
-                primaryText = binding.b(0),
-                secondaryText = binding.b(1),
+                isSection = binding.isAlwaysActive(),
+                primaryText = binding.getBindingDisplayName(0),
+                secondaryText = binding.getBindingDisplayName(1),
                 primaryOverlaps = hasOverlap(controller, binding, 0),
                 secondaryOverlaps = hasOverlap(controller, binding, 1),
             )
@@ -104,15 +104,15 @@ class KeyBindingEditor(
     private fun editableBinding(controller: LegacyInputController, target: KeyBindingTarget): KeyBinding? {
         if (target.slot !in 0..1 || target.index < 0) return null
         return controller.al.getOrNull(target.index)?.takeIf {
-            it.isDefault && !it.d() && it.e() == target.bindingId
+            it.isDefault && !it.isAlwaysActive() && it.normalizedName == target.bindingId
         }
     }
 
     private fun hasOverlap(controller: LegacyInputController, binding: KeyBinding, slot: Int): Boolean {
-        val input = binding.a(slot) ?: return false
-        if (input.d()) return false
+        val input = binding.getBinding(slot) ?: return false
+        if (input.isCleared()) return false
         return controller.al.any { other ->
-            other !== binding && other.bindings.any { !it.d() && input.a(it) }
+            other !== binding && other.bindings.any { !it.isCleared() && input.matches(it) }
         }
     }
 }
