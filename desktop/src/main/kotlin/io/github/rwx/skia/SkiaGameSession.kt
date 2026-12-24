@@ -1,7 +1,7 @@
 package io.github.rwx.skia
 
 import com.corrodinggames.rts.gameFramework.GameEngine
-import com.corrodinggames.rts.R
+import com.corrodinggames.rts.gameFramework.ui.clearDesktopInputState
 import io.github.rwx.DesktopRenderBackend
 import io.github.rwx.PlatformStorage
 import io.github.rwx.desktopGameScale
@@ -53,6 +53,14 @@ class SkiaGameSession(
         if (!closed.get() && scale.isFinite() && scale > 0f) coordinateScale = scale
     }
 
+    fun setInputActive(active: Boolean) {
+        if (!closed.get() && view.setInputActive(active) && !active) clearInputState()
+    }
+
+    fun setPointerInside(inside: Boolean) {
+        if (!closed.get()) view.setPointerInside(inside)
+    }
+
     @Volatile
     private var requestedGameVisible = false
 
@@ -64,7 +72,6 @@ class SkiaGameSession(
     fun graphicsEngine(): SkiaGraphicsEngine = graphics
 
     private val hiddenFill = Paint().apply { setColor(0xFF000000.toInt()) }
-    private val pointerPaint = Paint()
 
     private val frameProbe by lazy { BenchFrameProbe() }
 
@@ -104,15 +111,6 @@ class SkiaGameSession(
                         (engine as com.corrodinggames.rts.game.GameLogic).drawWorldOnlyThreadSafe(0f)
                     } else {
                         runGameLoop(engine, deltaSeconds)
-                    }
-                    if (!hidden && GameEngine.isMouseCaptured) {
-                        it.i()
-                        try {
-                            it.a(surfaceScale, surfaceScale)
-                            it.a(it.a(R.drawable.pointer, true), engine.touchX, engine.touchY, pointerPaint)
-                        } finally {
-                            it.j()
-                        }
                     }
                 }
             }.onFailure { error ->
@@ -180,7 +178,6 @@ class SkiaGameSession(
 
     override fun canResume(): Boolean = !closed.get() && super.canResume()
 
-    override fun prepareForNewSession() = Unit
 
     override fun isMapLoaded(mapPath: String?): Boolean = !closed.get() && super.isMapLoaded(mapPath)
 
@@ -328,8 +325,9 @@ class SkiaGameSession(
                 is SkiaGameInputQueue.Event.Key -> engine.setKeyState(event.code, event.down)
                 is SkiaGameInputQueue.Event.Wheel -> engine.queueMouseWheelDelta(event.amount)
                 SkiaGameInputQueue.Event.Reset -> {
-                    view.submitPointer(0f, 0f, false, -1)
+                    view.clearInputState()
                     engine.clearInputState()
+                    engine.gameUI?.clearDesktopInputState()
                 }
             }
         }
@@ -344,7 +342,7 @@ class SkiaGameSession(
                 SessionLoadState(mapLoadGeneration = it.mapLoadGeneration + 1)
             }
             input.close()
-            view.submitPointer(0f, 0f, false, -1)
+            view.clearInputState()
             view.stopRender()
             gameEngine?.clearInputState()
             runCatching { graphics.close() }
@@ -429,6 +427,20 @@ class SkiaGameSession(
     ) : CoreGameView {
         private val pointerState = MultiTouchPointerState()
         private var rendering = true
+        @Volatile
+        private var inputActive = false
+        @Volatile
+        private var pointerInside = true
+
+        fun setPointerInside(inside: Boolean) {
+            pointerInside = inside
+        }
+
+        fun setInputActive(active: Boolean): Boolean {
+            val changed = inputActive != active
+            inputActive = active
+            return changed
+        }
 
         fun submitPointer(screenX: Float, screenY: Float, isDown: Boolean, pointerId: Int) {
             pointerState.processEvent(screenX, screenY, isDown, pointerId)
@@ -436,6 +448,11 @@ class SkiaGameSession(
 
         fun movePointer(screenX: Float, screenY: Float) {
             pointerState.setStart(screenX, screenY)
+        }
+
+        fun clearInputState() {
+            pointerState.processEvent(pointerState.x[0], pointerState.y[0], false, -1)
+            pointerState.updateState()
         }
 
         override fun pause() {
@@ -446,7 +463,7 @@ class SkiaGameSession(
 
         override fun isContinuousRendering(): Boolean = true
 
-        override fun isRendering(): Boolean = rendering
+        override fun isRendering(): Boolean = rendering && inputActive && pointerInside
 
         override fun getInGameMenuController(): GameMenuController = menuController
 
