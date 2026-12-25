@@ -54,12 +54,12 @@ class ReplayWriter implements Runnable {
     public synchronized void stopRecording() {
         this.running = false;
         GameEngine gameEngine = GameEngine.getInstance();
-        ReplayEngine.a("stop requested at:" + gameEngine.currentTick);
+        ReplayEngine.logInfo("stop requested at:" + gameEngine.currentTick);
         if (!this.k.P) {
-            ReplayEngine.a("Replay stop: warning: active==false");
+            ReplayEngine.logInfo("Replay stop: warning: active==false");
         }
         if (this.k.isReplaying) {
-            ReplayEngine.a("Replay stop: warning: replaying==true");
+            ReplayEngine.logInfo("Replay stop: warning: replaying==true");
         }
         this.stopFrame = gameEngine.currentTick;
         this.stopGameTime = gameEngine.gameTimeMillis;
@@ -163,11 +163,11 @@ class ReplayWriter implements Runnable {
             this.k.gameOutputStream.writeStringUTF("{frames:" + this.stopFrame + ",time:" + this.stopGameTime + ",commandCount:" + this.d + ",resyncCount:" + this.e + "}");
             this.k.gameOutputStream.endBlock("endReplayMetaData");
             this.k.gameOutputStream.flushAllBuffers();
-            ReplayEngine.a("Background writer stopping");
-            ReplayEngine.a("Remainding commands: " + this.commandQueue.size());
-            ReplayEngine.a("last command: " + this.lastCommandFrame);
-            ReplayEngine.a("last command write: " + this.lastWrittenFrame);
-            ReplayEngine.a("Commands issued: " + this.d);
+            ReplayEngine.logInfo("Background writer stopping");
+            ReplayEngine.logInfo("Remainding commands: " + this.commandQueue.size());
+            ReplayEngine.logInfo("last command: " + this.lastCommandFrame);
+            ReplayEngine.logInfo("last command write: " + this.lastWrittenFrame);
+            ReplayEngine.logInfo("Commands issued: " + this.d);
             this.stopped = true;
         } catch (IOException e2) {
             throw new RuntimeException(e2);

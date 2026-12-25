@@ -299,9 +299,9 @@ public final class StoredResources {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             if (storedResourceEntry.amount > 0.0d) {
                 if (storedResourceEntry.resource.global) {
-                    dA = baseUnit.team.c(storedResourceEntry.resource);
+                    dA = baseUnit.team.getCustomResourceAmount(storedResourceEntry.resource);
                 } else {
-                    dA = baseUnit.a(storedResourceEntry.resource);
+                    dA = baseUnit.getCustomResourceAmount(storedResourceEntry.resource);
                 }
                 iMin = Utility.min(iMin, (int) (dA / storedResourceEntry.amount));
             }
@@ -317,9 +317,9 @@ public final class StoredResources {
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             if (storedResourceEntry.resource.global) {
-                dA = baseUnit.team.c(storedResourceEntry.resource);
+                dA = baseUnit.team.getCustomResourceAmount(storedResourceEntry.resource);
             } else {
-                dA = baseUnit.a(storedResourceEntry.resource);
+                dA = baseUnit.getCustomResourceAmount(storedResourceEntry.resource);
             }
             if (storedResourceEntry.amount > dA) {
                 return false;
@@ -336,9 +336,9 @@ public final class StoredResources {
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             if (storedResourceEntry.resource.global) {
-                dA = baseUnit.team.c(storedResourceEntry.resource);
+                dA = baseUnit.team.getCustomResourceAmount(storedResourceEntry.resource);
             } else {
-                dA = baseUnit.a(storedResourceEntry.resource);
+                dA = baseUnit.getCustomResourceAmount(storedResourceEntry.resource);
             }
             if (storedResourceEntry.amount * d > dA) {
                 return false;
@@ -577,9 +577,9 @@ public final class StoredResources {
         for (int i2 = 0; i2 < i; i2++) {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i2];
             if (storedResourceEntry.resource.global) {
-                dA = baseUnit.team.c(storedResourceEntry.resource);
+                dA = baseUnit.team.getCustomResourceAmount(storedResourceEntry.resource);
             } else {
-                dA = baseUnit.a(storedResourceEntry.resource);
+                dA = baseUnit.getCustomResourceAmount(storedResourceEntry.resource);
             }
             if (dA < storedResourceEntry.amount) {
                 storedResources.addAmount(storedResourceEntry.resource, storedResourceEntry.amount - dA);
@@ -602,9 +602,9 @@ public final class StoredResources {
             StoredResourceEntry storedResourceEntry = (StoredResourceEntry) objArrA[i4];
             if (z || !storedResourceEntry.resource.isHidden()) {
                 if (storedResourceEntry.resource.global) {
-                    dA = baseUnit.team.c(storedResourceEntry.resource);
+                    dA = baseUnit.team.getCustomResourceAmount(storedResourceEntry.resource);
                 } else {
-                    dA = baseUnit.a(storedResourceEntry.resource);
+                    dA = baseUnit.getCustomResourceAmount(storedResourceEntry.resource);
                 }
                 if (dA < storedResourceEntry.amount) {
                     double d = storedResourceEntry.amount - dA;

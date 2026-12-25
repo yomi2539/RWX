@@ -327,7 +327,8 @@ public class Projectile extends PositionedObject {
         super.remove();
     }
 
-    public static Projectile a(Projectile projectile) {
+    /* JADX INFO: renamed from: a */
+    public static Projectile copyDamageSettings(Projectile projectile) {
         Projectile projectile2 = bm;
         projectile2.depth = -1;
         if (projectile == null) {
@@ -344,7 +345,8 @@ public class Projectile extends PositionedObject {
         return projectile2;
     }
 
-    public static Projectile a(BaseUnit baseUnit, float f2, float f3) {
+    /* JADX INFO: renamed from: a */
+    public static Projectile createSimpleProjectile(BaseUnit baseUnit, float f2, float f3) {
         Projectile projectile = new Projectile(false);
         projectile.sourceUnit = baseUnit;
         projectile.posX = f2;
@@ -355,8 +357,9 @@ public class Projectile extends PositionedObject {
         return projectile;
     }
 
-    public static Projectile a(BaseUnit baseUnit, float f2, float f3, float f4, int i) {
-        Projectile projectileA = a(baseUnit, f2, f3);
+    /* JADX INFO: renamed from: a */
+    public static Projectile createProjectileWithLevel(BaseUnit baseUnit, float f2, float f3, float f4, int i) {
+        Projectile projectileA = createSimpleProjectile(baseUnit, f2, f3);
         projectileA.posZ = f4;
         projectileA.techLevel = (short) i;
         projectileA.randomSeed = Utility.getDeterministicRandomFloatForUnit(baseUnit, 0.0f, 1.0f, baseUnit.unitCounter);
@@ -364,7 +367,8 @@ public class Projectile extends PositionedObject {
         return projectileA;
     }
 
-    public static void a(BaseUnit baseUnit, BaseUnit baseUnit2, float f2, Projectile projectile, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public static void dealProjectileDamage(BaseUnit baseUnit, BaseUnit baseUnit2, float f2, Projectile projectile, boolean z) {
         GameEngine gameEngine = GameEngine.getInstance();
         if (gameEngine.isUnitInvincibilityEnabled && f2 > 0.0f) {
             f2 = 0.0f;
@@ -374,10 +378,10 @@ public class Projectile extends PositionedObject {
                 baseUnit2.changeTeam(baseUnit.team);
             }
             if (projectile != null) {
-                if (projectile.damageToBuildings != 1.0f && baseUnit2.bI()) {
+                if (projectile.damageToBuildings != 1.0f && baseUnit2.isBuildingUnit()) {
                     f2 *= projectile.damageToBuildings;
                 }
-                if (projectile.damageToAir != 1.0f && baseUnit2.i()) {
+                if (projectile.damageToAir != 1.0f && baseUnit2.isAirUnit()) {
                     f2 *= projectile.damageToAir;
                 }
             }
@@ -397,12 +401,12 @@ public class Projectile extends PositionedObject {
                     baseUnit.totalDamageDealt += f3;
                     if (z2 && (baseUnit2.isDead || baseUnit2.currentHealth < 0.0f)) {
                         baseUnit.killCount++;
-                        baseUnit.a(UnitEventType.killedAnyUnit, baseUnit2);
+                        baseUnit.triggerUnitEvent(UnitEventType.killedAnyUnit, baseUnit2);
                     }
                 }
             }
             if (projectile != null && !baseUnit2.isDead) {
-                float fBQ = baseUnit2.bQ();
+                float fBQ = baseUnit2.getKnockbackResistance();
                 if (fBQ != -1.0f) {
                     float angleBetweenPoints = Utility.getAngleBetweenPoints(projectile.posX, projectile.posY, baseUnit2.posX, baseUnit2.posY);
                     float f4 = 100.0f / fBQ;
@@ -413,7 +417,8 @@ public class Projectile extends PositionedObject {
         }
     }
 
-    public void a(BaseUnit baseUnit, float f2, float f3, float f4) {
+    /* JADX INFO: renamed from: a */
+    public void setSourceAndPosition(BaseUnit baseUnit, float f2, float f3, float f4) {
         this.sourceUnit = baseUnit;
         this.posX = f2;
         this.posY = f3;
@@ -430,7 +435,8 @@ public class Projectile extends PositionedObject {
         d = gameEngine.renderGraphicsEngine.a(com.corrodinggames.rts.R.drawable.projectiles_large);
     }
 
-    public void b() {
+    /* JADX INFO: renamed from: b */
+    public void detonateNukeAndRemove() {
         if (this.isNuke) {
             GameEngine gameEngine = GameEngine.getInstance();
             Effect effectCreateSmallExplosionInternal = gameEngine.effectManager.createSmallExplosionInternal(this.posX, this.posY, this.posZ, 0);
@@ -723,13 +729,15 @@ public class Projectile extends PositionedObject {
         super.readFromInputStream(gameInputStream);
     }
 
-    public void d() {
+    /* JADX INFO: renamed from: d */
+    public void requestRemove() {
         this.removeRequested = true;
     }
 
-    public void a(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public void applyHitPush(BaseUnit baseUnit) {
         float angleBetweenPoints;
-        if ((this.pushForce == 0.0f && this.pushBase == 0.0f) || baseUnit.bI()) {
+        if ((this.pushForce == 0.0f && this.pushBase == 0.0f) || baseUnit.isBuildingUnit()) {
             return;
         }
         if (Utility.distanceSq(this.hitX, this.hitY, baseUnit.posX, baseUnit.posY) > 100.0f) {
@@ -742,7 +750,8 @@ public class Projectile extends PositionedObject {
         baseUnit.velocityY += Utility.fastSin(angleBetweenPoints) * pushMass;
     }
 
-    public float e() {
+    /* JADX INFO: renamed from: e */
+    public float getLifetimeProgress() {
         float f2 = 1.0f;
         if (this.age < this.maxLifeTime) {
             f2 = this.age / this.maxLifeTime;
@@ -792,13 +801,13 @@ public class Projectile extends PositionedObject {
             z = true;
         }
         if (z) {
-            a(projectileTemplate.autoTargetingOnDeadTargetRange, projectileTemplate.autoTargetingOnDeadTargetLead, (AnimationSet) null);
+            retarget(projectileTemplate.autoTargetingOnDeadTargetRange, projectileTemplate.autoTargetingOnDeadTargetLead, (AnimationSet) null);
         }
         if (projectileTemplate.retargetingInFlight) {
             this.retargetTimer = Utility.moveTowardsZero(this.retargetTimer, f2);
             if (this.retargetTimer == 0.0f) {
                 this.retargetTimer = projectileTemplate.retargetingInFlightSearchDelay;
-                a(projectileTemplate.retargetingInFlightSearchRange, projectileTemplate.retargetingInFlightSearchLead, projectileTemplate.retargetingInFlightSearchOnlyTags);
+                retarget(projectileTemplate.retargetingInFlightSearchRange, projectileTemplate.retargetingInFlightSearchLead, projectileTemplate.retargetingInFlightSearchOnlyTags);
             }
         }
         if (projectileTemplate.sweepOffset != 0.0f || projectileTemplate.sweepOffsetFromTargetRadius != 0.0f) {
@@ -912,7 +921,7 @@ public class Projectile extends PositionedObject {
                 if (this.followNodeIndex >= orderableUnit.getTechLevel()) {
                     this.followNodeIndex = 0;
                 }
-                Vector3D vector3DD = orderableUnit.D(this.followNodeIndex);
+                Vector3D vector3DD = orderableUnit.getTurretBarrelPosition3D(this.followNodeIndex);
                 f6 = vector3DD.x;
                 f7 = vector3DD.y;
                 f8 = this.sourceUnit.posZ + vector3DD.z;
@@ -1082,7 +1091,7 @@ public class Projectile extends PositionedObject {
                 int size = BaseUnit.bE.size();
                 for (int i = 0; i < size; i++) {
                     BaseUnit baseUnit2 = baseUnitArrA[i];
-                    if (baseUnit2.posX + f35 > this.posX && baseUnit2.posX - f35 < this.posX && baseUnit2.posY + f35 > this.posY && baseUnit2.posY - f35 < this.posY && baseUnit2.isAlive && false == baseUnit2.i() && baseUnit2.transportContainer == null) {
+                    if (baseUnit2.posX + f35 > this.posX && baseUnit2.posX - f35 < this.posX && baseUnit2.posY + f35 > this.posY && baseUnit2.posY - f35 < this.posY && baseUnit2.isAlive && false == baseUnit2.isAirUnit() && baseUnit2.transportContainer == null) {
                         float fDistanceSq2 = Utility.distanceSq(this.posX, this.posY, baseUnit2.posX, baseUnit2.posY);
                         float f36 = this.explosionSearchRadius + baseUnit2.radius;
                         if (fDistanceSq2 < f36 * f36) {
@@ -1109,7 +1118,7 @@ public class Projectile extends PositionedObject {
                 fogRevealer.setUnitTeam(this.sourceUnit.team);
                 fogRevealer.sightRange = 15;
                 fogRevealer.lifeTimer = 360.0f;
-                PlayerTeam.c(fogRevealer);
+                PlayerTeam.activateUnitForTeam(fogRevealer);
             }
             if (z7) {
                 this.hasHit = true;
@@ -1167,7 +1176,7 @@ public class Projectile extends PositionedObject {
                             if (baseUnit3 instanceof OrderableUnit) {
                                 OrderableUnit orderableUnit2 = (OrderableUnit) baseUnit3;
                                 orderableUnit2.clearAllWaypoints();
-                                orderableUnit2.j(baseUnit3.rotationSpeed);
+                                orderableUnit2.setAllTurretsToIdleDirection(baseUnit3.rotationSpeed);
                                 if (baseUnit3 instanceof CustomUnit) {
                                     ((CustomUnit) baseUnit3).updateDrawLayer();
                                 }
@@ -1177,28 +1186,28 @@ public class Projectile extends PositionedObject {
                     }
                 }
                 if (projectileTemplate.teleportSource && this.sourceUnit != null) {
-                    this.sourceUnit.f(this.hitX, this.hitY);
+                    this.sourceUnit.teleportTo(this.hitX, this.hitY);
                 }
                 if (!z8 && baseUnit != null) {
                     if (this.isBeam) {
                         this.hasHit = false;
-                        float fE = (this.damage / 60.0f) * f2 * e();
+                        float fE = (this.damage / 60.0f) * f2 * getLifetimeProgress();
                         if (this.explosionRadius == 0.0f) {
-                            a(baseUnit);
+                            applyHitPush(baseUnit);
                         }
-                        a(this.sourceUnit, baseUnit, projectileTemplate.applyUnitFilters(baseUnit, fE, true), this, false);
+                        dealProjectileDamage(this.sourceUnit, baseUnit, projectileTemplate.applyUnitFilters(baseUnit, fE, true), this, false);
                     } else {
                         if (this.explosionRadius == 0.0f) {
-                            a(baseUnit);
+                            applyHitPush(baseUnit);
                         }
-                        a(this.sourceUnit, baseUnit, projectileTemplate.applyUnitFilters(baseUnit, this.damage, false), this, false);
+                        dealProjectileDamage(this.sourceUnit, baseUnit, projectileTemplate.applyUnitFilters(baseUnit, this.damage, false), this, false);
                     }
                 }
                 if (this.parentProjectile != null) {
                     if (projectileTemplate.killParentOnHit) {
                         this.parentProjectile.lifeTimer = 0.0f;
                     } else {
-                        this.parentProjectile.b();
+                        this.parentProjectile.detonateNukeAndRemove();
                     }
                     remove();
                 }
@@ -1453,11 +1462,11 @@ public class Projectile extends PositionedObject {
         if (this.hasHit && !this.removalComplete) {
             this.explosionAnimTimer = Utility.moveTowardsZero(this.explosionAnimTimer, f2);
             if (this.trackHitUnits) {
-                b(1.0f - (this.explosionAnimTimer / this.explosionAnimDuration));
+                applySplashDamage(1.0f - (this.explosionAnimTimer / this.explosionAnimDuration));
             }
             if (this.explosionAnimTimer == 0.0f) {
                 this.removalComplete = true;
-                b(1.0f);
+                applySplashDamage(1.0f);
                 if (!this.persistsAfterExplosion && !this.renderJitter && !projectileTemplate.hasBeamImage) {
                     remove();
                 }
@@ -1477,7 +1486,8 @@ public class Projectile extends PositionedObject {
         this.renderAngle += Utility.rotateTowardsAngle(this.renderAngle, f29, 12.0f * f2);
     }
 
-    public void b(float f2) {
+    /* JADX INFO: renamed from: b */
+    public void applySplashDamage(float f2) {
         boolean z = false;
         if (this.template.noExplosion) {
             return;
@@ -1503,16 +1513,17 @@ public class Projectile extends PositionedObject {
         }
         GameEngine gameEngine = GameEngine.getInstance();
         bi.clear();
-        gameEngine.unitSpatialIndex.b(this.hitX, this.hitY, f4, bi);
+        gameEngine.unitSpatialIndex.collectUnitsIntersectingCircle(this.hitX, this.hitY, f4, bi);
         BaseUnit[] baseUnitArrA = bi.getElements();
         int size = bi.size();
         for (int i = 0; i < size; i++) {
-            b(baseUnitArrA[i], f2, f3);
+            applySplashDamageToUnit(baseUnitArrA[i], f2, f3);
         }
         bi.clear();
     }
 
-    public void b(BaseUnit baseUnit, float f2, float f3) {
+    /* JADX INFO: renamed from: b */
+    public void applySplashDamageToUnit(BaseUnit baseUnit, float f2, float f3) {
         if (baseUnit.transportContainer != null) {
             return;
         }
@@ -1522,13 +1533,13 @@ public class Projectile extends PositionedObject {
         if (this.sourceUnit != null) {
             PlayerTeam playerTeam = this.sourceUnit.team;
             PlayerTeam playerTeam2 = baseUnit.team;
-            if (playerTeam2 != playerTeam && playerTeam.d(playerTeam2)) {
+            if (playerTeam2 != playerTeam && playerTeam.isAlliedTeam(playerTeam2)) {
                 return;
             }
-            if (this.damageEnemiesOnly && !playerTeam.c(playerTeam2)) {
+            if (this.damageEnemiesOnly && !playerTeam.isEnemyTeam(playerTeam2)) {
                 return;
             }
-            if (this.noFriendlyFire && playerTeam.c(playerTeam2)) {
+            if (this.noFriendlyFire && playerTeam.isEnemyTeam(playerTeam2)) {
                 return;
             }
         }
@@ -1536,10 +1547,10 @@ public class Projectile extends PositionedObject {
             return;
         }
         if (this.matchesTargetAltitude) {
-            if (baseUnit.i() != (this.hitZ >= 5.0f)) {
+            if (baseUnit.isAirUnit() != (this.hitZ >= 5.0f)) {
                 return;
             }
-        } else if (!this.excludesAir && baseUnit.i()) {
+        } else if (!this.excludesAir && baseUnit.isAirUnit()) {
             return;
         }
         float fDistanceSq = Utility.distanceSq(this.hitX, this.hitY, baseUnit.posX, baseUnit.posY);
@@ -1556,10 +1567,11 @@ public class Projectile extends PositionedObject {
         if (fSqrt > f3 || fSqrt < this.template.areaIgnoreUnitsCloserThan) {
             return;
         }
-        a(f2, baseUnit, fSqrt);
+        damageUnitWithSplash(f2, baseUnit, fSqrt);
     }
 
-    public void a(float f2, BaseUnit baseUnit, float f3) {
+    /* JADX INFO: renamed from: a */
+    public void damageUnitWithSplash(float f2, BaseUnit baseUnit, float f3) {
         float f4 = (float) (((double) (1.0f - (f3 / this.explosionRadius))) + 0.1d);
         if (f4 > 1.0f) {
             f4 = 1.0f;
@@ -1568,8 +1580,8 @@ public class Projectile extends PositionedObject {
             f4 = 1.0f;
         }
         float f5 = f4 * this.splashDamage;
-        a(baseUnit);
-        a(this.sourceUnit, baseUnit, this.template.applyUnitFilters(baseUnit, f5, true), this, true);
+        applyHitPush(baseUnit);
+        dealProjectileDamage(this.sourceUnit, baseUnit, this.template.applyUnitFilters(baseUnit, f5, true), this, true);
         if (this.trackHitUnits) {
             if (this.hitUnits == null) {
                 this.hitUnits = new FastArrayList();
@@ -1591,7 +1603,8 @@ public class Projectile extends PositionedObject {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject
-    public boolean c(float f2) {
+    /* JADX INFO: renamed from: c */
+    public boolean drawUnit(float f2) {
         float f3;
         float f4;
         float f5;
@@ -1630,7 +1643,7 @@ public class Projectile extends PositionedObject {
         }
         if (this.isBeam || projectileTemplate.hasBeamImage) {
             if (projectileTemplate.beamImage != null) {
-                Paint paintF = f();
+                Paint paintF = getProjectilePaint();
                 float f8 = 0.0f;
                 if (projectileTemplate.beamImageOffsetRate != 0.0f) {
                     f8 = 0.0f + (projectileTemplate.beamImageOffsetRate * this.age);
@@ -1671,7 +1684,7 @@ public class Projectile extends PositionedObject {
                 }
                 return true;
             }
-            bf.c((int) (60.0f + (e() * 60.0f)));
+            bf.c((int) (60.0f + (getLifetimeProgress() * 60.0f)));
             float f15 = (f3 - gameEngine.viewpointXSnapped) + this.trackOffsetX;
             float f16 = ((f4 - f5) - gameEngine.viewpointYSnapped) + this.trackOffsetY;
             bf.a(6.0f);
@@ -1759,7 +1772,7 @@ public class Projectile extends PositionedObject {
                 i3 = projectileTemplate.image.p;
                 i4 = projectileTemplate.image.q;
             }
-            GameViewUtils.drawTextureQuad(texture, f6, f7, this.posZ, this.renderAngle, this.renderScale, f(), i3, i4, this.textureFrame);
+            GameViewUtils.drawTextureQuad(texture, f6, f7, this.posZ, this.renderAngle, this.renderScale, getProjectilePaint(), i3, i4, this.textureFrame);
             return true;
         }
         bb.b(this.color);
@@ -1776,27 +1789,32 @@ public class Projectile extends PositionedObject {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject
-    public void a(float f2, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void drawStatusBars(float f2, boolean z) {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject
-    public void d(float f2) {
+    /* JADX INFO: renamed from: d */
+    public void drawOverlay(float f2) {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject
-    public void e(float f2) {
+    /* JADX INFO: renamed from: e */
+    public void drawSelectionIndicator(float f2) {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject
-    public boolean f(float f2) {
+    /* JADX INFO: renamed from: f */
+    public boolean drawUnitIcon(float f2) {
         return false;
     }
 
-    public Paint f() {
+    /* JADX INFO: renamed from: f */
+    public Paint getProjectilePaint() {
         Paint paintA;
         if (this.color != aq) {
             if (GameEngine.isAndroidPlatform()) {
-                paintA = a(this.color);
+                paintA = getCachedProjectilePaint(this.color);
             } else {
                 paintA = bb;
                 paintA.b(this.color);
@@ -1807,7 +1825,8 @@ public class Projectile extends PositionedObject {
         return paintA;
     }
 
-    public GamePaint a(int i) {
+    /* JADX INFO: renamed from: a */
+    public GamePaint getCachedProjectilePaint(int i) {
         if (this.bj != null) {
             return this.bj;
         }
@@ -1824,7 +1843,8 @@ public class Projectile extends PositionedObject {
         return this.bj;
     }
 
-    public void a(float f2, float f3, AnimationSet animationSet) {
+    /* JADX INFO: renamed from: a */
+    public void retarget(float f2, float f3, AnimationSet animationSet) {
         GameEngine gameEngine = GameEngine.getInstance();
         if (this.sourceUnit == null) {
             GameEngine.logColored("Projectile: cannot Retarget: source==null");
@@ -1840,13 +1860,13 @@ public class Projectile extends PositionedObject {
             orderableUnit = (OrderableUnit) this.sourceUnit;
             commandOrAttackTarget = orderableUnit.getCommandOrAttackTarget();
         }
-        for (BaseUnit baseUnit : gameEngine.unitSpatialIndex.a(fFastCos, fFastSin, f2)) {
+        for (BaseUnit baseUnit : gameEngine.unitSpatialIndex.queryUnitsInCircle(fFastCos, fFastSin, f2)) {
             if (this.sourceUnit.team != baseUnit.team) {
                 boolean zB = true;
                 if (orderableUnit != null) {
-                    zB = orderableUnit.b(baseUnit, true);
+                    zB = orderableUnit.isValidPassiveAttackTarget(baseUnit, true);
                 }
-                if (zB && this.techLevel >= 0 && orderableUnit != null && this.techLevel < orderableUnit.getTechLevel() && !orderableUnit.a((int) this.techLevel, baseUnit, true, false)) {
+                if (zB && this.techLevel >= 0 && orderableUnit != null && this.techLevel < orderableUnit.getTechLevel() && !orderableUnit.canTurretAttackUnit((int) this.techLevel, baseUnit, true, false)) {
                     zB = false;
                 }
                 if (animationSet != null && !AnimationTag.intersects(animationSet, baseUnit.getTags())) {

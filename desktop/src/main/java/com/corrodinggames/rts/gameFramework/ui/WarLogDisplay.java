@@ -53,7 +53,7 @@ public class WarLogDisplay {
 
     /* JADX INFO: renamed from: c */
     public synchronized void logUnitDamaged(BaseUnit baseUnit) {
-        UnitDamagedLogEntry unitDamagedLogEntry = new UnitDamagedLogEntry(baseUnit.posX, baseUnit.posY, baseUnit.bI());
+        UnitDamagedLogEntry unitDamagedLogEntry = new UnitDamagedLogEntry(baseUnit.posX, baseUnit.posY, baseUnit.isBuildingUnit());
         unitDamagedLogEntry.timestamp = GameEngine.getCurrentTimeMillis();
         addEntry(unitDamagedLogEntry);
     }

@@ -46,7 +46,8 @@ public class ExperimentalTank extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return a;
         }
@@ -54,7 +55,8 @@ public class ExperimentalTank extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return c;
     }
 
@@ -77,8 +79,9 @@ public class ExperimentalTank extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d(int i) {
-        if (R(i)) {
+    /* JADX INFO: renamed from: d */
+    public Texture getTurretTexture(int i) {
+        if (isAntiAirTurret(i)) {
             return null;
         }
         return b;
@@ -96,9 +99,10 @@ public class ExperimentalTank extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean e() {
+    /* JADX INFO: renamed from: e */
+    public boolean handleDeath() {
         GameEngine.getInstance();
-        a(UnitSize.largeUnit);
+        playExplosionEffect(UnitSize.largeUnit);
         this.baseTexture = a;
         setDrawLayer(0);
         this.isAlive = false;
@@ -132,10 +136,11 @@ public class ExperimentalTank extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(BaseUnit baseUnit, int i) {
-        if (!R(i)) {
-            PointF pointFE = E(i);
-            Projectile projectileA = Projectile.a(this, pointFE.x, pointFE.y);
+    /* JADX INFO: renamed from: a */
+    public void fireTurretAt(BaseUnit baseUnit, int i) {
+        if (!isAntiAirTurret(i)) {
+            PointF pointFE = getTurretBarrelPosition(i);
+            Projectile projectileA = Projectile.createSimpleProjectile(this, pointFE.x, pointFE.y);
             PointF pointFK = getShadowOffsetForLevel(i);
             projectileA.trackOffsetX = pointFK.x;
             projectileA.trackOffsetY = pointFK.y;
@@ -159,9 +164,9 @@ public class ExperimentalTank extends LandUnit {
             gameEngine.soundEngine.playSound(SoundEngine.largeGunFire1Sound, 0.3f, this.posX, this.posY);
             return;
         }
-        PointF pointFE2 = E(i);
+        PointF pointFE2 = getTurretBarrelPosition(i);
         pointFE2.a(this.posX, this.posY);
-        Projectile projectileA2 = Projectile.a(this, this.posX, this.posY);
+        Projectile projectileA2 = Projectile.createSimpleProjectile(this, this.posX, this.posY);
         projectileA2.color = Color.a(255, SlickToAndroidKeycodes.AndroidCodes.KEYCODE_TV_DATA_SERVICE, SlickToAndroidKeycodes.AndroidCodes.KEYCODE_TV_DATA_SERVICE, 50);
         projectileA2.damage = 60.0f;
         projectileA2.targetUnit = baseUnit;
@@ -182,38 +187,42 @@ public class ExperimentalTank extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean a(int i, BaseUnit baseUnit, boolean z, boolean z2) {
+    /* JADX INFO: renamed from: a */
+    public boolean canTurretAttackUnit(int i, BaseUnit baseUnit, boolean z, boolean z2) {
         if (!z && z2 && !isWithinEngagementRange(baseUnit)) {
             return false;
         }
-        if (R(i)) {
-            if (!baseUnit.i()) {
+        if (isAntiAirTurret(i)) {
+            if (!baseUnit.isAirUnit()) {
                 return false;
             }
             return true;
         }
-        if (baseUnit.i()) {
+        if (baseUnit.isAirUnit()) {
             return false;
         }
         return true;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float m() {
+    /* JADX INFO: renamed from: m */
+    public float getBaseEngagementRange() {
         return 310.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float b(int i) {
-        if (R(i)) {
+    /* JADX INFO: renamed from: b */
+    public float getAttackDelay(int i) {
+        if (isAntiAirTurret(i)) {
             i -= 4;
         }
         return 110 - (i * 20);
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float e(int i) {
-        if (R(i)) {
+    /* JADX INFO: renamed from: e */
+    public float getTurretWarmup(int i) {
+        if (isAntiAirTurret(i)) {
             i -= 4;
         }
         return i * 20;
@@ -226,7 +235,8 @@ public class ExperimentalTank extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float bc() {
+    /* JADX INFO: renamed from: bc */
+    public float getReverseSpeedPercentage() {
         return 1.0f;
     }
 
@@ -242,21 +252,24 @@ public class ExperimentalTank extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float B() {
+    /* JADX INFO: renamed from: B */
+    public float getTurnAcceleration() {
         return 0.04f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float w(int i) {
-        if (R(i)) {
+    /* JADX INFO: renamed from: w */
+    public float getTurretTurnSpeedAcceleration(int i) {
+        if (isAntiAirTurret(i)) {
             return 1.0f;
         }
         return 0.08f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float c(int i) {
-        if (R(i)) {
+    /* JADX INFO: renamed from: c */
+    public float getTurretRestingRotationSpeed(int i) {
+        if (isAntiAirTurret(i)) {
             return 4.5f;
         }
         return 2.5f;
@@ -269,17 +282,19 @@ public class ExperimentalTank extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float D() {
+    /* JADX INFO: renamed from: D */
+    public float getMoveDecelerationSpeed() {
         return 0.08f;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public Rect a_(boolean z) {
+    /* JADX INFO: renamed from: a_ */
+    public Rect getTextureRect(boolean z) {
         if (this.isDead && !z) {
-            return super.a_(z);
+            return super.getTextureRect(z);
         }
         if (z) {
-            return super.a_(z);
+            return super.getTextureRect(z);
         }
         int i = 0 + (this.e * this.es);
         this.g.a(i, 0, i + this.es, 0 + this.et);
@@ -287,8 +302,9 @@ public class ExperimentalTank extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public boolean c(float f) {
-        if (!super.c(f)) {
+    /* JADX INFO: renamed from: c */
+    public boolean drawUnit(float f) {
+        if (!super.drawUnit(f)) {
             return false;
         }
         GameViewUtils.drawUnitEffects((OrderableUnit) this);
@@ -308,16 +324,18 @@ public class ExperimentalTank extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float g(int i) {
+    /* JADX INFO: renamed from: g */
+    public float getTurretBarrelLength(int i) {
         return 20.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public PointF G(int i) {
-        PointF pointFG = super.G(i);
+    /* JADX INFO: renamed from: G */
+    public PointF getTurretBasePosition(int i) {
+        PointF pointFG = super.getTurretBasePosition(i);
         float fFastCos = pointFG.x;
         float fFastSin = pointFG.y;
-        if (!R(i)) {
+        if (!isAntiAirTurret(i)) {
             if (i <= 1) {
                 fFastCos += Utility.fastCos(this.rotationSpeed) * 5.0f;
                 fFastSin += Utility.fastSin(this.rotationSpeed) * 5.0f;
@@ -330,7 +348,8 @@ public class ExperimentalTank extends LandUnit {
         return tempPointF3;
     }
 
-    public boolean R(int i) {
+    /* JADX INFO: renamed from: R */
+    public boolean isAntiAirTurret(int i) {
         if (i >= 4) {
             return true;
         }
@@ -344,9 +363,10 @@ public class ExperimentalTank extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public void e(float f) {
-        super.e(f);
-        GameViewUtils.drawCircle(this, m());
+    /* JADX INFO: renamed from: e */
+    public void drawSelectionIndicator(float f) {
+        super.drawSelectionIndicator(f);
+        GameViewUtils.drawCircle(this, getBaseEngagementRange());
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
@@ -362,17 +382,20 @@ public class ExperimentalTank extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float H(int i) {
+    /* JADX INFO: renamed from: H */
+    public float getTurretRecoilOffset(int i) {
         return -2.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float I(int i) {
+    /* JADX INFO: renamed from: I */
+    public float getTurretRecoilOutTime(int i) {
         return 4.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float J(int i) {
+    /* JADX INFO: renamed from: J */
+    public float getTurretRecoilReturnTime(int i) {
         return 12.0f;
     }
 }

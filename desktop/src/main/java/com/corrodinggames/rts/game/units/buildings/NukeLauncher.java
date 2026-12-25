@@ -146,7 +146,7 @@ public class NukeLauncher extends FactoryWithQueue {
         /* JADX INFO: renamed from: a */
         public boolean canAfford(BaseUnit baseUnit, boolean z) {
             NukeLauncher nukeLauncher = (NukeLauncher) baseUnit;
-            if (nukeLauncher.nukeCount + nukeLauncher.a(getActionId(), z) >= 4.0f) {
+            if (nukeLauncher.nukeCount + nukeLauncher.getQueuedActionCount(getActionId(), z) >= 4.0f) {
                 return false;
             }
             return super.canAfford(baseUnit, z);
@@ -208,7 +208,8 @@ public class NukeLauncher extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public int bp() {
+    /* JADX INFO: renamed from: bp */
+    public int getBloodEffectCount() {
         return 20;
     }
 
@@ -227,7 +228,8 @@ public class NukeLauncher extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return deadTexture;
         }
@@ -235,17 +237,20 @@ public class NukeLauncher extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return null;
     }
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(int i) {
+    /* JADX INFO: renamed from: a */
+    public void applyUpgradeState(int i) {
     }
 
-    public static Projectile a(BaseUnit baseUnit, float f, float f2, float f3, float f4) {
-        Projectile projectileA = Projectile.a(baseUnit, f, f2);
+    /* JADX INFO: renamed from: a */
+    public static Projectile createNukeProjectile(BaseUnit baseUnit, float f, float f2, float f3, float f4) {
+        Projectile projectileA = Projectile.createSimpleProjectile(baseUnit, f, f2);
         projectileA.setDrawLayer(10);
         projectileA.textureFrame = (short) 0;
         projectileA.frameIndex = (short) 1;
@@ -297,28 +302,33 @@ public class NukeLauncher extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public PointF E(int i) {
+    /* JADX INFO: renamed from: E */
+    public PointF getTurretBarrelPosition(int i) {
         tempPointF2.a(this.posX, this.posY - 3.0f);
         return tempPointF2;
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(BaseUnit baseUnit, int i) {
+    /* JADX INFO: renamed from: a */
+    public void fireTurretAt(BaseUnit baseUnit, int i) {
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.OrderableUnit
-    public float c(int i) {
+    /* JADX INFO: renamed from: c */
+    public float getTurretRestingRotationSpeed(int i) {
         return 4.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean b(int i, float f) {
+    /* JADX INFO: renamed from: b */
+    public boolean updateTurretIdleSweep(int i, float f) {
         return false;
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public boolean c(float f) {
-        return super.c(f);
+    /* JADX INFO: renamed from: c */
+    public boolean drawUnit(float f) {
+        return super.drawUnit(f);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
@@ -335,7 +345,8 @@ public class NukeLauncher extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float g(int i) {
+    /* JADX INFO: renamed from: g */
+    public float getTurretBarrelLength(int i) {
         return 1.0f;
     }
 
@@ -352,7 +363,7 @@ public class NukeLauncher extends FactoryWithQueue {
         this.baseTexture = deadTexture;
         setDrawLayer(0);
         this.isAlive = false;
-        a(UnitSize.verylargeBuilding);
+        playExplosionEffect(UnitSize.verylargeBuilding);
         float f = this.posX;
         float f2 = this.posY;
         gameEngine.effectManager.setOverrideEffectQuality(EffectQuality.critical);
@@ -379,7 +390,8 @@ public class NukeLauncher extends FactoryWithQueue {
         return true;
     }
 
-    public void a(float f, float f2) {
+    /* JADX INFO: renamed from: a */
+    public void launchNukeAt(float f, float f2) {
         GameEngine gameEngine = GameEngine.getInstance();
         if (this.nukeCount <= 0) {
             return;
@@ -392,8 +404,8 @@ public class NukeLauncher extends FactoryWithQueue {
             return;
         }
         this.nukeCount--;
-        PointF pointFE = E(0);
-        a(this, pointFE.x, pointFE.y, f, f2).initialDelay = 5.0f;
+        PointF pointFE = getTurretBarrelPosition(0);
+        createNukeProjectile(this, pointFE.x, pointFE.y, f, f2).initialDelay = 5.0f;
         Effect effectCreateLightEffect = gameEngine.effectManager.createLightEffect(pointFE.x, pointFE.y, this.posZ, -1127220);
         if (effectCreateLightEffect != null) {
             effectCreateLightEffect.delayedStartTimer = 5.0f;
@@ -424,19 +436,22 @@ public class NukeLauncher extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.FactoryQueueInterface
-    public void a(com.corrodinggames.rts.game.units.buildings.Projectile projectile) {
+    /* JADX INFO: renamed from: a */
+    public void onProjectileReady(com.corrodinggames.rts.game.units.buildings.Projectile projectile) {
         if (projectile.j.equals(buildNukeAction.getActionId())) {
             initializeTextures();
         }
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public ActionId cm() {
+    /* JADX INFO: renamed from: cm */
+    public ActionId getUpgradeActionId() {
         return AbstractUnitAction.NONE_ACTION_ID;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public void a(AbstractUnitAction abstractUnitAction, boolean z, PointF pointF, BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public void performUnitActionAt(AbstractUnitAction abstractUnitAction, boolean z, PointF pointF, BaseUnit baseUnit) {
         if (z) {
             return;
         }
@@ -445,11 +460,11 @@ public class NukeLauncher extends FactoryWithQueue {
                 NetworkEngine.reportDesync("action:" + launchNukeAction.getActionId() + " needs point but it is missing");
                 return;
             } else {
-                a(pointF.x, pointF.y);
+                launchNukeAt(pointF.x, pointF.y);
                 return;
             }
         }
-        super.a(abstractUnitAction, z, pointF, baseUnit);
+        super.performUnitActionAt(abstractUnitAction, z, pointF, baseUnit);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
@@ -459,8 +474,9 @@ public class NukeLauncher extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public void e(float f) {
-        super.e(f);
+    /* JADX INFO: renamed from: e */
+    public void drawSelectionIndicator(float f) {
+        super.drawSelectionIndicator(f);
         GameViewUtils.drawCircleWithDefaultPaint((BaseUnit) this, 450.0f, false);
     }
 }

@@ -84,12 +84,12 @@ public abstract class AirUnit extends MovableUnit {
             if (!this.i) {
                 this.i = true;
                 if (this.k.booleanValue()) {
-                    a(UnitSize.verysmall);
+                    playExplosionEffect(UnitSize.verysmall);
                     if (this.l.booleanValue()) {
                         GameEngine.getInstance().effectManager.createDirectedExplosion(this.posX, this.posY, 0.0f, 0, 0.0f, 0.0f, this.rotationSpeed);
                     }
                 } else {
-                    a(UnitSize.small);
+                    playExplosionEffect(UnitSize.small);
                 }
                 this.h = 0.0f;
                 return;
@@ -116,13 +116,14 @@ public abstract class AirUnit extends MovableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean e() {
+    /* JADX INFO: renamed from: e */
+    public boolean handleDeath() {
         GameEngine gameEngine = GameEngine.getInstance();
         if (this.posZ > -1.0f) {
             for (int i = 0; i < 3; i++) {
                 gameEngine.effectManager.createBloodEffect2(this.posX, this.posY, this.posZ);
             }
         }
-        return super.e();
+        return super.handleDeath();
     }
 }

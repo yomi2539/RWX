@@ -151,7 +151,7 @@ public class AntiNukeLauncher extends FactoryWithQueue {
         /* JADX INFO: renamed from: a */
         public boolean canAfford(BaseUnit baseUnit, boolean z) {
             AntiNukeLauncher antiNukeLauncher = (AntiNukeLauncher) baseUnit;
-            if (antiNukeLauncher.antiNukeCount + antiNukeLauncher.a(getActionId(), z) >= 12.0f) {
+            if (antiNukeLauncher.antiNukeCount + antiNukeLauncher.getQueuedActionCount(getActionId(), z) >= 12.0f) {
                 return false;
             }
             return super.canAfford(baseUnit, z);
@@ -231,7 +231,8 @@ public class AntiNukeLauncher extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return deadTexture;
         }
@@ -239,13 +240,15 @@ public class AntiNukeLauncher extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return null;
     }
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(int i) {
+    /* JADX INFO: renamed from: a */
+    public void applyUpgradeState(int i) {
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.BaseBuilding
@@ -255,7 +258,7 @@ public class AntiNukeLauncher extends FactoryWithQueue {
         this.baseTexture = deadTexture;
         setDrawLayer(0);
         this.isAlive = false;
-        a(UnitSize.verylargeBuilding);
+        playExplosionEffect(UnitSize.verylargeBuilding);
         return true;
     }
 
@@ -269,7 +272,7 @@ public class AntiNukeLauncher extends FactoryWithQueue {
             if (this.scanTimer == 0.0f) {
                 this.scanTimer = 15.0f;
                 for (Projectile projectile2 : Projectile.a) {
-                    if (projectile2.isNuke && projectile2.posZ > 50.0f && Utility.distanceSq(this.posX, this.posY, projectile2.posX, projectile2.posY) < 2200.0f * 2200.0f && Utility.distanceSq(this.posX, this.posY, projectile2.targetX, projectile2.targetY) < 1000000.0f && (projectile2.sourceUnit == null || (!projectile2.sourceUnit.team.d(this.team) && projectile2.sourceUnit.team != this.team))) {
+                    if (projectile2.isNuke && projectile2.posZ > 50.0f && Utility.distanceSq(this.posX, this.posY, projectile2.posX, projectile2.posY) < 2200.0f * 2200.0f && Utility.distanceSq(this.posX, this.posY, projectile2.targetX, projectile2.targetY) < 1000000.0f && (projectile2.sourceUnit == null || (!projectile2.sourceUnit.team.isAlliedTeam(this.team) && projectile2.sourceUnit.team != this.team))) {
                         if (!isProjectileAlreadyTargeted(projectile2)) {
                             projectile = projectile2;
                         }
@@ -302,8 +305,8 @@ public class AntiNukeLauncher extends FactoryWithQueue {
             return;
         }
         this.antiNukeCount--;
-        PointF pointFE = E(0);
-        Projectile projectileA = Projectile.a(this, pointFE.x, pointFE.y);
+        PointF pointFE = getTurretBarrelPosition(0);
+        Projectile projectileA = Projectile.createSimpleProjectile(this, pointFE.x, pointFE.y);
         projectileA.setDrawLayer(10);
         projectileA.textureFrame = (short) 10;
         projectileA.textureType = (short) 0;
@@ -336,33 +339,39 @@ public class AntiNukeLauncher extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public PointF E(int i) {
+    /* JADX INFO: renamed from: E */
+    public PointF getTurretBarrelPosition(int i) {
         tempPointF2.a(this.posX, this.posY - 9.0f);
         return tempPointF2;
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(BaseUnit baseUnit, int i) {
+    /* JADX INFO: renamed from: a */
+    public void fireTurretAt(BaseUnit baseUnit, int i) {
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.OrderableUnit
-    public float m() {
+    /* JADX INFO: renamed from: m */
+    public float getBaseEngagementRange() {
         return 1000.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.OrderableUnit
-    public float c(int i) {
+    /* JADX INFO: renamed from: c */
+    public float getTurretRestingRotationSpeed(int i) {
         return 4.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean b(int i, float f) {
+    /* JADX INFO: renamed from: b */
+    public boolean updateTurretIdleSweep(int i, float f) {
         return false;
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public boolean c(float f) {
-        return super.c(f);
+    /* JADX INFO: renamed from: c */
+    public boolean drawUnit(float f) {
+        return super.drawUnit(f);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
@@ -379,7 +388,8 @@ public class AntiNukeLauncher extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float g(int i) {
+    /* JADX INFO: renamed from: g */
+    public float getTurretBarrelLength(int i) {
         return 1.0f;
     }
 
@@ -395,14 +405,16 @@ public class AntiNukeLauncher extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.FactoryQueueInterface
-    public void a(com.corrodinggames.rts.game.units.buildings.Projectile projectile) {
+    /* JADX INFO: renamed from: a */
+    public void onProjectileReady(com.corrodinggames.rts.game.units.buildings.Projectile projectile) {
         if (projectile.j.equals(buildAntiNukeAction.getActionId())) {
             addAntiNuke();
         }
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public ActionId cm() {
+    /* JADX INFO: renamed from: cm */
+    public ActionId getUpgradeActionId() {
         if (this.antiNukeCount < 4) {
             return buildAntiNukeAction.getActionId();
         }
@@ -422,16 +434,19 @@ public class AntiNukeLauncher extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public void e(float f) {
-        super.e(f);
+    /* JADX INFO: renamed from: e */
+    public void drawSelectionIndicator(float f) {
+        super.drawSelectionIndicator(f);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public void O() {
+    /* JADX INFO: renamed from: O */
+    public void drawWaypointLines() {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public void cb() {
+    /* JADX INFO: renamed from: cb */
+    public void drawRangeGuide() {
         GameViewUtils.drawCircleWithAltPaint((BaseUnit) this, 990.0f, false, true);
     }
 

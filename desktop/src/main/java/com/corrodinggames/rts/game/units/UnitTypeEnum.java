@@ -411,7 +411,7 @@ public enum UnitTypeEnum implements UnitType {
         /* JADX INFO: renamed from: a */
         public void addUnitsToList(ArrayList arrayList, int i) {
             BuilderUnit.addAvailableActions(arrayList, i);
-            EditorOrBuilder.a((ArrayList) null, i);
+            EditorOrBuilder.initEditorActions((ArrayList) null, i);
         }
     },
     tank { // from class: com.corrodinggames.rts.game.units.ar.53
@@ -1243,7 +1243,7 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: a */
         public void addUnitsToList(ArrayList arrayList, int i) {
-            ExperimentalLandFactory.a(arrayList, i);
+            ExperimentalLandFactory.populateFactoryActions(arrayList, i);
         }
     },
     crystalResource { // from class: com.corrodinggames.rts.game.units.ar.28
@@ -1438,7 +1438,7 @@ public enum UnitTypeEnum implements UnitType {
         @Override // com.corrodinggames.rts.game.units.UnitTypeEnum
         /* JADX INFO: renamed from: a */
         public void addUnitsToList(ArrayList arrayList, int i) {
-            BuilderShip.a(arrayList, i);
+            BuilderShip.populateBuilderActions(arrayList, i);
         }
     },
     amphibiousJet { // from class: com.corrodinggames.rts.game.units.ar.33
@@ -1563,7 +1563,7 @@ public enum UnitTypeEnum implements UnitType {
         /* JADX INFO: renamed from: a */
         public BaseUnit createUnitInstanceWithBoolean(boolean z) {
             TurretFactory turretFactory = new TurretFactory(z);
-            turretFactory.a_("artillery");
+            turretFactory.setTypeFromString("artillery");
             return turretFactory;
         }
 
@@ -1599,7 +1599,7 @@ public enum UnitTypeEnum implements UnitType {
         /* JADX INFO: renamed from: a */
         public BaseUnit createUnitInstanceWithBoolean(boolean z) {
             TurretFactory turretFactory = new TurretFactory(z);
-            turretFactory.a_("flamethrower");
+            turretFactory.setTypeFromString("flamethrower");
             return turretFactory;
         }
 
@@ -1695,7 +1695,7 @@ public enum UnitTypeEnum implements UnitType {
         /* JADX INFO: renamed from: a */
         public BaseUnit createUnitInstanceWithBoolean(boolean z) {
             AntiAirTurret antiAirTurret = new AntiAirTurret(z);
-            antiAirTurret.a(2);
+            antiAirTurret.applyUpgradeState(2);
             return antiAirTurret;
         }
 
@@ -1731,7 +1731,7 @@ public enum UnitTypeEnum implements UnitType {
         /* JADX INFO: renamed from: a */
         public BaseUnit createUnitInstanceWithBoolean(boolean z) {
             TurretFactory turretFactory = new TurretFactory(z);
-            turretFactory.a_("gunT2");
+            turretFactory.setTypeFromString("gunT2");
             return turretFactory;
         }
 
@@ -1767,7 +1767,7 @@ public enum UnitTypeEnum implements UnitType {
         /* JADX INFO: renamed from: a */
         public BaseUnit createUnitInstanceWithBoolean(boolean z) {
             TurretFactory turretFactory = new TurretFactory(z);
-            turretFactory.a_("gunT3");
+            turretFactory.setTypeFromString("gunT3");
             return turretFactory;
         }
 
@@ -2176,7 +2176,7 @@ public enum UnitTypeEnum implements UnitType {
     /* JADX INFO: renamed from: a */
     private static int getUnitCountByUnit(OrderableUnit orderableUnit) {
         AbstractUnitAction abstractUnitActionA;
-        ActionId actionIdCm = orderableUnit.cm();
+        ActionId actionIdCm = orderableUnit.getUpgradeActionId();
         if (actionIdCm != null && (abstractUnitActionA = orderableUnit.validateActionId(actionIdCm)) != null) {
             return abstractUnitActionA.getCostAmount();
         }
@@ -2206,7 +2206,7 @@ public enum UnitTypeEnum implements UnitType {
                     GraphicsEngine graphicsEngineB = gameEngine.renderGraphicsEngine.b(textureB);
                     GraphicsEngine graphicsEngine = gameEngine.renderGraphicsEngine;
                     gameEngine.renderGraphicsEngine = graphicsEngineB;
-                    drawUnitWithBoolean(unitType, textureB.r, textureB.s, 0.0f, 0.0f, PlayerTeam.k(0), 20.0f, 100, false, false, 1, true, null);
+                    drawUnitWithBoolean(unitType, textureB.r, textureB.s, 0.0f, 0.0f, PlayerTeam.getTeamByIndex(0), 20.0f, 100, false, false, 1, true, null);
                     gameEngine.renderGraphicsEngine = graphicsEngine;
                     graphicsEngineB.p();
                     gameEngine.renderGraphicsEngine.a(textureB, new File(str2));
@@ -2246,14 +2246,14 @@ public enum UnitTypeEnum implements UnitType {
                         if (unitCountByUnit2 > 0) {
                             str3 = str3 + formatStringWithThreeStrings("T2 Upgrade Price", "$" + unitCountByUnit2, VariableScope.nullOrMissingString);
                             OrderableUnit orderableUnit2 = (OrderableUnit) unitType.createUnitInstance();
-                            orderableUnit2.a(2);
+                            orderableUnit2.applyUpgradeState(2);
                             if (orderableUnit2.getUpgradeLevel() == 2 && (unitCountByUnit = getUnitCountByUnit(orderableUnit2)) > 0) {
                                 str3 = str3 + formatStringWithThreeStrings("T3 Upgrade Price", "$" + unitCountByUnit, VariableScope.nullOrMissingString);
                             }
                         }
                         String str4 = (((str3 + formatStringWithFloat("Hp", orderableUnit.maxHealth)) + formatStringWithFloat("Speed", orderableUnit.getMoveSpeed())) + formatStringWithFloat("Turn speed", orderableUnit.getMaxTurnSpeed())) + formatStringWithFloat("Mass", orderableUnit.getPushMass());
                         if (orderableUnit.canAttack()) {
-                            str4 = (str4 + formatStringWithFloat("Shoot Delay", orderableUnit.b(0))) + formatStringWithFloat("Attack Range", orderableUnit.m());
+                            str4 = (str4 + formatStringWithFloat("Shoot Delay", orderableUnit.getAttackDelay(0))) + formatStringWithFloat("Attack Range", orderableUnit.getBaseEngagementRange());
                             float f = 0.0f;
                             float f2 = 0.0f;
                             float f3 = 0.0f;
@@ -2261,7 +2261,7 @@ public enum UnitTypeEnum implements UnitType {
                             int techLevel = orderableUnit.getTechLevel();
                             for (int i2 = 0; i2 < techLevel; i2++) {
                                 int i3 = Projectile.a.size;
-                                orderableUnit.a((BaseUnit) orderableUnit, i2);
+                                orderableUnit.fireTurretAt((BaseUnit) orderableUnit, i2);
                                 if (i3 != Projectile.a.size) {
                                     Projectile projectile = (Projectile) Projectile.a.get(Projectile.a.size - 1);
                                     if (projectile.damage > f) {
@@ -2318,10 +2318,10 @@ public enum UnitTypeEnum implements UnitType {
         baseUnitFindTurretPosition.posZ = f4;
         baseUnitFindTurretPosition.posX = f;
         baseUnitFindTurretPosition.posY = f2;
-        if (!baseUnitFindTurretPosition.bI()) {
+        if (!baseUnitFindTurretPosition.isBuildingUnit()) {
             baseUnitFindTurretPosition.rotationSpeed = f3;
             if (baseUnitFindTurretPosition instanceof OrderableUnit) {
-                ((OrderableUnit) baseUnitFindTurretPosition).j(f3);
+                ((OrderableUnit) baseUnitFindTurretPosition).setAllTurretsToIdleDirection(f3);
             }
         }
         boolean zCanPlaceAtCurrentPosition = true;
@@ -2342,10 +2342,10 @@ public enum UnitTypeEnum implements UnitType {
     public static void drawUnitWithBoolean(UnitType unitType, float f, float f2, float f3, float f4, PlayerTeam playerTeam, float f5, float f6, boolean z, boolean z2, int i, boolean z3, BaseUnit baseUnit) {
         GameEngine gameEngine = GameEngine.getInstance();
         BaseUnit baseUnitCanAttack = BaseUnit.getPrototypeForUnitType(unitType);
-        boolean zBI = baseUnitCanAttack.bI();
+        boolean zBI = baseUnitCanAttack.isBuildingUnit();
         baseUnitCanAttack.setUnitTeam(playerTeam);
         if (baseUnitCanAttack instanceof OrderableUnit) {
-            ((OrderableUnit) baseUnitCanAttack).a(i);
+            ((OrderableUnit) baseUnitCanAttack).applyUpgradeState(i);
         }
         baseUnitCanAttack.posZ = f4;
         if (baseUnitCanAttack.getMovementType() == UnitMovementType.HOVER || baseUnitCanAttack.getMovementType() == UnitMovementType.OVER_CLIFF || baseUnitCanAttack.getMovementType() == UnitMovementType.OVER_CLIFF_WATER) {
@@ -2357,7 +2357,7 @@ public enum UnitTypeEnum implements UnitType {
         if (!zBI) {
             baseUnitCanAttack.rotationSpeed = f3;
             if (baseUnitCanAttack instanceof OrderableUnit) {
-                ((OrderableUnit) baseUnitCanAttack).j(f3);
+                ((OrderableUnit) baseUnitCanAttack).setAllTurretsToIdleDirection(f3);
             }
         } else {
             baseUnitCanAttack.rotationSpeed = -90.0f;
@@ -2426,18 +2426,18 @@ public enum UnitTypeEnum implements UnitType {
             baseUnitCanAttack.currentEnergy = baseUnit.currentEnergy;
             VariableScope variableScope = baseUnitCanAttack.unitVariables;
             baseUnitCanAttack.unitVariables = baseUnit.unitVariables;
-            baseUnitCanAttack.d(0.0f);
-            baseUnitCanAttack.c(0.0f);
-            baseUnitCanAttack.a(0.0f, false);
+            baseUnitCanAttack.drawOverlay(0.0f);
+            baseUnitCanAttack.drawUnit(0.0f);
+            baseUnitCanAttack.drawStatusBars(0.0f, false);
             baseUnitCanAttack.unitCustomEffects = storedResources;
             baseUnitCanAttack.ammo = i2;
             baseUnitCanAttack.currentHealth = f9;
             baseUnitCanAttack.currentEnergy = f10;
             baseUnitCanAttack.unitVariables = variableScope;
         } else {
-            baseUnitCanAttack.d(0.0f);
-            baseUnitCanAttack.c(0.0f);
-            baseUnitCanAttack.a(0.0f, false);
+            baseUnitCanAttack.drawOverlay(0.0f);
+            baseUnitCanAttack.drawUnit(0.0f);
+            baseUnitCanAttack.drawStatusBars(0.0f, false);
         }
         gameEngine.renderGraphicsEngine.l();
         baseUnitCanAttack.posZ = 0.0f;
@@ -2448,8 +2448,8 @@ public enum UnitTypeEnum implements UnitType {
         }
         if (baseUnitCanAttack instanceof OrderableUnit) {
             OrderableUnit orderableUnit2 = (OrderableUnit) baseUnitCanAttack;
-            orderableUnit2.j(0.0f);
-            orderableUnit2.a(1);
+            orderableUnit2.setAllTurretsToIdleDirection(0.0f);
+            orderableUnit2.applyUpgradeState(1);
         }
         baseUnitCanAttack.isUnitInvulnerable = false;
         baseUnitCanAttack.isUnitUntargetable = false;

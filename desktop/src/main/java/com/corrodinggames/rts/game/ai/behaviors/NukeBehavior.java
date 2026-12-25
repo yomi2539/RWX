@@ -42,15 +42,15 @@ public class NukeBehavior extends UnitAIBehavior {
             if (abstractUnitActionA.isEnabled(orderableUnit) && abstractUnitActionA.canAfford((BaseUnit) orderableUnit, false)) {
                 PointF pointFD = getNukeTargetPosition(aIController, orderableUnit);
                 if (pointFD != null) {
-                    aIController.c("nuke: launching at:" + pointFD.x + ", " + pointFD.y);
+                    aIController.logTeamMessage("nuke: launching at:" + pointFD.x + ", " + pointFD.y);
                     aIController.pathCheck(orderableUnit, abstractUnitActionA, pointFD, (BaseUnit) null);
                     return;
                 } else {
-                    aIController.c("nuke: no target");
+                    aIController.logTeamMessage("nuke: no target");
                     return;
                 }
             }
-            aIController.c("nuke: not ready");
+            aIController.logTeamMessage("nuke: not ready");
         }
     }
 
@@ -58,8 +58,8 @@ public class NukeBehavior extends UnitAIBehavior {
     /* JADX INFO: renamed from: f */
     public void tryLaunchAmmo(AIController aIController, OrderableUnit orderableUnit) {
         AbstractUnitAction abstractUnitActionA;
-        if ((orderableUnit instanceof FactoryQueueInterface) && ((FactoryQueueInterface) orderableUnit).dy() && (abstractUnitActionA = AIUnitActionUtils.findAvailableAction(aIController, orderableUnit, ActionType.launchAmmo)) != null && aIController.isPathPossibleBetweenPoints(abstractUnitActionA.getPrice(), orderableUnit)) {
-            aIController.c("ai nuke building");
+        if ((orderableUnit instanceof FactoryQueueInterface) && ((FactoryQueueInterface) orderableUnit).isQueueEmpty() && (abstractUnitActionA = AIUnitActionUtils.findAvailableAction(aIController, orderableUnit, ActionType.launchAmmo)) != null && aIController.isPathPossibleBetweenPoints(abstractUnitActionA.getPrice(), orderableUnit)) {
+            aIController.logTeamMessage("ai nuke building");
             aIController.issueUnitAction(orderableUnit, abstractUnitActionA);
         }
     }

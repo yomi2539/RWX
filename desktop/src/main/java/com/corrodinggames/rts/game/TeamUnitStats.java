@@ -65,14 +65,14 @@ public final class TeamUnitStats {
         if (!this.hasAdvancedUnit && !baseUnit.isExcludedFromUnitLogic() && baseUnit.getUnitType().hasCreditResourceCost()) {
             this.hasAdvancedUnit = true;
         }
-        UnitPrice unitPriceDq = baseUnit.dq();
+        UnitPrice unitPriceDq = baseUnit.getUnitCustomData();
         if (unitPriceDq != null) {
             this.k.addPriceInRange(unitPriceDq, 0.0d, Double.MAX_VALUE);
             this.l.addPriceInRange(unitPriceDq, -1.7976931348623157E308d, 0.0d);
         }
         if (baseUnit instanceof FactoryQueueInterface) {
             FactoryQueueInterface factoryQueueInterface = (FactoryQueueInterface) baseUnit;
-            int iF = factoryQueueInterface.f(false);
+            int iF = factoryQueueInterface.getQueuedUnitCount(false);
             this.unitCount += iF;
             this.factoryQueueCount += iF;
             if (iF != 0) {
@@ -117,14 +117,14 @@ public final class TeamUnitStats {
         if (!unitTypeR.isIgnoredInUnitCount()) {
             this.unitCount--;
         }
-        UnitPrice unitPriceDq = baseUnit.dq();
+        UnitPrice unitPriceDq = baseUnit.getUnitCustomData();
         if (unitPriceDq != null) {
             this.k.subtractPriceInRange(unitPriceDq, 0.0d, Double.MAX_VALUE);
             this.l.subtractPriceInRange(unitPriceDq, -1.7976931348623157E308d, 0.0d);
         }
         if (baseUnit instanceof FactoryQueueInterface) {
             FactoryQueueInterface factoryQueueInterface = (FactoryQueueInterface) baseUnit;
-            int iF = factoryQueueInterface.f(false);
+            int iF = factoryQueueInterface.getQueuedUnitCount(false);
             this.unitCount -= iF;
             this.factoryQueueCount -= iF;
             if (iF != 0) {
@@ -190,7 +190,7 @@ public final class TeamUnitStats {
     private final void addQueuedProjectileTags(FactoryQueueInterface factoryQueueInterface) {
         UnitType unitType;
         AnimationSet animationSetX;
-        FastArrayList<Projectile> fastArrayListDx = factoryQueueInterface.dx();
+        FastArrayList<Projectile> fastArrayListDx = factoryQueueInterface.getQueuedProjectiles();
         if (fastArrayListDx.size != 0) {
             for (Projectile projectile : fastArrayListDx) {
                 if (projectile.f && (unitType = projectile.unitType) != null && (animationSetX = unitType.getAnimationSet()) != null) {
@@ -206,7 +206,7 @@ public final class TeamUnitStats {
     private final void removeQueuedProjectileTags(FactoryQueueInterface factoryQueueInterface) {
         UnitType unitType;
         AnimationSet animationSetX;
-        FastArrayList<Projectile> fastArrayListDx = factoryQueueInterface.dx();
+        FastArrayList<Projectile> fastArrayListDx = factoryQueueInterface.getQueuedProjectiles();
         if (fastArrayListDx.size != 0) {
             for (Projectile projectile : fastArrayListDx) {
                 if (projectile.f && (unitType = projectile.unitType) != null && (animationSetX = unitType.getAnimationSet()) != null) {

@@ -55,7 +55,7 @@ public class ResourceUnitSearchCallback extends FilteredUnitCallback {
             if (baseUnit.buildProgress < 1.0f && !this.includeDead) {
                 return;
             }
-            if (this.teamFilter != null && !orderableUnit.team.a(this.teamFilter, baseUnit.team)) {
+            if (this.teamFilter != null && !orderableUnit.team.matchesTeamRelation(this.teamFilter, baseUnit.team)) {
                 return;
             }
             this.foundUnits.add(baseUnit);

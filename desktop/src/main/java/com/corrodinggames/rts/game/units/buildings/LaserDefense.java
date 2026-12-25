@@ -96,7 +96,7 @@ public class LaserDefense extends FactoryWithQueue {
         /* JADX INFO: renamed from: a */
         public boolean canAfford(BaseUnit baseUnit, boolean z) {
             LaserDefense laserDefense = (LaserDefense) baseUnit;
-            if (laserDefense.isUpgraded || laserDefense.a(getActionId(), z) > 0) {
+            if (laserDefense.isUpgraded || laserDefense.getQueuedActionCount(getActionId(), z) > 0) {
                 return false;
             }
             return super.canAfford(baseUnit, z);
@@ -192,7 +192,8 @@ public class LaserDefense extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return deadTexture;
         }
@@ -206,7 +207,8 @@ public class LaserDefense extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return null;
     }
 
@@ -240,14 +242,14 @@ public class LaserDefense extends FactoryWithQueue {
             this.isRecharging = false;
         }
         this.laserEffectTimer -= f;
-        this.laserOriginPoint.a(E(0));
+        this.laserOriginPoint.a(getTurretBarrelPosition(0));
         if (this.currentEnergy > 0.0f && !this.isRecharging) {
             if (!this.isUpgraded) {
                 f2 = 0.11f;
             } else {
                 f2 = 0.05f;
             }
-            if (attackTarget(this, this.laserOriginPoint.x, this.laserOriginPoint.y, this.posZ, m(), f2)) {
+            if (attackTarget(this, this.laserOriginPoint.x, this.laserOriginPoint.y, this.posZ, getBaseEngagementRange(), f2)) {
                 this.laserEffectTimer = 3.0f;
             }
             if (this.currentEnergy < 0.0f) {
@@ -272,10 +274,10 @@ public class LaserDefense extends FactoryWithQueue {
             Projectile projectile = (Projectile) objArrA[i2];
             if (!projectile.isInstantHit && !projectile.C && ((projectile.age > 7.0f || (projectile.age > 2.0f && projectile.speed > 8.0f)) && !projectile.removeRequested && ((projectile.posX - f) * (projectile.posX - f)) + ((projectile.posY - f2) * (projectile.posY - f2)) < f6 && projectile.posZ >= -1.0f)) {
                 boolean z = false;
-                if (projectile.targetUnit != null && orderableUnit.team.d(projectile.targetUnit.team)) {
+                if (projectile.targetUnit != null && orderableUnit.team.isAlliedTeam(projectile.targetUnit.team)) {
                     z = true;
                 }
-                if (!z && projectile.sourceUnit != null && orderableUnit.team.c(projectile.sourceUnit.team)) {
+                if (!z && projectile.sourceUnit != null && orderableUnit.team.isEnemyTeam(projectile.sourceUnit.team)) {
                     z = true;
                 }
                 if (z) {
@@ -298,7 +300,7 @@ public class LaserDefense extends FactoryWithQueue {
                     }
                     projectile.damageMultiplier -= 1.01f;
                     if (projectile.damageMultiplier <= 0.0f) {
-                        projectile.d();
+                        projectile.requestRemove();
                         Effect effectCreateEffectInternal2 = gameEngine.effectManager.createEffectInternal(projectile.posX, projectile.posY, projectile.posZ, EffectType.custom, false, EffectQuality.high);
                         if (effectCreateEffectInternal2 != null) {
                             effectCreateEffectInternal2.velocityX = 0.0f;
@@ -322,17 +324,20 @@ public class LaserDefense extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public PointF E(int i) {
+    /* JADX INFO: renamed from: E */
+    public PointF getTurretBarrelPosition(int i) {
         tempPointF2.a(this.posX, this.posY - 13.0f);
         return tempPointF2;
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(BaseUnit baseUnit, int i) {
+    /* JADX INFO: renamed from: a */
+    public void fireTurretAt(BaseUnit baseUnit, int i) {
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.OrderableUnit
-    public float m() {
+    /* JADX INFO: renamed from: m */
+    public float getBaseEngagementRange() {
         if (!this.isUpgraded) {
             return 160.0f;
         }
@@ -340,18 +345,21 @@ public class LaserDefense extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.OrderableUnit
-    public float c(int i) {
+    /* JADX INFO: renamed from: c */
+    public float getTurretRestingRotationSpeed(int i) {
         return 4.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean b(int i, float f) {
+    /* JADX INFO: renamed from: b */
+    public boolean updateTurretIdleSweep(int i, float f) {
         return false;
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public boolean c(float f) {
-        return super.c(f);
+    /* JADX INFO: renamed from: c */
+    public boolean drawUnit(float f) {
+        return super.drawUnit(f);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
@@ -368,7 +376,8 @@ public class LaserDefense extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float g(int i) {
+    /* JADX INFO: renamed from: g */
+    public float getTurretBarrelLength(int i) {
         return 1.0f;
     }
 
@@ -388,22 +397,25 @@ public class LaserDefense extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit
-    public float bd() {
+    /* JADX INFO: renamed from: bd */
+    public float getMaxEnergy() {
         return 1.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.FactoryQueueInterface
-    public void a(com.corrodinggames.rts.game.units.buildings.Projectile projectile) {
+    /* JADX INFO: renamed from: a */
+    public void onProjectileReady(com.corrodinggames.rts.game.units.buildings.Projectile projectile) {
         if (projectile.j.equals(upgradeAction.getActionId())) {
-            PlayerTeam.b((BaseUnit) this);
-            a(2);
-            PlayerTeam.c(this);
-            W();
+            PlayerTeam.restoreHiddenUnit((BaseUnit) this);
+            applyUpgradeState(2);
+            PlayerTeam.activateUnitForTeam(this);
+            logUnitUpgraded();
         }
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public ActionId cm() {
+    /* JADX INFO: renamed from: cm */
+    public ActionId getUpgradeActionId() {
         if (!this.isUpgraded) {
             return upgradeAction.getActionId();
         }
@@ -420,7 +432,8 @@ public class LaserDefense extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(int i) {
+    /* JADX INFO: renamed from: a */
+    public void applyUpgradeState(int i) {
         if (i == 1) {
             this.isUpgraded = false;
         } else if (i == 2 && !this.isUpgraded) {
@@ -428,7 +441,7 @@ public class LaserDefense extends FactoryWithQueue {
             this.maxHealth += 900.0f;
             this.currentHealth += 900.0f;
         }
-        S();
+        reloadTextures();
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
@@ -438,9 +451,10 @@ public class LaserDefense extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public void e(float f) {
-        super.e(f);
-        GameViewUtils.drawCircle(this, m());
+    /* JADX INFO: renamed from: e */
+    public void drawSelectionIndicator(float f) {
+        super.drawSelectionIndicator(f);
+        GameViewUtils.drawCircle(this, getBaseEngagementRange());
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit

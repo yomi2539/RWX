@@ -234,7 +234,7 @@ public class GameInputStream {
     /* JADX INFO: renamed from: r */
     public PlayerTeam readRequiredPlayerTeam() throws IOException {
         byte b = this.currentDataInput.readByte();
-        PlayerTeam playerTeamK = PlayerTeam.k(b);
+        PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(b);
         if (playerTeamK == null) {
             throw new IOException("Error loading save data, could not find referenced team:" + ((int) b) + VariableScope.nullOrMissingString);
         }
@@ -243,7 +243,7 @@ public class GameInputStream {
 
     /* JADX INFO: renamed from: s */
     public PlayerTeam readOptionalPlayerTeam() throws IOException {
-        return PlayerTeam.k(this.currentDataInput.readByte());
+        return PlayerTeam.getTeamByIndex(this.currentDataInput.readByte());
     }
 
     /* JADX INFO: renamed from: t */

@@ -209,7 +209,7 @@ public class Minimap {
 
     /* JADX INFO: renamed from: a */
     public void ping(int i, int i2, float f, BaseUnit baseUnit) {
-        boolean z = baseUnit != null && baseUnit.bI();
+        boolean z = baseUnit != null && baseUnit.isBuildingUnit();
         for (MinimapPing minimapPing : this.pingMarkers) {
             if (minimapPing.isEnemy == z && Utility.abs(i - minimapPing.x) < 40 && Utility.abs(i2 - minimapPing.y) < 40) {
                 minimapPing.radius += f;
@@ -560,22 +560,22 @@ public class Minimap {
         int i10 = i6 + i2;
         int i11 = i3 + i2;
         boolean z = false;
-        if (gameEngine.playerTeam.isSpectatorTeamColor() || gameEngine.replayEngine.j()) {
+        if (gameEngine.playerTeam.isSpectatorTeamColor() || gameEngine.replayEngine.isReplaying()) {
             z = true;
         }
         for (int i12 = -1; i12 < PlayerTeam.TEAM_NEUTRAL; i12++) {
-            PlayerTeam playerTeamK = PlayerTeam.k(i12);
+            PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(i12);
             if (playerTeamK != null) {
                 Paint paint = playerTeamK.teamColorPaint;
                 if (gameEngine.settingsEngine.useMinimapAllyColors) {
                     if (z) {
-                        this.dynamicTeamColorPaint.b(PlayerTeam.i(playerTeamK.teamColorId));
+                        this.dynamicTeamColorPaint.b(PlayerTeam.getTeamColorArgbByIndex(playerTeamK.teamColorId));
                         paint = this.dynamicTeamColorPaint;
                     } else if (gameEngine.playerTeam == playerTeamK) {
                         paint = this.ownUnitPaint;
-                    } else if (gameEngine.playerTeam.d(playerTeamK)) {
+                    } else if (gameEngine.playerTeam.isAlliedTeam(playerTeamK)) {
                         paint = this.allyUnitPaint;
-                    } else if (gameEngine.playerTeam.c(playerTeamK)) {
+                    } else if (gameEngine.playerTeam.isEnemyTeam(playerTeamK)) {
                         paint = this.enemyUnitPaint;
                     }
                 }
@@ -609,13 +609,13 @@ public class Minimap {
                 Paint paint2 = playerTeamK.teamTextPaint;
                 if (gameEngine.settingsEngine.useMinimapAllyColors) {
                     if (z) {
-                        this.dynamicTeamColorPaint.b(PlayerTeam.i(playerTeamK.teamColorId));
+                        this.dynamicTeamColorPaint.b(PlayerTeam.getTeamColorArgbByIndex(playerTeamK.teamColorId));
                         Paint paint3 = this.dynamicTeamColorPaint;
                     } else if (gameEngine.playerTeam == playerTeamK) {
                         paint2 = this.ownBuildPreviewPaint;
-                    } else if (gameEngine.playerTeam.d(playerTeamK)) {
+                    } else if (gameEngine.playerTeam.isAlliedTeam(playerTeamK)) {
                         paint2 = this.allyBuildPreviewPaint;
-                    } else if (gameEngine.playerTeam.c(playerTeamK)) {
+                    } else if (gameEngine.playerTeam.isEnemyTeam(playerTeamK)) {
                         paint2 = this.enemyBuildPreviewPaint;
                     }
                 }
@@ -890,7 +890,7 @@ public class Minimap {
                 } else {
                     BaseUnit baseUnit = minimapGraphicsOperation.unit;
                     Point pointWorldToScreen = worldToScreen(baseUnit.posX, baseUnit.posY);
-                    if (!baseUnit.a(pointWorldToScreen.worldX, pointWorldToScreen.worldY)) {
+                    if (!baseUnit.drawOnMinimap(pointWorldToScreen.worldX, pointWorldToScreen.worldY)) {
                         graphicsEngine.a(pointWorldToScreen.worldX, pointWorldToScreen.worldY, 4.0f, baseUnit.team.teamColorPaint);
                     }
                 }

@@ -221,7 +221,7 @@ public class SoundEngine {
             if (gameEngine.isStopped) {
                 f /= 20.0f;
             }
-            if (gameEngine.replayEngine.j() && gameEngine.gameSpeed > 1.5d) {
+            if (gameEngine.replayEngine.isReplaying() && gameEngine.gameSpeed > 1.5d) {
                 f /= gameEngine.gameSpeed;
             }
             float fDistanceSq = Utility.distanceSq((int) (gameEngine.viewpointXSnapped + gameEngine.halfVisibleWorldWidth), (int) (gameEngine.viewpointYSnapped + gameEngine.halfVisibleWorldHeight), f3, f4);

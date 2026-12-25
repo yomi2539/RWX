@@ -1044,7 +1044,7 @@ public final class GameUI extends Serializable {
                 for (GameObject gameObject : GameObject.fastGameObjectList) {
                     if (gameObject instanceof OrderableUnit) {
                         OrderableUnit orderableUnit = (OrderableUnit) gameObject;
-                        if (!orderableUnit.isDead && orderableUnit.team == gameEngine.playerTeam && orderableUnit.canAttack() && !orderableUnit.canMove() && orderableUnit.aS() && orderableUnit.transportContainer == null) {
+                        if (!orderableUnit.isDead && orderableUnit.team == gameEngine.playerTeam && orderableUnit.canAttack() && !orderableUnit.canMove() && orderableUnit.canReceiveMovementCommands() && orderableUnit.transportContainer == null) {
                             selectUnit(orderableUnit);
                         }
                     }
@@ -1079,7 +1079,7 @@ public final class GameUI extends Serializable {
                 UnitSelectionFilter.selectMatchingUnits(this.selectedUnits, UnitSelectionFilter.airFactoryUnits, null);
             }
             if (inputController.x.isJustPressed()) {
-                this.interfaceRenderer.a(12);
+                this.interfaceRenderer.selectMenuOption(12);
             }
             if (inputController.N.isJustPressed() && hasCombatUnitsSelected() && hasMovableUnitsSelected()) {
                 clearCurrentAction();
@@ -1107,16 +1107,16 @@ public final class GameUI extends Serializable {
             }
             if (inputController.t.isJustPressed() && gameEngine.isNetworkConnected()) {
                 GameEngine.log("showing send chat");
-                this.interfaceRenderer.a(13);
+                this.interfaceRenderer.selectMenuOption(13);
             }
             if (inputController.u.isJustPressed() && gameEngine.isNetworkConnected()) {
                 GameEngine.log("showing send team chat");
-                this.interfaceRenderer.a(16);
+                this.interfaceRenderer.selectMenuOption(16);
             }
-            if (gameEngine.isSinglePlayerGame() || gameEngine.replayEngine.j()) {
+            if (gameEngine.isSinglePlayerGame() || gameEngine.replayEngine.isReplaying()) {
                 if (inputController.L.isJustPressed()) {
                     if (gameEngine.gameSpeed != 0.0f) {
-                        if (!gameEngine.replayEngine.j()) {
+                        if (!gameEngine.replayEngine.isReplaying()) {
                             NetworkEngine.a((String) null, "Game paused");
                         }
                         gameEngine.gameSpeed = 0.0f;
@@ -1155,7 +1155,7 @@ public final class GameUI extends Serializable {
                         } else {
                             gameEngine.gameSpeed += 4.0f;
                         }
-                        if (gameEngine.replayEngine.j()) {
+                        if (gameEngine.replayEngine.isReplaying()) {
                             if (gameEngine.gameSpeed > 64.0f) {
                                 gameEngine.gameSpeed = 64.0f;
                             }
@@ -1166,7 +1166,7 @@ public final class GameUI extends Serializable {
                             gameEngine.gameSpeed = 1.0f;
                         }
                     }
-                    if (!gameEngine.replayEngine.j()) {
+                    if (!gameEngine.replayEngine.isReplaying()) {
                         NetworkEngine.a((String) null, "Game speed now: " + gameEngine.gameSpeed);
                     }
                 }
@@ -1190,7 +1190,7 @@ public final class GameUI extends Serializable {
                 MissionEngine.mapDebug = !MissionEngine.mapDebug;
                 showMediumPriorityMessage("Map debug: " + MissionEngine.mapDebug);
             }
-            if (gameEngine.isSinglePlayerGame() || gameEngine.replayEngine.j()) {
+            if (gameEngine.isSinglePlayerGame() || gameEngine.replayEngine.isReplaying()) {
                 if (gameEngine.isGameStarted) {
                     if (inputController.V.isJustPressed()) {
                         gameEngine.isShowingDialog = !gameEngine.isShowingDialog;
@@ -1214,7 +1214,7 @@ public final class GameUI extends Serializable {
                             if (gameObject3 instanceof OrderableUnit) {
                                 OrderableUnit orderableUnit3 = (OrderableUnit) gameObject3;
                                 if (orderableUnit3.isSelected) {
-                                    orderableUnit3.U();
+                                    orderableUnit3.logDebugInfo();
                                 }
                             }
                         }
@@ -1228,7 +1228,7 @@ public final class GameUI extends Serializable {
                 }
             }
         }
-        if (gameEngine.isGameStarted && !gameEngine.isSinglePlayerGame() && !gameEngine.replayEngine.j()) {
+        if (gameEngine.isGameStarted && !gameEngine.isSinglePlayerGame() && !gameEngine.replayEngine.isReplaying()) {
             gameEngine.isGameStarted = false;
         }
         if (gameEngine.isGameStarted) {
@@ -1244,14 +1244,14 @@ public final class GameUI extends Serializable {
                 clearSelection();
                 selectUnit(this.editorOrBuilder);
             }
-            if (gameEngine.settingsEngine.liveReloading && gameEngine.currentTick % 100 == 0 && !gameEngine.replayEngine.i()) {
+            if (gameEngine.settingsEngine.liveReloading && gameEngine.currentTick % 100 == 0 && !gameEngine.replayEngine.isActive()) {
                 CustomUnitConfigParser.reloadChangedUnitConfigs();
             }
         } else {
             if (this.editorOrBuilder != null && (this.editorOrBuilder.isDestroyed || this.editorOrBuilder.isDead)) {
                 this.editorOrBuilder = null;
             }
-            if (this.editorOrBuilder != null && !gameEngine.replayEngine.j()) {
+            if (this.editorOrBuilder != null && !gameEngine.replayEngine.isReplaying()) {
                 clearEditorOrBuilder();
             }
         }
@@ -1367,21 +1367,21 @@ public final class GameUI extends Serializable {
         this.sidebarPanelStartY = 0;
         this.sidebarLastPanelWidth = this.sidebarPanelMaxWidth;
         this.sidebarPanelMaxWidth = 0;
-        if (gameEngine.replayEngine.j() || (gameEngine.playerTeam != null && gameEngine.playerTeam.isSpectatorTeamColor())) {
+        if (gameEngine.replayEngine.isReplaying() || (gameEngine.playerTeam != null && gameEngine.playerTeam.isSpectatorTeamColor())) {
             OrderableUnit firstSelectedUnit = getFirstSelectedUnit();
             if (firstSelectedUnit != null) {
                 drawTeamResources(gameEngine, firstSelectedUnit.team, false, true);
             }
         } else {
             OrderableUnit firstControllableSelectedUnit = getFirstControllableSelectedUnit();
-            if (gameEngine.playerTeam != null && gameEngine.playerTeam != PlayerTeam.TEAM_ALL && !gameEngine.playerTeam.isSpectatorTeamColor() && !gameEngine.replayEngine.j()) {
+            if (gameEngine.playerTeam != null && gameEngine.playerTeam != PlayerTeam.TEAM_ALL && !gameEngine.playerTeam.isSpectatorTeamColor() && !gameEngine.replayEngine.isReplaying()) {
                 drawTeamResources(gameEngine, gameEngine.playerTeam, false, true);
             }
             if (firstControllableSelectedUnit != null && gameEngine.playerTeam != firstControllableSelectedUnit.team && canControlUnit(firstControllableSelectedUnit)) {
                 drawTeamResources(gameEngine, firstControllableSelectedUnit.team, true, true);
             }
         }
-        if (gameEngine.isGameStarted && !gameEngine.replayEngine.j()) {
+        if (gameEngine.isGameStarted && !gameEngine.replayEngine.isReplaying()) {
             String str = VariableScope.nullOrMissingString;
             if (gameEngine.isGameStarted) {
                 str = str + "Editor Active\n";
@@ -1464,7 +1464,7 @@ public final class GameUI extends Serializable {
         }
         final int n2 = 6;
         String string = a4.formatAmount(double5, true);
-        final int b2 = n.b(a4);
+        final int b2 = n.getResourceIncomeRate(a4);
         final int resourceDrainRate = n.getResourceDrainRate(a4);
         if (resourceDrainRate != 0) {
             string = string + "(+" + b2 + ")(-" + resourceDrainRate + ")";
@@ -1927,7 +1927,7 @@ public final class GameUI extends Serializable {
                     if (!isWorldClickAllowedAt(this.selectionBoxMinWidth, this.selectionBoxMinHeight)) {
                         z2 = false;
                     }
-                    ((OrderableUnit) baseUnitF2).a(abstractUnitAction, z2, touchX, touchY);
+                    ((OrderableUnit) baseUnitF2).drawActionGuide(abstractUnitAction, z2, touchX, touchY);
                     gameEngine.renderGraphicsEngine.j();
                 }
                 if (zCancelCurrentAction || isMouseSelectionActive()) {
@@ -2168,7 +2168,7 @@ public final class GameUI extends Serializable {
                     y.posY = (float)closestOpenPlacement.worldY;
                 }
             }
-            if (!y.bI()) {
+            if (!y.isBuildingUnit()) {
                 y.rotationSpeed = 0.0f;
             }
             else {
@@ -2179,7 +2179,7 @@ public final class GameUI extends Serializable {
             final OrderableUnit orderableUnit2 = y;
             orderableUnit2.posY += y.getTileOffsetY();
             y.setUnitTeam(this.selectedBuilder.team);
-            y.a(queueSize);
+            y.applyUpgradeState(queueSize);
             y.isUnitParalyzed = true;
             String string = y.getPlacementFailureReason(false, instance.playerTeam);
             if (BuildPreview.isUnitOverBlueprint(instance.playerTeam, y, this.buildQueueId)) {
@@ -2189,7 +2189,7 @@ public final class GameUI extends Serializable {
                 final OrderableUnit orderableUnit3 = (OrderableUnit)f;
                 if (!orderableUnit3.canExecuteMovementCommands()) {
                     final float float5 = Utility.distanceSq(orderableUnit3.posX, orderableUnit3.posY, y.posX, y.posY);
-                    final float float6 = orderableUnit3.f(y.getUnitType());
+                    final float float6 = orderableUnit3.getBuildRange(y.getUnitType());
                     if (float6 <= 800000.0f && float5 > float6 * float6) {
                         string = "{0}";
                     }
@@ -2216,7 +2216,7 @@ public final class GameUI extends Serializable {
                     this.validateBuildingPlacement(y, y.posX, y.posY, true, isKeyboardShiftPressed, baseUnit2);
                 }
             }
-            y.a(1);
+            y.applyUpgradeState(1);
             if (b9 && this.canUseMouseSelection()) {
                 this.isSelectionBoxActive = false;
                 if (this.isShiftKeyPressed(instance)) {
@@ -2555,12 +2555,12 @@ public final class GameUI extends Serializable {
     public boolean handleUnitTargetClick(BaseUnit baseUnit, boolean z, float f, float f2, Point point) {
         GameEngine.getInstance();
         PlayerTeam selectedUnitsTeam = getSelectedUnitsTeam();
-        boolean zC = selectedUnitsTeam.c(baseUnit.team);
+        boolean zC = selectedUnitsTeam.isEnemyTeam(baseUnit.team);
         if (zC && hasCombatUnitsSelected() && canSelectedUnitsReachTargetByPathfinding(baseUnit)) {
             issueAttackTargetCommand(baseUnit);
             return true;
         }
-        if (selectedUnitsTeam.d(baseUnit.team) && ((baseUnit.currentHealth < baseUnit.maxHealth || baseUnit.buildProgress < 1.0f) && getSelectedUnitCount() != 0)) {
+        if (selectedUnitsTeam.isAlliedTeam(baseUnit.team) && ((baseUnit.currentHealth < baseUnit.maxHealth || baseUnit.buildProgress < 1.0f) && getSelectedUnitCount() != 0)) {
             boolean z2 = true;
             boolean z3 = false;
             boolean z4 = false;
@@ -2587,7 +2587,7 @@ public final class GameUI extends Serializable {
                             z2 = false;
                             break;
                         }
-                        if (orderableUnit.aS()) {
+                        if (orderableUnit.canReceiveMovementCommands()) {
                             z5 = true;
                         }
                         UnitCommand currentWaypoint = orderableUnit.getCurrentWaypoint();
@@ -2644,15 +2644,15 @@ public final class GameUI extends Serializable {
             return true;
         }
         boolean z7 = false;
-        if ((!z || baseUnit.isUnselectable()) && !selectedUnitsTeam.c(baseUnit.team)) {
-            if (baseUnit.bI()) {
+        if ((!z || baseUnit.isUnselectable()) && !selectedUnitsTeam.isEnemyTeam(baseUnit.team)) {
+            if (baseUnit.isBuildingUnit()) {
                 if (baseUnit.getFootprint().a()) {
                     z7 = true;
                 }
             } else if (!baseUnit.isAlive) {
                 z7 = true;
             }
-            if (!z7 && !baseUnit.i() && areAllSelectedUnitsAirborne()) {
+            if (!z7 && !baseUnit.isAirUnit() && areAllSelectedUnitsAirborne()) {
                 z7 = true;
             }
         }
@@ -2747,7 +2747,7 @@ public final class GameUI extends Serializable {
                 }
                 int a = 0;
                 if (am instanceof FactoryQueueInterface) {
-                    a = ((FactoryQueueInterface)am).a(actionId, true);
+                    a = ((FactoryQueueInterface)am).getQueuedActionCount(actionId, true);
                     if (targetUnit != null) {
                         if (!boolean3) {
                             if (a >= n) {
@@ -2774,9 +2774,9 @@ public final class GameUI extends Serializable {
         if (abstractUnitAction instanceof WrapperUnitAction) {
             WrapperUnitAction wrapperUnitAction = (WrapperUnitAction) abstractUnitAction;
             OrderableUnit orderableUnit = wrapperUnitAction.unit;
-            AbstractUnitAction abstractUnitActionP_ = wrapperUnitAction.p_();
+            AbstractUnitAction abstractUnitActionP_ = wrapperUnitAction.getWrappedAction();
             boolean z = false;
-            if (abstractUnitActionP_.isEnabled(orderableUnit) && abstractUnitActionP_.canAfford((BaseUnit) orderableUnit, true) && !orderableUnit.a(abstractUnitActionP_, f, f2)) {
+            if (abstractUnitActionP_.isEnabled(orderableUnit) && abstractUnitActionP_.canAfford((BaseUnit) orderableUnit, true) && !orderableUnit.checkTargetedActionOrder(abstractUnitActionP_, f, f2)) {
                 z = true;
             }
             return z;
@@ -2786,7 +2786,7 @@ public final class GameUI extends Serializable {
             if (gameObject instanceof OrderableUnit) {
                 OrderableUnit orderableUnit2 = (OrderableUnit) gameObject;
                 if (orderableUnit2.isSelected && canControlUnit(orderableUnit2) && (abstractUnitActionA = orderableUnit2.validateActionId(abstractUnitAction.getActionId())) != null && abstractUnitActionA.isEnabled(orderableUnit2) && abstractUnitActionA.canAfford((BaseUnit) orderableUnit2, true)) {
-                    if (!orderableUnit2.a(abstractUnitActionA, f, f2)) {
+                    if (!orderableUnit2.checkTargetedActionOrder(abstractUnitActionA, f, f2)) {
                         z2 = true;
                     } else {
                         return false;
@@ -3026,7 +3026,7 @@ public final class GameUI extends Serializable {
                     return true;
                 }
             }
-            if (orderableUnit.a(commandType)) {
+            if (orderableUnit.playCommandSound(commandType)) {
                 if (commandType == CommandType.attack || commandType == CommandType.move) {
                     this.lastActionConfirmTime = GameEngine.getCurrentTimeMillis();
                 }
@@ -3240,7 +3240,7 @@ public final class GameUI extends Serializable {
         GameEngine gameEngine = GameEngine.getInstance();
         int iOrdinal = 7 + pingMapAction.pingType.ordinal();
         if (!gameEngine.settingsEngine.showMapPingsOnBattlefield && !gameEngine.settingsEngine.showMapPingsOnMinimap) {
-            if (!this.isFirstUpdate && !gameEngine.replayEngine.j()) {
+            if (!this.isFirstUpdate && !gameEngine.replayEngine.isReplaying()) {
                 this.isFirstUpdate = true;
                 this.messageManager.addMessage((String) null, "[WARNING: A player send a map ping, but you have disabled both battlefield and minimap pings in your settings]");
                 return;
@@ -3555,7 +3555,7 @@ public final class GameUI extends Serializable {
                     var14 += var8;
                 }
 
-                boolean var15 = var10.c(var12.team);
+                boolean var15 = var10.isEnemyTeam(var12.team);
                 if (var15) {
                     var14 += var9;
                 }
@@ -3617,7 +3617,7 @@ public final class GameUI extends Serializable {
             return false;
         }
         PlayerTeam playerTeam = GameEngine.getInstance().playerTeam;
-        if (playerTeam != null && playerTeam.c(baseUnit.team) && !baseUnit.isVisibleToEnemies()) {
+        if (playerTeam != null && playerTeam.isEnemyTeam(baseUnit.team) && !baseUnit.isVisibleToEnemies()) {
             return false;
         }
         return true;
@@ -3724,7 +3724,7 @@ public final class GameUI extends Serializable {
         for (BaseUnit baseUnit : this.selectedUnitsList) {
             if (baseUnit instanceof OrderableUnit) {
                 OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
-                if (orderableUnit.isSelected && orderableUnit.aS() && canControlUnit(orderableUnit)) {
+                if (orderableUnit.isSelected && orderableUnit.canReceiveMovementCommands() && canControlUnit(orderableUnit)) {
                     return true;
                 }
             }
@@ -3740,7 +3740,7 @@ public final class GameUI extends Serializable {
         for (BaseUnit baseUnit : this.selectedUnitsList) {
             if (baseUnit instanceof OrderableUnit) {
                 OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
-                if (orderableUnit.isSelected && !orderableUnit.i()) {
+                if (orderableUnit.isSelected && !orderableUnit.isAirUnit()) {
                     return false;
                 }
             }
@@ -3757,7 +3757,7 @@ public final class GameUI extends Serializable {
         if (baseUnit.team == gameEngine.playerTeam) {
             return true;
         }
-        if ((baseUnit.team != null && baseUnit.team.b(gameEngine.playerTeam)) || gameEngine.isGameStarted || gameEngine.replayEngine.j()) {
+        if ((baseUnit.team != null && baseUnit.team.hasSharedControlWith(gameEngine.playerTeam)) || gameEngine.isGameStarted || gameEngine.replayEngine.isReplaying()) {
             return true;
         }
         return false;
@@ -3928,7 +3928,7 @@ public final class GameUI extends Serializable {
             OrderableUnit orderableUnit2 = (OrderableUnit) baseUnit;
             if (!orderableUnit2.canExecuteMovementCommands()) {
                 float fDistanceSq = Utility.distanceSq(orderableUnit2.posX, orderableUnit2.posY, orderableUnit.posX, orderableUnit.posY);
-                float f5 = orderableUnit2.f(orderableUnit.getUnitType());
+                float f5 = orderableUnit2.getBuildRange(orderableUnit.getUnitType());
                 if (f5 > 800000.0f) {
                     z3 = true;
                 } else {
@@ -3947,14 +3947,14 @@ public final class GameUI extends Serializable {
         if (z) {
             gameEngine.renderGraphicsEngine.k();
             gameEngine.applyZoomTransform();
-            orderableUnit.d(0.0f);
-            orderableUnit.c(0.0f);
-            orderableUnit.a(0.0f, false);
-            float fM = orderableUnit.m();
+            orderableUnit.drawOverlay(0.0f);
+            orderableUnit.drawUnit(0.0f);
+            orderableUnit.drawStatusBars(0.0f, false);
+            float fM = orderableUnit.getBaseEngagementRange();
             if (fM > 30.0f) {
                 GameViewUtils.drawCircleWithAltPaint((BaseUnit) orderableUnit, fM, true, true);
             }
-            orderableUnit.cb();
+            orderableUnit.drawRangeGuide();
             if (!z2) {
                 orderableUnit.drawPlacementOverlay(-1);
             }

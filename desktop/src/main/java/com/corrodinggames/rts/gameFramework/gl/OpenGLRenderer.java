@@ -604,8 +604,8 @@ public class OpenGLRenderer implements IGraphicsEngine {
 
     private void a(Texture texture, RectF rectF, RectF rectF2, MatrixCalculator matrixCalculator) {
         m();
-        this.j.a(this.w);
-        this.j.a(texture, rectF, rectF2, i());
+        this.j.setTintColor(this.w);
+        this.j.drawTexturedQuad(texture, rectF, rectF2, i());
     }
 
     public void m() {
@@ -614,7 +614,7 @@ public class OpenGLRenderer implements IGraphicsEngine {
                 f();
             }
             b(true);
-            this.j.a(this.v);
+            this.j.resetForFrame(this.v);
             this.h = true;
         }
     }
@@ -633,7 +633,7 @@ public class OpenGLRenderer implements IGraphicsEngine {
     @Override // com.corrodinggames.rts.gameFramework.gl.IGraphicsEngine
     public void f() {
         if (this.h) {
-            this.j.d();
+            this.j.endFrame();
             this.h = false;
         }
         if (this.i) {
@@ -645,7 +645,7 @@ public class OpenGLRenderer implements IGraphicsEngine {
     @Override // com.corrodinggames.rts.gameFramework.gl.IGraphicsEngine
     public void e() {
         if (this.h) {
-            this.j.c();
+            this.j.flushBatch();
         }
         if (this.i) {
             this.k.b();
@@ -653,7 +653,7 @@ public class OpenGLRenderer implements IGraphicsEngine {
     }
 
     public void o() {
-        this.j.b();
+        this.j.markShaderDirty();
     }
 
     @Override // com.corrodinggames.rts.gameFramework.gl.IGraphicsEngine

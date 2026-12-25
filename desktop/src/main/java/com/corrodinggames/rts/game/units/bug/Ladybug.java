@@ -43,7 +43,8 @@ public class Ladybug extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return a;
         }
@@ -51,17 +52,20 @@ public class Ladybug extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return null;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d(int i) {
+    /* JADX INFO: renamed from: d */
+    public Texture getTurretTexture(int i) {
         return null;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean e() {
+    /* JADX INFO: renamed from: e */
+    public boolean handleDeath() {
         GameEngine gameEngine = GameEngine.getInstance();
         if (gameEngine.effectManager.createEffectInternal(this.posX, this.posY, this.posZ, EffectType.blood, false, EffectQuality.high) != null) {
         }
@@ -87,19 +91,22 @@ public class Ladybug extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public Rect a_(boolean z) {
+    /* JADX INFO: renamed from: a_ */
+    public Rect getTextureRect(boolean z) {
         int i = this.e * this.es;
         this.g.a(i, 0, i + this.es, 0 + this.et);
         return this.g;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean bP() {
+    /* JADX INFO: renamed from: bP */
+    public boolean isBug() {
         return true;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean bO() {
+    /* JADX INFO: renamed from: bO */
+    public boolean isBio() {
         return true;
     }
 
@@ -121,20 +128,23 @@ public class Ladybug extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(BaseUnit baseUnit, int i) {
-        Projectile.a((BaseUnit) this, baseUnit, 14.0f, (Projectile) null, false);
+    /* JADX INFO: renamed from: a */
+    public void fireTurretAt(BaseUnit baseUnit, int i) {
+        Projectile.dealProjectileDamage((BaseUnit) this, baseUnit, 14.0f, (Projectile) null, false);
         this.f = 4.0f;
-        PointF pointFE = E(i);
+        PointF pointFE = getTurretBarrelPosition(i);
         GameEngine.getInstance().soundEngine.playSound(SoundEngine.bugAttackSound, 0.3f, pointFE.x, pointFE.y);
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float m() {
+    /* JADX INFO: renamed from: m */
+    public float getBaseEngagementRange() {
         return 43.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float b(int i) {
+    /* JADX INFO: renamed from: b */
+    public float getAttackDelay(int i) {
         return 17.0f;
     }
 
@@ -151,13 +161,15 @@ public class Ladybug extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float c(int i) {
+    /* JADX INFO: renamed from: c */
+    public float getTurretRestingRotationSpeed(int i) {
         return 99.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public boolean c(float f) {
-        return super.c(f);
+    /* JADX INFO: renamed from: c */
+    public boolean drawUnit(float f) {
+        return super.drawUnit(f);
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
@@ -167,7 +179,8 @@ public class Ladybug extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float D() {
+    /* JADX INFO: renamed from: D */
+    public float getMoveDecelerationSpeed() {
         return 0.12f;
     }
 
@@ -184,12 +197,14 @@ public class Ladybug extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float g(int i) {
+    /* JADX INFO: renamed from: g */
+    public float getTurretBarrelLength(int i) {
         return 7.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean E() {
+    /* JADX INFO: renamed from: E */
+    public boolean isFixedFiring() {
         return true;
     }
 }

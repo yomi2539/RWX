@@ -43,7 +43,8 @@ public class AirShip extends AirUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return a;
         }
@@ -51,12 +52,14 @@ public class AirShip extends AirUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return c;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d(int i) {
+    /* JADX INFO: renamed from: d */
+    public Texture getTurretTexture(int i) {
         return d;
     }
 
@@ -77,7 +80,8 @@ public class AirShip extends AirUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.air.AirUnit, com.corrodinggames.rts.game.units.BaseUnit
-    public boolean e() {
+    /* JADX INFO: renamed from: e */
+    public boolean handleDeath() {
         GameEngine.getInstance().effectManager.createSmallExplosion(this.posX, this.posY, this.posZ);
         this.baseTexture = a;
         setDrawLayer(0);
@@ -92,7 +96,8 @@ public class AirShip extends AirUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.MovableUnit, com.corrodinggames.rts.game.units.BaseUnit
-    public boolean i() {
+    /* JADX INFO: renamed from: i */
+    public boolean isAirUnit() {
         return true;
     }
 
@@ -107,9 +112,10 @@ public class AirShip extends AirUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(BaseUnit baseUnit, int i) {
-        PointF pointFE = E(i);
-        Projectile projectileA = Projectile.a(this, pointFE.x, pointFE.y, this.posZ, i);
+    /* JADX INFO: renamed from: a */
+    public void fireTurretAt(BaseUnit baseUnit, int i) {
+        PointF pointFE = getTurretBarrelPosition(i);
+        Projectile projectileA = Projectile.createProjectileWithLevel(this, pointFE.x, pointFE.y, this.posZ, i);
         PointF pointFK = getShadowOffsetForLevel(i);
         projectileA.trackOffsetX = pointFK.x;
         projectileA.trackOffsetY = pointFK.y;
@@ -129,12 +135,14 @@ public class AirShip extends AirUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float m() {
+    /* JADX INFO: renamed from: m */
+    public float getBaseEngagementRange() {
         return 170.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float b(int i) {
+    /* JADX INFO: renamed from: b */
+    public float getAttackDelay(int i) {
         return 40.0f;
     }
 
@@ -154,32 +162,38 @@ public class AirShip extends AirUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float B() {
+    /* JADX INFO: renamed from: B */
+    public float getTurnAcceleration() {
         return 0.4f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float c(int i) {
+    /* JADX INFO: renamed from: c */
+    public float getTurretRestingRotationSpeed(int i) {
         return 3.7f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean bm() {
+    /* JADX INFO: renamed from: bm */
+    public boolean shouldTurretsRotateWithBody() {
         return false;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float w(int i) {
+    /* JADX INFO: renamed from: w */
+    public float getTurretTurnSpeedAcceleration(int i) {
         return 0.4f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean E() {
+    /* JADX INFO: renamed from: E */
+    public boolean isFixedFiring() {
         return false;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float g(int i) {
+    /* JADX INFO: renamed from: g */
+    public float getTurretBarrelLength(int i) {
         return 10.0f;
     }
 
@@ -190,7 +204,8 @@ public class AirShip extends AirUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float D() {
+    /* JADX INFO: renamed from: D */
+    public float getMoveDecelerationSpeed() {
         return 0.16f;
     }
 

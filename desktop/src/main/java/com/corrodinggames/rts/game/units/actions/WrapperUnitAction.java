@@ -242,7 +242,8 @@ public class WrapperUnitAction extends AbstractUnitAction {
         return this.wrappedAction.toString();
     }
 
-    public AbstractUnitAction p_() {
+    /* JADX INFO: renamed from: p_ */
+    public AbstractUnitAction getWrappedAction() {
         return this.wrappedAction;
     }
 

@@ -107,7 +107,7 @@ public class FactoryQueueManager {
         }
         if (baseUnit instanceof OrderableUnit) {
             OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
-            orderableUnit.j(90.0f);
+            orderableUnit.setAllTurretsToIdleDirection(90.0f);
             if (orderableUnit.getMoveSpeed() < 0.75d) {
                 baseUnit.spawnExitLockTimer += 30.0f;
             }
@@ -176,7 +176,7 @@ public class FactoryQueueManager {
         projectile.unitType = popupQueueAction.getUnitType();
         projectile.isHighPriority = popupQueueAction.isHighPriorityQueue();
         if (!z) {
-            PlayerTeam.b((BaseUnit) this.a);
+            PlayerTeam.restoreHiddenUnit((BaseUnit) this.a);
             if (projectile.isHighPriority) {
                 int i = 0;
                 for (int i2 = 0; i2 < this.c.size() && ((Projectile) this.c.get(i2)).isHighPriority; i2++) {
@@ -188,7 +188,7 @@ public class FactoryQueueManager {
             } else {
                 this.c.add(projectile);
             }
-            PlayerTeam.c(this.a);
+            PlayerTeam.activateUnitForTeam(this.a);
         } else {
             this.d.add(projectile);
         }
@@ -210,9 +210,9 @@ public class FactoryQueueManager {
         while (listIterator.hasPrevious()) {
             Projectile projectile = (Projectile) listIterator.previous();
             if (projectile.j.equals(popupQueueAction.getActionId())) {
-                PlayerTeam.b((BaseUnit) this.a);
+                PlayerTeam.restoreHiddenUnit((BaseUnit) this.a);
                 listIterator.remove();
-                PlayerTeam.c(this.a);
+                PlayerTeam.activateUnitForTeam(this.a);
                 return projectile;
             }
         }
@@ -253,7 +253,7 @@ public class FactoryQueueManager {
             if (this.f != projectile) {
                 if (projectile.m < 0.0f) {
                     projectile.m = 0.0f;
-                    ((FactoryQueueInterface) this.a).b(projectile);
+                    ((FactoryQueueInterface) this.a).onProjectileQueued(projectile);
                 }
                 if (this.f != null) {
                     this.e = projectile.m;
@@ -294,11 +294,11 @@ public class FactoryQueueManager {
             }
             projectile.m = this.e;
             if (this.e >= 1.0f) {
-                if (projectile.f && ((FactoryQueueInterface) this.a).dA()) {
+                if (projectile.f && ((FactoryQueueInterface) this.a).isTransportOverCapacity()) {
                     this.e = 1.0f;
                     return;
                 }
-                PlayerTeam.b((BaseUnit) this.a);
+                PlayerTeam.restoreHiddenUnit((BaseUnit) this.a);
                 this.e = 0.0f;
                 projectile.launchDelay--;
                 if (projectile.launchDelay <= 0) {
@@ -310,8 +310,8 @@ public class FactoryQueueManager {
                         listF.remove(0);
                     }
                 }
-                PlayerTeam.c(this.a);
-                ((FactoryQueueInterface) this.a).a(projectile);
+                PlayerTeam.activateUnitForTeam(this.a);
+                ((FactoryQueueInterface) this.a).onProjectileReady(projectile);
                 return;
             }
             return;
@@ -324,7 +324,7 @@ public class FactoryQueueManager {
                 projectile2.m = 1.0f;
                 AbstractUnitAction abstractUnitActionA = this.a.validateActionId(projectile2.j);
                 if (abstractUnitActionA != null && abstractUnitActionA.usesExtraLagHidingInUI()) {
-                    abstractUnitActionA.a(this.a);
+                    abstractUnitActionA.removeLagHidingResources(this.a);
                 }
             }
         }
@@ -358,7 +358,7 @@ public class FactoryQueueManager {
 
     /* JADX INFO: renamed from: b */
     private void refundProjectile(Projectile projectile) {
-        if (((FactoryQueueInterface) this.a).c(projectile)) {
+        if (((FactoryQueueInterface) this.a).shouldRefundProjectile(projectile)) {
             if (projectile.d != null && projectile.n > 0.0d) {
                 projectile.d.addResourcesScaled((BaseUnit) this.a, projectile.n, true);
             }
@@ -370,6 +370,7 @@ public class FactoryQueueManager {
     }
 
     /* JADX INFO: renamed from: a */
+    /* JADX INFO: renamed from: h */
     public int getQueuedUnitCount(UnitType unitType) {
         int i = 0;
         int i2 = this.c.size;

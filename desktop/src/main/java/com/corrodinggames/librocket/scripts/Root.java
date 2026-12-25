@@ -1485,14 +1485,14 @@ public class Root extends ScriptContext {
                 @Override // java.lang.Runnable
                 public void run() {
                     Root.this.closePopup();
-                    PlatformExtension.shareFile(gameEngine.replayEngine.a(str, false));
+                    PlatformExtension.shareFile(gameEngine.replayEngine.getReplayFile(str, false));
                 }
             });
         }
         showPopupWithButtons(null, str, true, buttonAction, new ButtonAction("Delete", new Runnable() { // from class: com.corrodinggames.librocket.scripts.Root.10
             @Override // java.lang.Runnable
             public void run() {
-                gameEngine.replayEngine.e(str);
+                gameEngine.replayEngine.deleteReplay(str);
                 Root.this.closePopup();
                 Root.this.showMaps();
             }

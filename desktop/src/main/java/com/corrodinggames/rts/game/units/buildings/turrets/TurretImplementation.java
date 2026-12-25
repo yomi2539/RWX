@@ -28,8 +28,7 @@ public abstract class TurretImplementation {
     /* JADX INFO: renamed from: b */
     public abstract int getTechLevel();
 
-    /* JADX INFO: renamed from: c */
-    public abstract String getTurretTypeName();
+        public abstract String getTurretTypeName();
 
     /* JADX INFO: renamed from: a */
     public abstract void copyFrom(TurretImplementation turretImplementation);
@@ -41,9 +40,8 @@ public abstract class TurretImplementation {
         this.a = turretFactory;
     }
 
-    /* JADX INFO: renamed from: c */
-    public PointF getTurretType(final int integer) {
-        return this.a.E(integer);
+        public PointF getTurretType(final int integer) {
+        return this.a.getTurretBarrelPosition(integer);
     }
 
     /* JADX INFO: renamed from: a */
@@ -56,7 +54,7 @@ public abstract class TurretImplementation {
     }
 
     /* JADX INFO: renamed from: e */
-    public float getTurretRestingRotationSpeed(int i) {
+        public float getTurretRestingRotationSpeed(int i) {
         return 5.0f;
     }
 

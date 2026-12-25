@@ -107,7 +107,8 @@ public class RepairBay extends BaseBuilding implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return deadTexture;
         }
@@ -118,13 +119,15 @@ public class RepairBay extends BaseBuilding implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return null;
     }
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(int i) {
+    /* JADX INFO: renamed from: a */
+    public void applyUpgradeState(int i) {
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.BaseBuilding
@@ -133,7 +136,7 @@ public class RepairBay extends BaseBuilding implements UnitPathPoints {
         super.baseTexture = deadTexture;
         setDrawLayer(0);
         this.isAlive = false;
-        a(UnitSize.normal);
+        playExplosionEffect(UnitSize.normal);
         return true;
     }
 
@@ -144,7 +147,8 @@ public class RepairBay extends BaseBuilding implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public float c(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: c */
+    public float getNanoRepairSpeed(BaseUnit baseUnit) {
         return 0.2f;
     }
 
@@ -157,10 +161,11 @@ public class RepairBay extends BaseBuilding implements UnitPathPoints {
         return true;
     }
 
-    public static UnitCommand a(OrderableUnit orderableUnit, float f, float f2, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public static UnitCommand queueRepairCommand(OrderableUnit orderableUnit, float f, float f2, boolean z) {
         GameEngine gameEngine = GameEngine.getInstance();
         e.configure(orderableUnit.getBaseBuildRange() + f2, z);
-        gameEngine.unitSpatialIndex.a(orderableUnit.posX, orderableUnit.posY, orderableUnit.getBaseBuildRange() + f2, orderableUnit, f, e);
+        gameEngine.unitSpatialIndex.queryCircleWithFilter(orderableUnit.posX, orderableUnit.posY, orderableUnit.getBaseBuildRange() + f2, orderableUnit, f, e);
         BaseUnit baseUnit = e.bestTarget;
         if (baseUnit != null) {
             UnitCommand unitCommandQueueNextWaypoint = orderableUnit.queueNextWaypoint();
@@ -185,7 +190,7 @@ public class RepairBay extends BaseBuilding implements UnitPathPoints {
         this.repairTimer += f;
         if (hasNoCurrentWaypoint() && this.repairTimer > 40.0f) {
             this.repairTimer = 0.0f;
-            a((OrderableUnit) this, f, 0.0f, false);
+            queueRepairCommand((OrderableUnit) this, f, 0.0f, false);
         }
         if (!this.isDead) {
             BuilderUnit.updateTargetPriorityPoints(f, this);
@@ -193,13 +198,15 @@ public class RepairBay extends BaseBuilding implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public boolean c(float f) {
-        return super.c(f);
+    /* JADX INFO: renamed from: c */
+    public boolean drawUnit(float f) {
+        return super.drawUnit(f);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(float f, boolean z) {
-        super.a(f, z);
+    /* JADX INFO: renamed from: a */
+    public void drawStatusBars(float f, boolean z) {
+        super.drawStatusBars(f, z);
         if (!this.isDead) {
             BuilderUnit.drawTargetPriorityPoints(f, this);
         }
@@ -212,23 +219,27 @@ public class RepairBay extends BaseBuilding implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(BaseUnit baseUnit, int i) {
+    /* JADX INFO: renamed from: a */
+    public void fireTurretAt(BaseUnit baseUnit, int i) {
         throw new RuntimeException("Unit cannot shoot");
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float b(int i) {
+    /* JADX INFO: renamed from: b */
+    public float getAttackDelay(int i) {
         return 0.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float c(int i) {
+    /* JADX INFO: renamed from: c */
+    public float getTurretRestingRotationSpeed(int i) {
         return 0.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public PointF E(int i) {
-        PointF pointFG = G(i);
+    /* JADX INFO: renamed from: E */
+    public PointF getTurretBarrelPosition(int i) {
+        PointF pointFG = getTurretBasePosition(i);
         tempPointF2.a(pointFG.x + 0.0f, pointFG.y - 33.0f);
         return tempPointF2;
     }
@@ -240,23 +251,27 @@ public class RepairBay extends BaseBuilding implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitPathPoints
-    public PointF[] b() {
+    /* JADX INFO: renamed from: b */
+    public PointF[] getControlPoints() {
         return this.targetPriorityPoints;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitPathPoints
-    public PointF[] e_() {
+    /* JADX INFO: renamed from: e_ */
+    public PointF[] getTargetPoints() {
         return this.hiddenPoints;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float m() {
+    /* JADX INFO: renamed from: m */
+    public float getBaseEngagementRange() {
         return getBaseBuildRange();
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public void e(float f) {
-        super.e(f);
+    /* JADX INFO: renamed from: e */
+    public void drawSelectionIndicator(float f) {
+        super.drawSelectionIndicator(f);
         GameViewUtils.drawUnitEffect(this, getBaseBuildRange());
     }
 

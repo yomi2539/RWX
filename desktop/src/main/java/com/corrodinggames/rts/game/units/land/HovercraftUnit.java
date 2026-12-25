@@ -62,14 +62,14 @@ public class HovercraftUnit extends HoverLandUnit implements TransportUnitInterf
         @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
         /* JADX INFO: renamed from: a */
         public boolean canAfford(BaseUnit baseUnit, boolean z) {
-            return !((TransportUnitInterface) baseUnit).isTransportUnloadingActive() && ((TransportUnitInterface) baseUnit).f() && ((TransportUnitInterface) baseUnit).getTransportedUnitCount() > 0;
+            return !((TransportUnitInterface) baseUnit).isTransportUnloadingActive() && ((TransportUnitInterface) baseUnit).canUnloadTransportedUnits() && ((TransportUnitInterface) baseUnit).getTransportedUnitCount() > 0;
         }
 
         /* JADX WARN: Multi-variable type inference failed */
         @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
         /* JADX INFO: renamed from: b */
         public boolean isEnabled(BaseUnit baseUnit) {
-            return ((TransportUnitInterface) baseUnit).j();
+            return ((TransportUnitInterface) baseUnit).isUnloadActionEnabled();
         }
     };
     public static final AbstractUnitAction j = new NoneAction(110) { // from class: com.corrodinggames.rts.game.units.e.i.2
@@ -153,7 +153,8 @@ public class HovercraftUnit extends HoverLandUnit implements TransportUnitInterf
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return b;
         }
@@ -161,12 +162,14 @@ public class HovercraftUnit extends HoverLandUnit implements TransportUnitInterf
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return c;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d(int i2) {
+    /* JADX INFO: renamed from: d */
+    public Texture getTurretTexture(int i2) {
         return null;
     }
 
@@ -191,7 +194,8 @@ public class HovercraftUnit extends HoverLandUnit implements TransportUnitInterf
         super.remove();
     }
 
-    public static boolean a(BaseUnit baseUnit, BaseUnit baseUnit2, boolean z, float f, float f2, float f3, float f4, float f5) {
+    /* JADX INFO: renamed from: a */
+    public static boolean tryPlaceUnloadedUnit(BaseUnit baseUnit, BaseUnit baseUnit2, boolean z, float f, float f2, float f3, float f4, float f5) {
         float fFastCos = (baseUnit.posX + (Utility.fastCos(baseUnit.rotationSpeed + f2) * f5)) - (Utility.fastSin(baseUnit.rotationSpeed + f2) * f4);
         float fFastSin = baseUnit.posY + (Utility.fastSin(baseUnit.rotationSpeed + f2) * f5) + (Utility.fastCos(baseUnit.rotationSpeed + f2) * f4);
         float fFastCos2 = fFastCos + (Utility.fastCos(baseUnit.rotationSpeed + 90.0f) * (z ? -f : f));
@@ -221,7 +225,7 @@ public class HovercraftUnit extends HoverLandUnit implements TransportUnitInterf
         baseUnit2.bS = 45.0f;
         if (baseUnit2 instanceof OrderableUnit) {
             OrderableUnit orderableUnit = (OrderableUnit) baseUnit2;
-            orderableUnit.j(baseUnit2.rotationSpeed);
+            orderableUnit.setAllTurretsToIdleDirection(baseUnit2.rotationSpeed);
             orderableUnit.clearAllWaypoints();
             orderableUnit.appendMoveWaypoint(baseUnit2.posX + (Utility.fastCos(baseUnit2.rotationSpeed + (z ? -f : f)) * f3), baseUnit2.posY + (Utility.fastSin(baseUnit2.rotationSpeed + (z ? -f : f)) * f3));
             orderableUnit.waypointSyncGroupId = 0;
@@ -231,16 +235,18 @@ public class HovercraftUnit extends HoverLandUnit implements TransportUnitInterf
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean e() {
+    /* JADX INFO: renamed from: e */
+    public boolean handleDeath() {
         this.baseTexture = b;
         setDrawLayer(0);
         this.isAlive = false;
         releaseAllUnits(true);
-        a(UnitSize.small);
+        playExplosionEffect(UnitSize.small);
         return true;
     }
 
-    public static int a(FastArrayList fastArrayList) {
+    /* JADX INFO: renamed from: a */
+    public static int getTotalTransportSlots(FastArrayList fastArrayList) {
         int unitAIPathfindIterations = 0;
         Iterator it = fastArrayList.iterator();
         while (it.hasNext()) {
@@ -249,8 +255,9 @@ public class HovercraftUnit extends HoverLandUnit implements TransportUnitInterf
         return unitAIPathfindIterations;
     }
 
-    public static boolean a(FastArrayList fastArrayList, int i2, BaseUnit baseUnit) {
-        if (a(fastArrayList) + baseUnit.getTransportSlotsNeeded() <= i2) {
+    /* JADX INFO: renamed from: a */
+    public static boolean fitsTransportSlots(FastArrayList fastArrayList, int i2, BaseUnit baseUnit) {
+        if (getTotalTransportSlots(fastArrayList) + baseUnit.getTransportSlotsNeeded() <= i2) {
             return true;
         }
         return false;
@@ -259,7 +266,7 @@ public class HovercraftUnit extends HoverLandUnit implements TransportUnitInterf
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: bY */
     public int getTransportedUnitsWeight() {
-        return a(this.transportedUnits);
+        return getTotalTransportSlots(this.transportedUnits);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
@@ -268,8 +275,9 @@ public class HovercraftUnit extends HoverLandUnit implements TransportUnitInterf
         return 4;
     }
 
-    public static boolean a(BaseUnit baseUnit, BaseUnit baseUnit2, boolean z) {
-        return a(baseUnit, baseUnit2, z, 9.0f, -180.0f, 70.0f, 0.0f, 7.0f);
+    /* JADX INFO: renamed from: a */
+    public static boolean tryPlaceUnloadedUnit(BaseUnit baseUnit, BaseUnit baseUnit2, boolean z) {
+        return tryPlaceUnloadedUnit(baseUnit, baseUnit2, z, 9.0f, -180.0f, 70.0f, 0.0f, 7.0f);
     }
 
     /* JADX INFO: renamed from: f */
@@ -304,7 +312,7 @@ public class HovercraftUnit extends HoverLandUnit implements TransportUnitInterf
                 } else {
                     boolean z = this.transportedUnits.size() % 2 == 0;
                     BaseUnit baseUnit = (BaseUnit) this.transportedUnits.remove(this.transportedUnits.size() - 1);
-                    if (!a(this, baseUnit, z)) {
+                    if (!tryPlaceUnloadedUnit(this, baseUnit, z)) {
                         this.transportedUnits.add(baseUnit);
                     }
                     if (this.transportedUnits.size() == 0) {
@@ -325,16 +333,19 @@ public class HovercraftUnit extends HoverLandUnit implements TransportUnitInterf
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(BaseUnit baseUnit, int i2) {
+    /* JADX INFO: renamed from: a */
+    public void fireTurretAt(BaseUnit baseUnit, int i2) {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float m() {
+    /* JADX INFO: renamed from: m */
+    public float getBaseEngagementRange() {
         return 30.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float b(int i2) {
+    /* JADX INFO: renamed from: b */
+    public float getAttackDelay(int i2) {
         return 100.0f;
     }
 
@@ -357,7 +368,8 @@ public class HovercraftUnit extends HoverLandUnit implements TransportUnitInterf
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float B() {
+    /* JADX INFO: renamed from: B */
+    public float getTurnAcceleration() {
         return 0.1f;
     }
 
@@ -368,12 +380,14 @@ public class HovercraftUnit extends HoverLandUnit implements TransportUnitInterf
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float D() {
+    /* JADX INFO: renamed from: D */
+    public float getMoveDecelerationSpeed() {
         return 0.05f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float c(int i2) {
+    /* JADX INFO: renamed from: c */
+    public float getTurretRestingRotationSpeed(int i2) {
         return 99.0f;
     }
 
@@ -386,7 +400,7 @@ public class HovercraftUnit extends HoverLandUnit implements TransportUnitInterf
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: d */
     public boolean canLoadUnit(BaseUnit baseUnit, boolean z) {
-        if (this.isUnloading || !a(this.transportedUnits, 4, baseUnit) || baseUnit == this) {
+        if (this.isUnloading || !fitsTransportSlots(this.transportedUnits, 4, baseUnit) || baseUnit == this) {
             return false;
         }
         if (this.team != baseUnit.team && !z) {
@@ -401,18 +415,20 @@ public class HovercraftUnit extends HoverLandUnit implements TransportUnitInterf
         if (!canLoadUnit(baseUnit, z)) {
             return false;
         }
-        C(baseUnit);
+        attachTransportedUnit(baseUnit);
         return true;
     }
 
-    public void C(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: C */
+    public void attachTransportedUnit(BaseUnit baseUnit) {
         baseUnit.transportContainer = this;
         this.transportedUnits.add(baseUnit);
         GameEngine.getInstance().gameUI.deselectUnit(baseUnit);
     }
 
     @Override // com.corrodinggames.rts.game.units.TransportUnitInterface
-    public void e(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: e */
+    public void removeTransportedUnit(BaseUnit baseUnit) {
         if (baseUnit.transportContainer == this) {
             this.transportedUnits.remove(baseUnit);
             baseUnit.transportContainer = null;
@@ -480,12 +496,14 @@ public class HovercraftUnit extends HoverLandUnit implements TransportUnitInterf
     }
 
     @Override // com.corrodinggames.rts.game.units.TransportUnitInterface
-    public boolean f() {
+    /* JADX INFO: renamed from: f */
+    public boolean canUnloadTransportedUnits() {
         return !isOverLiquid();
     }
 
     @Override // com.corrodinggames.rts.game.units.TransportUnitInterface
-    public boolean j() {
+    /* JADX INFO: renamed from: j */
+    public boolean isUnloadActionEnabled() {
         return true;
     }
 

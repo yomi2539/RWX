@@ -308,7 +308,7 @@ public class WaypointAction extends LogicAction {
                 searchCallback.mapMustBeReachable = this.mapMustBeReachable;
                 searchCallback.collectMultipleUnits = true;
                 searchCallback.collectedUnits.clear();
-                GameEngine.getInstance().unitSpatialIndex.a(customUnit.posX, customUnit.posY, this.randomUnitMaxRange, customUnit, 0.0f, searchCallback);
+                GameEngine.getInstance().unitSpatialIndex.queryCircleWithFilter(customUnit.posX, customUnit.posY, this.randomUnitMaxRange, customUnit, 0.0f, searchCallback);
                 if (searchCallback.collectedUnits.size() == 0) {
                     if (this.triggerActionIfFailed != null) {
                         this.triggerActionIfFailed.triggerActions(customUnit, pointF, baseUnit, i + 1, 0);
@@ -333,7 +333,7 @@ public class WaypointAction extends LogicAction {
             searchCallback.teamFilter = this.nearestUnitTeam;
             searchCallback.mapMustBeReachable = this.mapMustBeReachable;
             searchCallback.collectMultipleUnits = false;
-            GameEngine.getInstance().unitSpatialIndex.a(customUnit.posX, customUnit.posY, this.nearestUnitMaxRange, customUnit, 0.0f, searchCallback);
+            GameEngine.getInstance().unitSpatialIndex.queryCircleWithFilter(customUnit.posX, customUnit.posY, this.nearestUnitMaxRange, customUnit, 0.0f, searchCallback);
             if (searchCallback.foundUnit == null) {
                 if (this.triggerActionIfFailed != null) {
                     this.triggerActionIfFailed.triggerActions(customUnit, pointF, baseUnit, i + 1, 0);

@@ -263,7 +263,8 @@ public class DamageZone extends DummyUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.DummyUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(float f, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void drawStatusBars(float f, boolean z) {
         DamageZone damageZoneF;
         GameEngine gameEngine = GameEngine.getInstance();
         float f2 = this.posX - gameEngine.viewpointXSnapped;
@@ -280,7 +281,8 @@ public class DamageZone extends DummyUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean a(int i, int i2) {
+    /* JADX INFO: renamed from: a */
+    public boolean drawOnMinimap(int i, int i2) {
         GameEngine gameEngine = GameEngine.getInstance();
         gameEngine.renderGraphicsEngine.i();
         gameEngine.renderGraphicsEngine.a(gameEngine.minimap.minimapBoundsRect);
@@ -295,16 +297,19 @@ public class DamageZone extends DummyUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(int i) {
+    /* JADX INFO: renamed from: a */
+    public void applyUpgradeState(int i) {
         this.currentRadius = i * 100;
         this.targetRadius = i * 100;
     }
 
-    public boolean a(float f, float f2) {
+    /* JADX INFO: renamed from: a */
+    public boolean isOutsideTargetRadius(float f, float f2) {
         return Utility.distanceSq(this.targetX, this.targetY, f, f2) >= this.targetRadius * this.targetRadius;
     }
 
-    public PointF a(float f, float f2, float f3) {
+    /* JADX INFO: renamed from: a */
+    public PointF getPointInsideRadius(float f, float f2, float f3) {
         if (f3 > this.targetRadius) {
             f3 = this.targetRadius;
         }

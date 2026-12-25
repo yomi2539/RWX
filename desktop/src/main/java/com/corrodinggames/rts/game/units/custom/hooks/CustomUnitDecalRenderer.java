@@ -497,13 +497,13 @@ public class CustomUnitDecalRenderer extends CustomUnitRenderHook {
         if (var5 != 0) {
             boolean var6 = jx.isSelected;
             boolean var7 = false;
-            BaseUnit var8 = jx.dr();
+            BaseUnit var8 = jx.getParentOrTransportUnit();
             if (var8 != null) {
                 if (var8.isSelected) {
                     var7 = true;
                 }
 
-                BaseUnit var9 = var8.dr();
+                BaseUnit var9 = var8.getParentOrTransportUnit();
                 if (var9 != null && var9.isSelected) {
                     var7 = true;
                 }
@@ -529,7 +529,7 @@ public class CustomUnitDecalRenderer extends CustomUnitRenderHook {
 
                         PlayerTeam var16 = var39.playerTeam;
                         PlayerTeam var17 = jx.team;
-                        if (var16 != null && (var14.onlyWhenSelectedByOwnPlayer && var17 != var16 || var14.onlyWhenSelectedByEnemyPlayer && !var17.c(var39.playerTeam) || var14.onlyWhenSelectedByAllyNotOwnPlayer && (!var17.d(var39.playerTeam) || var17 == var16))) {
+                        if (var16 != null && (var14.onlyWhenSelectedByOwnPlayer && var17 != var16 || var14.onlyWhenSelectedByEnemyPlayer && !var17.isEnemyTeam(var39.playerTeam) || var14.onlyWhenSelectedByAllyNotOwnPlayer && (!var17.isAlliedTeam(var39.playerTeam) || var17 == var16))) {
                             continue;
                         }
                     }
@@ -537,7 +537,7 @@ public class CustomUnitDecalRenderer extends CustomUnitRenderHook {
                     if ((var14.isVisible == null || var14.isVisible.read(jx))
                             && (var14.onlyOnBodyFrameOf < 0 || jx.animationFrameIndex == var14.onlyOnBodyFrameOf)
                             && (!var14.onlyPlayersWithUnitControl || var39.gameUI.canControlUnit(jx))
-                            && (var14.onlyTeam == TeamRelation.any || var14.onlyTeam == null || var39.playerTeam == null || var39.playerTeam.a(var14.onlyTeam, jx.team))
+                            && (var14.onlyTeam == TeamRelation.any || var14.onlyTeam == null || var39.playerTeam == null || var39.playerTeam.matchesTeamRelation(var14.onlyTeam, jx.team))
                             && (!var14.onlyInPreview || jx.isUnitParalyzed)
                             && (!var14.onlyOnNonPreview || !jx.isUnitParalyzed)) {
                         float var18;
@@ -580,7 +580,7 @@ public class CustomUnitDecalRenderer extends CustomUnitRenderHook {
                             }
 
                             int var49 = var14.basePositionFromTurretIndex;
-                            Vector3D var55 = jx.F(var49);
+                            Vector3D var55 = jx.getTurretBasePosition3D(var49);
                             var40 = var55.x;
                             var42 = var55.y;
                             var44 = jx.posZ + var55.z;

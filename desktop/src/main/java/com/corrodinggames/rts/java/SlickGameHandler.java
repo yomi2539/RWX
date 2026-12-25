@@ -807,7 +807,7 @@ public class SlickGameHandler extends BasicGame {
                 int i3 = (int) (headlessGameView.a * 2.0f);
                 int i4 = (int) (headlessGameView.b * 2.0f);
                 GraphicsEngine graphicsEngine = this.e.renderGraphicsEngine;
-                this.Y.a(graphicsEngine, i3, i4, 0);
+                this.Y.ensureBufferSize(graphicsEngine, i3, i4, 0);
                 GameLogic gameLogic = (GameLogic) this.e;
                 boolean z2 = this.e.isPaused;
                 gameLogic.beginPostProcessing(this.Y);

@@ -47,7 +47,7 @@ class SeaFactoryT2Upgrade extends PopupQueueAction {
     /* JADX INFO: renamed from: a */
     public boolean canAfford(BaseUnit baseUnit, boolean z) {
         SeaFactory seaFactory = (SeaFactory) baseUnit;
-        if (seaFactory.buildingAnimationState != 1 || seaFactory.a(getActionId(), z) > 0) {
+        if (seaFactory.buildingAnimationState != 1 || seaFactory.getQueuedActionCount(getActionId(), z) > 0) {
             return false;
         }
         return super.canAfford(baseUnit, z);

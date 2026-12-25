@@ -246,7 +246,7 @@ public class GameLogic extends GameEngine {
     @Override // com.corrodinggames.rts.gameFramework.GameEngine
     /* JADX INFO: renamed from: a */
     public boolean shouldSkipUpdate(boolean z) {
-        if (!z || this.replayEngine.j()) {
+        if (!z || this.replayEngine.isReplaying()) {
             if (this.gameUI.isDraggingSelection || this.isShowingDialog) {
                 return true;
             }
@@ -631,7 +631,7 @@ public class GameLogic extends GameEngine {
             this.targetZoom = 1.0f;
         }
         this.unitSelectionFadeBase = 0.0f;
-        if (!this.replayEngine.j()) {
+        if (!this.replayEngine.isReplaying()) {
             if (!this.networkEngine.networkGameActive) {
                 CustomUnitConfigParser.enableAllCustomUnits(true);
             } else {
@@ -639,7 +639,7 @@ public class GameLogic extends GameEngine {
             }
         }
         if (!this.networkEngine.networkGameActive) {
-            if (!this.replayEngine.j() && z) {
+            if (!this.replayEngine.isReplaying() && z) {
                 this.playerTeam = new GameTeam(0);
                 this.playerTeam.teamName = "Player";
                 for (int i = 1; i < 8; i++) {
@@ -652,7 +652,7 @@ public class GameLogic extends GameEngine {
             if (this.playerTeam == null) {
                 throw new RuntimeException("cannot find player's team");
             }
-            if (this.playerTeam != PlayerTeam.k(this.playerTeam.teamId)) {
+            if (this.playerTeam != PlayerTeam.getTeamByIndex(this.playerTeam.teamId)) {
                 GameEngine.logWarningAndStack("Stale playerTeam");
             }
         }
@@ -678,7 +678,7 @@ public class GameLogic extends GameEngine {
             this.tileMap.fogRenderActive = false;
             PlayerTeam.refreshTeamInstances();
             for (int i2 = 0; i2 < PlayerTeam.TEAM_NEUTRAL; i2++) {
-                PlayerTeam playerTeamK = PlayerTeam.k(i2);
+                PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(i2);
                 if (playerTeamK != null) {
                     playerTeamK.refreshTeamColorPaints();
                 }
@@ -686,13 +686,13 @@ public class GameLogic extends GameEngine {
             if (!z2) {
                 CustomUnitConfig.spawnOnNewMapAccordingToTeamColors();
             }
-            if (!this.networkEngine.networkGameActive && !this.replayEngine.j()) {
+            if (!this.networkEngine.networkGameActive && !this.replayEngine.isReplaying()) {
                 this.networkEngine.roomSettings.incomeMultiplier = 1.0f;
                 this.networkEngine.roomSettings.randomSeed = Utility.getRandomIntInRange(1, 1000000000);
             }
             this.globalSeed = this.networkEngine.roomSettings.randomSeed;
             log("global Seed: " + this.globalSeed);
-            if (this.networkEngine.networkGameActive || this.replayEngine.j()) {
+            if (this.networkEngine.networkGameActive || this.replayEngine.isReplaying()) {
                 if (!this.networkEngine.singleplayerServer) {
                     this.currentUnitCap = this.networkEngine.currentUnitCap;
                     this.maxUnitCap = this.networkEngine.maxUnitCap;
@@ -714,7 +714,7 @@ public class GameLogic extends GameEngine {
                     b = 10;
                 }
                 for (int i3 = 0; i3 < PlayerTeam.TEAM_NEUTRAL; i3++) {
-                    PlayerTeam playerTeamK2 = PlayerTeam.k(i3);
+                    PlayerTeam playerTeamK2 = PlayerTeam.getTeamByIndex(i3);
                     if (playerTeamK2 != null) {
                         if (playerTeamK2.fogOfWarData == null) {
                             GameEngine.log("Fog null for team: " + playerTeamK2.teamId);
@@ -729,7 +729,7 @@ public class GameLogic extends GameEngine {
                 }
                 int iK = this.networkEngine.k();
                 for (int i6 = 0; i6 < PlayerTeam.TEAM_NEUTRAL; i6++) {
-                    PlayerTeam playerTeamK3 = PlayerTeam.k(i6);
+                    PlayerTeam playerTeamK3 = PlayerTeam.getTeamByIndex(i6);
                     if (playerTeamK3 != null) {
                         playerTeamK3.credits = iK;
                         if (playerTeamK3.isTeamSpectator) {
@@ -740,7 +740,7 @@ public class GameLogic extends GameEngine {
                                     playerTeamK3.teamPingTime = this.networkEngine.roomSettings.aiDifficulty;
                                 }
                             } else {
-                                playerTeamK3.c("aiDifficulty is locked");
+                                playerTeamK3.logTeamMessage("aiDifficulty is locked");
                             }
                         }
                         playerTeamK3.isTeamConnectionActive = this.networkEngine.roomSettings.sharedControl;
@@ -803,7 +803,7 @@ public class GameLogic extends GameEngine {
                                             baseUnitA.setUnitTeam(playerTeamK3);
                                             baseUnitA.posX = (fFloatValue - 50.0f) + (i7 * 50);
                                             baseUnitA.posY = fFloatValue2;
-                                            PlayerTeam.c(baseUnitA);
+                                            PlayerTeam.activateUnitForTeam(baseUnitA);
                                         }
                                     }
                                     for (int i8 = 0; i8 <= 2; i8++) {
@@ -811,7 +811,7 @@ public class GameLogic extends GameEngine {
                                         baseUnitA2.setUnitTeam(playerTeamK3);
                                         baseUnitA2.posX = (fFloatValue - 50.0f) + (i8 * 50);
                                         baseUnitA2.posY = fFloatValue2 + 50.0f;
-                                        PlayerTeam.c(baseUnitA2);
+                                        PlayerTeam.activateUnitForTeam(baseUnitA2);
                                     }
                                 } else if (iIntValue == 3 || iIntValue == 4) {
                                     for (int i9 = 0; i9 <= 2; i9++) {
@@ -823,7 +823,7 @@ public class GameLogic extends GameEngine {
                                             baseUnitA3.setUnitTeam(playerTeamK3);
                                             baseUnitA3.posX = (fFloatValue - 50.0f) + (i9 * 50);
                                             baseUnitA3.posY = fFloatValue2 + 50.0f;
-                                            PlayerTeam.c(baseUnitA3);
+                                            PlayerTeam.activateUnitForTeam(baseUnitA3);
                                         }
                                     }
                                 } else if (iIntValue == 5) {
@@ -838,7 +838,7 @@ public class GameLogic extends GameEngine {
                                         baseUnitA4.rotationSpeed = 90.0f;
                                         baseUnitA4.posZ = 2.0f;
                                         baseUnitA4.startFalling();
-                                        PlayerTeam.c(baseUnitA4);
+                                        PlayerTeam.activateUnitForTeam(baseUnitA4);
                                     }
                                 } else if (iIntValue != 9 && iIntValue > 10) {
                                     CustomUnitConfig customUnitConfigC = CustomUnitConfig.getConfigByUnitTypeId(iIntValue);
@@ -849,7 +849,7 @@ public class GameLogic extends GameEngine {
                                         baseUnitA5.setUnitTeam(playerTeamK3);
                                         baseUnitA5.posX = fFloatValue;
                                         baseUnitA5.posY = fFloatValue2;
-                                        if (!baseUnitA5.bI()) {
+                                        if (!baseUnitA5.isBuildingUnit()) {
                                             baseUnitA5.rotationSpeed = 90.0f;
                                         }
                                         if (customUnitConfigC.startFallingWhenStartingUnit) {
@@ -858,7 +858,7 @@ public class GameLogic extends GameEngine {
                                                 ((CustomUnit) baseUnitA5).resetLegs();
                                             }
                                         }
-                                        PlayerTeam.c(baseUnitA5);
+                                        PlayerTeam.activateUnitForTeam(baseUnitA5);
                                     }
                                 }
                             }
@@ -910,14 +910,14 @@ public class GameLogic extends GameEngine {
             } else {
                 this.gameUI.clearSelection();
             }
-            this.unitSpatialIndex.a(this.tileMap);
+            this.unitSpatialIndex.initForTileMap(this.tileMap);
             if (!z2) {
                 this.musicManager.onNewGame();
             }
             this.gameStatistics.reset();
             for (BaseUnit baseUnit4 : BaseUnit.bE) {
                 if (baseUnit4 instanceof OrderableUnit) {
-                    ((OrderableUnit) baseUnit4).c(false);
+                    ((OrderableUnit) baseUnit4).updateFogVisibility(false);
                 }
             }
             this.gameStateData.isGameStarted = true;
@@ -950,7 +950,7 @@ public class GameLogic extends GameEngine {
                 if (gameMode == GameMode.normalSave) {
                     GameEngine.log("Not starting replay recording as we are loading a save");
                 } else {
-                    this.replayEngine.a(z2);
+                    this.replayEngine.startRecordingIfEnabled(z2);
                 }
             }
             if (PathEngine.m) {
@@ -1023,7 +1023,7 @@ public class GameLogic extends GameEngine {
             }
             this.isLoading = false;
             if (!z) {
-                this.replayEngine.g();
+                this.replayEngine.closeReplay();
             }
             this.pathfindingEngine.cancelQueuedPaths();
             clearAllObjects();
@@ -1039,7 +1039,7 @@ public class GameLogic extends GameEngine {
                 this.missionEngine = null;
             }
             if (this.unitSpatialIndex != null) {
-                this.unitSpatialIndex.b();
+                this.unitSpatialIndex.clearIndex();
             }
             this.cameraFocusUnit = null;
             this.nextCameraFocusUnit = null;
@@ -1321,7 +1321,7 @@ public class GameLogic extends GameEngine {
                             }
                         }
                     }
-                } else if (this.replayEngine.i()) {
+                } else if (this.replayEngine.isActive()) {
                     float var30 = float1;
                     if (this.replayEngine.v != 1) {
                         var30 = float1 * this.replayEngine.v;
@@ -1507,7 +1507,7 @@ public class GameLogic extends GameEngine {
         if (isInNetworkOrReplay() && deltaSpeed < 0.1f) {
             NetworkEngine.reportDesync("updateAllGame1: deltaSpeed:" + deltaSpeed + " frame:" + this.currentTick + " network.currentStepRate:" + this.networkEngine.getCurrentStepRate());
         }
-        if (this.gameSpeed != 1.0f && !this.networkEngine.networkGameActive && !this.replayEngine.i()) {
+        if (this.gameSpeed != 1.0f && !this.networkEngine.networkGameActive && !this.replayEngine.isActive()) {
             deltaSpeed *= this.gameSpeed;
         }
         float f = deltaSpeed * this.speedMultiplier;
@@ -1518,7 +1518,7 @@ public class GameLogic extends GameEngine {
         this.commandController.executeAllCommands();
         this.replayEngine.update(f);
         this.currentTick++;
-        PlayerTeam.g(f);
+        PlayerTeam.refreshAllTeamStatistics(f);
         if (this.tileMap != null) {
             this.tileMap.updateFogLogicFrame(f);
         }
@@ -1552,7 +1552,7 @@ public class GameLogic extends GameEngine {
             }
         }
         this.performanceProfiler.beginSection(ProfilerSection.update_geo_indexes);
-        this.unitSpatialIndex.a();
+        this.unitSpatialIndex.refreshMovedUnits();
         this.performanceProfiler.endSection(ProfilerSection.update_geo_indexes);
         OrderableUnit.updateAllUnitCollisions(f);
         CustomUnit.s(f);
@@ -1613,8 +1613,8 @@ public class GameLogic extends GameEngine {
         if (this.postDisplacementBuffer == null) {
             this.postDisplacementBuffer = new FrameBufferHelper("assets/shaders/post_displacement.frag");
         }
-        this.postBaseBuffer.a(this.renderGraphicsEngine);
-        this.postDisplacementBuffer.a(this.renderGraphicsEngine);
+        this.postBaseBuffer.resizeToCurrentViewport(this.renderGraphicsEngine);
+        this.postDisplacementBuffer.resizeToCurrentViewport(this.renderGraphicsEngine);
         if (this.postBaseBuffer.g || this.postDisplacementBuffer.g) {
             if (!this.postProcessingFailed) {
                 this.postProcessingFailed = true;
@@ -1689,8 +1689,8 @@ public class GameLogic extends GameEngine {
                 drawGame((GraphicsInterface) null, f);
                 this.performanceProfiler.endSection(ProfilerSection.draw_game);
                 endPostProcessing(this.postBaseBuffer);
-                this.postBaseBuffer.b();
-                if (!this.postDisplacementBuffer.a()) {
+                this.postBaseBuffer.drawToScreen();
+                if (!this.postDisplacementBuffer.isShaderProgramValid()) {
                     beginPostProcessing(this.postDisplacementBuffer);
                     try {
                         this.renderGraphicsEngine.b(Color.a(128, 128, 255));
@@ -1705,7 +1705,7 @@ public class GameLogic extends GameEngine {
                             this.postDisplacementBuffer.d.setUniformFloat2("u_resolution", this.screenWidth, this.screenHeight);
                             this.postDisplacementBuffer.d.setUniformFloat("u_offsetBy", 0.2f * this.zoom);
                             this.postDisplacementBuffer.d.setUniformFloat("u_uiScaling", fS);
-                            this.postDisplacementBuffer.b();
+                            this.postDisplacementBuffer.drawToScreen();
                         }
                     } catch (Throwable th) {
                         endPostProcessing(this.postDisplacementBuffer);
@@ -1888,7 +1888,7 @@ public class GameLogic extends GameEngine {
                 for (int var16 = 0; var16 < var15; var16++) {
                     GameObject var10 = var14[var16];
                     if (var10.drawLayer == 0) {
-                        var10.c(float2);
+                        var10.drawUnit(float2);
                     }
                 }
             }
@@ -1910,20 +1910,20 @@ public class GameLogic extends GameEngine {
 
                 for (int var17 = 0; var17 < var15; var17++) {
                     GameObject var24 = var14[var17];
-                    if (!var24.f(float2)) {
-                        var24.c(float2);
+                    if (!var24.drawUnitIcon(float2)) {
+                        var24.drawUnit(float2);
                     }
                 }
 
                 for (int var18 = 0; var18 < var15; var18++) {
                     GameObject var25 = var14[var18];
-                    var25.a(float2, true);
-                    var25.p(float2);
+                    var25.drawStatusBars(float2, true);
+                    var25.drawSelectionOverlays(float2);
                 }
             } else {
                 for (int var19 = 0; var19 < var15; var19++) {
                     GameObject var26 = var14[var19];
-                    var26.d(float2);
+                    var26.drawOverlay(float2);
                 }
 
                 for (int var20 = 0; var20 < var5; var20++) {
@@ -1939,26 +1939,26 @@ public class GameLogic extends GameEngine {
                         }
                     }
 
-                    var27.e(float2);
+                    var27.drawSelectionIndicator(float2);
                     if (!var27.shouldDraw) {
-                        var27.p(float2);
+                        var27.drawSelectionOverlays(float2);
                     }
                 }
 
                 for (int var21 = 0; var21 < var15; var21++) {
                     GameObject var28 = var14[var21];
                     if (var28.drawLayer != 0 && var28.drawLayer != 10) {
-                        var28.c(float2);
+                        var28.drawUnit(float2);
                     }
                 }
 
                 for (int var22 = 0; var22 < var15; var22++) {
                     GameObject var29 = var14[var22];
-                    var29.a(float2, false);
-                    var29.p(float2);
+                    var29.drawStatusBars(float2, false);
+                    var29.drawSelectionOverlays(float2);
                 }
 
-                PlayerTeam.h(float2);
+                PlayerTeam.renderAiTeamDebugOverlays(float2);
             }
 
             this.shouldDrawSmallUnitShadows = true;
@@ -1971,7 +1971,7 @@ public class GameLogic extends GameEngine {
             for (int var23 = 0; var23 < var15; var23++) {
                 GameObject var30 = var14[var23];
                 if (var30.drawLayer == 10) {
-                    var30.c(float2);
+                    var30.drawUnit(float2);
                 }
             }
 
@@ -2006,7 +2006,7 @@ public class GameLogic extends GameEngine {
         if (this.showAITeamInfoOverlay) {
             int i = 20;
             for (int i2 = 0; i2 < PlayerTeam.TEAM_NEUTRAL; i2++) {
-                PlayerTeam playerTeamK = PlayerTeam.k(i2);
+                PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(i2);
                 if (playerTeamK != null && (playerTeamK instanceof AIController)) {
                     AIController aIController = (AIController) playerTeamK;
                     this.renderGraphicsEngine.a(aIController.teamId + "| c:" + aIController.credits, 20.0f, i, this.teamInfoPaint);

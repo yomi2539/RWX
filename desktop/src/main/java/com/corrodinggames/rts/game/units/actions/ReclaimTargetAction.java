@@ -80,7 +80,7 @@ public class ReclaimTargetAction extends AbstractUnitAction {
     /* JADX INFO: renamed from: o */
     public boolean isAvailableAndVisible(BaseUnit baseUnit) {
         if (baseUnit != null && !this.canReclaim) {
-            return baseUnit.bI();
+            return baseUnit.isBuildingUnit();
         }
         return true;
     }

@@ -336,7 +336,8 @@ public abstract class BaseUnit extends SizedObject {
 
     public abstract UnitMovementType getMovementType();
 
-    public abstract boolean i();
+    /* JADX INFO: renamed from: i */
+    public abstract boolean isAirUnit();
 
     /* JADX INFO: renamed from: Q */
     public abstract boolean isSubmerged();
@@ -403,7 +404,7 @@ public abstract class BaseUnit extends SizedObject {
         this.unitCustomEffects = new StoredResources();
         this.unitCustomComponents = new AnimationTrackingManager();
         this.unitCustomData = null;
-        bS();
+        resetToBaseLevel();
         if (!z) {
             this.isHighlighted = true;
             bE.add(this);
@@ -584,11 +585,13 @@ public abstract class BaseUnit extends SizedObject {
         UnitTypeEnum.loadUnitTypeSounds();
     }
 
-    public boolean bI() {
+    /* JADX INFO: renamed from: bI */
+    public boolean isBuildingUnit() {
         return false;
     }
 
-    public boolean bJ() {
+    /* JADX INFO: renamed from: bJ */
+    public boolean canBuildUnits() {
         return false;
     }
 
@@ -872,7 +875,7 @@ public abstract class BaseUnit extends SizedObject {
             short shortValue = gameInputStream.readShortValue();
             if (shortValue != -1) {
                 boolean z = false;
-                if (unitEntity != null && (this instanceof OrderableUnit) && (attachmentSlotDefinitionA = unitEntity.a(shortValue)) != null && unitEntity.a((OrderableUnit) this, attachmentSlotDefinitionA)) {
+                if (unitEntity != null && (this instanceof OrderableUnit) && (attachmentSlotDefinitionA = unitEntity.getAttachmentSlotDefinition(shortValue)) != null && unitEntity.attachUnit((OrderableUnit) this, attachmentSlotDefinitionA)) {
                     z = true;
                 }
                 if (!z) {
@@ -903,7 +906,7 @@ public abstract class BaseUnit extends SizedObject {
         if (this.isDead) {
             GameEngine gameEngine = GameEngine.getInstance();
             bE.remove(this);
-            gameEngine.unitSpatialIndex.a(this);
+            gameEngine.unitSpatialIndex.updateUnitIndex(this);
         }
         super.readFromInputStream(gameInputStream);
     }
@@ -911,7 +914,7 @@ public abstract class BaseUnit extends SizedObject {
     @Override // com.corrodinggames.rts.gameFramework.SizedObject, com.corrodinggames.rts.gameFramework.GameObject
     /* JADX INFO: renamed from: a */
     public void remove() {
-        PlayerTeam.a(this);
+        PlayerTeam.restoreHiddenUnitResources(this);
         if (this.isHighlighted) {
             bE.remove(this);
             a.queueRemove(this);
@@ -930,21 +933,25 @@ public abstract class BaseUnit extends SizedObject {
         return 0;
     }
 
-    public boolean bO() {
+    /* JADX INFO: renamed from: bO */
+    public boolean isBio() {
         return false;
     }
 
-    public boolean bP() {
+    /* JADX INFO: renamed from: bP */
+    public boolean isBug() {
         return false;
     }
 
-    public float bQ() {
+    /* JADX INFO: renamed from: bQ */
+    public float getKnockbackResistance() {
         return -1.0f;
     }
 
-    final void bR() {
+    /* JADX INFO: renamed from: bR */
+    final void updateCollisionGroup() {
         int i = 1;
-        if (i()) {
+        if (isAirUnit()) {
             i = 3;
         } else if (isSubmerged()) {
             i = 2;
@@ -963,7 +970,8 @@ public abstract class BaseUnit extends SizedObject {
         this.currentHealth = f;
     }
 
-    public void bS() {
+    /* JADX INFO: renamed from: bS */
+    public void resetToBaseLevel() {
         setUnitLevel(1);
     }
 
@@ -1018,7 +1026,8 @@ public abstract class BaseUnit extends SizedObject {
         return -1.0f;
     }
 
-    public boolean bU() {
+    /* JADX INFO: renamed from: bU */
+    public boolean shouldShowHealthBarChanges() {
         return true;
     }
 
@@ -1054,7 +1063,8 @@ public abstract class BaseUnit extends SizedObject {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject
-    public void a(float f, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void drawStatusBars(float f, boolean z) {
         float f2;
         int iLongToIntArray;
         int iLongToIntArray2;
@@ -1109,13 +1119,13 @@ public abstract class BaseUnit extends SizedObject {
             if (getHealthFraction() >= 0.0f) {
                 boolean z3 = false;
                 boolean z4 = false;
-                AttachmentSlotDefinition attachmentSlotDefinitionDn = dn();
+                AttachmentSlotDefinition attachmentSlotDefinitionDn = getAttachmentData();
                 if (attachmentSlotDefinitionDn != null) {
                     z3 = attachmentSlotDefinitionDn.showMiniHp;
                     z4 = attachmentSlotDefinitionDn.hideHp;
                 }
                 if (!z4) {
-                    if (gameEngine.playerTeam.c(this.team)) {
+                    if (gameEngine.playerTeam.isEnemyTeam(this.team)) {
                         iLongToIntArray = Utility.packArgb(200, 183, 44, 44);
                         iLongToIntArray2 = Utility.packArgb(120, 255, 60, 60);
                     } else {
@@ -1132,7 +1142,7 @@ public abstract class BaseUnit extends SizedObject {
                     gameEngine.renderGraphicsEngine.a(dr, paintA);
                     dr.a(f4 - f3, f5 + f6, (f4 - f3) + f7, f5 + f6 + i2);
                     gameEngine.renderGraphicsEngine.a(dr, paintA2);
-                    if (this.accumulatedHpChange != 0.0f && bU() && gameEngine.settingsEngine.showHpChanges) {
+                    if (this.accumulatedHpChange != 0.0f && shouldShowHealthBarChanges() && gameEngine.settingsEngine.showHpChanges) {
                         float fX = getHealthFraction();
                         float f9 = fX + ((-this.accumulatedHpChange) / this.maxHealth);
                         if (f9 < 0.0f) {
@@ -1201,22 +1211,24 @@ public abstract class BaseUnit extends SizedObject {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject
-    public void d(float f) {
+    /* JADX INFO: renamed from: d */
+    public void drawOverlay(float f) {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject
-    public void p(float f) {
+    /* JADX INFO: renamed from: p */
+    public void drawSelectionOverlays(float f) {
         if (!this.isDead && this.transportContainer == null && this.isSelected) {
             GameEngine gameEngine = GameEngine.getInstance();
             if (this.team == gameEngine.playerTeam || gameEngine.gameUI.canControlUnit(this)) {
                 if (gameEngine.settingsEngine.showUnitWaypoints && gameEngine.selectedWaypointDrawCount <= 40) {
                     gameEngine.selectedWaypointDrawCount++;
-                    O();
+                    drawWaypointLines();
                 }
                 drawRallyPoint();
             }
             if (GameViewUtils.isSingleSelected(this)) {
-                cb();
+                drawRangeGuide();
             }
         }
     }
@@ -1225,7 +1237,8 @@ public abstract class BaseUnit extends SizedObject {
     public void drawRallyPoint() {
     }
 
-    public void O() {
+    /* JADX INFO: renamed from: O */
+    public void drawWaypointLines() {
         GameEngine gameEngine = GameEngine.getInstance();
         UnitCommand unitCommand = null;
         UnitCommand unitCommand2 = null;
@@ -1267,7 +1280,7 @@ public abstract class BaseUnit extends SizedObject {
                     float targetX = waypointAt.getTargetX();
                     float targetY = waypointAt.getTargetY();
                     BaseUnit targetUnit = waypointAt.getTargetUnit();
-                    if (targetUnit != null && waypointAt.isUnitTargetCommand() && !targetUnit.bI() && !targetUnit.isVisibleToTeam(gameEngine.playerTeam)) {
+                    if (targetUnit != null && waypointAt.isUnitTargetCommand() && !targetUnit.isBuildingUnit() && !targetUnit.isVisibleToTeam(gameEngine.playerTeam)) {
                         float angleBetweenPoints = Utility.getAngleBetweenPoints(f, f2, targetX, targetY);
                         targetX = f + (Utility.fastCos(angleBetweenPoints) * 400.0f);
                         targetY = f2 + (Utility.fastSin(angleBetweenPoints) * 400.0f);
@@ -1295,11 +1308,13 @@ public abstract class BaseUnit extends SizedObject {
         }
     }
 
-    public void cb() {
+    /* JADX INFO: renamed from: cb */
+    public void drawRangeGuide() {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject
-    public void e(float f) {
+    /* JADX INFO: renamed from: e */
+    public void drawSelectionIndicator(float f) {
         Paint paint;
         boolean z = false;
         if (this.selectionFlashTimer != 0.0f) {
@@ -1310,7 +1325,7 @@ public abstract class BaseUnit extends SizedObject {
         }
         if (this.isSelected || z) {
             GameEngine gameEngine = GameEngine.getInstance();
-            if (dp()) {
+            if (shouldShowSelectionIndicator()) {
                 float f2 = this.posX - gameEngine.viewpointXSnapped;
                 float f3 = (this.posY - gameEngine.viewpointYSnapped) - this.posZ;
                 PlayerTeam playerTeam = gameEngine.playerTeam;
@@ -1320,10 +1335,10 @@ public abstract class BaseUnit extends SizedObject {
                     } else {
                         paint = cY;
                     }
-                } else if (playerTeam.c(this.team)) {
+                } else if (playerTeam.isEnemyTeam(this.team)) {
                     paint = da;
-                } else if (this.team != null && gameEngine.replayEngine.j()) {
-                    cW.b(PlayerTeam.i(this.team.teamColorId));
+                } else if (this.team != null && gameEngine.replayEngine.isReplaying()) {
+                    cW.b(PlayerTeam.getTeamColorArgbByIndex(this.team.teamColorId));
                     paint = cW;
                 } else {
                     paint = dc;
@@ -1331,7 +1346,7 @@ public abstract class BaseUnit extends SizedObject {
                 if (z) {
                     paint = db;
                 }
-                if (bI()) {
+                if (isBuildingUnit()) {
                     if (paint == cY) {
                         paint = cZ;
                     }
@@ -1363,7 +1378,8 @@ public abstract class BaseUnit extends SizedObject {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject
-    public boolean c(float f) {
+    /* JADX INFO: renamed from: c */
+    public boolean drawUnit(float f) {
         return true;
     }
 
@@ -1388,7 +1404,8 @@ public abstract class BaseUnit extends SizedObject {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject
-    public boolean f(float f) {
+    /* JADX INFO: renamed from: f */
+    public boolean drawUnitIcon(float f) {
         Paint paint;
         Texture textureV = getUnitIconTexture();
         if (textureV == null) {
@@ -1483,7 +1500,7 @@ public abstract class BaseUnit extends SizedObject {
             this.damageEffectTimer += f;
             this.damageEffectDurationTimer += f;
             this.damageEffectTimer2 += f;
-            if (this.damageEffectTimer > 10.0f && this.damageEffectDurationTimer < 300.0f && !dl()) {
+            if (this.damageEffectTimer > 10.0f && this.damageEffectDurationTimer < 300.0f && !isLowHpFireDisabled()) {
                 this.damageEffectTimer = 0.0f;
                 if (this.shouldDraw && gameEngine.shouldDrawMediumDetailEffects && (effectCreateEffectInternal = gameEngine.effectManager.createEffectInternal(this.posX, this.posY, this.posZ, EffectType.custom, false, EffectQuality.verylow)) != null) {
                     EffectEmitter.setupAlternateFireEffect(effectCreateEffectInternal, true);
@@ -1496,7 +1513,7 @@ public abstract class BaseUnit extends SizedObject {
                     effectCreateEffectInternal.posY += Utility.randomFloatInRange(-4.0f, 4.0f);
                 }
             }
-            if (this.damageEffectTimer2 > 30.0f && this.damageEffectDurationTimer < 600.0f && !dm()) {
+            if (this.damageEffectTimer2 > 30.0f && this.damageEffectDurationTimer < 600.0f && !isLowHpSmokeDisabled()) {
                 this.damageEffectTimer2 = 0.0f;
                 gameEngine.effectManager.setOnlyOnScreen();
                 Effect effectCreateEffectInternal2 = gameEngine.effectManager.createEffectInternal(this.posX, this.posY, this.posZ, EffectType.custom, false, EffectQuality.verylow);
@@ -1620,7 +1637,8 @@ public abstract class BaseUnit extends SizedObject {
         return f5;
     }
 
-    public BaseUnit q(float f) {
+    /* JADX INFO: renamed from: q */
+    public BaseUnit getRecentTarget(float f) {
         if (GameEngine.getInstance().gameTimeMillis - (f * 1000.0f) < this.bs) {
             return this.unitTarget1;
         }
@@ -1638,7 +1656,8 @@ public abstract class BaseUnit extends SizedObject {
     public void initializeAfterPlacement() {
     }
 
-    public boolean e() {
+    /* JADX INFO: renamed from: e */
+    public boolean handleDeath() {
         GameEngine.getInstance().effectManager.createSmallExplosion(this.posX, this.posY, this.posZ);
         return false;
     }
@@ -1651,7 +1670,7 @@ public abstract class BaseUnit extends SizedObject {
     public void markDestroyed() {
         GameEngine gameEngine = GameEngine.getInstance();
         gameEngine.gameUI.deselectUnit(this);
-        PlayerTeam.a(this);
+        PlayerTeam.restoreHiddenUnitResources(this);
         if (bE.remove(this)) {
         }
         this.isDead = true;
@@ -1665,7 +1684,7 @@ public abstract class BaseUnit extends SizedObject {
                 this.movementLevels[i].targetUnit = null;
             }
         }
-        gameEngine.unitSpatialIndex.a(this);
+        gameEngine.unitSpatialIndex.updateUnitIndex(this);
     }
 
     /* JADX INFO: renamed from: ci */
@@ -1683,7 +1702,7 @@ public abstract class BaseUnit extends SizedObject {
     /* JADX INFO: renamed from: bv */
     public void destroyUnit() {
         markDestroyed();
-        if (!e()) {
+        if (!handleDeath()) {
             remove();
         }
         cleanupAfterRemoval();
@@ -1719,7 +1738,7 @@ public abstract class BaseUnit extends SizedObject {
 
     /* JADX INFO: renamed from: P */
     public final void setUnitSelected(int i) throws MapLoadException {
-        PlayerTeam playerTeamK = PlayerTeam.k(i);
+        PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(i);
         if (playerTeamK == null) {
             throw new MapLoadException("Could not find team with id: " + i);
         }
@@ -1735,13 +1754,13 @@ public abstract class BaseUnit extends SizedObject {
             throw new RuntimeException("Could not set team to null");
         }
         if (this.team != null) {
-            PlayerTeam.b(this);
+            PlayerTeam.restoreHiddenUnit(this);
             this.team.onUnitRemoved(this);
         }
         setUnitTeam(playerTeam);
-        PlayerTeam.c(this);
+        PlayerTeam.activateUnitForTeam(this);
         if (playerTeam != PlayerTeam.TEAM_ALL) {
-            c(false);
+            updateFogVisibility(false);
         }
     }
 
@@ -1755,7 +1774,7 @@ public abstract class BaseUnit extends SizedObject {
 
     /* JADX INFO: renamed from: Q */
     public final void setTeam(int i) throws MapLoadException {
-        this.team = PlayerTeam.k(i);
+        this.team = PlayerTeam.getTeamByIndex(i);
         if (this.team == null) {
             throw new MapLoadException("Could not find team with id: " + i);
         }
@@ -1776,7 +1795,8 @@ public abstract class BaseUnit extends SizedObject {
     public void performUnitAction(AbstractUnitAction abstractUnitAction, boolean z) {
     }
 
-    public void a(AbstractUnitAction abstractUnitAction, boolean z, PointF pointF, BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public void performUnitActionAt(AbstractUnitAction abstractUnitAction, boolean z, PointF pointF, BaseUnit baseUnit) {
         performUnitAction(abstractUnitAction, z);
     }
 
@@ -1784,7 +1804,8 @@ public abstract class BaseUnit extends SizedObject {
     public void stopMoving(AbstractUnitAction abstractUnitAction, boolean z) {
     }
 
-    public void a(AbstractUnitAction abstractUnitAction) {
+    /* JADX INFO: renamed from: a */
+    public void cancelPendingUnitAction(AbstractUnitAction abstractUnitAction) {
     }
 
     /* JADX INFO: renamed from: a */
@@ -1802,8 +1823,8 @@ public abstract class BaseUnit extends SizedObject {
 
     /* JADX INFO: renamed from: ck */
     public boolean isUpgradeable() {
-        if (bI()) {
-            return AbstractUnitAction.isActionIdSpecified(cm());
+        if (isBuildingUnit()) {
+            return AbstractUnitAction.isActionIdSpecified(getUpgradeActionId());
         }
         return false;
     }
@@ -1813,7 +1834,8 @@ public abstract class BaseUnit extends SizedObject {
         return false;
     }
 
-    public ActionId cm() {
+    /* JADX INFO: renamed from: cm */
+    public ActionId getUpgradeActionId() {
         return AbstractUnitAction.NONE_ACTION_ID;
     }
 
@@ -1887,7 +1909,7 @@ public abstract class BaseUnit extends SizedObject {
 
     /* JADX INFO: renamed from: ct */
     public boolean isAirborne() {
-        return i();
+        return isAirUnit();
     }
 
     /* JADX INFO: renamed from: cu */
@@ -1915,7 +1937,8 @@ public abstract class BaseUnit extends SizedObject {
         return 85;
     }
 
-    public float f(UnitType unitType) {
+    /* JADX INFO: renamed from: f */
+    public float getBuildRange(UnitType unitType) {
         return unitType.getExtraBuildRange(this) + getBaseBuildRange();
     }
 
@@ -1924,15 +1947,18 @@ public abstract class BaseUnit extends SizedObject {
         return getBaseBuildRange() + baseUnit.getUnitType().getExtraBuildRange(this);
     }
 
-    public int v(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: v */
+    public int getReclaimRange(BaseUnit baseUnit) {
         return getBaseBuildRange() + baseUnit.getUnitType().getExtraBuildRange(this);
     }
 
-    public boolean w(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: w */
+    public boolean isReclaimRangeMelee(BaseUnit baseUnit) {
         return false;
     }
 
-    public boolean x(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: x */
+    public boolean isRepairRangeMelee(BaseUnit baseUnit) {
         return false;
     }
 
@@ -1941,11 +1967,13 @@ public abstract class BaseUnit extends SizedObject {
         return 1.0f;
     }
 
-    public float c(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: c */
+    public float getNanoRepairSpeed(BaseUnit baseUnit) {
         return 0.2f;
     }
 
-    public boolean y(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: y */
+    public boolean hasPositiveResourceRate(BaseUnit baseUnit) {
         boolean z = false;
         if (baseUnit.getResourceRate() > 0.0f) {
             z = true;
@@ -1955,7 +1983,7 @@ public abstract class BaseUnit extends SizedObject {
 
     /* JADX INFO: renamed from: z */
     public float calculateUnitSpeed(BaseUnit baseUnit) {
-        float fC = c(baseUnit) * 5.1f;
+        float fC = getNanoRepairSpeed(baseUnit) * 5.1f;
         if (baseUnit.getResourceRate() > 0.0f) {
             fC = baseUnit.getResourceRate();
         }
@@ -1992,7 +2020,8 @@ public abstract class BaseUnit extends SizedObject {
         return getUnitType().getUnitTypeDescriptionShort() + "(id:" + this.objectId + ")";
     }
 
-    public static String f(BaseUnit baseUnit, boolean z) {
+    /* JADX INFO: renamed from: f */
+    public static String getUnitDisplayName(BaseUnit baseUnit, boolean z) {
         if (baseUnit != null) {
             return baseUnit.getUnitType().getUnitName();
         }
@@ -2064,7 +2093,8 @@ public abstract class BaseUnit extends SizedObject {
         return false;
     }
 
-    public Rect a_(boolean z) {
+    /* JADX INFO: renamed from: a_ */
+    public Rect getTextureRect(boolean z) {
         dC.a = 0;
         dC.b = 0;
         dC.c = 0 + this.es;
@@ -2072,13 +2102,15 @@ public abstract class BaseUnit extends SizedObject {
         return dC;
     }
 
-    public Rect a(boolean z, int i) {
+    /* JADX INFO: renamed from: a */
+    public Rect getTextureRect(boolean z, int i) {
         int i2 = 0 + (i * this.es);
         dC.a(i2, 0, i2 + this.es, 0 + this.et);
         return dC;
     }
 
-    public Rect a(boolean z, int i, int i2) {
+    /* JADX INFO: renamed from: a */
+    public Rect getTextureRect(boolean z, int i, int i2) {
         int i3 = this.es;
         int i4 = this.et;
         int i5 = i * i3;
@@ -2090,11 +2122,13 @@ public abstract class BaseUnit extends SizedObject {
         return dC;
     }
 
-    public boolean a(BaseUnit baseUnit, float f) {
+    /* JADX INFO: renamed from: a */
+    public boolean onCollision(BaseUnit baseUnit, float f) {
         return false;
     }
 
-    public void a_(String str) {
+    /* JADX INFO: renamed from: a_ */
+    public void setTypeFromString(String str) {
     }
 
     /* JADX INFO: renamed from: cH */
@@ -2140,7 +2174,8 @@ public abstract class BaseUnit extends SizedObject {
         return null;
     }
 
-    public PointF a(float f, float f2, float f3, float f4, float f5) {
+    /* JADX INFO: renamed from: a */
+    public PointF calculatePredictedAttackPoint(float f, float f2, float f3, float f4, float f5) {
         float fDistance = 0.0f;
         if (f3 > 0.1d && this.isMoving) {
             float f6 = 1.0f / f3;
@@ -2311,11 +2346,13 @@ public abstract class BaseUnit extends SizedObject {
         return false;
     }
 
-    public boolean d(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: d */
+    public boolean canBeAttackedBy(BaseUnit baseUnit) {
         return true;
     }
 
-    public void g(PlayerTeam playerTeam) {
+    /* JADX INFO: renamed from: g */
+    public void updateVisibilityForTeam(PlayerTeam playerTeam) {
         if (this.unitEffects == null || this.unitEffects.length != PlayerTeam.TEAM_NEUTRAL) {
             this.unitEffects = new UnitEffectData[PlayerTeam.TEAM_NEUTRAL];
             for (int i = 0; i < this.unitEffects.length; i++) {
@@ -2382,13 +2419,15 @@ public abstract class BaseUnit extends SizedObject {
         return instance.tileMap.halfTileWorldSizeX + 2 + instance.gameUI.getUnitSelectionFadeEffect(this);
     }
 
-    public Point a(TileMap tileMap, Point point) {
+    /* JADX INFO: renamed from: a */
+    public Point getTileCoordinates(TileMap tileMap, Point point) {
         point.worldX = (int) (((this.posX - getTileOffsetX()) + 1.0f) * tileMap.tileScaleX);
         point.worldY = (int) (((this.posY - getTileOffsetY()) + 1.0f) * tileMap.tileScaleY);
         return point;
     }
 
-    public RectF a(TileMap tileMap, RectF rectF) {
+    /* JADX INFO: renamed from: a */
+    public RectF getConstructionFootprintRect(TileMap tileMap, RectF rectF) {
         tileMap.setCursorTileIndexFromTileIndex((int) (((this.posX - getTileOffsetX()) + 1.0f) * tileMap.tileScaleX), (int) (((this.posY - getTileOffsetY()) + 1.0f) * tileMap.tileScaleY));
         float f = tileMap.cursorTileX;
         float f2 = tileMap.cursorTileY;
@@ -2421,7 +2460,8 @@ public abstract class BaseUnit extends SizedObject {
         return this.unitCustomEffects;
     }
 
-    public double a(Resource resource) {
+    /* JADX INFO: renamed from: a */
+    public double getCustomResourceAmount(Resource resource) {
         return this.unitCustomEffects.getAmount(resource);
     }
 
@@ -2435,7 +2475,8 @@ public abstract class BaseUnit extends SizedObject {
         return null;
     }
 
-    public float bd() {
+    /* JADX INFO: renamed from: bd */
+    public float getMaxEnergy() {
         return 0.0f;
     }
 
@@ -2447,19 +2488,23 @@ public abstract class BaseUnit extends SizedObject {
     public void restoreBorrowedResources() {
     }
 
-    public boolean dk() {
+    /* JADX INFO: renamed from: dk */
+    public boolean isImageSmoothingWhenZoomedIn() {
         return false;
     }
 
-    public boolean dl() {
-        return bO();
+    /* JADX INFO: renamed from: dl */
+    public boolean isLowHpFireDisabled() {
+        return isBio();
     }
 
-    public boolean dm() {
-        return bO();
+    /* JADX INFO: renamed from: dm */
+    public boolean isLowHpSmokeDisabled() {
+        return isBio();
     }
 
-    public final AttachmentSlotDefinition dn() {
+    /* JADX INFO: renamed from: dn */
+    public final AttachmentSlotDefinition getAttachmentData() {
         return this.attachmentData;
     }
 
@@ -2467,34 +2512,38 @@ public abstract class BaseUnit extends SizedObject {
         return "unit(id=" + this.objectId + ",type=" + getUnitType().getUnitTypeDescriptionShort() + ")";
     }
 
-    public void r(float f) {
+    /* JADX INFO: renamed from: r */
+    public void setBuildProgress(float f) {
         if (f >= 1.0f) {
             if (!(this.buildProgress >= 1.0f)) {
-                PlayerTeam.b(this);
+                PlayerTeam.restoreHiddenUnit(this);
                 this.buildProgress = 1.0f;
-                PlayerTeam.c(this);
+                PlayerTeam.activateUnitForTeam(this);
                 return;
             }
             return;
         }
         if (this.buildProgress >= 1.0f) {
-            PlayerTeam.b(this);
+            PlayerTeam.restoreHiddenUnit(this);
             this.buildProgress = f;
-            PlayerTeam.c(this);
+            PlayerTeam.activateUnitForTeam(this);
             return;
         }
         this.buildProgress = f;
     }
 
-    public final void a(UnitEventType unitEventType) {
-        a(unitEventType, (BaseUnit) null, (AnimationSet) null, (VariableScope) null);
+    /* JADX INFO: renamed from: a */
+    public final void triggerUnitEvent(UnitEventType unitEventType) {
+        triggerUnitEvent(unitEventType, (BaseUnit) null, (AnimationSet) null, (VariableScope) null);
     }
 
-    public final void a(UnitEventType unitEventType, BaseUnit baseUnit) {
-        a(unitEventType, baseUnit, (AnimationSet) null, (VariableScope) null);
+    /* JADX INFO: renamed from: a */
+    public final void triggerUnitEvent(UnitEventType unitEventType, BaseUnit baseUnit) {
+        triggerUnitEvent(unitEventType, baseUnit, (AnimationSet) null, (VariableScope) null);
     }
 
-    public void a(UnitEventType unitEventType, BaseUnit baseUnit, AnimationSet animationSet, VariableScope variableScope) {
+    /* JADX INFO: renamed from: a */
+    public void triggerUnitEvent(UnitEventType unitEventType, BaseUnit baseUnit, AnimationSet animationSet, VariableScope variableScope) {
     }
 
     /* JADX INFO: renamed from: h */
@@ -2502,19 +2551,23 @@ public abstract class BaseUnit extends SizedObject {
         this.rotationSpeed = f;
     }
 
-    public int a(AnimationTag animationTag) {
+    /* JADX INFO: renamed from: a */
+    public int getQueuedActionCount(AnimationTag animationTag) {
         return 0;
     }
 
-    public FastArrayList e(boolean z) {
+    /* JADX INFO: renamed from: e */
+    public FastArrayList getAttachedUnitActions(boolean z) {
         return null;
     }
 
-    public boolean a(int i, int i2) {
+    /* JADX INFO: renamed from: a */
+    public boolean drawOnMinimap(int i, int i2) {
         return false;
     }
 
-    public void c(boolean z) {
+    /* JADX INFO: renamed from: c */
+    public void updateFogVisibility(boolean z) {
     }
 
     /* JADX INFO: renamed from: do, reason: not valid java name */
@@ -2522,7 +2575,8 @@ public abstract class BaseUnit extends SizedObject {
         return this.radius;
     }
 
-    public boolean dp() {
+    /* JADX INFO: renamed from: dp */
+    public boolean shouldShowSelectionIndicator() {
         return true;
     }
 
@@ -2530,11 +2584,13 @@ public abstract class BaseUnit extends SizedObject {
     public void updateUnitMovement() {
     }
 
-    public final UnitPrice dq() {
+    /* JADX INFO: renamed from: dq */
+    public final UnitPrice getUnitCustomData() {
         return this.unitCustomData;
     }
 
-    public final BaseUnit dr() {
+    /* JADX INFO: renamed from: dr */
+    public final BaseUnit getParentOrTransportUnit() {
         BaseUnit baseUnit = this.parentEntity;
         if (baseUnit == null && this.transportContainer != null) {
             baseUnit = this.transportContainer;
@@ -2542,9 +2598,10 @@ public abstract class BaseUnit extends SizedObject {
         return baseUnit;
     }
 
-    public void f(float f, float f2) {
+    /* JADX INFO: renamed from: f */
+    public void teleportTo(float f, float f2) {
         this.posX = f;
         this.posY = f2;
-        c(true);
+        updateFogVisibility(true);
     }
 }

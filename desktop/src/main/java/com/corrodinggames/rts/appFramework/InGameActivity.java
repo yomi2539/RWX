@@ -68,7 +68,7 @@ public class InGameActivity extends TaskQueueActivity {
         menu.add(0, 2, 0, Locale.get("menus.ingame.settings", new Object[0])).setIcon(R.drawable.ic_menu_preferences);
         if (!gameEngine.isNetworkConnected()) {
         }
-        if (gameEngine.replayEngine != null && gameEngine.replayEngine.j()) {
+        if (gameEngine.replayEngine != null && gameEngine.replayEngine.isReplaying()) {
             menu.add(0, 22, 0, Locale.get("menus.ingame.hideInterface", new Object[0])).setIcon(R.drawable.ic_menu_send);
         }
         if (gameEngine.isNetworkConnected()) {

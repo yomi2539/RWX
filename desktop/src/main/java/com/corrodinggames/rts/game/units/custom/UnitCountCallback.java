@@ -48,10 +48,10 @@ public class UnitCountCallback extends FilteredUnitCallback {
             if (baseUnit.buildProgress < 1.0f && this.rule.excludeIncompleteBuildings) {
                 return;
             }
-            if (this.rule.excludeNonBuildings && !baseUnit.bI()) {
+            if (this.rule.excludeNonBuildings && !baseUnit.isBuildingUnit()) {
                 return;
             }
-            if (this.rule.searchTeam != null && !orderableUnit.team.a(this.rule.searchTeam, baseUnit.team)) {
+            if (this.rule.searchTeam != null && !orderableUnit.team.matchesTeamRelation(this.rule.searchTeam, baseUnit.team)) {
                 return;
             }
             this.count++;

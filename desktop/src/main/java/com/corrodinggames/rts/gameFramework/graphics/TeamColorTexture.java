@@ -112,11 +112,11 @@ public class TeamColorTexture extends Texture {
         int[] iArr2 = {this.E};
         long jA2 = PerformanceProfiler.getCurrentTimeNanos();
         if (this.F == ColorMode.hueAdd) {
-            PlayerTeam.b(this.H, textureArr, iArr);
+            PlayerTeam.applyHueAddTeamColor(this.H, textureArr, iArr);
         } else if (this.F == ColorMode.hueShift) {
-            PlayerTeam.a(this.H, textureArr, iArr, iArr2);
+            PlayerTeam.applyHueShiftTeamColor(this.H, textureArr, iArr, iArr2);
         } else {
-            PlayerTeam.a(this.H, textureArr, iArr);
+            PlayerTeam.applyDefaultTeamColor(this.H, textureArr, iArr);
         }
         double dA = PerformanceProfiler.getElapsedMillisSince(jA2);
         this.I.p();

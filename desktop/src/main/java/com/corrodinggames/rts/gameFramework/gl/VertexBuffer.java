@@ -15,7 +15,8 @@ public class VertexBuffer {
     int f;
      /* synthetic */ TextureLayer g;
 
-    public void a(float[] fArr, int i, int i2) {
+    /* JADX INFO: renamed from: a */
+    public void setVertexData(float[] fArr, int i, int i2) {
         this.a.clear();
         int i3 = i + i2;
         this.a.put(fArr, 0, i2);
@@ -23,13 +24,15 @@ public class VertexBuffer {
         this.d = i2;
     }
 
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void enableVertexAttributes() {
         GLES20.glEnableVertexAttribArray(this.g.j.a.a);
         GLES20.glEnableVertexAttribArray(this.g.j.b.a);
         GLES20.glEnableVertexAttribArray(this.g.j.c.a);
     }
 
-    public void b() {
+    /* JADX INFO: renamed from: b */
+    public void bindAndUpload() {
         OpenGLRenderer.q();
         if (this.e == null) {
             this.e = new int[1];
@@ -50,7 +53,8 @@ public class VertexBuffer {
         OpenGLRenderer.q();
     }
 
-    public void a(int i, int i2, int i3) {
+    /* JADX INFO: renamed from: a */
+    public void drawElementsOrArrays(int i, int i2, int i3) {
         if (this.b != null) {
             GLES20.glDrawElements(i, i3, 5123, 0);
         } else {
@@ -58,16 +62,19 @@ public class VertexBuffer {
         }
     }
 
-    public void c() {
+    /* JADX INFO: renamed from: c */
+    public void unbindArrayBuffer() {
         GLES20.glBindBuffer(34962, 0);
     }
 
-    public void d() {
+    /* JADX INFO: renamed from: d */
+    public void bindIndexBufferAndAttributes() {
         GLES20.glBindBuffer(34963, this.c);
-        a();
+        enableVertexAttributes();
     }
 
-    public void e() {
+    /* JADX INFO: renamed from: e */
+    public void unbindIndexBuffer() {
         GLES20.glDisableVertexAttribArray(this.g.j.b.a);
         GLES20.glDisableVertexAttribArray(this.g.j.c.a);
         GLES20.glBindBuffer(34963, 0);

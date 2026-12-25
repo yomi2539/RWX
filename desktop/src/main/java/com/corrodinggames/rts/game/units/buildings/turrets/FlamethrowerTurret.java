@@ -22,8 +22,7 @@ class FlamethrowerTurret extends TurretImplementation {
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.turrets.TurretImplementation
-    /* JADX INFO: renamed from: c */
-    public String getTurretTypeName() {
+        public String getTurretTypeName() {
         return TurretFactory.FLAMETHROWER_TURRET_TYPE;
     }
 
@@ -61,7 +60,7 @@ class FlamethrowerTurret extends TurretImplementation {
     /* JADX INFO: renamed from: a */
     public void fireProjectile(BaseUnit baseUnit, int i) {
         PointF pointFC = getTurretType(i);
-        Projectile projectileA = Projectile.a(this.turretFactory, pointFC.x, pointFC.y);
+        Projectile projectileA = Projectile.createSimpleProjectile(this.turretFactory, pointFC.x, pointFC.y);
         projectileA.lifeTimer = 60.0f;
         projectileA.speed = 3.0f + ((this.turretFactory.turretType * 13) % 2.0f);
         projectileA.playsHitSound = false;
@@ -69,7 +68,7 @@ class FlamethrowerTurret extends TurretImplementation {
         projectileA.color = Color.a(105, 255, 255, 255);
         projectileA.textureFrame = (short) 3;
         projectileA.renderScale = 1.3f;
-        PointF pointFA = baseUnit.a(pointFC.x, pointFC.y, projectileA.speed, projectileA.lifeTimer, getAttackRange());
+        PointF pointFA = baseUnit.calculatePredictedAttackPoint(pointFC.x, pointFC.y, projectileA.speed, projectileA.lifeTimer, getAttackRange());
         projectileA.fliesToPosition = true;
         projectileA.hasFixedTarget = true;
         projectileA.targetX = pointFA.x;
@@ -115,7 +114,7 @@ class FlamethrowerTurret extends TurretImplementation {
 
     @Override // com.corrodinggames.rts.game.units.buildings.turrets.TurretImplementation
     /* JADX INFO: renamed from: e */
-    public float getTurretRestingRotationSpeed(int i) {
+        public float getTurretRestingRotationSpeed(int i) {
         return 11.0f;
     }
 

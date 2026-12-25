@@ -9,9 +9,12 @@ public interface TransportUnitInterface {
     /* JADX INFO: renamed from: bA */
     boolean isTransportUnloadingActive();
 
-    boolean f();
+    /* JADX INFO: renamed from: f */
+    boolean canUnloadTransportedUnits();
 
-    boolean j();
+    /* JADX INFO: renamed from: j */
+    boolean isUnloadActionEnabled();
 
-    void e(BaseUnit baseUnit);
+    /* JADX INFO: renamed from: e */
+    void removeTransportedUnit(BaseUnit baseUnit);
 }

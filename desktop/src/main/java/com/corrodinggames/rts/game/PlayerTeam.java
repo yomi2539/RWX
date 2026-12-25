@@ -406,7 +406,7 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
             int i4 = gameInputStream.readInt();
             if (!z) {
                 if (this.teamAIDifficultyOverride != nullableInt) {
-                    c("readIn aiDifficultyOverride was:" + this.teamAIDifficultyOverride + " now:  " + nullableInt);
+                    logTeamMessage("readIn aiDifficultyOverride was:" + this.teamAIDifficultyOverride + " now:  " + nullableInt);
                 }
                 this.teamAIDifficultyOverride = nullableInt;
                 this.startingUnitsOverride = nullableInt2;
@@ -450,7 +450,7 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
                 this.customResources.read(gameInputStream);
             }
             if (b >= 3) {
-                a(AnimationTag.read(gameInputStream));
+                setTeamAnimationSet(AnimationTag.read(gameInputStream));
             }
             if (b >= 4) {
                 this.isTeamLocked = gameInputStream.readBoolean();
@@ -732,9 +732,10 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         }
     }
 
-    public static void d(int i) {
+    /* JADX INFO: renamed from: d */
+    public static void triggerTeamSurrender(int i) {
         GameEngine gameEngine = GameEngine.getInstance();
-        if (!gameEngine.networkEngine.isServer || gameEngine.replayEngine.j()) {
+        if (!gameEngine.networkEngine.isServer || gameEngine.replayEngine.isReplaying()) {
             return;
         }
         for (int i2 = 0; i2 < TEAM_NEUTRAL; i2++) {
@@ -768,8 +769,9 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         }
     }
 
-    public boolean b(PlayerTeam playerTeam) {
-        if (isSharedControlEnabled() && playerTeam != null && d(playerTeam)) {
+    /* JADX INFO: renamed from: b */
+    public boolean hasSharedControlWith(PlayerTeam playerTeam) {
+        if (isSharedControlEnabled() && playerTeam != null && isAlliedTeam(playerTeam)) {
             return true;
         }
         return false;
@@ -805,7 +807,8 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         return this.hostTeamFlag == 1;
     }
 
-    public static void c(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: c */
+    public static void activateUnitForTeam(BaseUnit baseUnit) {
         if (baseUnit.team != null && !baseUnit.isHidden && baseUnit.isHighlighted && !baseUnit.isDead) {
             baseUnit.isHidden = true;
             PlayerTeam playerTeam = baseUnit.team;
@@ -879,7 +882,8 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         return i3;
     }
 
-    private TeamUnitStats e(boolean z) {
+    /* JADX INFO: renamed from: e */
+    private TeamUnitStats buildTeamUnitStats(boolean z) {
         GameEngine gameEngine = GameEngine.getInstance();
         TeamUnitStats teamUnitStats = new TeamUnitStats();
         teamUnitStats.a = gameEngine.currentUnitCap;
@@ -903,7 +907,7 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
     /* JADX INFO: renamed from: t */
     public boolean hasTeamStatsCacheMismatch() {
         boolean z = false;
-        TeamUnitStats teamUnitStatsE = e(false);
+        TeamUnitStats teamUnitStatsE = buildTeamUnitStats(false);
         if (this.teamStatistics.unitCount != teamUnitStatsE.unitCount) {
             GameEngine.logColored("unitCountExcludingBuildingsIncludingQueued: " + this.teamStatistics.unitCount + "!=" + teamUnitStatsE.unitCount + " (team:" + this.teamId + " fails: " + this.teamStatsMismatchCount + ")");
             this.teamStatsMismatchCount++;
@@ -960,7 +964,8 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         return z;
     }
 
-    public static void b(OrderableUnit orderableUnit) {
+    /* JADX INFO: renamed from: b */
+    public static void notifyAllTeamsUnitBuilt(OrderableUnit orderableUnit) {
         for (int i = 0; i < TEAM_NEUTRAL; i++) {
             PlayerTeam playerTeam = teamColorArray[i];
             if (playerTeam != null) {
@@ -984,7 +989,8 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         return (int) (this.teamStatistics.creditIncomeRate * getEconomyMultiplier());
     }
 
-    public int b(Resource resource) {
+    /* JADX INFO: renamed from: b */
+    public int getResourceIncomeRate(Resource resource) {
         int iA;
         if (resource == Resource.CREDITS) {
             iA = this.teamStatistics.creditIncomeRate;
@@ -1020,7 +1026,8 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         return "(" + teamId + ")";
     }
 
-    public String z() {
+    /* JADX INFO: renamed from: z */
+    public String getTeamLabel() {
         int teamId = getTeamId();
         if (teamId == -99) {
             return "HOST";
@@ -1079,9 +1086,9 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
             return this.teamPingTime;
         }
         GameEngine gameEngine = GameEngine.getInstance();
-        if ((gameEngine.networkEngine.networkGameActive || gameEngine.replayEngine.i()) && !gameEngine.networkEngine.singleplayerServer) {
+        if ((gameEngine.networkEngine.networkGameActive || gameEngine.replayEngine.isActive()) && !gameEngine.networkEngine.singleplayerServer) {
             if (this.teamAIDifficultyOverride != null && this.teamAIDifficultyOverride.intValue() != this.teamPingTime) {
-                c("aiDifficultyOverride:  " + this.teamAIDifficultyOverride + "!=" + this.teamPingTime);
+                logTeamMessage("aiDifficultyOverride:  " + this.teamAIDifficultyOverride + "!=" + this.teamPingTime);
             }
             return this.teamPingTime;
         }
@@ -1121,7 +1128,8 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         return f;
     }
 
-    public final void b(float f) {
+    /* JADX INFO: renamed from: b */
+    public final void addIncome(float f) {
         if (!this.isTeamSpectator) {
             addCreditsWithEconomyMultiplier(f);
         } else {
@@ -1131,10 +1139,11 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
 
     /* JADX INFO: renamed from: c */
     public final void addCreditsWithEconomyMultiplier(float f) {
-        d(f * getEconomyMultiplier());
+        addCredits(f * getEconomyMultiplier());
     }
 
-    public final void d(float f) {
+    /* JADX INFO: renamed from: d */
+    public final void addCredits(float f) {
         this.credits += (double) f;
         if (this.credits > 9.99999999E8d) {
             this.credits = 9.99999999E8d;
@@ -1171,7 +1180,8 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         return null;
     }
 
-    public static GameTeam b(String str) {
+    /* JADX INFO: renamed from: b */
+    public static GameTeam findGameTeamByAiHint(String str) {
         if (str == null || str.equals(VariableScope.nullOrMissingString)) {
             GameEngine.logColored("No id");
             return null;
@@ -1258,15 +1268,16 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
 
     public PlayerTeam(int i, boolean z) {
         this();
-        c(i, z);
+        assignTeamId(i, z);
     }
 
     /* JADX INFO: renamed from: f */
     public void setTeamId(int i) {
-        c(i, true);
+        assignTeamId(i, true);
     }
 
-    public void c(int i, boolean z) {
+    /* JADX INFO: renamed from: c */
+    public void assignTeamId(int i, boolean z) {
         if (this.teamId != i) {
             if (z) {
                 removeFromTeamRegistry();
@@ -1276,7 +1287,7 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
             if (z && i != -3) {
                 PlayerTeam playerTeam = teamColorArray[i];
                 if (playerTeam != null) {
-                    playerTeam.c("Being replaced");
+                    playerTeam.logTeamMessage("Being replaced");
                 }
                 teamColorArray[i] = this;
             }
@@ -1307,11 +1318,13 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         return false;
     }
 
-    public final boolean c(PlayerTeam playerTeam) {
+    /* JADX INFO: renamed from: c */
+    public final boolean isEnemyTeam(PlayerTeam playerTeam) {
         return (playerTeam == TEAM_ALL || this == TEAM_ALL || this.teamColorId == playerTeam.teamColorId) ? false : true;
     }
 
-    public final boolean d(PlayerTeam playerTeam) {
+    /* JADX INFO: renamed from: d */
+    public final boolean isAlliedTeam(PlayerTeam playerTeam) {
         if (playerTeam == TEAM_ALL && this == TEAM_ALL) {
             return true;
         }
@@ -1320,27 +1333,28 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
 
     /* JADX INFO: renamed from: K */
     public int getTeamColorArgb() {
-        return i(getTeamColorIndex());
+        return getTeamColorArgbByIndex(getTeamColorIndex());
     }
 
     /* JADX INFO: renamed from: L */
     public static void loadTeamColorSettings() {
         GameEngine gameEngine = GameEngine.getInstance();
         try {
-            d(gameEngine.settingsEngine.teamColors);
+            parseTeamColorIds(gameEngine.settingsEngine.teamColors);
         } catch (IllegalArgumentException e) {
             GameEngine.log("initColors: Failed to read setting: '" + gameEngine.settingsEngine.teamColors + "': " + e.getMessage(), (Throwable) e);
-            d("#00ff00,#d02013,#0463f3,#ffff40,#00ffff,#d0f8f7,#000000,#ff00ea,#ff7f18,#9368c4");
+            parseTeamColorIds("#00ff00,#d02013,#0463f3,#ffff40,#00ffff,#d0f8f7,#000000,#ff00ea,#ff7f18,#9368c4");
         }
         try {
-            e(gameEngine.settingsEngine.teamColorsNames);
+            parseTeamColorNames(gameEngine.settingsEngine.teamColorsNames);
         } catch (IllegalArgumentException e2) {
             GameEngine.log("initColors: Failed to read setting: '" + gameEngine.settingsEngine.teamColorsNames + "': " + e2.getMessage(), (Throwable) e2);
-            e("GREEN,RED,BLUE,YELLOW,CYAN,WHITE,BLACK,PINK,ORANGE,PURPLE");
+            parseTeamColorNames("GREEN,RED,BLUE,YELLOW,CYAN,WHITE,BLACK,PINK,ORANGE,PURPLE");
         }
     }
 
-    private static void d(String str) {
+    /* JADX INFO: renamed from: d */
+    private static void parseTeamColorIds(String str) {
         String[] strArrSplit = str.split(",");
         if (strArrSplit.length != 10) {
             throw new IllegalArgumentException("Expected 10 hex colors");
@@ -1350,7 +1364,8 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         }
     }
 
-    private static void e(String str) {
+    /* JADX INFO: renamed from: e */
+    private static void parseTeamColorNames(String str) {
         String[] strArrSplit = str.split(",");
         if (strArrSplit.length != 10) {
             throw new IllegalArgumentException("Expected 10 team color names");
@@ -1363,19 +1378,21 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
     /* JADX INFO: renamed from: M */
     public int getTeamSlotColorArgb() {
         if (this.teamColorId == -3) {
-            return i(-3);
+            return getTeamColorArgbByIndex(-3);
         }
-        return h(this.teamId);
+        return getTeamSlotColorArgbForTeamId(this.teamId);
     }
 
-    public static int h(int i) {
+    /* JADX INFO: renamed from: h */
+    public static int getTeamSlotColorArgbForTeamId(int i) {
         if (i >= TEAM_NEUTRAL) {
-            return i(-3);
+            return getTeamColorArgbByIndex(-3);
         }
-        return i(i % 2);
+        return getTeamColorArgbByIndex(i % 2);
     }
 
-    public static int i(int i) {
+    /* JADX INFO: renamed from: i */
+    public static int getTeamColorArgbByIndex(int i) {
         if (i >= 0 && i < 10) {
             return teamColorIds[i];
         }
@@ -1390,10 +1407,11 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         if (this.teamId == -1 || this.teamId == -2) {
             return "GRAY";
         }
-        return j(getTeamColorIndex());
+        return getTeamColorNameByIndex(getTeamColorIndex());
     }
 
-    public static String j(int i) {
+    /* JADX INFO: renamed from: j */
+    public static String getTeamColorNameByIndex(int i) {
         if (i >= 0 && i < 10) {
             return teamColorNames[i];
         }
@@ -1408,12 +1426,13 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
     /* JADX INFO: renamed from: a */
     public static Texture[] getTeamColorTextures(Texture texture, ColorMode colorMode, boolean z) {
         if (!z || texture.A()) {
-            return b(texture, colorMode);
+            return createClonedTeamColorTextures(texture, colorMode);
         }
-        return a(texture, colorMode);
+        return createTeamColorTextureVariants(texture, colorMode);
     }
 
-    public static Texture[] a(Texture texture, ColorMode colorMode) {
+    /* JADX INFO: renamed from: a */
+    public static Texture[] createTeamColorTextureVariants(Texture texture, ColorMode colorMode) {
         Texture[] textureArr = new Texture[10];
         if ((GameEngine.isNonAndroidVersion && !GameEngine.isPCOrIOSVersion) || colorMode == ColorMode.disabled) {
             for (int i = 0; i < textureArr.length; i++) {
@@ -1428,7 +1447,7 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         PerformanceProfiler performanceProfiler = GameEngine.getInstance().performanceProfiler;
         performanceProfiler.beginSection(ProfilerSection.init_unitcolour);
         for (int i2 = 0; i2 < textureArr.length; i2++) {
-            int i3 = i(i2);
+            int i3 = getTeamColorArgbByIndex(i2);
             if (i2 == 0) {
                 textureArr[i2] = texture;
             } else {
@@ -1440,7 +1459,8 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         return textureArr;
     }
 
-    public static Texture[] b(Texture texture, ColorMode colorMode) {
+    /* JADX INFO: renamed from: b */
+    public static Texture[] createClonedTeamColorTextures(Texture texture, ColorMode colorMode) {
         Texture[] textureArr = new Texture[10];
         if ((GameEngine.isNonAndroidVersion && !GameEngine.isPCOrIOSVersion) || colorMode == ColorMode.disabled || texture.A()) {
             for (int i = 0; i < textureArr.length; i++) {
@@ -1457,7 +1477,7 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         int[] iArr = new int[10];
         int[] iArr2 = new int[10];
         for (int i2 = 0; i2 < iArr.length; i2++) {
-            iArr[i2] = i(i2);
+            iArr[i2] = getTeamColorArgbByIndex(i2);
             iArr2[i2] = i2;
         }
         for (int i3 = 0; i3 < textureArr.length; i3++) {
@@ -1469,11 +1489,11 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         }
         texture.j();
         if (colorMode == ColorMode.hueAdd) {
-            b(texture, textureArr, iArr);
+            applyHueAddTeamColor(texture, textureArr, iArr);
         } else if (colorMode == ColorMode.hueShift) {
-            a(texture, textureArr, iArr, iArr2);
+            applyHueShiftTeamColor(texture, textureArr, iArr, iArr2);
         } else {
-            a(texture, textureArr, iArr);
+            applyDefaultTeamColor(texture, textureArr, iArr);
         }
         for (int i4 = 0; i4 < textureArr.length; i4++) {
             if (textureArr[i4] != null) {
@@ -1488,7 +1508,8 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         return textureArr;
     }
 
-    public static void a(Texture texture, Texture[] textureArr, int[] iArr) {
+    /* JADX INFO: renamed from: a */
+    public static void applyDefaultTeamColor(Texture texture, Texture[] textureArr, int[] iArr) {
         int iB;
         int iM = texture.m();
         int iL = texture.l();
@@ -1535,7 +1556,8 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         }
     }
 
-    public static void a(Texture texture, Texture[] textureArr, int[] iArr, int[] iArr2) {
+    /* JADX INFO: renamed from: a */
+    public static void applyHueShiftTeamColor(Texture texture, Texture[] textureArr, int[] iArr, int[] iArr2) {
         int iM = texture.m();
         int iL = texture.l();
         int[] iArr3 = new int[iArr.length];
@@ -1577,7 +1599,8 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         }
     }
 
-    public static void b(Texture texture, Texture[] textureArr, int[] iArr) {
+    /* JADX INFO: renamed from: b */
+    public static void applyHueAddTeamColor(Texture texture, Texture[] textureArr, int[] iArr) {
         int iM = texture.m();
         int iL = texture.l();
         int[] iArr2 = new int[iArr.length];
@@ -1612,7 +1635,8 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         }
     }
 
-    public static PlayerTeam k(int i) {
+    /* JADX INFO: renamed from: k */
+    public static PlayerTeam getTeamByIndex(int i) {
         if (i == -1) {
             return TEAM_ALL;
         }
@@ -1630,7 +1654,8 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         return teamColorArray[i];
     }
 
-    public void e(float f) {
+    /* JADX INFO: renamed from: e */
+    public void updateDefeatState(float f) {
         GameEngine gameEngine = GameEngine.getInstance();
         if (this.defeatCheckDelayTicks > 0) {
             this.defeatCheckDelayTicks--;
@@ -1641,7 +1666,7 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         } else {
             this.defeatCheckDelayTicks = 10;
         }
-        if (!this.isTeamWipedOut && !gameEngine.replayEngine.j()) {
+        if (!this.isTeamWipedOut && !gameEngine.replayEngine.isReplaying()) {
             boolean z = false;
             boolean z2 = false;
             boolean z3 = false;
@@ -1654,14 +1679,14 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
                 if (baseUnit.team == this) {
                     if (!baseUnit.isExcludedFromDefeatCheck()) {
                         z = true;
-                        if (!this.isTeamDefeatedTech && (baseUnit.bJ() || baseUnit.canMove())) {
+                        if (!this.isTeamDefeatedTech && (baseUnit.canBuildUnits() || baseUnit.canMove())) {
                             z2 = true;
                             break;
                         }
                     } else {
                         z5 = true;
                     }
-                } else if (z4 && baseUnit.team != null && baseUnit.team.d(this) && !baseUnit.isExcludedFromDefeatCheck()) {
+                } else if (z4 && baseUnit.team != null && baseUnit.team.isAlliedTeam(this) && !baseUnit.isExcludedFromDefeatCheck()) {
                     z3 = true;
                 }
             }
@@ -1694,11 +1719,12 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         }
     }
 
-    public void d(boolean z) {
+    /* JADX INFO: renamed from: d */
+    public void refreshTeamStatistics(boolean z) {
         if (!z && !this.isTeamReady) {
             return;
         }
-        this.teamStatistics = e(true);
+        this.teamStatistics = buildTeamUnitStats(true);
         this.isTeamReady = false;
         if (this.maxNonBuildingUnitCountIncludingQueued < this.teamStatistics.unitCount) {
             this.maxNonBuildingUnitCountIncludingQueued = this.teamStatistics.unitCount;
@@ -1716,7 +1742,8 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
     public void onUnitBuilt(OrderableUnit orderableUnit) {
     }
 
-    public static void a(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public static void restoreHiddenUnitResources(BaseUnit baseUnit) {
         if (baseUnit.team != null && baseUnit.isHidden && baseUnit.isHighlighted) {
             PlayerTeam playerTeam = baseUnit.team;
             baseUnit.isHidden = false;
@@ -1725,8 +1752,9 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         }
     }
 
-    public static void b(BaseUnit baseUnit) {
-        a(baseUnit);
+    /* JADX INFO: renamed from: b */
+    public static void restoreHiddenUnit(BaseUnit baseUnit) {
+        restoreHiddenUnitResources(baseUnit);
     }
 
     /* JADX INFO: renamed from: w */
@@ -1768,10 +1796,10 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
             PlayerTeam playerTeam = teamColorArray[i];
             if (playerTeam != null) {
                 playerTeam.updateTeam(f);
-                playerTeam.e(f);
+                playerTeam.updateDefeatState(f);
                 if (!playerTeam.teamSurrenderTriggered && (surrenderVoteCount = getSurrenderVoteCount(playerTeam.teamColorId)) > 0) {
                     if (surrenderVoteCount >= getSurrenderEligibleCount(playerTeam.teamColorId)) {
-                        d(playerTeam.teamColorId);
+                        triggerTeamSurrender(playerTeam.teamColorId);
                         clearSurrenderVotes();
                     } else {
                         pruneExpiredSurrenderVotes(playerTeam.teamColorId);
@@ -1821,16 +1849,17 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         }
     }
 
-    public static void g(float f) {
+    /* JADX INFO: renamed from: g */
+    public static void refreshAllTeamStatistics(float f) {
         refreshTeamInstances();
         for (PlayerTeam playerTeam : getTeamInstances()) {
-            playerTeam.d(false);
+            playerTeam.refreshTeamStatistics(false);
         }
     }
 
     /* JADX INFO: renamed from: Q */
     public static void markRemainingTeamsVictorious() {
-        TEAM_ALL.d(false);
+        TEAM_ALL.refreshTeamStatistics(false);
         for (int i = 0; i < TEAM_NEUTRAL; i++) {
             PlayerTeam playerTeam = teamColorArray[i];
             if (playerTeam != null && !playerTeam.isSpectatorTeamColor() && !playerTeam.isTeamWipedOut && !playerTeam.isTeamDefeatedTech && !playerTeam.isTeamVictory) {
@@ -1839,7 +1868,8 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         }
     }
 
-    public static void h(float f) {
+    /* JADX INFO: renamed from: h */
+    public static void renderAiTeamDebugOverlays(float f) {
         for (int i = 0; i < TEAM_NEUTRAL; i++) {
             PlayerTeam playerTeam = teamColorArray[i];
             if (playerTeam != null && (playerTeam instanceof AIController)) {
@@ -1880,7 +1910,8 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
     public void onTeamActivated() {
     }
 
-    public void a(AnimationSet animationSet) {
+    /* JADX INFO: renamed from: a */
+    public void setTeamAnimationSet(AnimationSet animationSet) {
         this.teamAnimationSet = animationSet;
     }
 
@@ -1889,29 +1920,31 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         return this.teamAnimationSet;
     }
 
-    public void b(AnimationSet animationSet) {
+    /* JADX INFO: renamed from: b */
+    public void addTeamAnimationTags(AnimationSet animationSet) {
         AnimationSet teamAnimationSet = getTeamAnimationSet();
         if (teamAnimationSet == null || teamAnimationSet.size() == 0) {
-            a(animationSet);
+            setTeamAnimationSet(animationSet);
         } else {
             if (AnimationTag.isSubsetOf(teamAnimationSet, animationSet)) {
                 return;
             }
             CustomUnitAnimationTags customUnitAnimationTags = new CustomUnitAnimationTags(teamAnimationSet);
             if (customUnitAnimationTags.addTags(animationSet)) {
-                a(customUnitAnimationTags.getAnimationSet());
+                setTeamAnimationSet(customUnitAnimationTags.getAnimationSet());
             }
         }
     }
 
-    public void c(AnimationSet animationSet) {
+    /* JADX INFO: renamed from: c */
+    public void removeTeamAnimationTags(AnimationSet animationSet) {
         AnimationSet teamAnimationSet = getTeamAnimationSet();
         if (teamAnimationSet == null || teamAnimationSet.size() == 0 || !AnimationTag.intersects(animationSet, teamAnimationSet)) {
             return;
         }
         CustomUnitAnimationTags customUnitAnimationTags = new CustomUnitAnimationTags(teamAnimationSet);
         if (customUnitAnimationTags.removeTags(animationSet)) {
-            a(customUnitAnimationTags.getAnimationSet());
+            setTeamAnimationSet(customUnitAnimationTags.getAnimationSet());
         }
     }
 
@@ -1920,11 +1953,13 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         return this.customResources;
     }
 
-    public double c(Resource resource) {
+    /* JADX INFO: renamed from: c */
+    public double getCustomResourceAmount(Resource resource) {
         return this.customResources.getAmount(resource);
     }
 
-    public boolean a(TeamRelation teamRelation, PlayerTeam playerTeam) {
+    /* JADX INFO: renamed from: a */
+    public boolean matchesTeamRelation(TeamRelation teamRelation, PlayerTeam playerTeam) {
         if (teamRelation == TeamRelation.own) {
             return playerTeam == this;
         }
@@ -1932,13 +1967,13 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
             return true;
         }
         if (teamRelation == TeamRelation.ally) {
-            return d(playerTeam);
+            return isAlliedTeam(playerTeam);
         }
         if (teamRelation == TeamRelation.allyNotOwn) {
-            return playerTeam != this && d(playerTeam);
+            return playerTeam != this && isAlliedTeam(playerTeam);
         }
         if (teamRelation == TeamRelation.enemy) {
-            return c(playerTeam);
+            return isEnemyTeam(playerTeam);
         }
         if (teamRelation == TeamRelation.neutral) {
             return playerTeam == TEAM_ALL;
@@ -2004,11 +2039,13 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         GameEngine.log("total:" + i3);
     }
 
-    public void c(String str) {
+    /* JADX INFO: renamed from: c */
+    public void logTeamMessage(String str) {
         GameEngine.log("Team(id: " + this.teamId + ", name:" + this.teamName + "):" + str);
     }
 
-    public int b(AnimationTag animationTag, boolean z, boolean z2) {
+    /* JADX INFO: renamed from: b */
+    public int getOtherColorTeamUnitCount(AnimationTag animationTag, boolean z, boolean z2) {
         int iCanAffordResource = 0;
         if (this == TEAM_ALL) {
             return 0;
@@ -2028,13 +2065,14 @@ public abstract class PlayerTeam extends Serializable implements Comparable<Play
         return iCanAffordResource;
     }
 
-    public int c(AnimationTag animationTag, boolean z, boolean z2) {
+    /* JADX INFO: renamed from: c */
+    public int getAlliedTeamUnitCount(AnimationTag animationTag, boolean z, boolean z2) {
         int iCanAffordResource = 0;
         PlayerTeam[] playerTeamArr = teamColorArray;
         int i = TEAM_NEUTRAL;
         for (int i2 = 0; i2 < i; i2++) {
             PlayerTeam playerTeam = playerTeamArr[i2];
-            if (playerTeam != null && this != playerTeam && d(playerTeam)) {
+            if (playerTeam != null && this != playerTeam && isAlliedTeam(playerTeam)) {
                 if (animationTag == null) {
                     iCanAffordResource += playerTeam.getUnitCount(z, z2);
                 } else {

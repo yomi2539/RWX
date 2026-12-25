@@ -137,7 +137,8 @@ public class AttackSubmarine extends WaterUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return d;
         }
@@ -145,7 +146,8 @@ public class AttackSubmarine extends WaterUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return f;
     }
 
@@ -232,7 +234,8 @@ public class AttackSubmarine extends WaterUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float m() {
+    /* JADX INFO: renamed from: m */
+    public float getBaseEngagementRange() {
         if (!isSubmerged()) {
             return 250.0f;
         }
@@ -240,12 +243,14 @@ public class AttackSubmarine extends WaterUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float b(int i2) {
+    /* JADX INFO: renamed from: b */
+    public float getAttackDelay(int i2) {
         return 170.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float e(int i2) {
+    /* JADX INFO: renamed from: e */
+    public float getTurretWarmup(int i2) {
         return 10.0f;
     }
 
@@ -265,17 +270,19 @@ public class AttackSubmarine extends WaterUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float B() {
+    /* JADX INFO: renamed from: B */
+    public float getTurnAcceleration() {
         return 0.06f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float c(int i2) {
+    /* JADX INFO: renamed from: c */
+    public float getTurretRestingRotationSpeed(int i2) {
         return 2.5f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float w(int i2) {
+    public float getTurretTurnSpeedAcceleration(int i2) {
         return 0.08f;
     }
 
@@ -286,12 +293,14 @@ public class AttackSubmarine extends WaterUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float D() {
+    /* JADX INFO: renamed from: D */
+    public float getMoveDecelerationSpeed() {
         return 0.1f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d(int i2) {
+    /* JADX INFO: renamed from: d */
+    public Texture getTurretTexture(int i2) {
         return null;
     }
 
@@ -308,7 +317,8 @@ public class AttackSubmarine extends WaterUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean ah() {
+    /* JADX INFO: renamed from: ah */
+    public boolean canAttackLandTargets() {
         if (!isSubmerged()) {
             return true;
         }
@@ -343,15 +353,16 @@ public class AttackSubmarine extends WaterUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float q(int i2) {
+    public float getTurretDamage(int i2) {
         return 42.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(BaseUnit baseUnit, int i2) {
+    /* JADX INFO: renamed from: a */
+    public void fireTurretAt(BaseUnit baseUnit, int i2) {
         if (!isSubmerged()) {
-            PointF pointFE = E(i2);
-            Projectile projectileA = Projectile.a(this, pointFE.x, pointFE.y, this.posZ, i2);
+            PointF pointFE = getTurretBarrelPosition(i2);
+            Projectile projectileA = Projectile.createProjectileWithLevel(this, pointFE.x, pointFE.y, this.posZ, i2);
             PointF pointFK = getShadowOffsetForLevel(i2);
             projectileA.trackOffsetX = pointFK.x;
             projectileA.trackOffsetY = pointFK.y;
@@ -368,8 +379,8 @@ public class AttackSubmarine extends WaterUnit {
             gameEngine.effectManager.createLightEffect(this.posX, this.posY, this.posZ, -1118720);
             return;
         }
-        PointF pointFE2 = E(i2);
-        Projectile projectileA2 = Projectile.a(this, pointFE2.x, pointFE2.y, this.posZ, i2);
+        PointF pointFE2 = getTurretBarrelPosition(i2);
+        Projectile projectileA2 = Projectile.createProjectileWithLevel(this, pointFE2.x, pointFE2.y, this.posZ, i2);
         PointF pointFK2 = getShadowOffsetForLevel(i2);
         projectileA2.trackOffsetX = pointFK2.x;
         projectileA2.trackOffsetY = pointFK2.y;
@@ -386,7 +397,8 @@ public class AttackSubmarine extends WaterUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean e() {
+    /* JADX INFO: renamed from: e */
+    public boolean handleDeath() {
         GameEngine.getInstance().effectManager.createSmallExplosion(this.posX, this.posY, this.posZ);
         this.baseTexture = d;
         setDrawLayer(0);
@@ -412,8 +424,9 @@ public class AttackSubmarine extends WaterUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public void e(float f2) {
-        super.e(f2);
-        GameViewUtils.drawCircle(this, m());
+    /* JADX INFO: renamed from: e */
+    public void drawSelectionIndicator(float f2) {
+        super.drawSelectionIndicator(f2);
+        GameViewUtils.drawCircle(this, getBaseEngagementRange());
     }
 }

@@ -72,7 +72,8 @@ public class UnitSpawner extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitPathPoints
-    public PointF[] b() {
+    /* JADX INFO: renamed from: b */
+    public PointF[] getControlPoints() {
         return this.spawnPoints;
     }
 
@@ -92,7 +93,8 @@ public class UnitSpawner extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return BuilderUnit.builderTexture_dead;
         }
@@ -100,25 +102,29 @@ public class UnitSpawner extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return null;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d(int i) {
+    /* JADX INFO: renamed from: d */
+    public Texture getTurretTexture(int i) {
         return null;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitPathPoints
-    public PointF[] e_() {
+    /* JADX INFO: renamed from: e_ */
+    public PointF[] getTargetPoints() {
         return this.spawnDirections;
     }
 
     /* JADX WARN: Multi-variable type inference failed */
-    public static void a(float f2, UnitPathPoints unitPathPoints) {
+    /* JADX INFO: renamed from: a */
+    public static void updateRepairTargetPoints(float f2, UnitPathPoints unitPathPoints) {
         OrderableUnit orderableUnit = (OrderableUnit) unitPathPoints;
-        PointF[] pointFArrB = unitPathPoints.b();
-        PointF[] pointFArrE_ = unitPathPoints.e_();
+        PointF[] pointFArrB = unitPathPoints.getControlPoints();
+        PointF[] pointFArrE_ = unitPathPoints.getTargetPoints();
         BaseUnit currentRepairOrReclaimTarget = orderableUnit.getCurrentRepairOrReclaimTarget();
         orderableUnit.aN = currentRepairOrReclaimTarget != null;
         if (currentRepairOrReclaimTarget == null) {
@@ -153,14 +159,15 @@ public class UnitSpawner extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean e() {
+    /* JADX INFO: renamed from: e */
+    public boolean handleDeath() {
         GameEngine gameEngine = GameEngine.getInstance();
         gameEngine.effectManager.createSmallExplosion(this.posX, this.posY, this.posZ);
         this.baseTexture = BuilderUnit.builderTexture_dead;
         setDrawLayer(0);
         this.isAlive = false;
         gameEngine.soundEngine.playSound(SoundEngine.unitExplodeSound, 0.8f, this.posX, this.posY);
-        bq();
+        addScorchMark();
         return true;
     }
 
@@ -169,7 +176,7 @@ public class UnitSpawner extends LandUnit implements UnitPathPoints {
     public void update(float f2) {
         super.update(f2);
         if (!this.isDead) {
-            a(f2, this);
+            updateRepairTargetPoints(f2, this);
         }
         this.currentHealth = this.maxHealth;
         this.updateCount++;
@@ -179,19 +186,20 @@ public class UnitSpawner extends LandUnit implements UnitPathPoints {
         if (!this.stressTestMode) {
             if (this.spawnTimer > 3.0f) {
                 this.spawnTimer = 0.0f;
-                w();
+                spawnRandomUnit();
                 return;
             }
             return;
         }
         GameEngine.log("Stress test active");
         for (int i = 0; i < 6000; i++) {
-            w();
+            spawnRandomUnit();
         }
         removeFromGame();
     }
 
-    public void w() {
+    /* JADX INFO: renamed from: w */
+    public void spawnRandomUnit() {
         GameEngine gameEngine = GameEngine.getInstance();
         this.spawnedCount++;
         UnitType unitType = (UnitType) UnitTypeEnum.ae.get(Utility.getDeterministicRandomInt((GameObject) this, 0, UnitTypeEnum.ae.size() - 1, 1 + this.spawnedCount));
@@ -208,11 +216,11 @@ public class UnitSpawner extends LandUnit implements UnitPathPoints {
             baseUnitA.posY = Utility.getDeterministicRandomInt((GameObject) this, 200, ((int) gameEngine.tileMap.getWorldHeight()) - 200, 3 + this.updateCount + this.spawnedCount + (this.spawnedCount * 9));
             try {
                 baseUnitA.setTeam(Utility.getDeterministicRandomInt((GameObject) this, 0, 3, 4 + this.updateCount + this.spawnedCount + (this.spawnedCount * 9)));
-                PlayerTeam.c(baseUnitA);
+                PlayerTeam.activateUnitForTeam(baseUnitA);
                 if (baseUnitA.isExcludedFromUnitLogic()) {
                     baseUnitA.remove();
                 }
-                if (baseUnitA.bO()) {
+                if (baseUnitA.isBio()) {
                     baseUnitA.remove();
                 }
             } catch (MapLoadException e2) {
@@ -222,24 +230,28 @@ public class UnitSpawner extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(float f2, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void drawStatusBars(float f2, boolean z) {
         if (!this.isDead) {
         }
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float e(int i) {
+    /* JADX INFO: renamed from: e */
+    public float getTurretWarmup(int i) {
         return 0.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float f(int i) {
+    /* JADX INFO: renamed from: f */
+    public float getTurretWarmupCallDownRate(int i) {
         return 0.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public boolean c(float f2) {
-        if (!super.c(f2)) {
+    /* JADX INFO: renamed from: c */
+    public boolean drawUnit(float f2) {
+        if (!super.drawUnit(f2)) {
             return false;
         }
         GameEngine.getInstance();
@@ -247,7 +259,8 @@ public class UnitSpawner extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(BaseUnit baseUnit, int i) {
+    /* JADX INFO: renamed from: a */
+    public void fireTurretAt(BaseUnit baseUnit, int i) {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
@@ -269,17 +282,20 @@ public class UnitSpawner extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public float c(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: c */
+    public float getNanoRepairSpeed(BaseUnit baseUnit) {
         return 1.0E7f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float m() {
+    /* JADX INFO: renamed from: m */
+    public float getBaseEngagementRange() {
         return 30.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float b(int i) {
+    /* JADX INFO: renamed from: b */
+    public float getAttackDelay(int i) {
         return 100.0f;
     }
 
@@ -299,12 +315,14 @@ public class UnitSpawner extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float B() {
+    /* JADX INFO: renamed from: B */
+    public float getTurnAcceleration() {
         return 0.35f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float c(int i) {
+    /* JADX INFO: renamed from: c */
+    public float getTurretRestingRotationSpeed(int i) {
         return 99.0f;
     }
 
@@ -321,17 +339,20 @@ public class UnitSpawner extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float D() {
+    /* JADX INFO: renamed from: D */
+    public float getMoveDecelerationSpeed() {
         return 0.1f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean E() {
+    /* JADX INFO: renamed from: E */
+    public boolean isFixedFiring() {
         return true;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float g(int i) {
+    /* JADX INFO: renamed from: g */
+    public float getTurretBarrelLength(int i) {
         return 10.0f;
     }
 
@@ -366,7 +387,8 @@ public class UnitSpawner extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean d(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: d */
+    public boolean canBeAttackedBy(BaseUnit baseUnit) {
         return false;
     }
 

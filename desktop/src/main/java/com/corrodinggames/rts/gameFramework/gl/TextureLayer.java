@@ -26,25 +26,29 @@ public class TextureLayer {
     float q;
     float r;
 
-    public void a(ShaderProgram shaderProgram) {
+    /* JADX INFO: renamed from: a */
+    public void resetForFrame(ShaderProgram shaderProgram) {
         this.e = 0;
         this.c = 0;
         this.k = null;
-        b(shaderProgram);
-        a();
+        applyShader(shaderProgram);
+        updateProjectionUniform();
         OpenGLRenderer.q();
-        this.a.d();
+        this.a.bindIndexBufferAndAttributes();
     }
 
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void updateProjectionUniform() {
         this.j.d.a(this.f.d);
     }
 
-    public void b() {
+    /* JADX INFO: renamed from: b */
+    public void markShaderDirty() {
         this.m = true;
     }
 
-    void b(ShaderProgram shaderProgram) {
+    /* JADX INFO: renamed from: b */
+    void applyShader(ShaderProgram shaderProgram) {
         if (shaderProgram != null) {
             this.f.a(shaderProgram.n);
             this.f.c(shaderProgram);
@@ -55,7 +59,8 @@ public class TextureLayer {
         this.l = shaderProgram;
     }
 
-    void a(Texture texture) {
+    /* JADX INFO: renamed from: a */
+    void bindTexture(Texture texture) {
         int iA;
         if (this.k == texture) {
             return;
@@ -63,7 +68,7 @@ public class TextureLayer {
         if (this.k != null && (iA = this.k.a()) == texture.a() && iA != -1) {
             return;
         }
-        c();
+        flushBatch();
         GLES20.glActiveTexture(33984);
         OpenGLRenderer.q();
         texture.c(this.f);
@@ -74,27 +79,30 @@ public class TextureLayer {
         this.k = texture;
     }
 
-    public void c() {
+    /* JADX INFO: renamed from: c */
+    public void flushBatch() {
         if (this.e > 0) {
             OpenGLRenderer.q();
-            this.a.a(this.b, 0, this.c);
-            this.a.b();
+            this.a.setVertexData(this.b, 0, this.c);
+            this.a.bindAndUpload();
             OpenGLRenderer.q();
-            this.a.a(4, 0, this.e * 6);
-            this.a.c();
+            this.a.drawElementsOrArrays(4, 0, this.e * 6);
+            this.a.unbindArrayBuffer();
             OpenGLRenderer.q();
             this.e = 0;
             this.c = 0;
         }
     }
 
-    public void d() {
-        c();
+    /* JADX INFO: renamed from: d */
+    public void endFrame() {
+        flushBatch();
         this.k = null;
-        this.a.e();
+        this.a.unbindIndexBuffer();
     }
 
-    public void a(int i) {
+    /* JADX INFO: renamed from: a */
+    public void setTintColor(int i) {
         if (this.n == i) {
             return;
         }
@@ -106,11 +114,12 @@ public class TextureLayer {
         this.r = f;
     }
 
-    public void a(Texture texture, RectF rectF, RectF rectF2, float[] fArr) {
+    /* JADX INFO: renamed from: a */
+    public void drawTexturedQuad(Texture texture, RectF rectF, RectF rectF2, float[] fArr) {
         if (this.e == this.d) {
-            c();
+            flushBatch();
         }
-        a(texture);
+        bindTexture(texture);
         if (this.m && this.l != null) {
             this.f.c(this.l);
             this.m = false;

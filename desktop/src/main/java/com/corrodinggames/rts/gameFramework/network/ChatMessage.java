@@ -51,7 +51,7 @@ public class ChatMessage {
         if (this.senderName != null) {
             int i = -1;
             if (this.teamColorIndex != -1) {
-                i = PlayerTeam.i(this.teamColorIndex);
+                i = PlayerTeam.getTeamColorArgbByIndex(this.teamColorIndex);
             }
             str = "<strong> <font color='" + Utility.toHexString(i) + "'>" + this.f.escapeHtml(this.senderName) + ": </font></strong>";
         }

@@ -40,18 +40,21 @@ public class FrameBufferHelper {
         }
     }
 
-    public boolean a() {
+    /* JADX INFO: renamed from: a */
+    public boolean isShaderProgramValid() {
         if ((this.d != null && this.d.programStatus != 0) || this.g) {
             return true;
         }
         return false;
     }
 
-    public void a(GraphicsEngine graphicsEngine) {
-        a(graphicsEngine, graphicsEngine.m(), graphicsEngine.n(), 10);
+    /* JADX INFO: renamed from: a */
+    public void resizeToCurrentViewport(GraphicsEngine graphicsEngine) {
+        ensureBufferSize(graphicsEngine, graphicsEngine.m(), graphicsEngine.n(), 10);
     }
 
-    public void a(GraphicsEngine graphicsEngine, int i, int i2, int i3) {
+    /* JADX INFO: renamed from: a */
+    public void ensureBufferSize(GraphicsEngine graphicsEngine, int i, int i2, int i3) {
         if (this.g) {
             return;
         }
@@ -73,7 +76,8 @@ public class FrameBufferHelper {
         this.b.a(i, i2);
     }
 
-    public void b() {
+    /* JADX INFO: renamed from: b */
+    public void drawToScreen() {
         GameEngine gameEngine = GameEngine.getInstance();
         gameEngine.renderGraphicsEngine.b(this.f, this.e);
         gameEngine.renderGraphicsEngine.b(this.a, 0.0f, 0.0f, this.c);

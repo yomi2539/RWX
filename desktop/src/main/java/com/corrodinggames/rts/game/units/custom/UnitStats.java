@@ -349,7 +349,7 @@ public class UnitStats implements Cloneable {
                 int iS = customUnit.getFogOfWarSightRange();
                 super.setValue(customUnit, d);
                 if (customUnit.getFogOfWarSightRange() > iS && !customUnit.needsRecalculation) {
-                    customUnit.c(false);
+                    customUnit.updateFogVisibility(false);
                 }
             }
         });

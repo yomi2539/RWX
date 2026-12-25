@@ -98,26 +98,31 @@ public class ReplayEngine {
     Object M = new Object();
     public boolean N = false;
 
-    public static void a(String str) {
+    /* JADX INFO: renamed from: a */
+    public static void logInfo(String str) {
         GameEngine.log("Replay: " + str);
     }
 
-    public static void b(String str) {
+    /* JADX INFO: renamed from: b */
+    public static void logColored(String str) {
         GameEngine.logColored("Replay: " + str);
     }
 
-    public static void a(String str, Exception exc) {
+    /* JADX INFO: renamed from: a */
+    public static void logInfo(String str, Exception exc) {
         GameEngine.log("Replay: " + str, (Throwable) exc);
     }
 
-    public File a(String str, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public File getReplayFile(String str, boolean z) {
         return FileHelper.getRWFile(str, this.a, z);
     }
 
     public void a(Context context) {
     }
 
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void togglePause() {
         GameEngine gameEngine = GameEngine.getInstance();
         if (gameEngine.gameSpeed != 0.0f) {
             gameEngine.gameSpeed = 0.0f;
@@ -126,7 +131,8 @@ public class ReplayEngine {
         }
     }
 
-    public void b() {
+    /* JADX INFO: renamed from: b */
+    public void cycleGameSpeed() {
         GameEngine gameEngine = GameEngine.getInstance();
         if (gameEngine.gameSpeed == 1.0f) {
             gameEngine.gameSpeed = 2.0f;
@@ -157,7 +163,8 @@ public class ReplayEngine {
         }
     }
 
-    public void a(int i, String str, String str2, int i2) {
+    /* JADX INFO: renamed from: a */
+    public void recordChatMessage(int i, String str, String str2, int i2) {
         ReplayWriter replayWriter = this.replayWriter;
         if (this.P && !this.isReplaying) {
             if (str2.startsWith("-t ")) {
@@ -176,7 +183,8 @@ public class ReplayEngine {
         }
     }
 
-    public void a(byte[] bArr, int i, int i2, int i3, float f2, float f3) {
+    /* JADX INFO: renamed from: a */
+    public void recordResyncData(byte[] bArr, int i, int i2, int i3, float f2, float f3) {
         ReplayWriter replayWriter = this.replayWriter;
         if (this.P && !this.isReplaying) {
             ReplayCommand replayCommand = new ReplayCommand();
@@ -194,13 +202,15 @@ public class ReplayEngine {
         }
     }
 
-    public void c() throws IOException {
+    /* JADX INFO: renamed from: c */
+    public void flushTraceIfEnabled() throws IOException {
         if (f) {
-            d();
+            recordChecksum();
         }
     }
 
-    public void a(Command command, int i) {
+    /* JADX INFO: renamed from: a */
+    public void recordCommand(Command command, int i) {
         ReplayWriter replayWriter = this.replayWriter;
         if (this.P && !this.isReplaying) {
             if (replayWriter == null) {
@@ -216,25 +226,28 @@ public class ReplayEngine {
                 this.checksumCounter = 0;
                 GameEngine gameEngine = GameEngine.getInstance();
                 ReplayCommand replayCommand2 = new ReplayCommand();
-                replayCommand2.checksum = f();
+                replayCommand2.checksum = computeChecksum();
                 replayCommand2.tick = gameEngine.currentTick;
                 replayWriter.addCommand(replayCommand2);
             }
         }
     }
 
-    public void d() throws IOException {
+    /* JADX INFO: renamed from: d */
+    public void recordChecksum() throws IOException {
         if (this.P && !this.isReplaying) {
             this.g.computeChecksums();
-            a(this.g, true);
+            recordChecksumData(this.g, true);
         }
     }
 
-    public void a(GameStateChecksum gameStateChecksum) throws IOException {
-        a(gameStateChecksum, false);
+    /* JADX INFO: renamed from: a */
+    public void recordGameStateChecksum(GameStateChecksum gameStateChecksum) throws IOException {
+        recordChecksumData(gameStateChecksum, false);
     }
 
-    public void a(GameStateChecksum gameStateChecksum, boolean z) throws IOException {
+    /* JADX INFO: renamed from: a */
+    public void recordChecksumData(GameStateChecksum gameStateChecksum, boolean z) throws IOException {
         if (this.P && !this.isReplaying) {
             GameEngine gameEngine = GameEngine.getInstance();
             ReplayCommand replayCommand = new ReplayCommand();
@@ -256,7 +269,8 @@ public class ReplayEngine {
     }
 
     /* JADX WARN: Finally extract failed */
-    public void e() {
+    /* JADX INFO: renamed from: e */
+    public void stopAndClose() {
         synchronized (this.M) {
             try {
                 try {
@@ -343,7 +357,8 @@ public class ReplayEngine {
         }
     }
 
-    public long f() {
+    /* JADX INFO: renamed from: f */
+    public long computeChecksum() {
         long j = 0;
         for (GameObject gameObject : GameObject.fastGameObjectList) {
             if (gameObject instanceof OrderableUnit) {
@@ -354,26 +369,29 @@ public class ReplayEngine {
         return j;
     }
 
-    public void g() {
+    /* JADX INFO: renamed from: g */
+    public void closeReplay() {
         if (!this.N) {
-            e();
+            stopAndClose();
         }
     }
 
     public boolean loadReplay(String str)  {
-        return a(str, a(str, false));
+        return loadReplayFile(str, getReplayFile(str, false));
     }
 
-    private void l() {
+    /* JADX INFO: renamed from: l */
+    private void enableAllAiBuilding() {
         for (int i = 0; i < PlayerTeam.TEAM_NEUTRAL; i++) {
-            PlayerTeam playerTeamK = PlayerTeam.k(i);
+            PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(i);
             if (playerTeamK != null && (playerTeamK instanceof AIController)) {
                 ((AIController) playerTeamK).canBuild = true;
             }
         }
     }
 
-    public boolean a(String str, File file) {
+    /* JADX INFO: renamed from: a */
+    public boolean loadReplayFile(String str, File file) {
         if (this.P) {
             if (this.isReplaying) {
                 GameEngine.logColored("startReplayingFile: A replay is already playing");
@@ -381,7 +399,7 @@ public class ReplayEngine {
                 GameEngine.logColored("startReplayingFile: A replay is already saving");
             }
         }
-        e();
+        stopAndClose();
         GameEngine gameEngine = GameEngine.getInstance();
         gameEngine.stopAndReset();
         gameEngine.networkEngine.q();
@@ -415,7 +433,7 @@ public class ReplayEngine {
             }
             int i = this.gameInputStream.readInt();
             int i2 = this.gameInputStream.readInt();
-            a("Loading save from version: " + i2);
+            logInfo("Loading save from version: " + i2);
             this.gameInputStream.setProtocolVersion(i2);
             String utf2 = this.gameInputStream.readUTF();
             if ((i2 != 96 || i != gameEngine.getVersionCode(true)) && !this.n) {
@@ -424,8 +442,8 @@ public class ReplayEngine {
                     str2 = str2 + " (You can use the beta tab in steam to switch to old versions)";
                 }
                 gameEngine.alert(str2, 1);
-                a("Replay version: " + i2 + " (" + i + ")");
-                a("GameSaver.thisSaveVersion: 96 (" + gameEngine.getVersionCode(true) + ")");
+                logInfo("Replay version: " + i2 + " (" + i + ")");
+                logInfo("GameSaver.thisSaveVersion: 96 (" + gameEngine.getVersionCode(true) + ")");
                 if (!GameEngine.isOldReplayMode) {
                     this.P = false;
                     return false;
@@ -437,26 +455,26 @@ public class ReplayEngine {
             this.gameInputStream.startBlockNamed("gamesave");
             this.hasGameSetupRead = false;
             this.N = true;
-            a("Loading replay initial save");
+            logInfo("Loading replay initial save");
             gameEngine.gameSaver.readSaveFromStream(this.gameInputStream, false, false, false);
             this.N = false;
             this.gameInputStream.endBlock("gamesave");
             if (!this.hasGameSetupRead) {
-                a("ReplayEngine: --- No game setup read ----");
+                logInfo("ReplayEngine: --- No game setup read ----");
                 gameEngine.networkEngine.roomSettings.noNukes = true;
                 gameEngine.maxUnitCap = gameEngine.settingsEngine.teamUnitCapHostedGame;
                 gameEngine.currentUnitCap = gameEngine.maxUnitCap;
             }
             if (!this.h) {
-                l();
+                enableAllAiBuilding();
             }
-            a("--- Reply settings ---");
-            a("Unit cap: " + gameEngine.maxUnitCap);
-            a(gameEngine.networkEngine.roomSettings.getSettingsSummary());
-            a("Starting frame:" + gameEngine.currentTick);
+            logInfo("--- Reply settings ---");
+            logInfo("Unit cap: " + gameEngine.maxUnitCap);
+            logInfo(gameEngine.networkEngine.roomSettings.getSettingsSummary());
+            logInfo("Starting frame:" + gameEngine.currentTick);
             if (!this.h) {
                 for (int i3 = 0; i3 < PlayerTeam.TEAM_NEUTRAL; i3++) {
-                    PlayerTeam playerTeamK = PlayerTeam.k(i3);
+                    PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(i3);
                     if (playerTeamK != null && playerTeamK.teamName != null) {
                         gameEngine.gameUI.messageManager.addMessage(VariableScope.nullOrMissingString, "Player '" + playerTeamK.teamName + "' playing as " + playerTeamK.getTeamColorDisplayName().toLowerCase() + " (team:" + playerTeamK.getTeamSlotLabel() + ")");
                     }
@@ -474,7 +492,8 @@ public class ReplayEngine {
         }
     }
 
-    public void a(boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void startRecordingIfEnabled(boolean z) {
         if (GameEngine.isPCOrIOSVersion) {
             if (!GameEngine.isReplayRecordingEnabledOnPCOrIOS) {
                 return;
@@ -484,20 +503,21 @@ public class ReplayEngine {
         }
         GameEngine gameEngine = GameEngine.getInstance();
         if (gameEngine.networkEngine.networkGameActive && !z && !this.N && gameEngine.settingsEngine.saveMultiplayerReplays) {
-            d(gameEngine.getCurrentMapName() + " [v" + gameEngine.getVersionString() + "] (" + Utility.formatCurrentDate("d MMM yyyy HH.mm.ss") + ").replay");
+            startRecording(gameEngine.getCurrentMapName() + " [v" + gameEngine.getVersionString() + "] (" + Utility.formatCurrentDate("d MMM yyyy HH.mm.ss") + ").replay");
         }
     }
 
-    public void d(String str) {
-        a("Recording replay to: " + str);
+    /* JADX INFO: renamed from: d */
+    public void startRecording(String str) {
+        logInfo("Recording replay to: " + str);
         if (this.P) {
             if (this.isReplaying) {
-                b("startSaving: A replay is already playing");
+                logColored("startSaving: A replay is already playing");
             } else {
-                b("startSaving: A replay is already saving");
+                logColored("startSaving: A replay is already saving");
             }
         }
-        e();
+        stopAndClose();
         GameEngine gameEngine = GameEngine.getInstance();
         f = gameEngine.settingsEngine.replayTracing;
         if (f) {
@@ -508,12 +528,12 @@ public class ReplayEngine {
         this.isReplaying = false;
         this.replayFilePath = str;
         try {
-            File fileA = a(str, true);
+            File fileA = getReplayFile(str, true);
             this.fileOutput = FileHelper.openOutputStream(fileA, false);
             if (this.fileOutput == null) {
-                b("Failed to create replay file at:" + fileA.getAbsolutePath());
+                logColored("Failed to create replay file at:" + fileA.getAbsolutePath());
                 GameEngine.getInstance().alert("Failed to create replay file (Replay recording will be disabled)");
-                e();
+                stopAndClose();
                 return;
             }
             this.bufferedOutput = new BufferedOutputStream(this.fileOutput);
@@ -532,17 +552,18 @@ public class ReplayEngine {
             this.writerThread = new Thread(this.replayWriter);
             this.writerThread.start();
         } catch (IOException e2) {
-            a("Failed to start recording replay", e2);
+            logInfo("Failed to start recording replay", e2);
             GameEngine.getInstance().alert("Failed to start recording replay: " + e2.getMessage());
-            e();
+            stopAndClose();
         } catch (Exception e3) {
-            a("Failed to start recording replay (Non IOException)", e3);
+            logInfo("Failed to start recording replay (Non IOException)", e3);
             GameEngine.getInstance().alert("Failed to start recording replay (Non IOException): " + e3.getMessage());
-            e();
+            stopAndClose();
         }
     }
 
-    public boolean h() throws IOException {
+    /* JADX INFO: renamed from: h */
+    public boolean readNextReplayCommand() throws IOException {
         GameEngine gameEngine = GameEngine.getInstance();
         String strStartBlockAndGetName = this.gameInputStream.startBlockAndGetName();
         if ("rc".equals(strStartBlockAndGetName)) {
@@ -558,31 +579,31 @@ public class ReplayEngine {
             this.commandCount++;
             this.lastCommandTick = replayCommand.tick;
             if (c) {
-                a("updateGameFrame: Command: " + commandCreateCommand.team.teamName + " (" + commandCreateCommand.team.teamId + ") count:" + commandCreateCommand.getAffectedUnitCount() + " id:" + this.commandId);
+                logInfo("updateGameFrame: Command: " + commandCreateCommand.team.teamName + " (" + commandCreateCommand.team.teamId + ") count:" + commandCreateCommand.getAffectedUnitCount() + " id:" + this.commandId);
                 if (commandCreateCommand.unitCommand != null) {
-                    a("updateGameFrame: Waypoint: " + commandCreateCommand.unitCommand.getCommandType().name());
+                    logInfo("updateGameFrame: Waypoint: " + commandCreateCommand.unitCommand.getCommandType().name());
                     if (commandCreateCommand.unitCommand.getBuildUnitType() != null) {
-                        a("updateGameFrame: Build Type: " + commandCreateCommand.unitCommand.getBuildUnitType().getUnitTypeDescriptionShort());
+                        logInfo("updateGameFrame: Build Type: " + commandCreateCommand.unitCommand.getBuildUnitType().getUnitTypeDescriptionShort());
                     }
                 }
                 if (AbstractUnitAction.isActionIdSpecified(commandCreateCommand.actionId)) {
-                    a("updateGameFrame: SpecialAction: " + commandCreateCommand.actionId.getId());
+                    logInfo("updateGameFrame: SpecialAction: " + commandCreateCommand.actionId.getId());
                 }
                 if (commandCreateCommand.attackMode != null) {
-                    a("updateGameFrame: SetAttackMode: " + commandCreateCommand.attackMode);
+                    logInfo("updateGameFrame: SetAttackMode: " + commandCreateCommand.attackMode);
                 }
                 if (commandCreateCommand.stopCurrentAction) {
-                    a("updateGameFrame: stopOrUndo is set");
+                    logInfo("updateGameFrame: stopOrUndo is set");
                 }
                 if (commandCreateCommand.isSystemAction) {
                     if (commandCreateCommand.gameSpeedChange != 0.0f) {
-                        a("updateGameFrame: changeStepRate:" + commandCreateCommand.gameSpeedChange);
+                        logInfo("updateGameFrame: changeStepRate:" + commandCreateCommand.gameSpeedChange);
                     }
                     if (commandCreateCommand.systemActionType != 0) {
-                        a("updateGameFrame: systemAction_action:" + commandCreateCommand.systemActionType);
+                        logInfo("updateGameFrame: systemAction_action:" + commandCreateCommand.systemActionType);
                     }
                 }
-                a("updateGameFrame: ------");
+                logInfo("updateGameFrame: ------");
                 return true;
             }
             return true;
@@ -602,18 +623,18 @@ public class ReplayEngine {
                 if (gameEngine.currentTick != i) {
                     GameEngine.log("replay:updateGameFrame", "expected:" + i + " got:" + gameEngine.currentTick);
                 }
-                if (f() != j) {
-                    b("checksum: checksums don't match!!");
-                    b("checksum: game frameNumber:" + gameEngine.currentTick);
-                    b("checksum: Replay checksum:" + j);
-                    b("checksum: Game checksum  :" + f());
+                if (computeChecksum() != j) {
+                    logColored("checksum: checksums don't match!!");
+                    logColored("checksum: game frameNumber:" + gameEngine.currentTick);
+                    logColored("checksum: Replay checksum:" + j);
+                    logColored("checksum: Game checksum  :" + computeChecksum());
                     this.desyncCount++;
                     if (!this.desyncWarningShown) {
                         this.desyncWarningShown = true;
                         gameEngine.gameUI.messageManager.addMessage(VariableScope.nullOrMissingString, "Error: This replay might be out of sync");
                     }
                 } else {
-                    a("checksum: checksums are matching frameNumber:" + gameEngine.currentTick);
+                    logInfo("checksum: checksums are matching frameNumber:" + gameEngine.currentTick);
                 }
             }
             this.gameInputStream.endBlock("cs");
@@ -640,11 +661,11 @@ public class ReplayEngine {
                 for (ChecksumField checksumField : gameEngine.networkEngine.stateChecksum.fields) {
                     long j2 = gameInputStream.readLong();
                     if (!this.checksumOkLogged && j2 == checksumField.value) {
-                        a("extraChecksum: " + checksumField.label + " Checksum [" + i2 + "]. " + j2 + " == " + checksumField.value + " (ok)");
+                        logInfo("extraChecksum: " + checksumField.label + " Checksum [" + i2 + "]. " + j2 + " == " + checksumField.value + " (ok)");
                     }
                     if (j2 != checksumField.value) {
                         if (this.desyncCount < 150) {
-                            b("extraChecksum: " + checksumField.label + " Checksum [" + i2 + "]. " + j2 + " != " + checksumField.value + " (failed)");
+                            logColored("extraChecksum: " + checksumField.label + " Checksum [" + i2 + "]. " + j2 + " != " + checksumField.value + " (failed)");
                         }
                         this.desyncCount++;
                     }
@@ -665,7 +686,7 @@ public class ReplayEngine {
             float f2 = this.gameInputStream.readFloat();
             float f3 = this.gameInputStream.readFloat();
             gameEngine.gameSaver.readSaveFromStream(new GameInputStream(this.gameInputStream.readBytesWithLength()), true, true, true);
-            l();
+            enableAllAiBuilding();
             gameEngine.currentTick = i4;
             gameEngine.gameTimeMillis = i5;
             gameEngine.networkEngine.stateChecksum.totalChecksum = 0L;
@@ -726,7 +747,7 @@ public class ReplayEngine {
         while (true) {
             if (this.nextCommand == null) {
                 try {
-                    if (!h()) {
+                    if (!readNextReplayCommand()) {
                         return;
                     }
                 } catch (IOException e2) {
@@ -823,14 +844,15 @@ public class ReplayEngine {
         }
     }
 
-    public void e(String str) {
+    /* JADX INFO: renamed from: e */
+    public void deleteReplay(String str) {
         GameEngine.log("ReplayEngine deleteGame: " + str);
         String strMapPath = FileHelper.fixPath(str);
         if (strMapPath.contains("\\") || strMapPath.contains("/")) {
             GameEngine.log("Cannot get replay with path: " + str);
             return;
         }
-        File fileA = a(str, true);
+        File fileA = getReplayFile(str, true);
         GameEngine.log("ReplayEngine path: " + fileA.getAbsolutePath());
         if (!fileA.exists()) {
             GameEngine.log("ReplayEngine deleteGame: file doesn't exist");
@@ -838,21 +860,24 @@ public class ReplayEngine {
         if (!FileHelper.deleteDirectory(fileA)) {
             GameEngine.log("ReplayEngine deleteGame: failed to delete: " + fileA.getAbsolutePath());
         }
-        File fileA2 = a(str + ".map", true);
+        File fileA2 = getReplayFile(str + ".map", true);
         if (fileA2.exists()) {
             FileHelper.deleteDirectory(fileA2);
         }
     }
 
-    public boolean i() {
+    /* JADX INFO: renamed from: i */
+    public boolean isActive() {
         return this.P;
     }
 
-    public boolean j() {
+    /* JADX INFO: renamed from: j */
+    public boolean isReplaying() {
         return this.P && this.isReplaying;
     }
 
-    public boolean k() {
+    /* JADX INFO: renamed from: k */
+    public boolean isRecording() {
         return this.P && !this.isReplaying;
     }
 }

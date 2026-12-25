@@ -53,7 +53,7 @@ class WaveUnitGroup {
     public void spawnUnits(float f, float f2) {
         GameEngine gameEngine = GameEngine.getInstance();
         int i = 0;
-        PlayerTeam playerTeamK = PlayerTeam.k(1);
+        PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(1);
         if (playerTeamK == null) {
             GameEngine.log("Warning: Creating missing wave team AI");
             playerTeamK = new AIController(1);

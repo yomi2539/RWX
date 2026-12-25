@@ -31,7 +31,7 @@ class ChangeEditorTabAction extends NoneAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: d */
     public String getSelectionDisplayText() {
-        EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
+        EditorOrBuilder editorOrBuilderL = EditorOrBuilder.getCurrentEditorOrBuilder();
         if (editorOrBuilderL == null) {
             return "<NULL>";
         }
@@ -50,7 +50,7 @@ class ChangeEditorTabAction extends NoneAction {
 
     /* JADX INFO: renamed from: n */
     public void applyTabChange() {
-        EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
+        EditorOrBuilder editorOrBuilderL = EditorOrBuilder.getCurrentEditorOrBuilder();
         if (editorOrBuilderL == null) {
             GameEngine.logColored("Editor not active");
         } else {

@@ -28,29 +28,32 @@ public final class UnitSpatialIndex {
     final int l = 32;
     int m;
 
-    public void a(float f, float f2, float f3, OrderableUnit orderableUnit, float f4, FilteredUnitCallback filteredUnitCallback) {
+    /* JADX INFO: renamed from: a */
+    public void queryCircleWithFilter(float f, float f2, float f3, OrderableUnit orderableUnit, float f4, FilteredUnitCallback filteredUnitCallback) {
         this.g.setBounds(f - f3, f2 - f3, f + f3, f2 + f3);
-        a(this.g.a, this.g, orderableUnit, f4, filteredUnitCallback);
+        queryRectWithFilter(this.g.a, this.g, orderableUnit, f4, filteredUnitCallback);
     }
 
-    public final UnitListIterator a(float f, float f2, float f3) {
+    /* JADX INFO: renamed from: a */
+    public final UnitListIterator queryUnitsInCircle(float f, float f2, float f3) {
         UnitList unitList = this.i;
         unitList.clear();
-        a(f, f2, f3, unitList);
+        collectUnitsInCircle(f, f2, f3, unitList);
         this.j.setUnitList(unitList);
         return this.j;
     }
 
-    public final void a(float f, float f2, float f3, UnitList unitList) {
+    /* JADX INFO: renamed from: a */
+    public final void collectUnitsInCircle(float f, float f2, float f3, UnitList unitList) {
         UnitStatisticsManager[][] unitStatisticsManagerArr = this.e;
         float f4 = f - f3;
         float f5 = f + f3;
         float f6 = f2 - f3;
         float f7 = f2 + f3;
-        int iA = a(f4);
-        int iA2 = a(f5);
-        int iB = b(f6);
-        int iB2 = b(f7);
+        int iA = getTileXForWorldX(f4);
+        int iA2 = getTileXForWorldX(f5);
+        int iB = getTileYForWorldY(f6);
+        int iB2 = getTileYForWorldY(f7);
         for (int i = iA; i <= iA2; i++) {
             for (int i2 = iB; i2 <= iB2; i2++) {
                 com.corrodinggames.rts.game.units.management.UnitList unitList2 = unitStatisticsManagerArr[i][i2].a;
@@ -68,24 +71,26 @@ public final class UnitSpatialIndex {
         }
     }
 
-    public UnitListIterator b(float f, float f2, float f3) {
+    /* JADX INFO: renamed from: b */
+    public UnitListIterator queryUnitsIntersectingCircle(float f, float f2, float f3) {
         UnitList unitList = this.i;
         unitList.clear();
-        b(f, f2, f3, unitList);
+        collectUnitsIntersectingCircle(f, f2, f3, unitList);
         this.j.setUnitList(unitList);
         return this.j;
     }
 
-    public final void b(float f, float f2, float f3, UnitList unitList) {
+    /* JADX INFO: renamed from: b */
+    public final void collectUnitsIntersectingCircle(float f, float f2, float f3, UnitList unitList) {
         UnitStatisticsManager[][] unitStatisticsManagerArr = this.e;
         float f4 = f - f3;
         float f5 = f + f3;
         float f6 = f2 - f3;
         float f7 = f2 + f3;
-        int iA = a(f4 - 50.0f);
-        int iA2 = a(f5 + 50.0f);
-        int iB = b(f6 - 50.0f);
-        int iB2 = b(f7 + 50.0f);
+        int iA = getTileXForWorldX(f4 - 50.0f);
+        int iA2 = getTileXForWorldX(f5 + 50.0f);
+        int iB = getTileYForWorldY(f6 - 50.0f);
+        int iB2 = getTileYForWorldY(f7 + 50.0f);
         for (int i = iA; i <= iA2; i++) {
             for (int i2 = iB; i2 <= iB2; i2++) {
                 com.corrodinggames.rts.game.units.management.UnitList unitList2 = unitStatisticsManagerArr[i][i2].a;
@@ -104,16 +109,17 @@ public final class UnitSpatialIndex {
         }
     }
 
-    public final void a(PlayerTeam playerTeam, float f, float f2, float f3, UnitList unitList) {
+    /* JADX INFO: renamed from: a */
+    public final void collectTeamUnitsIntersectingCircle(PlayerTeam playerTeam, float f, float f2, float f3, UnitList unitList) {
         UnitStatisticsManager[][] unitStatisticsManagerArr = this.e;
         float f4 = f - f3;
         float f5 = f + f3;
         float f6 = f2 - f3;
         float f7 = f2 + f3;
-        int iA = a(f4 - 50.0f);
-        int iA2 = a(f5 + 50.0f);
-        int iB = b(f6 - 50.0f);
-        int iB2 = b(f7 + 50.0f);
+        int iA = getTileXForWorldX(f4 - 50.0f);
+        int iA2 = getTileXForWorldX(f5 + 50.0f);
+        int iB = getTileYForWorldY(f6 - 50.0f);
+        int iB2 = getTileYForWorldY(f7 + 50.0f);
         int i = playerTeam.teamId;
         for (int i2 = iA; i2 <= iA2; i2++) {
             for (int i3 = iB; i3 <= iB2; i3++) {
@@ -133,16 +139,17 @@ public final class UnitSpatialIndex {
         }
     }
 
-    public void a(RectF rectF, UnitCallback unitCallback, OrderableUnit orderableUnit, float f, FilteredUnitCallback filteredUnitCallback) {
+    /* JADX INFO: renamed from: a */
+    public void queryRectWithFilter(RectF rectF, UnitCallback unitCallback, OrderableUnit orderableUnit, float f, FilteredUnitCallback filteredUnitCallback) {
         UnitStatisticsManager[][] unitStatisticsManagerArr = this.e;
-        int iA = a(rectF.a);
-        int iA2 = a(rectF.c);
-        int iB = b(rectF.b);
-        int iB2 = b(rectF.d);
+        int iA = getTileXForWorldX(rectF.a);
+        int iA2 = getTileXForWorldX(rectF.c);
+        int iB = getTileYForWorldY(rectF.b);
+        int iB2 = getTileYForWorldY(rectF.d);
         PlayerTeam playerTeamK = null;
         int iExcludeTeam = filteredUnitCallback.excludeTeam(orderableUnit);
         if (iExcludeTeam != -2 && iExcludeTeam != -3) {
-            playerTeamK = PlayerTeam.k(iExcludeTeam);
+            playerTeamK = PlayerTeam.getTeamByIndex(iExcludeTeam);
         }
         PlayerTeam playerTeamOnlyEnemiesOfTeam = filteredUnitCallback.onlyEnemiesOfTeam(orderableUnit);
         PlayerTeam playerTeamOnlyTeam = filteredUnitCallback.onlyTeam(orderableUnit);
@@ -237,8 +244,8 @@ public final class UnitSpatialIndex {
         }
         int i22 = this.m;
         for (int i23 = 0; i23 <= i22; i23++) {
-            PlayerTeam playerTeamK2 = PlayerTeam.k(i23);
-            if (playerTeamK2 != null && playerTeamOnlyEnemiesOfTeam != playerTeamK2 && playerTeamOnlyEnemiesOfTeam.c(playerTeamK2)) {
+            PlayerTeam playerTeamK2 = PlayerTeam.getTeamByIndex(i23);
+            if (playerTeamK2 != null && playerTeamOnlyEnemiesOfTeam != playerTeamK2 && playerTeamOnlyEnemiesOfTeam.isEnemyTeam(playerTeamK2)) {
                 for (int i24 = iA; i24 <= iA2; i24++) {
                     for (int i25 = iB; i25 <= iB2; i25++) {
                         com.corrodinggames.rts.game.units.management.UnitList unitList6 = unitStatisticsManagerArr[i24][i25].b[i23];
@@ -258,7 +265,8 @@ public final class UnitSpatialIndex {
         }
     }
 
-    public final int a(float f) {
+    /* JADX INFO: renamed from: a */
+    public final int getTileXForWorldX(float f) {
         int i = (int) (f * this.c);
         if (i < 0) {
             i = 0;
@@ -269,7 +277,8 @@ public final class UnitSpatialIndex {
         return i;
     }
 
-    public final int b(float f) {
+    /* JADX INFO: renamed from: b */
+    public final int getTileYForWorldY(float f) {
         int i = (int) (f * this.d);
         if (i < 0) {
             i = 0;
@@ -280,7 +289,8 @@ public final class UnitSpatialIndex {
         return i;
     }
 
-    public void a() {
+    /* JADX INFO: renamed from: a */
+    public void refreshMovedUnits() {
         float f = this.c;
         float f2 = this.d;
         BaseUnit[] baseUnitArrA = BaseUnit.bE.getElements();
@@ -288,12 +298,13 @@ public final class UnitSpatialIndex {
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];
             if (baseUnit.isDead || ((int) (baseUnit.posX * f)) != baseUnit.spatialIndexTileX || ((int) (baseUnit.posY * f2)) != baseUnit.spatialIndexTileY || baseUnit.team == null || baseUnit.spatialIndexTeamId != baseUnit.team.teamId) {
-                a(baseUnit);
+                updateUnitIndex(baseUnit);
             }
         }
     }
 
-    public void a(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public void updateUnitIndex(BaseUnit baseUnit) {
         if (this.e == null) {
             if (GameEngine.getInstance().currentTick != 0) {
                 GameEngine.logColored("updateUnitGeoIndex: areaList not active");
@@ -311,8 +322,8 @@ public final class UnitSpatialIndex {
             }
             return;
         }
-        int iA = a(baseUnit.posX);
-        int iB = b(baseUnit.posY);
+        int iA = getTileXForWorldX(baseUnit.posX);
+        int iB = getTileYForWorldY(baseUnit.posY);
         int i = -2;
         if (baseUnit.team != null) {
             i = baseUnit.team.teamId;
@@ -332,7 +343,8 @@ public final class UnitSpatialIndex {
         this.e[baseUnit.spatialIndexTileX][baseUnit.spatialIndexTileY].addUnit(baseUnit);
     }
 
-    public void a(TileMap tileMap) {
+    /* JADX INFO: renamed from: a */
+    public void initForTileMap(TileMap tileMap) {
         this.e = new UnitStatisticsManager[32][32];
         this.m = 0;
         for (int i = 0; i < 32; i++) {
@@ -346,7 +358,8 @@ public final class UnitSpatialIndex {
         this.d = 1.0f / this.b;
     }
 
-    public void b() {
+    /* JADX INFO: renamed from: b */
+    public void clearIndex() {
         this.e = (UnitStatisticsManager[][]) null;
     }
 

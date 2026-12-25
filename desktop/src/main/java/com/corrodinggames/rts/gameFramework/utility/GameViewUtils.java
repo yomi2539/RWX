@@ -134,7 +134,7 @@ public final class GameViewUtils {
         if (baseUnit.canTransportUnits() && z2) {
             return false;
         }
-        if ((z && ((baseUnit instanceof AirUnit) || (baseUnit instanceof WaterUnit))) || baseUnit.bI()) {
+        if ((z && ((baseUnit instanceof AirUnit) || (baseUnit instanceof WaterUnit))) || baseUnit.isBuildingUnit()) {
             return false;
         }
         if ((z && (baseUnit.isWaterUnit() || baseUnit.isAirborne())) || baseUnit.isUntransportable() || baseUnit.transportContainer != null || baseUnit.parentEntity != null) {
@@ -181,7 +181,7 @@ public final class GameViewUtils {
     public static void drawUnitEffectTexture(OrderableUnit orderableUnit, Texture texture, float f2, int i) {
         if (!orderableUnit.isDead && f2 != 0.0f) {
             GameEngine gameEngine = GameEngine.getInstance();
-            Vector3D vector3DD = orderableUnit.D(i);
+            Vector3D vector3DD = orderableUnit.getTurretBarrelPosition3D(i);
             gameEngine.renderGraphicsEngine.k();
             gameEngine.renderGraphicsEngine.b(vector3DD.x - gameEngine.viewpointXSnapped, ((vector3DD.y - vector3DD.z) - orderableUnit.posZ) - gameEngine.viewpointYSnapped);
             gameEngine.renderGraphicsEngine.a(f2, f2);
@@ -192,14 +192,14 @@ public final class GameViewUtils {
 
     /* JADX INFO: renamed from: a */
     public static void drawUnitEffect(OrderableUnit orderableUnit, int i) {
-        Texture textureD = orderableUnit.d(i);
+        Texture textureD = orderableUnit.getTurretTexture(i);
         if (textureD == null) {
             return;
         }
-        float fP = orderableUnit.p(i);
+        float fP = orderableUnit.getTurretImageScale(i);
         Paint renderPaint = orderableUnit.getRenderPaint();
         GameEngine gameEngine = GameEngine.getInstance();
-        Vector3D vector3DF = orderableUnit.F(i);
+        Vector3D vector3DF = orderableUnit.getTurretBasePosition3D(i);
         float f2 = vector3DF.x - GameEngine.getInstance().viewpointXSnapped;
         float f3 = ((vector3DF.y - GameEngine.getInstance().viewpointYSnapped) - orderableUnit.posZ) - vector3DF.z;
         GraphicsEngine graphicsEngine = gameEngine.renderGraphicsEngine;
@@ -208,7 +208,7 @@ public final class GameViewUtils {
             graphicsEngine.a(fP, fP, f2, f3);
         }
         graphicsEngine.a(orderableUnit.movementLevels[i].targetX + 90.0f, f2, f3);
-        graphicsEngine.b(textureD, (f2 - textureD.t) - orderableUnit.h(i), (f3 - textureD.u) - orderableUnit.i(i), renderPaint);
+        graphicsEngine.b(textureD, (f2 - textureD.t) - orderableUnit.getTurretImageDrawOffsetX(i), (f3 - textureD.u) - orderableUnit.getTurretImageDrawOffsetY(i), renderPaint);
         graphicsEngine.l();
     }
 
@@ -462,10 +462,10 @@ public final class GameViewUtils {
         if (baseUnit instanceof OrderableUnit) {
             OrderableUnit orderableUnit2 = (OrderableUnit) baseUnit;
             if (orderableUnit2.parentEntity == orderableUnit) {
-                if (orderableUnit2.dn() == null) {
+                if (orderableUnit2.getAttachmentData() == null) {
                     GameEngine.log("Unload, attachment data is null");
                 }
-                orderableUnit2.bx();
+                orderableUnit2.detachFromParent();
             }
         }
     }

@@ -77,7 +77,7 @@ public class GameStatistics {
     /* JADX INFO: renamed from: a */
     private void recordAllTeams(int i, boolean z, boolean z2) {
         for (int i2 = 0; i2 < PlayerTeam.TEAM_NEUTRAL; i2++) {
-            PlayerTeam playerTeamK = PlayerTeam.k(i2);
+            PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(i2);
             if (playerTeamK != null) {
                 TeamHistory teamHistory = this.c[i2].teamHistory;
                 if (!z || teamHistory.hasHistory()) {
@@ -131,7 +131,7 @@ public class GameStatistics {
             StatisticsData statisticsDataA2 = getStatisticsForUnit(baseUnit2);
             if (z) {
                 f.notifyUnitKilled(baseUnit, baseUnit2);
-                if (baseUnit2.bI()) {
+                if (baseUnit2.isBuildingUnit()) {
                     statisticsDataA.killedBuildings++;
                     statisticsDataA2.lostBuildings++;
                 } else if (baseUnit2.isExperimental()) {

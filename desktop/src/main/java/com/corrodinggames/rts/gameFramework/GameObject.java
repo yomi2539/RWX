@@ -49,15 +49,15 @@ public abstract class GameObject extends Serializable {
     /* JADX INFO: renamed from: a */
     public abstract void update(float delta);
 
-    public abstract void a(float f, boolean z);
+    public abstract void drawStatusBars(float f, boolean z);
 
-    public abstract void d(float f);
+    public abstract void drawOverlay(float f);
 
-    public abstract void e(float f);
+    public abstract void drawSelectionIndicator(float f);
 
-    public abstract boolean c(float f);
+    public abstract boolean drawUnit(float f);
 
-    public abstract boolean f(float f);
+    public abstract boolean drawUnitIcon(float f);
 
     /* JADX INFO: renamed from: S */
     public void setDrawLayer(int i) {
@@ -105,7 +105,8 @@ public abstract class GameObject extends Serializable {
         this.objectId = 0L;
     }
 
-    public void p(float f) {
+    /* JADX INFO: renamed from: p */
+    public void drawSelectionOverlays(float f) {
     }
 
     /* JADX INFO: renamed from: a */

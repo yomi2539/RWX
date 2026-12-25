@@ -188,7 +188,7 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
                     Iterator it = customUnit.transportedUnits.iterator();
                     while (it.hasNext()) {
                         BaseUnit baseUnit = (BaseUnit) it.next();
-                        if ((baseUnit instanceof OrderableUnit) && baseUnit.parentEntity == null && customUnit.a((OrderableUnit) baseUnit, attachmentSlotDefinition)) {
+                        if ((baseUnit instanceof OrderableUnit) && baseUnit.parentEntity == null && customUnit.attachUnit((OrderableUnit) baseUnit, attachmentSlotDefinition)) {
                             baseUnit.transportContainer = null;
                             break;
                         }
@@ -207,7 +207,7 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
             OrderableUnit orderableUnit = (OrderableUnit) objArrA2[i2];
             if (orderableUnit != null) {
                 if (orderableUnit.isDead) {
-                    orderableUnit.bx();
+                    orderableUnit.detachFromParent();
                     objArrA2[i2] = null;
                 } else {
                     if (customUnit.transportContainer != null) {
@@ -236,7 +236,7 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
                         orderableUnit.posZ = f8;
                     }
                     if (orderableUnit.buildProgress < 1.0f && attachmentSlotDefinition2.createIncompleteIfParentIs) {
-                        orderableUnit.r(customUnit.buildProgress);
+                        orderableUnit.setBuildProgress(customUnit.buildProgress);
                         orderableUnit.paidBuildProgress = customUnit.buildProgress;
                     }
                     if (attachmentSlotDefinition2.setDrawLayerOnTop) {
@@ -257,7 +257,7 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
                     } else {
                         f2 = customUnit.rotationSpeed + attachmentSlotDefinition2.idleDir;
                     }
-                    if (!orderableUnit.bI()) {
+                    if (!orderableUnit.isBuildingUnit()) {
                         if (attachmentSlotDefinition2.lockRotation) {
                             orderableUnit.setRotation(f2);
                         } else {
@@ -281,7 +281,7 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
                         if (attachmentSlotDefinition2.alwaysAllowedToAttackParentsMainTarget) {
                             z = true;
                         }
-                        if (orderableUnit.a(customUnit.attackTarget, z)) {
+                        if (orderableUnit.isValidAttackTarget(customUnit.attackTarget, z)) {
                             orderableUnit.attackTarget = customUnit.attackTarget;
                             orderableUnit.turretRotation = 5.0f;
                         }
@@ -311,7 +311,7 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
             OrderableUnit orderableUnit = (OrderableUnit) objArrA[i];
             if (orderableUnit != null) {
                 AttachmentSlotDefinition attachmentSlotDefinition = (AttachmentSlotDefinition) fastArrayList2.get(i);
-                orderableUnit.bx();
+                orderableUnit.detachFromParent();
                 objArrA[i] = null;
                 if (z && !attachmentSlotDefinition.keepAliveWhenParentDies) {
                     orderableUnit.removeFromGame();
@@ -358,10 +358,10 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
                         var11.removeFromGame();
                     } else {
                         OrderableUnit var10 = (OrderableUnit) var11;
-                        if (j.a(var10, var6)) {
+                        if (j.attachUnit(var10, var6)) {
                             var10.attachmentStartTimeMillis = -9999;
                             if (j.buildProgress < 1.0F && var6.createIncompleteIfParentIs) {
-                                var10.r(j.buildProgress);
+                                var10.setBuildProgress(j.buildProgress);
                                 var10.paidBuildProgress = j.buildProgress;
                             }
 
@@ -421,7 +421,7 @@ public final class AttachmentManagerHook extends CustomUnitRenderHook {
         FastArrayList<BaseUnit> fastArrayList2 = customUnit.C;
         if (fastArrayList2 != null) {
             for (BaseUnit baseUnit : fastArrayList2) {
-                if (baseUnit != null && (baseUnit instanceof OrderableUnit) && (attachmentSlotDefinitionDn = baseUnit.dn()) != null && attachmentSlotDefinitionDn.showAllActionsFrom != null) {
+                if (baseUnit != null && (baseUnit instanceof OrderableUnit) && (attachmentSlotDefinitionDn = baseUnit.getAttachmentData()) != null && attachmentSlotDefinitionDn.showAllActionsFrom != null) {
                     for (AbstractUnitAction abstractUnitAction : baseUnit.getAvailableActions()) {
                         if (z) {
                             zA = LagHidingManager.readLogicBooleanWithSnapshot(attachmentSlotDefinitionDn.showAllActionsFrom, customUnit);

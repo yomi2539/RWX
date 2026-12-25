@@ -526,7 +526,7 @@ public class BaseZone extends AIStrategyNode {
         int size = BaseUnit.bE.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];
-            if (baseUnit.posX + f > this.posX && baseUnit.posX - f < this.posX && baseUnit.posY + f > this.posY && baseUnit.posY - f < this.posY && baseUnit.team != this.aiController && isUnitInRange(baseUnit, 120.0f) && baseUnit.team.c(this.aiController) && this.aiController.isUnitAllowedForSelection(baseUnit)) {
+            if (baseUnit.posX + f > this.posX && baseUnit.posX - f < this.posX && baseUnit.posY + f > this.posY && baseUnit.posY - f < this.posY && baseUnit.team != this.aiController && isUnitInRange(baseUnit, 120.0f) && baseUnit.team.isEnemyTeam(this.aiController) && this.aiController.isUnitAllowedForSelection(baseUnit)) {
                 return baseUnit;
             }
         }
@@ -546,7 +546,7 @@ public class BaseZone extends AIStrategyNode {
         int size = BaseUnit.bE.size();
         for (int i2 = 0; i2 < size; i2++) {
             BaseUnit baseUnit = baseUnitArrA[i2];
-            if (baseUnit.posX + f2 > this.posX && baseUnit.posX - f2 < this.posX && baseUnit.posY + f2 > this.posY && baseUnit.posY - f2 < this.posY && baseUnit.team != this.aiController && isUnitInRange(baseUnit, f) && baseUnit.team.c(this.aiController) && baseUnit.canAttack() && this.aiController.isUnitAllowedForSelection(baseUnit)) {
+            if (baseUnit.posX + f2 > this.posX && baseUnit.posX - f2 < this.posX && baseUnit.posY + f2 > this.posY && baseUnit.posY - f2 < this.posY && baseUnit.team != this.aiController && isUnitInRange(baseUnit, f) && baseUnit.team.isEnemyTeam(this.aiController) && baseUnit.canAttack() && this.aiController.isUnitAllowedForSelection(baseUnit)) {
                 i++;
             }
         }
@@ -612,7 +612,7 @@ public class BaseZone extends AIStrategyNode {
         int i = 0;
         for (Object zoneUnit : getUnitsInZoneIterator()) {
             BaseUnit baseUnit=(BaseUnit) zoneUnit;
-            if (this.aiController != baseUnit.team && baseUnit.team.c(this.aiController) && (baseUnit instanceof OrderableUnit) && isUnitInside(baseUnit)) {
+            if (this.aiController != baseUnit.team && baseUnit.team.isEnemyTeam(this.aiController) && (baseUnit instanceof OrderableUnit) && isUnitInside(baseUnit)) {
                 i++;
             }
         }
@@ -621,7 +621,7 @@ public class BaseZone extends AIStrategyNode {
 
     /* JADX INFO: renamed from: k */
     public UnitListIterator getUnitsInZoneIterator() {
-        return GameEngine.getInstance().unitSpatialIndex.b(this.posX, this.posY, this.radius);
+        return GameEngine.getInstance().unitSpatialIndex.queryUnitsIntersectingCircle(this.posX, this.posY, this.radius);
     }
 
     /* JADX INFO: renamed from: x */
@@ -846,7 +846,7 @@ public class BaseZone extends AIStrategyNode {
                 OrderableUnit orderableUnit = (OrderableUnit) fireUnit;
                 FactoryQueueInterface factoryQueueInterface = (FactoryQueueInterface) fireUnit;
                 AbstractUnitAction unitAction = fireUnit.getUnitAction(unitType);
-                if (unitAction != null && ((factoryQueueInterface.dy() || !z) && !unitAction.isAiDisabled(fireUnit) && unitAction.isEnabled(orderableUnit) && unitAction.canAfford((BaseUnit) orderableUnit, false) && ((!(fireUnit instanceof CommandCenter) || unitType.canUnitAttack() || getNumberOfExtractors() <= 2 || this.isUnderAttack || !z) && (!z2 || orderableUnit.aD)))) {
+                if (unitAction != null && ((factoryQueueInterface.isQueueEmpty() || !z) && !unitAction.isAiDisabled(fireUnit) && unitAction.isEnabled(orderableUnit) && unitAction.canAfford((BaseUnit) orderableUnit, false) && ((!(fireUnit instanceof CommandCenter) || unitType.canUnitAttack() || getNumberOfExtractors() <= 2 || this.isUnderAttack || !z) && (!z2 || orderableUnit.aD)))) {
                     return orderableUnit;
                 }
             }
@@ -976,7 +976,7 @@ public class BaseZone extends AIStrategyNode {
         int size = BaseUnit.bE.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];
-            if (baseUnit.team == this.aiController && belongsToZone(baseUnit, true) && baseUnit.bI() && (baseUnit.currentHealth < baseUnit.maxHealth - 1.0f || baseUnit.buildProgress < 1.0f)) {
+            if (baseUnit.team == this.aiController && belongsToZone(baseUnit, true) && baseUnit.isBuildingUnit() && (baseUnit.currentHealth < baseUnit.maxHealth - 1.0f || baseUnit.buildProgress < 1.0f)) {
                 return baseUnit;
             }
         }
@@ -1243,7 +1243,7 @@ public class BaseZone extends AIStrategyNode {
                         this.numberOfIdleCombatUnits++;
                     }
                     if (fireUnit instanceof FactoryQueueInterface) {
-                        this.numberOfFactories += ((FactoryQueueInterface) fireUnit).h(UnitTypeEnum.builder);
+                        this.numberOfFactories += ((FactoryQueueInterface) fireUnit).getQueuedUnitCount(UnitTypeEnum.builder);
                     }
                 }
             }

@@ -168,7 +168,8 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return a;
         }
@@ -176,28 +177,31 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return c;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d(int i) {
+    /* JADX INFO: renamed from: d */
+    public Texture getTurretTexture(int i) {
         return null;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: bY */
     public int getTransportedUnitsWeight() {
-        return HovercraftUnit.a(this.transportedUnits);
+        return HovercraftUnit.getTotalTransportSlots(this.transportedUnits);
     }
 
     @Override // com.corrodinggames.rts.game.units.air.AirUnit, com.corrodinggames.rts.game.units.BaseUnit
-    public boolean e() {
+    /* JADX INFO: renamed from: e */
+    public boolean handleDeath() {
         GameEngine.getInstance().effectManager.createSmallExplosion(this.posX, this.posY, this.posZ);
         this.baseTexture = a;
         setDrawLayer(0);
         this.isAlive = false;
-        f(true);
+        releaseTransportedUnits(true);
         return true;
     }
 
@@ -208,7 +212,8 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
     }
 
     @Override // com.corrodinggames.rts.game.units.MovableUnit, com.corrodinggames.rts.game.units.BaseUnit
-    public boolean i() {
+    /* JADX INFO: renamed from: i */
+    public boolean isAirUnit() {
         return this.posZ >= 4.0f;
     }
 
@@ -277,7 +282,7 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
         if (this.e > 360.0f) {
             this.e -= 360.0f;
         }
-        boolean zI = i();
+        boolean zI = this.isAirUnit();
         if (isAlive()) {
             if (hasNoCurrentWaypoint() && !zCK) {
                 this.posZ = Utility.distanceSq(this.posZ, 2.0f, 0.4f * f);
@@ -285,9 +290,9 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
                 this.posZ = Utility.distanceSq(this.posZ, 35.0f + (Utility.fastSin(this.e) * 1.5f), 0.35f * f);
             }
         }
-        if (zI != i()) {
+        if (zI != this.isAirUnit()) {
             this.movementActiveThisFrame = true;
-            if (i()) {
+            if (this.isAirUnit()) {
                 setDrawLayer(5);
             } else {
                 setDrawLayer(2);
@@ -296,17 +301,19 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public PointF E(int i) {
-        float fG = g(i);
+    /* JADX INFO: renamed from: E */
+    public PointF getTurretBarrelPosition(int i) {
+        float fG = getTurretBarrelLength(i);
         float f = this.rotationSpeed;
         tempPointF2.a(this.posX + (Utility.fastCos(f) * fG), this.posY + (Utility.fastSin(f) * fG));
         return tempPointF2;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(BaseUnit baseUnit, int i) {
-        PointF pointFE = E(i);
-        Projectile projectileA = Projectile.a(this, pointFE.x, pointFE.y, this.posZ, i);
+    /* JADX INFO: renamed from: a */
+    public void fireTurretAt(BaseUnit baseUnit, int i) {
+        PointF pointFE = getTurretBarrelPosition(i);
+        Projectile projectileA = Projectile.createProjectileWithLevel(this, pointFE.x, pointFE.y, this.posZ, i);
         projectileA.color = Color.a(255, 150, SlickToAndroidKeycodes.AndroidCodes.KEYCODE_TV_DATA_SERVICE, 40);
         projectileA.damage = 35.0f;
         projectileA.targetUnit = baseUnit;
@@ -320,12 +327,14 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float m() {
+    /* JADX INFO: renamed from: m */
+    public float getBaseEngagementRange() {
         return 140.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float b(int i) {
+    /* JADX INFO: renamed from: b */
+    public float getAttackDelay(int i) {
         return 40.0f;
     }
 
@@ -342,12 +351,14 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float c(int i) {
+    /* JADX INFO: renamed from: c */
+    public float getTurretRestingRotationSpeed(int i) {
         return 99.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean E() {
+    /* JADX INFO: renamed from: E */
+    public boolean isFixedFiring() {
         return false;
     }
 
@@ -358,7 +369,8 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float D() {
+    /* JADX INFO: renamed from: D */
+    public float getMoveDecelerationSpeed() {
         return 0.05f;
     }
 
@@ -369,18 +381,20 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float g(int i) {
+    /* JADX INFO: renamed from: g */
+    public float getTurretBarrelLength(int i) {
         return 15.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.SizedObject, com.corrodinggames.rts.gameFramework.GameObject
     /* JADX INFO: renamed from: a */
     public void remove() {
-        f(true);
+        releaseTransportedUnits(true);
         super.remove();
     }
 
-    public void f(boolean z) {
+    /* JADX INFO: renamed from: f */
+    public void releaseTransportedUnits(boolean z) {
         for (BaseUnit baseUnit : this.transportedUnits) {
             baseUnit.transportContainer = null;
             baseUnit.posX = this.posX + (Utility.fastCos(this.rotationSpeed) * (-9.0f));
@@ -398,12 +412,14 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
         return this.g;
     }
 
-    public void M() {
+    /* JADX INFO: renamed from: M */
+    public void startUnloading() {
         this.g = true;
         this.f = 30.0f;
     }
 
-    public void ds() {
+    /* JADX INFO: renamed from: ds */
+    public void stopUnloading() {
         this.g = false;
     }
 
@@ -416,7 +432,7 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: d */
     public boolean canLoadUnit(BaseUnit baseUnit, boolean z) {
-        if (this.g || !HovercraftUnit.a(this.transportedUnits, 4, baseUnit) || baseUnit == this) {
+        if (this.g || !HovercraftUnit.fitsTransportSlots(this.transportedUnits, 4, baseUnit) || baseUnit == this) {
             return false;
         }
         if (this.team != baseUnit.team && !z) {
@@ -431,18 +447,20 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
         if (!canLoadUnit(baseUnit, z)) {
             return false;
         }
-        C(baseUnit);
+        attachTransportedUnit(baseUnit);
         return true;
     }
 
-    public void C(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: C */
+    public void attachTransportedUnit(BaseUnit baseUnit) {
         baseUnit.transportContainer = this;
         this.transportedUnits.add(baseUnit);
         GameEngine.getInstance().gameUI.deselectUnit(baseUnit);
     }
 
     @Override // com.corrodinggames.rts.game.units.TransportUnitInterface
-    public void e(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: e */
+    public void removeTransportedUnit(BaseUnit baseUnit) {
         if (baseUnit.transportContainer == this) {
             this.transportedUnits.remove(baseUnit);
             baseUnit.transportContainer = null;
@@ -455,10 +473,10 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
     /* JADX INFO: renamed from: a */
     public void performUnitAction(AbstractUnitAction abstractUnitAction, boolean z) {
         if (abstractUnitAction == q) {
-            M();
+            startUnloading();
         }
         if (abstractUnitAction == r) {
-            ds();
+            stopUnloading();
         }
     }
 
@@ -487,12 +505,14 @@ public class Dropship extends AirUnit implements TransportUnitInterface {
     }
 
     @Override // com.corrodinggames.rts.game.units.TransportUnitInterface
-    public boolean f() {
+    /* JADX INFO: renamed from: f */
+    public boolean canUnloadTransportedUnits() {
         return !isOverLiquid();
     }
 
     @Override // com.corrodinggames.rts.game.units.TransportUnitInterface
-    public boolean j() {
+    /* JADX INFO: renamed from: j */
+    public boolean isUnloadActionEnabled() {
         return true;
     }
 

@@ -138,7 +138,7 @@ public class SlickLibRocketManager extends LibRocketManager {
                         this.j.setClip((Rectangle) null);
                         this.j.setWorldClip((Rectangle) null);
                         graphicsEngine.a(rect);
-                        PlayerTeam playerTeamK = PlayerTeam.k(0);
+                        PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(0);
                         if (playerTeamK == null) {
                             playerTeamK = PlayerTeam.TEAM_ALL;
                         }

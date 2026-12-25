@@ -82,7 +82,7 @@ public class SupplyDepot extends FactoryWithQueue {
         /* JADX INFO: renamed from: a */
         public boolean canAfford(BaseUnit baseUnit, boolean z) {
             SupplyDepot supplyDepot = (SupplyDepot) baseUnit;
-            if (supplyDepot.depotLevel != 1 || supplyDepot.a(getActionId(), z) > 0) {
+            if (supplyDepot.depotLevel != 1 || supplyDepot.getQueuedActionCount(getActionId(), z) > 0) {
                 return false;
             }
             return super.canAfford(baseUnit, z);
@@ -118,7 +118,7 @@ public class SupplyDepot extends FactoryWithQueue {
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.PositionedObject, com.corrodinggames.rts.gameFramework.GameObject
     /* JADX INFO: renamed from: a */
     public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
-        a(gameInputStream.readInt());
+        applyUpgradeState(gameInputStream.readInt());
         super.readFromInputStream(gameInputStream);
     }
 
@@ -155,7 +155,8 @@ public class SupplyDepot extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return deadTexture;
         }
@@ -169,7 +170,8 @@ public class SupplyDepot extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return null;
     }
 
@@ -194,15 +196,17 @@ public class SupplyDepot extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.FactoryQueueInterface
-    public void a(Projectile projectile) {
+    /* JADX INFO: renamed from: a */
+    public void onProjectileReady(Projectile projectile) {
         if (projectile.j.equals(upgradeAction.getActionId())) {
             upgradeToTier2();
-            W();
+            logUnitUpgraded();
         }
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(int i2) {
+    /* JADX INFO: renamed from: a */
+    public void applyUpgradeState(int i2) {
         this.depotLevel = i2;
     }
 
@@ -210,12 +214,13 @@ public class SupplyDepot extends FactoryWithQueue {
     public void upgradeToTier2() {
         if (this.depotLevel == 1) {
             this.depotLevel = 2;
-            S();
+            reloadTextures();
         }
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public ActionId cm() {
+    /* JADX INFO: renamed from: cm */
+    public ActionId getUpgradeActionId() {
         if (this.depotLevel == 1) {
             return upgradeAction.getActionId();
         }

@@ -25,8 +25,7 @@ class ArtilleryTurret extends TurretImplementation {
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.turrets.TurretImplementation
-    /* JADX INFO: renamed from: c */
-    public String getTurretTypeName() {
+        public String getTurretTypeName() {
         return TurretFactory.ARTILLERY_TURRET_TYPE;
     }
 
@@ -64,7 +63,7 @@ class ArtilleryTurret extends TurretImplementation {
     /* JADX INFO: renamed from: a */
     public void fireProjectile(BaseUnit baseUnit, int i) {
         PointF pointFC = getTurretType(i);
-        Projectile projectileA = Projectile.a(this.turretFactory, pointFC.x, pointFC.y);
+        Projectile projectileA = Projectile.createSimpleProjectile(this.turretFactory, pointFC.x, pointFC.y);
         PointF pointFK = this.turretFactory.getShadowOffsetForLevel(i);
         projectileA.trackOffsetX = pointFK.x;
         projectileA.trackOffsetY = pointFK.y;
@@ -75,7 +74,7 @@ class ArtilleryTurret extends TurretImplementation {
         projectileA.textureType = (short) 2;
         projectileA.textureFrame = (short) 0;
         projectileA.renderScale = 0.9f;
-        PointF pointFA = baseUnit.a(pointFC.x, pointFC.y, projectileA.speed, projectileA.lifeTimer, getAttackRange());
+        PointF pointFA = baseUnit.calculatePredictedAttackPoint(pointFC.x, pointFC.y, projectileA.speed, projectileA.lifeTimer, getAttackRange());
         projectileA.fliesToPosition = true;
         projectileA.hasFixedTarget = true;
         projectileA.targetX = pointFA.x;
@@ -109,7 +108,7 @@ class ArtilleryTurret extends TurretImplementation {
 
     @Override // com.corrodinggames.rts.game.units.buildings.turrets.TurretImplementation
     /* JADX INFO: renamed from: e */
-    public float getTurretRestingRotationSpeed(int i) {
+        public float getTurretRestingRotationSpeed(int i) {
         return 2.5f;
     }
 

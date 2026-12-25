@@ -263,7 +263,7 @@ public class Multiplayer extends ScriptContext {
                 if (playerTeam2.teamName != null) {
                     str = playerTeam2.teamName;
                 }
-                String strZ = playerTeam2.z();
+                String strZ = playerTeam2.getTeamLabel();
                 String string = Integer.toString(playerTeam2.teamId + 1);
                 boolean zAddCredits = playerTeam2.isSpectatorTeamColor();
                 if (zAddCredits) {
@@ -276,13 +276,13 @@ public class Multiplayer extends ScriptContext {
                 Root.TableRow tableRow2 = new Root.TableRow();
                 Root.TableCell tableCellAddCell = tableRow2.addCell(str);
                 if (playerTeam2.playerColorOverride != null) {
-                    tableCellAddCell.color = Integer.valueOf(PlayerTeam.i(playerTeam2.playerColorOverride.intValue()));
+                    tableCellAddCell.color = Integer.valueOf(PlayerTeam.getTeamColorArgbByIndex(playerTeam2.playerColorOverride.intValue()));
                 }
                 if (playerTeam2 == gameEngine.networkEngine.localPlayerTeam) {
                     tableCellAddCell.addClass("boldText");
                 }
                 tableRow2.addCell(string).color = Integer.valueOf(playerTeam2.getTeamSlotColorArgb());
-                tableRow2.addCell(teamColorName).color = Integer.valueOf(PlayerTeam.i(playerTeam2.teamColorId));
+                tableRow2.addCell(teamColorName).color = Integer.valueOf(PlayerTeam.getTeamColorArgbByIndex(playerTeam2.teamColorId));
                 tableRow2.addCell(strZ);
                 tableRow2.setLibrocketOnClick("mp.showPlayerConfig('" + playerTeam2.teamId + "')");
                 arrayList.add(tableRow2);
@@ -330,7 +330,7 @@ public class Multiplayer extends ScriptContext {
     public void showPlayerConfigNow(String str) {
         ElementDocument elementDocumentCreateAndShowPopup;
         GameEngine gameEngine = GameEngine.getInstance();
-        PlayerTeam playerTeamK = PlayerTeam.k(Integer.parseInt(str));
+        PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(Integer.parseInt(str));
         if (playerTeamK == null) {
             this.root.logWarn("showPlayerConfig: " + str + "==null");
             return;
@@ -433,7 +433,7 @@ public class Multiplayer extends ScriptContext {
         GameEngine gameEngine = GameEngine.getInstance();
         GameEngine.log("playerConfig_kick");
         String value = this.libRocket.getCurrentPopup().getElementById("team_id").getValue();
-        PlayerTeam playerTeamK = PlayerTeam.k(Integer.parseInt(value));
+        PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(Integer.parseInt(value));
         if (playerTeamK == null) {
             this.root.logWarn("playerConfig_kick: " + value + "==null");
         } else {
@@ -450,7 +450,7 @@ public class Multiplayer extends ScriptContext {
         GameEngine gameEngine = GameEngine.getInstance();
         GameEngine.log("playerConfig_kick");
         String value = this.libRocket.getCurrentPopup().getElementById("team_id").getValue();
-        PlayerTeam playerTeamK = PlayerTeam.k(Integer.parseInt(value));
+        PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(Integer.parseInt(value));
         if (playerTeamK == null) {
             this.root.logWarn("playerConfig_apply: " + value + "==null");
             return;
@@ -854,7 +854,7 @@ public class Multiplayer extends ScriptContext {
             if (z2 && gameEngine.networkEngine.a(i, playerTeam)) {
                 z3 = true;
             }
-            String strD = StringUtils.capitalize(PlayerTeam.j(i));
+            String strD = StringUtils.capitalize(PlayerTeam.getTeamColorNameByIndex(i));
             int i2 = i;
             int i3 = i;
             if (z3) {
@@ -862,7 +862,7 @@ public class Multiplayer extends ScriptContext {
                 i2 = -7829368;
                 i3 = -99;
             }
-            str = str + generateOption(VariableScope.nullOrMissingString + i3, strD, false, Integer.valueOf(PlayerTeam.i(i2)), z3);
+            str = str + generateOption(VariableScope.nullOrMissingString + i3, strD, false, Integer.valueOf(PlayerTeam.getTeamColorArgbByIndex(i2)), z3);
         }
         element.setInnerRML(str);
     }

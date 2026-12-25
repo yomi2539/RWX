@@ -64,7 +64,7 @@ public class FormationGroup {
             BaseUnit baseUnit = baseUnitArrA[i];
             if (baseUnit instanceof OrderableUnit) {
                 OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
-                if (orderableUnit.isMovableUnit() && (currentWaypoint = orderableUnit.getCurrentWaypoint()) != null && currentWaypoint.transportTarget == this && orderableUnit.bg()) {
+                if (orderableUnit.isMovableUnit() && (currentWaypoint = orderableUnit.getCurrentWaypoint()) != null && currentWaypoint.transportTarget == this && orderableUnit.joinsGroupFormations()) {
                     this.units.add(orderableUnit);
                     this.targetX = currentWaypoint.getTargetX();
                     this.targetY = currentWaypoint.getTargetY();

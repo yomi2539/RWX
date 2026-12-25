@@ -106,7 +106,7 @@ public class LevelSelectActivity extends TaskQueueActivity {
                 while (i5 <= 1) {
                     for (int i6 = 1; i6 <= i4; i6++) {
                         boolean z4 = i6 % 2 == 0 || i5 == 1;
-                        if (i3 < i2 && z4 && PlayerTeam.k(i6) == null) {
+                        if (i3 < i2 && z4 && PlayerTeam.getTeamByIndex(i6) == null) {
                             AIController aIController = new AIController(i6);
                             aIController.teamName = "AI";
                             aIController.teamColorId = 0;
@@ -125,7 +125,7 @@ public class LevelSelectActivity extends TaskQueueActivity {
                         if (!z2) {
                             z5 = true;
                         }
-                        if (i7 < i8 && z5 && PlayerTeam.k(i10) == null) {
+                        if (i7 < i8 && z5 && PlayerTeam.getTeamByIndex(i10) == null) {
                             AIController aIController2 = new AIController(i10);
                             aIController2.teamName = "AI";
                             i7++;

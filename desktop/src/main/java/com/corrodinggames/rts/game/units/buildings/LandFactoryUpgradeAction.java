@@ -47,7 +47,7 @@ class LandFactoryUpgradeAction extends PopupQueueAction {
     /* JADX INFO: renamed from: a */
     public boolean canAfford(BaseUnit baseUnit, boolean z) {
         LandFactory landFactory = (LandFactory) baseUnit;
-        if (landFactory.isUpgraded || landFactory.a(getActionId(), z) > 0) {
+        if (landFactory.isUpgraded || landFactory.getQueuedActionCount(getActionId(), z) > 0) {
             return false;
         }
         return super.canAfford(baseUnit, z);

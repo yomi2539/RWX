@@ -773,7 +773,7 @@ public final class TileMap {
         for (BaseUnit baseUnit : BaseUnit.getGlobalUnitList()) {
             if ((baseUnit instanceof BaseUnit) && (!(baseUnit instanceof Tree) || !((Tree) baseUnit).isActive)) {
                 if (!baseUnit.isDead && !baseUnit.isExcludedFromUnitLogic()) {
-                    AttachmentSlotDefinition attachmentSlotDefinitionDn = baseUnit.dn();
+                    AttachmentSlotDefinition attachmentSlotDefinitionDn = baseUnit.getAttachmentData();
                     if (baseUnit.parentEntity != null && attachmentSlotDefinitionDn != null) {
                         if (!attachmentSlotDefinitionDn.addTransportedUnits) {
                         }
@@ -788,7 +788,7 @@ public final class TileMap {
                         elementCreateElement2.setAttribute("y", VariableScope.nullOrMissingString + (baseUnit.posY - (i4 / 2)));
                         elementCreateElement2.setAttribute("width", VariableScope.nullOrMissingString + i4);
                         elementCreateElement2.setAttribute("height", VariableScope.nullOrMissingString + i4);
-                        if (baseUnit.bI()) {
+                        if (baseUnit.isBuildingUnit()) {
                             f = baseUnit.rotationSpeed;
                         } else {
                             f = baseUnit.rotationSpeed + 90.0f;
@@ -972,7 +972,7 @@ public final class TileMap {
             if (this.fogEnabled) {
                 GameEngine.log("Setting up team fog..");
                 for (int i3 = 0; i3 < PlayerTeam.TEAM_NEUTRAL; i3++) {
-                    PlayerTeam playerTeamK = PlayerTeam.k(i3);
+                    PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(i3);
                     if (playerTeamK != null) {
                         playerTeamK.fogOfWarWidth = this.tileCountX;
                         playerTeamK.fogOfWarHeight = this.tileCountY;
@@ -987,7 +987,7 @@ public final class TileMap {
             } else {
                 GameEngine.log("No team fog on this map..");
                 for (int i6 = 0; i6 < PlayerTeam.TEAM_NEUTRAL; i6++) {
-                    PlayerTeam playerTeamK2 = PlayerTeam.k(i6);
+                    PlayerTeam playerTeamK2 = PlayerTeam.getTeamByIndex(i6);
                     if (playerTeamK2 != null) {
                         playerTeamK2.fogOfWarData = (byte[][]) null;
                     }
@@ -1336,8 +1336,8 @@ public final class TileMap {
                 updateFogVisibilityForTeamCircle(f, f2, i, playerTeam, z);
             } else {
                 for (int i2 = 0; i2 < PlayerTeam.TEAM_NEUTRAL; i2++) {
-                    PlayerTeam playerTeamK = PlayerTeam.k(i2);
-                    if (playerTeamK != null && (playerTeamK == playerTeam || (!playerTeamK.isTeamSpectator && (playerTeamK.d(playerTeam) || z3)))) {
+                    PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(i2);
+                    if (playerTeamK != null && (playerTeamK == playerTeam || (!playerTeamK.isTeamSpectator && (playerTeamK.isAlliedTeam(playerTeam) || z3)))) {
                         updateFogVisibilityForTeamCircle(f, f2, i, playerTeamK, z);
                     }
                 }
@@ -1555,15 +1555,15 @@ public final class TileMap {
                 int size = GameObject.fastGameObjectList.size();
                 boolean z = false;
                 for (int i = 0; i < PlayerTeam.TEAM_NEUTRAL; i++) {
-                    PlayerTeam playerTeamK = PlayerTeam.k(i);
+                    PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(i);
                     if (playerTeamK != null && !playerTeamK.isTeamWipedOut) {
                         z = true;
                         for (int i2 = 0; i2 < size; i2++) {
                             GameObject gameObject = gameObjectArrA[i2];
                             if (gameObject instanceof OrderableUnit) {
                                 OrderableUnit orderableUnit = (OrderableUnit) gameObject;
-                                if (orderableUnit.bI()) {
-                                    orderableUnit.g(playerTeamK);
+                                if (orderableUnit.isBuildingUnit()) {
+                                    orderableUnit.updateVisibilityForTeam(playerTeamK);
                                 }
                             }
                         }
@@ -1596,7 +1596,7 @@ public final class TileMap {
                     if (gameObject2 instanceof OrderableUnit) {
                         OrderableUnit orderableUnit2 = (OrderableUnit) gameObject2;
                         if (!orderableUnit2.isDead) {
-                            orderableUnit2.c(false);
+                            orderableUnit2.updateFogVisibility(false);
                         }
                     }
                 }
@@ -1605,7 +1605,7 @@ public final class TileMap {
                         GameObject gameObject3 = gameObjectArrA[i6];
                         if (gameObject3 instanceof OrderableUnit) {
                             OrderableUnit orderableUnit3 = (OrderableUnit) gameObject3;
-                            if (orderableUnit3.bI()) {
+                            if (orderableUnit3.isBuildingUnit()) {
                                 orderableUnit3.updateFogOfWarPreview();
                             }
                         }

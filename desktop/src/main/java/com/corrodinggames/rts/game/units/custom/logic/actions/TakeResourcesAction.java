@@ -183,7 +183,7 @@ public class TakeResourcesAction extends LogicAction {
             searchCallback.includeDead = true;
             searchCallback.teamFilter = this.takeResources_includeUnitsWithinRange_team;
             searchCallback.foundUnits = fastArrayList;
-            GameEngine.getInstance().unitSpatialIndex.a(customUnit.posX, customUnit.posY, this.takeResources_includeUnitsWithinRange, customUnit, 0.0f, searchCallback);
+            GameEngine.getInstance().unitSpatialIndex.queryCircleWithFilter(customUnit.posX, customUnit.posY, this.takeResources_includeUnitsWithinRange, customUnit, 0.0f, searchCallback);
         }
         if (this.takeResources_excludeUnitsWithoutTags != null) {
             for (int size = fastArrayList.size() - 1; size >= 0; size--) {

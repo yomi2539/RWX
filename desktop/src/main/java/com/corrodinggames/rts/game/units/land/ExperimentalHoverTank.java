@@ -80,7 +80,8 @@ public class ExperimentalHoverTank extends HoverLandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return a;
         }
@@ -88,7 +89,8 @@ public class ExperimentalHoverTank extends HoverLandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return c;
     }
 
@@ -111,12 +113,14 @@ public class ExperimentalHoverTank extends HoverLandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d(int i) {
+    /* JADX INFO: renamed from: d */
+    public Texture getTurretTexture(int i) {
         return b;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture T() {
+    /* JADX INFO: renamed from: T */
+    public Texture getShieldTexture() {
         return d;
     }
 
@@ -128,12 +132,13 @@ public class ExperimentalHoverTank extends HoverLandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean e() {
+    /* JADX INFO: renamed from: e */
+    public boolean handleDeath() {
         GameEngine.getInstance();
         this.baseTexture = a;
         setDrawLayer(0);
         this.isAlive = false;
-        a(UnitSize.largeUnit);
+        playExplosionEffect(UnitSize.largeUnit);
         return true;
     }
 
@@ -173,7 +178,7 @@ public class ExperimentalHoverTank extends HoverLandUnit {
             this.unitShieldMax = 50.0f;
         }
         if (this.chargedProjectile != null) {
-            PointF pointFE = E(0);
+            PointF pointFE = getTurretBarrelPosition(0);
             this.chargedProjectile.posX = pointFE.x;
             this.chargedProjectile.posY = pointFE.y;
             this.chargedProjectile.posZ = this.posZ;
@@ -190,7 +195,8 @@ public class ExperimentalHoverTank extends HoverLandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float L(int i) {
+    /* JADX INFO: renamed from: L */
+    public float getShadowOffsetSpread(int i) {
         return 0.0f;
     }
 
@@ -206,14 +212,16 @@ public class ExperimentalHoverTank extends HoverLandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float q(int i) {
+    /* JADX INFO: renamed from: q */
+    public float getTurretDamage(int i) {
         return 0.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(BaseUnit baseUnit, int i) {
+    /* JADX INFO: renamed from: a */
+    public void fireTurretAt(BaseUnit baseUnit, int i) {
         GameEngine.getInstance();
-        PointF pointFE = E(i);
+        PointF pointFE = getTurretBarrelPosition(i);
         if (this.chargedProjectile != null) {
             boolean z = false;
             if (this.chargedProjectile.isDestroyed) {
@@ -226,12 +234,12 @@ public class ExperimentalHoverTank extends HoverLandUnit {
                 this.chargedProjectile = null;
             }
         }
-        float fB = b(i) + e(i) + 5.0f;
+        float fB = getAttackDelay(i) + getTurretWarmup(i) + 5.0f;
         if (this.chargedProjectile != null) {
             this.chargedProjectile.lifeTimer = fB;
             return;
         }
-        Projectile projectileA = Projectile.a(this, pointFE.x, pointFE.y);
+        Projectile projectileA = Projectile.createSimpleProjectile(this, pointFE.x, pointFE.y);
         projectileA.damage = 380.0f;
         projectileA.targetUnit = baseUnit;
         projectileA.lifeTimer = fB;
@@ -247,17 +255,20 @@ public class ExperimentalHoverTank extends HoverLandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float m() {
+    /* JADX INFO: renamed from: m */
+    public float getBaseEngagementRange() {
         return 180.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float b(int i) {
+    /* JADX INFO: renamed from: b */
+    public float getAttackDelay(int i) {
         return 8.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float e(int i) {
+    /* JADX INFO: renamed from: e */
+    public float getTurretWarmup(int i) {
         return 8.0f;
     }
 
@@ -268,7 +279,8 @@ public class ExperimentalHoverTank extends HoverLandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float bc() {
+    /* JADX INFO: renamed from: bc */
+    public float getReverseSpeedPercentage() {
         return 1.0f;
     }
 
@@ -279,12 +291,14 @@ public class ExperimentalHoverTank extends HoverLandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float B() {
+    /* JADX INFO: renamed from: B */
+    public float getTurnAcceleration() {
         return 0.03f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float c(int i) {
+    /* JADX INFO: renamed from: c */
+    public float getTurretRestingRotationSpeed(int i) {
         return 1.5f;
     }
 
@@ -295,17 +309,19 @@ public class ExperimentalHoverTank extends HoverLandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float D() {
+    /* JADX INFO: renamed from: D */
+    public float getMoveDecelerationSpeed() {
         return 0.02f;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public Rect a_(boolean z) {
+    /* JADX INFO: renamed from: a_ */
+    public Rect getTextureRect(boolean z) {
         if (this.isDead && !z) {
-            return super.a_(z);
+            return super.getTextureRect(z);
         }
         if (z) {
-            return super.a_(z);
+            return super.getTextureRect(z);
         }
         int i = 0 + (this.g * this.es);
         this.j.a(i, 0, i + this.es, 0 + this.et);
@@ -313,21 +329,22 @@ public class ExperimentalHoverTank extends HoverLandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public boolean c(float f2) {
+    /* JADX INFO: renamed from: c */
+    public boolean drawUnit(float f2) {
         Texture textureT;
-        if (!super.c(f2)) {
+        if (!super.drawUnit(f2)) {
             return false;
         }
         GameViewUtils.drawUnitEffects((OrderableUnit) this);
         if (!this.isDead) {
             float fClamp = 0.0f;
             if (this.chargedProjectile != null) {
-                fClamp = Utility.clamp(this.chargedProjectile.e(), 0.25f) * 3.0f;
+                fClamp = Utility.clamp(this.chargedProjectile.getLifetimeProgress(), 0.25f) * 3.0f;
             }
             GameViewUtils.drawUnitEffectTexture(this, MammothTank.e, fClamp, 0);
         }
         GameEngine gameEngine = GameEngine.getInstance();
-        if (!this.isDead && this.shield > 0.0f && this.energy == 0.0f && (textureT = T()) != null) {
+        if (!this.isDead && this.shield > 0.0f && this.energy == 0.0f && (textureT = getShieldTexture()) != null) {
             this.paint.a((int) ((0.09f + ((this.shield / this.unitEnergyMax) * 0.4f) + ((Utility.clamp(this.unitShieldMax, 50.0f) / 50.0f) * 0.5f)) * 255.0f), 255, 255, 255);
             gameEngine.renderGraphicsEngine.a(textureT, this.posX - gameEngine.viewpointXSnapped, (this.posY - gameEngine.viewpointYSnapped) - this.posZ, getRenderRotation(false) - 90.0f, this.paint);
             return true;
@@ -348,12 +365,14 @@ public class ExperimentalHoverTank extends HoverLandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float g(int i) {
+    /* JADX INFO: renamed from: g */
+    public float getTurretBarrelLength(int i) {
         return 8.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public PointF G(int i) {
+    /* JADX INFO: renamed from: G */
+    public PointF getTurretBasePosition(int i) {
         tempPointF3.a(this.posX, this.posY);
         return tempPointF3;
     }
@@ -389,8 +408,9 @@ public class ExperimentalHoverTank extends HoverLandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public void e(float f2) {
-        super.e(f2);
-        GameViewUtils.drawCircle(this, m());
+    /* JADX INFO: renamed from: e */
+    public void drawSelectionIndicator(float f2) {
+        super.drawSelectionIndicator(f2);
+        GameViewUtils.drawCircle(this, getBaseEngagementRange());
     }
 }

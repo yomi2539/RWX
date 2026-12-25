@@ -373,7 +373,7 @@ public class CustomProjectileTemplate extends ProjectileTemplate {
                 if (this.leadTargetingSpeedCalculation >= 0.0f) {
                     f4 = this.leadTargetingSpeedCalculation;
                 }
-                PointF pointFA = baseUnit2.a(projectile.posX, projectile.posY, f4, projectile.lifeTimer, f3);
+                PointF pointFA = baseUnit2.calculatePredictedAttackPoint(projectile.posX, projectile.posY, f4, projectile.lifeTimer, f3);
                 projectile.targetX = pointFA.x;
                 projectile.targetY = pointFA.y;
             } else {

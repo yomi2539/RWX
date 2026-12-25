@@ -97,7 +97,7 @@ public class Debug extends ScriptContext {
         baseUnitA.posY = f2;
         try {
             baseUnitA.setTeam(i);
-            PlayerTeam.c(baseUnitA);
+            PlayerTeam.activateUnitForTeam(baseUnitA);
             baseUnitA.isMoving = true;
             if (z) {
                 gameEngine.centerViewpoint(f, f2);
@@ -119,7 +119,7 @@ public class Debug extends ScriptContext {
         baseUnitA.posY = f2;
         try {
             baseUnitA.setTeam(i2);
-            PlayerTeam.c(baseUnitA);
+            PlayerTeam.activateUnitForTeam(baseUnitA);
             baseUnitA.isMoving = true;
             if (z) {
                 gameEngine.centerViewpoint(f, f2);
@@ -211,7 +211,7 @@ public class Debug extends ScriptContext {
     }
 
     public boolean isTeamWipedOut(int i) {
-        PlayerTeam playerTeamK = PlayerTeam.k(i);
+        PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(i);
         if (playerTeamK == null) {
             this.root.logWarn("Could not find team:" + i);
             return true;
@@ -220,7 +220,7 @@ public class Debug extends ScriptContext {
     }
 
     public boolean isTeamDefeated(int i) {
-        PlayerTeam playerTeamK = PlayerTeam.k(i);
+        PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(i);
         if (playerTeamK == null) {
             this.root.logWarn("Could not find team:" + i);
             return true;
@@ -229,7 +229,7 @@ public class Debug extends ScriptContext {
     }
 
     public boolean isTeamInVictory(int i) {
-        PlayerTeam playerTeamK = PlayerTeam.k(i);
+        PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(i);
         if (playerTeamK == null) {
             this.root.logWarn("Could not find team:" + i);
             return false;
@@ -238,7 +238,7 @@ public class Debug extends ScriptContext {
     }
 
     public String getPlayerName(int i) {
-        PlayerTeam playerTeamK = PlayerTeam.k(i);
+        PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(i);
         if (playerTeamK == null) {
             this.root.logWarn("Could not find team:" + i);
             return null;
@@ -248,7 +248,7 @@ public class Debug extends ScriptContext {
 
     public String getQueryStringOfPlayer(int i) {
         GameEngine gameEngine = GameEngine.getInstance();
-        PlayerTeam playerTeamK = PlayerTeam.k(i);
+        PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(i);
         if (playerTeamK == null) {
             this.root.logWarn("Could not find team:" + i);
             return null;
@@ -262,7 +262,7 @@ public class Debug extends ScriptContext {
     }
 
     public boolean setTeamCredits(int i, int i2) {
-        PlayerTeam playerTeamK = PlayerTeam.k(i);
+        PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(i);
         if (playerTeamK == null) {
             this.root.logWarn("Could not find team:" + i);
             return false;
@@ -272,7 +272,7 @@ public class Debug extends ScriptContext {
     }
 
     public boolean setTeamAllyGroup(int i, int i2) {
-        PlayerTeam playerTeamK = PlayerTeam.k(i);
+        PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(i);
         if (playerTeamK == null) {
             this.root.logWarn("Could not find team:" + i);
             return false;
@@ -285,7 +285,7 @@ public class Debug extends ScriptContext {
         for (BaseUnit baseUnit : BaseUnit.getGlobalUnitList()) {
             if (baseUnit instanceof OrderableUnit) {
                 OrderableUnit orderableUnit = (OrderableUnit) baseUnit;
-                AbstractUnitAction abstractUnitActionA = orderableUnit.validateActionId(orderableUnit.cm());
+                AbstractUnitAction abstractUnitActionA = orderableUnit.validateActionId(orderableUnit.getUpgradeActionId());
                 if (abstractUnitActionA != null) {
                     orderableUnit.performUnitAction(abstractUnitActionA, false);
                 }
@@ -308,13 +308,13 @@ public class Debug extends ScriptContext {
     public void completeAllUnitsQueues() {
         for (Object obj : BaseUnit.getGlobalUnitList()) {
             if (obj instanceof FactoryQueueInterface) {
-                ((FactoryQueueInterface) obj).dz();
+                ((FactoryQueueInterface) obj).finishCurrentQueueItem();
             }
         }
     }
 
     public boolean moveAllUnitsOnTeam(int i, float f, float f2) {
-        PlayerTeam playerTeamK = PlayerTeam.k(i);
+        PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(i);
         if (playerTeamK == null) {
             this.root.logWarn("Could not find team:" + i);
             return false;

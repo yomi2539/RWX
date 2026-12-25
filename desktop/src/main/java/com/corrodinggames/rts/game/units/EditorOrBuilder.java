@@ -60,7 +60,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
         /* JADX INFO: renamed from: a */
         public boolean canAfford(BaseUnit baseUnit, boolean z2) {
-            if (EditorOrBuilder.w()) {
+            if (EditorOrBuilder.isReplayActive()) {
                 return false;
             }
             return true;
@@ -127,7 +127,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
         /* JADX INFO: renamed from: a */
         public boolean canAfford(BaseUnit baseUnit, boolean z2) {
-            if (EditorOrBuilder.w()) {
+            if (EditorOrBuilder.isReplayActive()) {
                 return false;
             }
             return true;
@@ -541,7 +541,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         public String getSelectionDisplayText() {
             String str = "Freeze AI";
             GameEngine.getInstance();
-            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
+            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.getCurrentEditorOrBuilder();
             if (editorOrBuilderL != null) {
                 int i = -1;
                 if (editorOrBuilderL.team instanceof AIController) {
@@ -578,7 +578,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         /* JADX INFO: renamed from: d */
         public String getSelectionDisplayText() {
             String str = "Ally";
-            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
+            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.getCurrentEditorOrBuilder();
             if (editorOrBuilderL != null) {
                 str = "Ally: " + editorOrBuilderL.team.getTeamSlotLabel();
             }
@@ -609,7 +609,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         /* JADX INFO: renamed from: d */
         public String getSelectionDisplayText() {
             String str;
-            if (!GameEngine.getInstance().replayEngine.k()) {
+            if (!GameEngine.getInstance().replayEngine.isRecording()) {
                 str = "Start Recording";
             } else {
                 str = "Stop Recording";
@@ -620,7 +620,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
         /* JADX INFO: renamed from: a */
         public boolean canAfford(BaseUnit baseUnit, boolean z2) {
-            if (GameEngine.getInstance().replayEngine.j()) {
+            if (GameEngine.getInstance().replayEngine.isReplaying()) {
                 return false;
             }
             return true;
@@ -629,7 +629,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
         /* JADX INFO: renamed from: a */
         public boolean isTargetingGround(BaseUnit baseUnit) {
-            return GameEngine.getInstance().replayEngine.k();
+            return GameEngine.getInstance().replayEngine.isRecording();
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
@@ -637,7 +637,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         public boolean onClicked(BaseUnit baseUnit, boolean z2) {
             GameEngine gameEngine = GameEngine.getInstance();
             GameEngine.log("Start recording clicked");
-            if (gameEngine.replayEngine.j()) {
+            if (gameEngine.replayEngine.isReplaying()) {
                 GameEngine.log("Already in a replay");
                 return false;
             }
@@ -645,8 +645,8 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
                 @Override // java.lang.Runnable
                 public void run() {
                     GameEngine gameEngine2 = GameEngine.getInstance();
-                    if (!gameEngine2.replayEngine.k()) {
-                        EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
+                    if (!gameEngine2.replayEngine.isRecording()) {
+                        EditorOrBuilder editorOrBuilderL = EditorOrBuilder.getCurrentEditorOrBuilder();
                         gameEngine2.gameUI.unusedFlag2 = true;
                         if (!gameEngine2.networkEngine.networkGameActive) {
                             long j = gameEngine2.networkEngine.nextUnitId;
@@ -661,12 +661,12 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
                             gameEngine2.networkEngine.w();
                         }
                         String str = "[sandbox]" + gameEngine2.getCurrentMapName() + " [v" + gameEngine2.getVersionString() + "] (" + Utility.formatCurrentDate("d MMM yyyy HH.mm.ss") + ").replay";
-                        gameEngine2.replayEngine.d(str);
+                        gameEngine2.replayEngine.startRecording(str);
                         gameEngine2.gameUI.unusedFlag2 = false;
                         GameEngine.addUIMessage(null, "Replay started as: " + str);
-                        EditorOrBuilder editorOrBuilderL2 = EditorOrBuilder.L();
+                        EditorOrBuilder editorOrBuilderL2 = EditorOrBuilder.getCurrentEditorOrBuilder();
                         if (editorOrBuilderL2 != null && editorOrBuilderL != null) {
-                            editorOrBuilderL2.a(editorOrBuilderL);
+                            editorOrBuilderL2.copyEditorSettingsFrom(editorOrBuilderL);
                             editorOrBuilderL2.lastSavedReplayPath = str;
                             return;
                         } else {
@@ -674,7 +674,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
                             return;
                         }
                     }
-                    gameEngine2.replayEngine.e();
+                    gameEngine2.replayEngine.stopAndClose();
                 }
             });
             return false;
@@ -697,7 +697,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         /* JADX INFO: renamed from: d */
         public String getSelectionDisplayText() {
             String str;
-            if (!GameEngine.getInstance().replayEngine.j()) {
+            if (!GameEngine.getInstance().replayEngine.isReplaying()) {
                 str = "Start Playback";
             } else {
                 str = "Stop Playback";
@@ -708,41 +708,41 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
         /* JADX INFO: renamed from: a */
         public boolean canAfford(BaseUnit baseUnit, boolean z2) {
-            boolean zK = GameEngine.getInstance().replayEngine.k();
-            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
+            boolean zK = GameEngine.getInstance().replayEngine.isRecording();
+            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.getCurrentEditorOrBuilder();
             return (editorOrBuilderL == null || editorOrBuilderL.lastSavedReplayPath == null || zK) ? false : true;
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
         /* JADX INFO: renamed from: b */
         public boolean isEnabled(BaseUnit baseUnit) {
-            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
+            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.getCurrentEditorOrBuilder();
             return (editorOrBuilderL == null || editorOrBuilderL.lastSavedReplayPath == null) ? false : true;
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
         /* JADX INFO: renamed from: a */
         public boolean isTargetingGround(BaseUnit baseUnit) {
-            return GameEngine.getInstance().replayEngine.j();
+            return GameEngine.getInstance().replayEngine.isReplaying();
         }
 
         @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
         /* JADX INFO: renamed from: c */
         public boolean onClicked(BaseUnit baseUnit, boolean z2) {
             final GameEngine gameEngine = GameEngine.getInstance();
-            final String str = EditorOrBuilder.L().lastSavedReplayPath;
+            final String str = EditorOrBuilder.getCurrentEditorOrBuilder().lastSavedReplayPath;
             if (str == null) {
                 gameEngine.alert("No last replay found");
                 return false;
             }
-            if (!gameEngine.replayEngine.j()) {
+            if (!gameEngine.replayEngine.isReplaying()) {
                 final Runnable runnable = new Runnable() { // from class: com.corrodinggames.rts.game.units.h.3.1
                     @Override // java.lang.Runnable
                     public void run() {
                         GameEngine gameEngine2 = GameEngine.getInstance();
-                        if (!gameEngine2.replayEngine.j()) {
+                        if (!gameEngine2.replayEngine.isReplaying()) {
                             boolean z3 = gameEngine2.tileMap.fogEnabled;
-                            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
+                            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.getCurrentEditorOrBuilder();
                             boolean z4 = gameEngine2.hasWonGame;
                             boolean z5 = gameEngine2.isContinuingAfterGameEnd;
                             gameEngine2.replayEngine.h = true;
@@ -750,9 +750,9 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
                             gameEngine2.replayEngine.h = false;
                             gameEngine2.hasWonGame = z4;
                             gameEngine2.isContinuingAfterGameEnd = z5;
-                            EditorOrBuilder editorOrBuilderL2 = EditorOrBuilder.L();
+                            EditorOrBuilder editorOrBuilderL2 = EditorOrBuilder.getCurrentEditorOrBuilder();
                             if (editorOrBuilderL2 != null && editorOrBuilderL != null) {
-                                editorOrBuilderL2.a(editorOrBuilderL);
+                                editorOrBuilderL2.copyEditorSettingsFrom(editorOrBuilderL);
                             } else {
                                 GameEngine.logColored("Failed copySettingsFromAnotherEditor");
                             }
@@ -762,7 +762,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
                             }
                             gameEngine2.isMenuOpen = true;
                             if (editorOrBuilderL2 != null) {
-                                editorOrBuilderL2.M();
+                                editorOrBuilderL2.refreshAIManagementTimers();
                                 return;
                             }
                             return;
@@ -786,14 +786,14 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
                 @Override // java.lang.Runnable
                 public void run() {
                     GameEngine gameEngine2 = GameEngine.getInstance();
-                    if (!gameEngine2.replayEngine.j()) {
+                    if (!gameEngine2.replayEngine.isReplaying()) {
                         GameEngine.log("stopPlaybackRunnable: Already stopped");
                         return;
                     }
-                    gameEngine2.replayEngine.e();
+                    gameEngine2.replayEngine.stopAndClose();
                     gameEngine2.gameSpeed = 1.0f;
                     gameEngine2.isGameStarted = true;
-                    EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
+                    EditorOrBuilder editorOrBuilderL = EditorOrBuilder.getCurrentEditorOrBuilder();
                     if (editorOrBuilderL != null) {
                         gameEngine2.playerTeam = editorOrBuilderL.team;
                     }
@@ -819,7 +819,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         /* JADX INFO: renamed from: d */
         public String getSelectionDisplayText() {
             String str = "Freeze AI";
-            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
+            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.getCurrentEditorOrBuilder();
             if (editorOrBuilderL != null && editorOrBuilderL.freezeAllAIs) {
                 str = "Unfreeze AIs";
             }
@@ -836,9 +836,9 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         @Override // com.corrodinggames.rts.game.units.actions.ActionFilter
         public boolean isAvailable(AbstractUnitAction abstractUnitAction, BaseUnit baseUnit) {
             if (abstractUnitAction instanceof FilteredUnitAction) {
-                abstractUnitAction = ((FilteredUnitAction) abstractUnitAction).q_();
+                abstractUnitAction = ((FilteredUnitAction) abstractUnitAction).getWrappedAction();
             }
-            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
+            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.getCurrentEditorOrBuilder();
             if (editorOrBuilderL == null) {
                 return true;
             }
@@ -846,7 +846,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
             if (editorTab == null) {
                 editorTab = EditorTab.all;
             }
-            if (editorTab == EditorTab.all && EditorOrBuilder.a(abstractUnitAction, baseUnit)) {
+            if (editorTab == EditorTab.all && EditorOrBuilder.isEditorOnlyAction(abstractUnitAction, baseUnit)) {
                 return false;
             }
             if (editorTab == EditorTab.modded && abstractUnitAction == EditorOrBuilder.reloadUnitsAction) {
@@ -913,7 +913,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         /* JADX INFO: renamed from: c */
         public boolean onClicked(BaseUnit baseUnit, boolean z2) {
             GameEngine gameEngine = GameEngine.getInstance();
-            if (gameEngine.replayEngine.j()) {
+            if (gameEngine.replayEngine.isReplaying()) {
             }
             if (gameEngine.gameSpeed != 0.0f) {
                 gameEngine.gameSpeed = 0.0f;
@@ -943,7 +943,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         /* JADX INFO: renamed from: c */
         public boolean onClicked(BaseUnit baseUnit, boolean z2) {
             GameEngine gameEngine = GameEngine.getInstance();
-            if (gameEngine.replayEngine.j()) {
+            if (gameEngine.replayEngine.isReplaying()) {
             }
             if (gameEngine.gameSpeed == 1.0f) {
                 gameEngine.gameSpeed = 0.1f;
@@ -970,7 +970,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         /* JADX INFO: renamed from: c */
         public boolean onClicked(BaseUnit baseUnit, boolean z2) {
             GameEngine gameEngine = GameEngine.getInstance();
-            if (gameEngine.replayEngine.j()) {
+            if (gameEngine.replayEngine.isReplaying()) {
             }
             if (gameEngine.gameSpeed == 1.0f) {
                 gameEngine.gameSpeed = 2.0f;
@@ -1013,7 +1013,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         /* JADX INFO: renamed from: b */
         public String getDisplayName() {
             GameEngine.getInstance();
-            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
+            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.getCurrentEditorOrBuilder();
             if (editorOrBuilderL != null && editorOrBuilderL.G == EditorTab.search) {
                 return "Search: " + Utility.truncateWithEllipsis(editorOrBuilderL.H, 8);
             }
@@ -1024,7 +1024,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         /* JADX INFO: renamed from: c */
         public boolean onClicked(BaseUnit baseUnit, boolean z2) {
             GameEngine gameEngine = GameEngine.getInstance();
-            if (gameEngine.replayEngine.i()) {
+            if (gameEngine.replayEngine.isActive()) {
                 gameEngine.showMessageBox("Reply active", "Changing search filter is currently not supported while recording a replay");
                 return false;
             }
@@ -1034,11 +1034,11 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
                 public void submitPassword(String str) {
                     GameEngine.log("Searching for: " + str);
                     GameEngine gameEngine2 = GameEngine.getInstance();
-                    if (gameEngine2.replayEngine.i()) {
+                    if (gameEngine2.replayEngine.isActive()) {
                         gameEngine2.showMessageBox("Reply active", "Changing search filter is currently not supported while recording a replay");
                         return;
                     }
-                    EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
+                    EditorOrBuilder editorOrBuilderL = EditorOrBuilder.getCurrentEditorOrBuilder();
                     if (editorOrBuilderL == null) {
                         GameEngine.log("search: No editor");
                         return;
@@ -1157,20 +1157,23 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         return UnitTypeEnum.editorOrBuilder;
     }
 
-    public static boolean w() {
-        if (GameEngine.getInstance().replayEngine.i()) {
+    /* JADX INFO: renamed from: w */
+    public static boolean isReplayActive() {
+        if (GameEngine.getInstance().replayEngine.isActive()) {
             return true;
         }
         return false;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitPathPoints
-    public PointF[] b() {
+    /* JADX INFO: renamed from: b */
+    public PointF[] getControlPoints() {
         return this.controlPoints;
     }
 
     @Override // com.corrodinggames.rts.game.units.UnitPathPoints
-    public PointF[] e_() {
+    /* JADX INFO: renamed from: e_ */
+    public PointF[] getTargetPoints() {
         return this.targetPoints;
     }
 
@@ -1195,7 +1198,8 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return BuilderUnit.builderTexture_dead;
         }
@@ -1203,12 +1207,14 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return null;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d(int i) {
+    /* JADX INFO: renamed from: d */
+    public Texture getTurretTexture(int i) {
         return null;
     }
 
@@ -1246,10 +1252,11 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
     }
 
     /* JADX WARN: Multi-variable type inference failed */
-    public static void a(float f, UnitPathPoints unitPathPoints) {
+    /* JADX INFO: renamed from: a */
+    public static void updateRepairTargetPoints(float f, UnitPathPoints unitPathPoints) {
         OrderableUnit orderableUnit = (OrderableUnit) unitPathPoints;
-        PointF[] pointFArrB = unitPathPoints.b();
-        PointF[] pointFArrE_ = unitPathPoints.e_();
+        PointF[] pointFArrB = unitPathPoints.getControlPoints();
+        PointF[] pointFArrE_ = unitPathPoints.getTargetPoints();
         BaseUnit currentRepairOrReclaimTarget = orderableUnit.getCurrentRepairOrReclaimTarget();
         orderableUnit.aN = currentRepairOrReclaimTarget != null;
         if (currentRepairOrReclaimTarget == null) {
@@ -1284,14 +1291,15 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean e() {
+    /* JADX INFO: renamed from: e */
+    public boolean handleDeath() {
         GameEngine gameEngine = GameEngine.getInstance();
         gameEngine.effectManager.createSmallExplosion(this.posX, this.posY, this.posZ);
         this.baseTexture = BuilderUnit.builderTexture_dead;
         setDrawLayer(0);
         this.isAlive = false;
         gameEngine.soundEngine.playSound(SoundEngine.unitExplodeSound, 0.8f, this.posX, this.posY);
-        bq();
+        addScorchMark();
         return true;
     }
 
@@ -1305,7 +1313,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
             int i = 0;
             while (true) {
                 if (i < PlayerTeam.TEAM_NEUTRAL) {
-                    PlayerTeam playerTeamK = PlayerTeam.k(i);
+                    PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(i);
                     if (playerTeamK == null || playerTeamK.isSpectatorTeamColor()) {
                         i++;
                     } else {
@@ -1319,30 +1327,34 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         }
         super.update(f);
         if (!this.isDead) {
-            a(f, this);
+            updateRepairTargetPoints(f, this);
         }
         this.currentHealth = this.maxHealth;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(float f, boolean z2) {
+    /* JADX INFO: renamed from: a */
+    public void drawStatusBars(float f, boolean z2) {
         if (!this.isDead) {
         }
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float e(int i) {
+    /* JADX INFO: renamed from: e */
+    public float getTurretWarmup(int i) {
         return 0.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float f(int i) {
+    /* JADX INFO: renamed from: f */
+    public float getTurretWarmupCallDownRate(int i) {
         return 0.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public boolean c(float f) {
-        if (!super.c(f)) {
+    /* JADX INFO: renamed from: c */
+    public boolean drawUnit(float f) {
+        if (!super.drawUnit(f)) {
             return false;
         }
         GameEngine.getInstance();
@@ -1350,7 +1362,8 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(BaseUnit baseUnit, int i) {
+    /* JADX INFO: renamed from: a */
+    public void fireTurretAt(BaseUnit baseUnit, int i) {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
@@ -1372,17 +1385,20 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public float c(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: c */
+    public float getNanoRepairSpeed(BaseUnit baseUnit) {
         return 1.0E7f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float m() {
+    /* JADX INFO: renamed from: m */
+    public float getBaseEngagementRange() {
         return 30.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float b(int i) {
+    /* JADX INFO: renamed from: b */
+    public float getAttackDelay(int i) {
         return 100.0f;
     }
 
@@ -1399,12 +1415,14 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float B() {
+    /* JADX INFO: renamed from: B */
+    public float getTurnAcceleration() {
         return 9.35f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float c(int i) {
+    /* JADX INFO: renamed from: c */
+    public float getTurretRestingRotationSpeed(int i) {
         return 99.0f;
     }
 
@@ -1421,13 +1439,15 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float D() {
+    /* JADX INFO: renamed from: D */
+    public float getMoveDecelerationSpeed() {
         return 0.1f;
     }
 
-    public static boolean a(AbstractUnitAction abstractUnitAction, BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public static boolean isEditorOnlyAction(AbstractUnitAction abstractUnitAction, BaseUnit baseUnit) {
         if (abstractUnitAction instanceof FilteredUnitAction) {
-            abstractUnitAction = ((FilteredUnitAction) abstractUnitAction).q_();
+            abstractUnitAction = ((FilteredUnitAction) abstractUnitAction).getWrappedAction();
         }
         if (abstractUnitAction == freezeAIAction || abstractUnitAction == w || abstractUnitAction == x || abstractUnitAction == finishQueueAction || abstractUnitAction == removeUnitsAction || abstractUnitAction == unitCloneAction || abstractUnitAction == z || abstractUnitAction == changeAllianceAction || abstractUnitAction == startRecordingAction || abstractUnitAction == s || abstractUnitAction == t || abstractUnitAction == B || abstractUnitAction == C) {
             return true;
@@ -1435,11 +1455,13 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         return false;
     }
 
-    static EditorOrBuilder L() {
+    /* JADX INFO: renamed from: L */
+    static EditorOrBuilder getCurrentEditorOrBuilder() {
         return GameEngine.getInstance().gameUI.getEditorOrBuilder();
     }
 
-    public static void a(ArrayList arrayList, int i) {
+    /* JADX INFO: renamed from: a */
+    public static void initEditorActions(ArrayList arrayList, int i) {
         if (i != 1) {
             return;
         }
@@ -1496,7 +1518,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         arrayList3.sort((unitType, unitType2) -> {
             BaseUnit baseUnitCanAttack = BaseUnit.getPrototypeForUnitType(unitType);
             BaseUnit baseUnitCanAttack2 = BaseUnit.getPrototypeForUnitType(unitType2);
-            int iCompareTo = Boolean.valueOf(baseUnitCanAttack.bP()).compareTo(Boolean.valueOf(baseUnitCanAttack2.bP()));
+            int iCompareTo = Boolean.valueOf(baseUnitCanAttack.isBug()).compareTo(Boolean.valueOf(baseUnitCanAttack2.isBug()));
             if (iCompareTo != 0) {
                 return iCompareTo;
             }
@@ -1504,7 +1526,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
             if (iCompareTo2 != 0) {
                 return iCompareTo2;
             }
-            int iCompareTo3 = Boolean.valueOf(baseUnitCanAttack.bO()).compareTo(Boolean.valueOf(baseUnitCanAttack2.bO()));
+            int iCompareTo3 = Boolean.valueOf(baseUnitCanAttack.isBio()).compareTo(Boolean.valueOf(baseUnitCanAttack2.isBio()));
             if (iCompareTo3 != 0) {
                 return iCompareTo3;
             }
@@ -1559,7 +1581,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
                 int i = this.team.teamId + 1;
                 while (true) {
                     if (i < PlayerTeam.TEAM_NEUTRAL) {
-                        PlayerTeam playerTeamK2 = PlayerTeam.k(i);
+                        PlayerTeam playerTeamK2 = PlayerTeam.getTeamByIndex(i);
                         if (playerTeamK2 == null || playerTeamK2.isSpectatorTeamColor()) {
                             i++;
                         } else {
@@ -1571,7 +1593,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
                     }
                 }
                 if (playerTeamK == null && this.team.teamId < 4) {
-                    playerTeamK = PlayerTeam.k(this.team.teamId + 1);
+                    playerTeamK = PlayerTeam.getTeamByIndex(this.team.teamId + 1);
                     if (playerTeamK == null) {
                         GameEngine.log("Sandbox adding new team:" + this.team.teamId);
                         AIController aIController = new AIController(this.team.teamId + 1);
@@ -1590,7 +1612,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
                     int i2 = 0;
                     while (true) {
                         if (i2 < PlayerTeam.TEAM_NEUTRAL) {
-                            PlayerTeam playerTeamK3 = PlayerTeam.k(i2);
+                            PlayerTeam playerTeamK3 = PlayerTeam.getTeamByIndex(i2);
                             if (playerTeamK3 == null || playerTeamK3.isSpectatorTeamColor()) {
                                 i2++;
                             } else {
@@ -1604,7 +1626,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
                 }
                 if (playerTeamK != null) {
                     changeTeam(playerTeamK);
-                    if (!gameEngine.replayEngine.j()) {
+                    if (!gameEngine.replayEngine.isReplaying()) {
                         gameEngine.playerTeam = playerTeamK;
                     }
                 }
@@ -1613,7 +1635,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
                 int i3 = this.team.teamId - 1;
                 while (true) {
                     if (i3 >= 0) {
-                        PlayerTeam playerTeamK4 = PlayerTeam.k(i3);
+                        PlayerTeam playerTeamK4 = PlayerTeam.getTeamByIndex(i3);
                         if (playerTeamK4 == null || playerTeamK4.isSpectatorTeamColor()) {
                             i3--;
                         } else {
@@ -1628,7 +1650,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
                     int i4 = PlayerTeam.TEAM_NEUTRAL - 1;
                     while (true) {
                         if (i4 >= 0) {
-                            PlayerTeam playerTeamK5 = PlayerTeam.k(i4);
+                            PlayerTeam playerTeamK5 = PlayerTeam.getTeamByIndex(i4);
                             if (playerTeamK5 == null || playerTeamK5.isSpectatorTeamColor()) {
                                 i4--;
                             } else {
@@ -1642,7 +1664,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
                 }
                 if (playerTeam != null) {
                     changeTeam(playerTeam);
-                    if (!gameEngine.replayEngine.j()) {
+                    if (!gameEngine.replayEngine.isReplaying()) {
                         gameEngine.playerTeam = playerTeam;
                     }
                 }
@@ -1717,7 +1739,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
             this.F = this.F.cycleFilter(!z7);
         }
         if (abstractUnitAction instanceof AddCreditsAction) {
-            this.team.d(10000.0f);
+            this.team.addCredits(10000.0f);
         }
         if (abstractUnitAction instanceof ChangeEditorTabAction) {
             ((ChangeEditorTabAction) abstractUnitAction).applyTabChange();
@@ -1726,13 +1748,14 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
 
     /* JADX WARN: Multi-variable type inference failed */
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public void a(AbstractUnitAction abstractUnitAction, boolean z2, PointF pointF, BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: a */
+    public void performUnitActionAt(AbstractUnitAction abstractUnitAction, boolean z2, PointF pointF, BaseUnit baseUnit) {
         GameEngine gameEngine = GameEngine.getInstance();
         if (abstractUnitAction instanceof FilteredUnitAction) {
-            abstractUnitAction = ((FilteredUnitAction) abstractUnitAction).q_();
+            abstractUnitAction = ((FilteredUnitAction) abstractUnitAction).getWrappedAction();
         }
         if (abstractUnitAction == reloadUnitsAction) {
-            if (w()) {
+            if (isReplayActive()) {
                 GameEngine.logColored("Not reloading units: Need to keep network sync");
                 gameEngine.gameUI.showMediumPriorityMessage("Not reloading units: Need to keep network sync");
                 return;
@@ -1754,7 +1777,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
             gameEngine.gameUI.showMediumPriorityMessage("All custom unit files reloaded");
         }
         if (abstractUnitAction == reloadOnlyActiveUnitsAction) {
-            if (w()) {
+            if (isReplayActive()) {
                 GameEngine.logColored("Not reloading units: Need to keep network sync");
                 return;
             }
@@ -1791,7 +1814,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
                     if (abstractUnitAction == removeUnitsAction) {
                         if (baseUnit2.transportContainer == null && baseUnit2.parentEntity == null) {
                             baseUnit2.removeFromGame();
-                            if ((baseUnit2 instanceof OrderableUnit) && baseUnit2.bI()) {
+                            if ((baseUnit2 instanceof OrderableUnit) && baseUnit2.isBuildingUnit()) {
                                 gameEngine.pathfindingEngine.updateCostsForUnit((OrderableUnit) baseUnit2);
                             }
                         }
@@ -1802,7 +1825,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
                     } else if (abstractUnitAction != unitCloneAction) {
                         continue;
                     } else if (i3 <= 4) {
-                        if (!baseUnit2.bI() && !(baseUnit2 instanceof Tree) && !baseUnit2.isDead && baseUnit2.transportContainer == null && baseUnit2.parentEntity == null) {
+                        if (!baseUnit2.isBuildingUnit() && !(baseUnit2 instanceof Tree) && !baseUnit2.isDead && baseUnit2.transportContainer == null && baseUnit2.parentEntity == null) {
                             i3++;
                             UnitType unitTypeR = baseUnit2.getUnitType();
                             for (int i4 = -25; i4 < 25; i4++) {
@@ -1810,7 +1833,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
                                 baseUnitA.posX = baseUnit2.posX + (i4 * 0.5f) + 1.0f;
                                 baseUnitA.posY = baseUnit2.posY + (i4 * 0.5f) + 1.0f;
                                 baseUnitA.setUnitTeam(baseUnit2.team);
-                                PlayerTeam.c(baseUnitA);
+                                PlayerTeam.activateUnitForTeam(baseUnitA);
                                 baseUnitA.rotationSpeed = Utility.getDeterministicRandomInt((GameObject) baseUnit2, -180, SlickToAndroidKeycodes.AndroidCodes.KEYCODE_STB_INPUT, 25 + i4);
                                 if (baseUnitA instanceof OrderableUnit) {
                                     ((OrderableUnit) baseUnitA).movementActiveThisFrame = true;
@@ -1828,7 +1851,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
             if (z2) {
                 return;
             }
-            Projectile projectileA = NukeLauncher.a(this, pointF.x, pointF.y, pointF.x, pointF.y);
+            Projectile projectileA = NukeLauncher.createNukeProjectile(this, pointF.x, pointF.y, pointF.x, pointF.y);
             if (projectileA != null) {
                 projectileA.posZ = 100.0f;
                 projectileA.sourceUnit = null;
@@ -1840,7 +1863,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
             }
             for (GameObject gameObject : BaseUnit.getGlobalUnitList()) {
                 if ((gameObject instanceof OrderableUnit) && (gameObject instanceof FactoryQueueInterface) && Utility.distanceSq(gameObject.posX, gameObject.posY, pointF.x, pointF.y) < 2500.0f) {
-                    ((FactoryQueueInterface) gameObject).dz();
+                    ((FactoryQueueInterface) gameObject).finishCurrentQueueItem();
                 }
             }
             return;
@@ -1879,7 +1902,7 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
                 z5 = !this.freezeAllAIs;
             }
             this.freezeAllAIs = z5;
-            M();
+            refreshAIManagementTimers();
         }
         if (abstractUnitAction == v) {
         }
@@ -1902,10 +1925,11 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         if (abstractUnitAction instanceof SetTerrainTypeAction) {
             TerrainAutotiler.setTerrainType(((SetTerrainTypeAction) abstractUnitAction).terrainType, pointF);
         }
-        super.a(abstractUnitAction, z2, pointF, baseUnit);
+        super.performUnitActionAt(abstractUnitAction, z2, pointF, baseUnit);
     }
 
-    public void M() {
+    /* JADX INFO: renamed from: M */
+    public void refreshAIManagementTimers() {
         for (PlayerTeam playerTeam : PlayerTeam.getTeams()) {
             if (playerTeam instanceof AIController) {
                 AIController aIController = (AIController) playerTeam;
@@ -1926,12 +1950,14 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean E() {
+    /* JADX INFO: renamed from: E */
+    public boolean isFixedFiring() {
         return true;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float g(int i) {
+    /* JADX INFO: renamed from: g */
+    public float getTurretBarrelLength(int i) {
         return 10.0f;
     }
 
@@ -1966,7 +1992,8 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean d(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: d */
+    public boolean canBeAttackedBy(BaseUnit baseUnit) {
         return false;
     }
 
@@ -1983,7 +2010,8 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public void O() {
+    /* JADX INFO: renamed from: O */
+    public void drawWaypointLines() {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
@@ -1992,7 +2020,8 @@ public class EditorOrBuilder extends LandUnit implements UnitPathPoints {
         return true;
     }
 
-    public void a(EditorOrBuilder editorOrBuilder) {
+    /* JADX INFO: renamed from: a */
+    public void copyEditorSettingsFrom(EditorOrBuilder editorOrBuilder) {
         this.lastSavedReplayPath = editorOrBuilder.lastSavedReplayPath;
         this.freezeAllAIs = editorOrBuilder.freezeAllAIs;
     }
