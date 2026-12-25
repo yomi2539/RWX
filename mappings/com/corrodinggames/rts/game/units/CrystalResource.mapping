@@ -6,3 +6,12 @@ CLASS com/corrodinggames/rts/game/units/e com/corrodinggames/rts/game/units/Crys
 	METHOD n initializeAfterPlacement ()V
 	METHOD p shouldCreateNeutral ()Z
 	METHOD o shouldStayNeutral ()Z
+	METHOD d getBaseTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD k getShadowTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD m getBaseEngagementRange ()F
+	METHOD c getTurretRestingRotationSpeed (I)F
+	METHOD b getAttackDelay (I)F
+	METHOD e handleDeath ()Z
+	METHOD a applyUpgradeState (I)V
+	METHOD a fireTurretAt (Lcom/corrodinggames/rts/game/units/am;I)V
+	METHOD i isAirUnit ()Z

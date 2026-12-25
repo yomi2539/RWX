@@ -9,3 +9,12 @@ CLASS com/corrodinggames/rts/game/units/d/f com/corrodinggames/rts/game/units/bu
 	CLASS 1 AnonymousClass1
 	METHOD b initTextures ()V
 	METHOD K getProgressPerTick ()F
+	METHOD S reloadTextures ()V
+	METHOD d getBaseTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD k getShadowTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD bJ canBuildUnits ()Z
+	METHOD cm getUpgradeActionId ()Lcom/corrodinggames/rts/game/units/a/c;
+	METHOD a applyUpgradeState (I)V
+	METHOD a onProjectileReady (Lcom/corrodinggames/rts/game/units/d/j;)V
+	METHOD M applyUpgrade ()V
+	METHOD a populateFactoryActions (Ljava/util/ArrayList;I)V

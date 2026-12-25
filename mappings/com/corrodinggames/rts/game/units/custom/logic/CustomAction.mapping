@@ -5,3 +5,4 @@ CLASS com/corrodinggames/rts/game/units/custom/a/g com/corrodinggames/rts/game/u
 	METHOD a isLockedInGame (Lcom/corrodinggames/rts/game/units/am;I)Z
 	METHOD L isBuildingCannotMove ()Z
 	METHOD K getProgressPerTick ()F
+	METHOD a removeLagHidingResources (Lcom/corrodinggames/rts/game/units/y;)V

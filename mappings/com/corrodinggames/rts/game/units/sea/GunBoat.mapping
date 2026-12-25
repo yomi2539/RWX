@@ -4,3 +4,15 @@ CLASS com/corrodinggames/rts/game/units/h/c com/corrodinggames/rts/game/units/se
 	FIELD c gunBoatShadowTexture Lcom/corrodinggames/rts/gameFramework/m/e;
 	FIELD d gunBoatTextures_teamColors [Lcom/corrodinggames/rts/gameFramework/m/e;
 	METHOD f initTextures ()V
+	METHOD d getBaseTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD k getShadowTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD d getTurretTexture (I)Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD m getBaseEngagementRange ()F
+	METHOD c getTurretRestingRotationSpeed (I)F
+	METHOD b getAttackDelay (I)F
+	METHOD q getTurretDamage (I)F
+	METHOD B getTurnAcceleration ()F
+	METHOD D getMoveDecelerationSpeed ()F
+	METHOD e handleDeath ()Z
+	METHOD c drawUnit (F)Z
+	METHOD a fireTurretAt (Lcom/corrodinggames/rts/game/units/am;I)V

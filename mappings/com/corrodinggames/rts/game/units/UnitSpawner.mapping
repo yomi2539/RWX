@@ -9,3 +9,25 @@ CLASS com/corrodinggames/rts/game/units/g com/corrodinggames/rts/game/units/Unit
 	METHOD u isExcludedFromUnitLogic ()Z
 	METHOD I isMovableUnit ()Z
 	METHOD y getBaseBuildRange ()I
+	METHOD d getBaseTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD k getShadowTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD d getTurretTexture (I)Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD m getBaseEngagementRange ()F
+	METHOD c getTurretRestingRotationSpeed (I)F
+	METHOD b getAttackDelay (I)F
+	METHOD e getTurretWarmup (I)F
+	METHOD f getTurretWarmupCallDownRate (I)F
+	METHOD E isFixedFiring ()Z
+	METHOD g getTurretBarrelLength (I)F
+	METHOD B getTurnAcceleration ()F
+	METHOD D getMoveDecelerationSpeed ()F
+	METHOD c getNanoRepairSpeed (Lcom/corrodinggames/rts/game/units/am;)F
+	METHOD e handleDeath ()Z
+	METHOD d canBeAttackedBy (Lcom/corrodinggames/rts/game/units/am;)Z
+	METHOD c drawUnit (F)Z
+	METHOD a drawStatusBars (FZ)V
+	METHOD a fireTurretAt (Lcom/corrodinggames/rts/game/units/am;I)V
+	METHOD w spawnRandomUnit ()V
+	METHOD b getControlPoints ()[Landroid/graphics/PointF;
+	METHOD e_ getTargetPoints ()[Landroid/graphics/PointF;
+	METHOD a updateRepairTargetPoints (FLcom/corrodinggames/rts/game/units/d;)V

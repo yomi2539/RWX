@@ -1,1 +1,4 @@
 CLASS com/corrodinggames/rts/game/units/ak com/corrodinggames/rts/game/units/TransportUnitInterface
+	METHOD f canUnloadTransportedUnits ()Z
+	METHOD j isUnloadActionEnabled ()Z
+	METHOD e removeTransportedUnit (Lcom/corrodinggames/rts/game/units/am;)V

@@ -25,3 +25,8 @@ CLASS com/corrodinggames/rts/game/units/ai com/corrodinggames/rts/game/units/Fir
 	METHOD n initializeAfterPlacement ()V
 	METHOD c_ shouldShowOnMinimap ()Z
 	METHOD f_ updateAliveState ()V
+	METHOD e handleDeath ()Z
+	METHOD c drawUnit (F)Z
+	METHOD a_ getTextureRect (Z)Landroid/graphics/Rect;
+	METHOD i isAirUnit ()Z
+	METHOD d getTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;

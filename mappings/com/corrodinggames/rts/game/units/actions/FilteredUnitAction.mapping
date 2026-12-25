@@ -5,3 +5,4 @@ CLASS com/corrodinggames/rts/game/units/a/h com/corrodinggames/rts/game/units/ac
 	FIELD d cachedSelectionCounter I
 	FIELD e cachedIsAvailable Z
 	FIELD f modHighlightColor I
+	METHOD q_ getWrappedAction ()Lcom/corrodinggames/rts/game/units/a/s;

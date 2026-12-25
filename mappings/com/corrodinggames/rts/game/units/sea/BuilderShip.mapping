@@ -2,3 +2,22 @@ CLASS com/corrodinggames/rts/game/units/h/b com/corrodinggames/rts/game/units/se
 	METHOD t_ initTextures ()V
 	METHOD y getBaseBuildRange ()I
 	METHOD g canReclaimUnit (Lcom/corrodinggames/rts/game/units/am;Z)Z
+	METHOD f getBuildRange (Lcom/corrodinggames/rts/game/units/as;)F
+	METHOD v getReclaimRange (Lcom/corrodinggames/rts/game/units/am;)I
+	METHOD d getBaseTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD k getShadowTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD d getTurretTexture (I)Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD m getBaseEngagementRange ()F
+	METHOD c getTurretRestingRotationSpeed (I)F
+	METHOD b getAttackDelay (I)F
+	METHOD e getTurretWarmup (I)F
+	METHOD f getTurretWarmupCallDownRate (I)F
+	METHOD B getTurnAcceleration ()F
+	METHOD D getMoveDecelerationSpeed ()F
+	METHOD e handleDeath ()Z
+	METHOD c drawUnit (F)Z
+	METHOD a drawStatusBars (FZ)V
+	METHOD a fireTurretAt (Lcom/corrodinggames/rts/game/units/am;I)V
+	METHOD b getControlPoints ()[Landroid/graphics/PointF;
+	METHOD e_ getTargetPoints ()[Landroid/graphics/PointF;
+	METHOD a populateBuilderActions (Ljava/util/ArrayList;I)V

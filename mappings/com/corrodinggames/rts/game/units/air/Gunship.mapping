@@ -1,3 +1,18 @@
 CLASS com/corrodinggames/rts/game/units/b/e com/corrodinggames/rts/game/units/air/Gunship
 	METHOD f initTextures ()V
 	METHOD I isMovableUnit ()Z
+	METHOD d getBaseTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD k getShadowTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD d getTurretTexture (I)Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD m getBaseEngagementRange ()F
+	METHOD c getTurretRestingRotationSpeed (I)F
+	METHOD b getAttackDelay (I)F
+	METHOD E isFixedFiring ()Z
+	METHOD q getTurretDamage (I)F
+	METHOD g getTurretBarrelLength (I)F
+	METHOD B getTurnAcceleration ()F
+	METHOD D getMoveDecelerationSpeed ()F
+	METHOD E getTurretBarrelPosition (I)Landroid/graphics/PointF;
+	METHOD e handleDeath ()Z
+	METHOD a fireTurretAt (Lcom/corrodinggames/rts/game/units/am;I)V
+	METHOD i isAirUnit ()Z

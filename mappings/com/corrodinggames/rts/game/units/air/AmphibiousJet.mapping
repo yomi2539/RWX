@@ -8,3 +8,28 @@ CLASS com/corrodinggames/rts/game/units/b/c com/corrodinggames/rts/game/units/ai
 	CLASS 2 AnonymousClass2
 	METHOD L initTextures ()V
 	METHOD Q isSubmerged ()Z
+	METHOD d getBaseTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD k getShadowTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD d getTurretTexture (I)Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD m getBaseEngagementRange ()F
+	METHOD c getTurretRestingRotationSpeed (I)F
+	METHOD b getAttackDelay (I)F
+	METHOD e getTurretWarmup (I)F
+	METHOD f getTurretWarmupCallDownRate (I)F
+	METHOD E isFixedFiring ()Z
+	METHOD w getTurretTurnSpeedAcceleration (I)F
+	METHOD y getTurretTurnSpeedDeceleration (I)F
+	METHOD q getTurretDamage (I)F
+	METHOD B getTurnAcceleration ()F
+	METHOD D getMoveDecelerationSpeed ()F
+	METHOD G getTurretBasePosition (I)Landroid/graphics/PointF;
+	METHOD e handleDeath ()Z
+	METHOD ah canAttackLandTargets ()Z
+	METHOD c drawUnit (F)Z
+	METHOD e drawSelectionIndicator (F)V
+	METHOD a fireTurretAt (Lcom/corrodinggames/rts/game/units/am;I)V
+	METHOD i isAirUnit ()Z
+	METHOD M updateSubmergedDrawLayer ()V
+	METHOD ds getMovementLevelIndex ()I
+	METHOD f drawTurrets (Z)V
+	METHOD a getTurretOffsetPoint (IZ)Landroid/graphics/PointF;

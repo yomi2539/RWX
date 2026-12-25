@@ -21,3 +21,11 @@ CLASS com/corrodinggames/rts/game/units/d/d com/corrodinggames/rts/game/units/bu
 	METHOD cc getFootprint ()Landroid/graphics/Rect;
 	METHOD cd getConstructionFootprint ()Landroid/graphics/Rect;
 	METHOD f_ updateAliveState ()V
+	METHOD d getTurretTexture (I)Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD bI isBuildingUnit ()Z
+	METHOD e handleDeath ()Z
+	METHOD c drawUnit (F)Z
+	METHOD d drawOverlay (F)V
+	METHOD a applyUpgradeState (I)V
+	METHOD i isAirUnit ()Z
+	METHOD g createUnitInstance (Lcom/corrodinggames/rts/game/units/as;)Lcom/corrodinggames/rts/game/units/am;

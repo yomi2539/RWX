@@ -1,2 +1,17 @@
 CLASS com/corrodinggames/rts/game/units/c/a com/corrodinggames/rts/game/units/bug/Ladybug
 	METHOD f initTextures ()V
+	METHOD d getBaseTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD k getShadowTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD d getTurretTexture (I)Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD m getBaseEngagementRange ()F
+	METHOD c getTurretRestingRotationSpeed (I)F
+	METHOD b getAttackDelay (I)F
+	METHOD E isFixedFiring ()Z
+	METHOD bO isBio ()Z
+	METHOD bP isBug ()Z
+	METHOD g getTurretBarrelLength (I)F
+	METHOD D getMoveDecelerationSpeed ()F
+	METHOD e handleDeath ()Z
+	METHOD c drawUnit (F)Z
+	METHOD a_ getTextureRect (Z)Landroid/graphics/Rect;
+	METHOD a fireTurretAt (Lcom/corrodinggames/rts/game/units/am;I)V

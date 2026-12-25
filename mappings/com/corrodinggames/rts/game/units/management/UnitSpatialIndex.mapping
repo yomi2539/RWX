@@ -1,1 +1,14 @@
 CLASS com/corrodinggames/rts/game/units/f/c com/corrodinggames/rts/game/units/management/UnitSpatialIndex
+	METHOD a queryCircleWithFilter (FFFLcom/corrodinggames/rts/game/units/y;FLcom/corrodinggames/rts/game/units/f/i;)V
+	METHOD a queryUnitsInCircle (FFF)Lcom/corrodinggames/rts/game/units/f/f;
+	METHOD a collectUnitsInCircle (FFFLcom/corrodinggames/rts/game/units/f/b;)V
+	METHOD b queryUnitsIntersectingCircle (FFF)Lcom/corrodinggames/rts/game/units/f/f;
+	METHOD b collectUnitsIntersectingCircle (FFFLcom/corrodinggames/rts/game/units/f/b;)V
+	METHOD a collectTeamUnitsIntersectingCircle (Lcom/corrodinggames/rts/game/n;FFFLcom/corrodinggames/rts/game/units/f/b;)V
+	METHOD a queryRectWithFilter (Landroid/graphics/RectF;Lcom/corrodinggames/rts/game/units/f/e;Lcom/corrodinggames/rts/game/units/y;FLcom/corrodinggames/rts/game/units/f/i;)V
+	METHOD a getTileXForWorldX (F)I
+	METHOD b getTileYForWorldY (F)I
+	METHOD a refreshMovedUnits ()V
+	METHOD a updateUnitIndex (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD a initForTileMap (Lcom/corrodinggames/rts/game/b/b;)V
+	METHOD b clearIndex ()V

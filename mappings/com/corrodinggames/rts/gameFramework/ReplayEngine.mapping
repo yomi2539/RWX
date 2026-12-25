@@ -29,3 +29,28 @@ CLASS com/corrodinggames/rts/gameFramework/ba com/corrodinggames/rts/gameFramewo
 	FIELD z executedCommandCount I
 	METHOD a update (F)V
 	METHOD c loadReplay (Ljava/lang/String;)Z
+	METHOD a logInfo (Ljava/lang/String;)V
+	METHOD b logColored (Ljava/lang/String;)V
+	METHOD a logInfo (Ljava/lang/String;Ljava/lang/Exception;)V
+	METHOD a getReplayFile (Ljava/lang/String;Z)Ljava/io/File;
+	METHOD a togglePause ()V
+	METHOD b cycleGameSpeed ()V
+	METHOD f computeChecksum ()J
+	METHOD a loadReplayFile (Ljava/lang/String;Ljava/io/File;)Z
+	METHOD a recordChatMessage (ILjava/lang/String;Ljava/lang/String;I)V
+	METHOD a recordResyncData ([BIIIFF)V
+	METHOD c flushTraceIfEnabled ()V
+	METHOD a recordCommand (Lcom/corrodinggames/rts/gameFramework/e;I)V
+	METHOD d recordChecksum ()V
+	METHOD a recordGameStateChecksum (Lcom/corrodinggames/rts/gameFramework/j/ak;)V
+	METHOD a recordChecksumData (Lcom/corrodinggames/rts/gameFramework/j/ak;Z)V
+	METHOD e stopAndClose ()V
+	METHOD g closeReplay ()V
+	METHOD l enableAllAiBuilding ()V
+	METHOD a startRecordingIfEnabled (Z)V
+	METHOD d startRecording (Ljava/lang/String;)V
+	METHOD h readNextReplayCommand ()Z
+	METHOD e deleteReplay (Ljava/lang/String;)V
+	METHOD i isActive ()Z
+	METHOD j isReplaying ()Z
+	METHOD k isRecording ()Z

@@ -3,3 +3,16 @@ CLASS com/corrodinggames/rts/game/units/h/e com/corrodinggames/rts/game/units/se
 	CLASS 2 AnonymousClass2
 	METHOD b initTextures ()V
 	METHOD Q isSubmerged ()Z
+	METHOD d getBaseTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD k getShadowTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD d getTurretTexture (I)Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD m getBaseEngagementRange ()F
+	METHOD c getTurretRestingRotationSpeed (I)F
+	METHOD b getAttackDelay (I)F
+	METHOD e getTurretWarmup (I)F
+	METHOD B getTurnAcceleration ()F
+	METHOD D getMoveDecelerationSpeed ()F
+	METHOD e handleDeath ()Z
+	METHOD ah canAttackLandTargets ()Z
+	METHOD e drawSelectionIndicator (F)V
+	METHOD a fireTurretAt (Lcom/corrodinggames/rts/game/units/am;I)V

@@ -20,3 +20,18 @@ CLASS com/corrodinggames/rts/game/units/d/c com/corrodinggames/rts/game/units/bu
 	METHOD K getProgressPerTick ()F
 	METHOD a shouldDraw (Lcom/corrodinggames/rts/gameFramework/l;)Z
 	METHOD bV getProgressBarFraction ()F
+	METHOD O drawWaypointLines ()V
+	METHOD d getBaseTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD k getShadowTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD m getBaseEngagementRange ()F
+	METHOD c getTurretRestingRotationSpeed (I)F
+	METHOD cb drawRangeGuide ()V
+	METHOD g getTurretBarrelLength (I)F
+	METHOD E getTurretBarrelPosition (I)Landroid/graphics/PointF;
+	METHOD cm getUpgradeActionId ()Lcom/corrodinggames/rts/game/units/a/c;
+	METHOD b updateTurretIdleSweep (IF)Z
+	METHOD c drawUnit (F)Z
+	METHOD e drawSelectionIndicator (F)V
+	METHOD a applyUpgradeState (I)V
+	METHOD a fireTurretAt (Lcom/corrodinggames/rts/game/units/am;I)V
+	METHOD a onProjectileReady (Lcom/corrodinggames/rts/game/units/d/j;)V

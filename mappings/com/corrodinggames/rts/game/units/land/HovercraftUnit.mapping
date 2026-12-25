@@ -11,3 +11,21 @@ CLASS com/corrodinggames/rts/game/units/e/i com/corrodinggames/rts/game/units/la
 	METHOD L initTextures ()V
 	METHOD d canLoadUnit (Lcom/corrodinggames/rts/game/units/am;Z)Z
 	METHOD e loadUnit (Lcom/corrodinggames/rts/game/units/am;Z)Z
+	METHOD d getBaseTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD k getShadowTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD d getTurretTexture (I)Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD m getBaseEngagementRange ()F
+	METHOD c getTurretRestingRotationSpeed (I)F
+	METHOD b getAttackDelay (I)F
+	METHOD B getTurnAcceleration ()F
+	METHOD D getMoveDecelerationSpeed ()F
+	METHOD e handleDeath ()Z
+	METHOD a fireTurretAt (Lcom/corrodinggames/rts/game/units/am;I)V
+	METHOD f canUnloadTransportedUnits ()Z
+	METHOD j isUnloadActionEnabled ()Z
+	METHOD e removeTransportedUnit (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD C attachTransportedUnit (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD a getTotalTransportSlots (Lcom/corrodinggames/rts/gameFramework/utility/m;)I
+	METHOD a fitsTransportSlots (Lcom/corrodinggames/rts/gameFramework/utility/m;ILcom/corrodinggames/rts/game/units/am;)Z
+	METHOD a tryPlaceUnloadedUnit (Lcom/corrodinggames/rts/game/units/am;Lcom/corrodinggames/rts/game/units/am;Z)Z
+	METHOD a tryPlaceUnloadedUnit (Lcom/corrodinggames/rts/game/units/am;Lcom/corrodinggames/rts/game/units/am;ZFFFFF)Z

@@ -7,3 +7,4 @@ CLASS com/corrodinggames/rts/game/units/a/g com/corrodinggames/rts/game/units/ac
 	METHOD K saveSelectedUnits ()V
 	METHOD L restoreSelectedUnits ()V
 	METHOD a matches (Lcom/corrodinggames/rts/game/units/a/g;)Z
+	METHOD p_ getWrappedAction ()Lcom/corrodinggames/rts/game/units/a/s;

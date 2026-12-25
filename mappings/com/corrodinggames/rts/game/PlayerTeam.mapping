@@ -157,3 +157,41 @@ CLASS com/corrodinggames/rts/game/n com/corrodinggames/rts/game/PlayerTeam
 	METHOD y getPlayerListTeamSuffix ()Ljava/lang/String;
 	METHOD Y resetSpecialTeamStates ()V
 	METHOD Z resetTeamState ()V
+	METHOD d triggerTeamSurrender (I)V
+	METHOD b hasSharedControlWith (Lcom/corrodinggames/rts/game/n;)Z
+	METHOD c isEnemyTeam (Lcom/corrodinggames/rts/game/n;)Z
+	METHOD d isAlliedTeam (Lcom/corrodinggames/rts/game/n;)Z
+	METHOD e buildTeamUnitStats (Z)Lcom/corrodinggames/rts/game/s;
+	METHOD b addIncome (F)V
+	METHOD d addCredits (F)V
+	METHOD c assignTeamId (IZ)V
+	METHOD b findGameTeamByAiHint (Ljava/lang/String;)Lcom/corrodinggames/rts/game/e;
+	METHOD e updateDefeatState (F)V
+	METHOD d refreshTeamStatistics (Z)V
+	METHOD a setTeamAnimationSet (Lcom/corrodinggames/rts/game/units/custom/h;)V
+	METHOD b addTeamAnimationTags (Lcom/corrodinggames/rts/game/units/custom/h;)V
+	METHOD c removeTeamAnimationTags (Lcom/corrodinggames/rts/game/units/custom/h;)V
+	METHOD c getCustomResourceAmount (Lcom/corrodinggames/rts/game/units/custom/e/a;)D
+	METHOD a matchesTeamRelation (Lcom/corrodinggames/rts/game/q;Lcom/corrodinggames/rts/game/n;)Z
+	METHOD c logTeamMessage (Ljava/lang/String;)V
+	METHOD b getOtherColorTeamUnitCount (Lcom/corrodinggames/rts/game/units/custom/g;ZZ)I
+	METHOD c getAlliedTeamUnitCount (Lcom/corrodinggames/rts/game/units/custom/g;ZZ)I
+	METHOD b notifyAllTeamsUnitBuilt (Lcom/corrodinggames/rts/game/units/y;)V
+	METHOD b getResourceIncomeRate (Lcom/corrodinggames/rts/game/units/custom/e/a;)I
+	METHOD z getTeamLabel ()Ljava/lang/String;
+	METHOD d parseTeamColorIds (Ljava/lang/String;)V
+	METHOD e parseTeamColorNames (Ljava/lang/String;)V
+	METHOD h getTeamSlotColorArgbForTeamId (I)I
+	METHOD i getTeamColorArgbByIndex (I)I
+	METHOD j getTeamColorNameByIndex (I)Ljava/lang/String;
+	METHOD a createTeamColorTextureVariants (Lcom/corrodinggames/rts/gameFramework/m/e;Lcom/corrodinggames/rts/game/o;)[Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD b createClonedTeamColorTextures (Lcom/corrodinggames/rts/gameFramework/m/e;Lcom/corrodinggames/rts/game/o;)[Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD a applyDefaultTeamColor (Lcom/corrodinggames/rts/gameFramework/m/e;[Lcom/corrodinggames/rts/gameFramework/m/e;[I)V
+	METHOD a applyHueShiftTeamColor (Lcom/corrodinggames/rts/gameFramework/m/e;[Lcom/corrodinggames/rts/gameFramework/m/e;[I[I)V
+	METHOD b applyHueAddTeamColor (Lcom/corrodinggames/rts/gameFramework/m/e;[Lcom/corrodinggames/rts/gameFramework/m/e;[I)V
+	METHOD c activateUnitForTeam (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD a restoreHiddenUnitResources (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD b restoreHiddenUnit (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD g refreshAllTeamStatistics (F)V
+	METHOD h renderAiTeamDebugOverlays (F)V
+	METHOD k getTeamByIndex (I)Lcom/corrodinggames/rts/game/n;

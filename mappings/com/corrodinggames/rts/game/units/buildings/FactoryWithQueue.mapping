@@ -2,3 +2,24 @@ CLASS com/corrodinggames/rts/game/units/d/i com/corrodinggames/rts/game/units/bu
 	FIELD z queueManager Lcom/corrodinggames/rts/game/units/d/k;
 	METHOD bV getProgressBarFraction ()F
 	METHOD bv destroyUnit ()V
+	METHOD m getBaseEngagementRange ()F
+	METHOD c getTurretRestingRotationSpeed (I)F
+	METHOD b getAttackDelay (I)F
+	METHOD a cancelPendingUnitAction (Lcom/corrodinggames/rts/game/units/a/s;)V
+	METHOD a getQueuedActionCount (Lcom/corrodinggames/rts/game/units/custom/g;)I
+	METHOD c drawUnit (F)Z
+	METHOD a onProjectileReady (Lcom/corrodinggames/rts/game/units/d/j;)V
+	METHOD a fireTurretAt (Lcom/corrodinggames/rts/game/units/am;I)V
+	METHOD b onProjectileQueued (Lcom/corrodinggames/rts/game/units/d/j;)V
+	METHOD c shouldRefundProjectile (Lcom/corrodinggames/rts/game/units/d/j;)Z
+	METHOD h getQueuedUnitCount (Lcom/corrodinggames/rts/game/units/as;)I
+	METHOD dA isTransportOverCapacity ()Z
+	METHOD dy isQueueEmpty ()Z
+	METHOD dz finishCurrentQueueItem ()V
+	METHOD dw getCurrentProjectile ()Lcom/corrodinggames/rts/game/units/d/j;
+	METHOD dx getQueuedProjectiles ()Lcom/corrodinggames/rts/gameFramework/utility/m;
+	METHOD a setRallyPoint (Landroid/graphics/PointF;)V
+	METHOD a getQueuedActionCount (Lcom/corrodinggames/rts/game/units/a/c;Z)I
+	METHOD f getQueuedUnitCount (Z)I
+	METHOD dv getSpawnYOffset ()I
+	METHOD du createQueueManager ()Lcom/corrodinggames/rts/game/units/d/k;

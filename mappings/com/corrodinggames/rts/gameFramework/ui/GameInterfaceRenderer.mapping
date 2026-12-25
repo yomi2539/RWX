@@ -123,3 +123,4 @@ CLASS com/corrodinggames/rts/gameFramework/f/a com/corrodinggames/rts/gameFramew
 	METHOD q getMinZoomLevel ()F
 	METHOD r getScreenRatio ()F
 	METHOD a readFromInputStream (Lcom/corrodinggames/rts/gameFramework/j/k;Z)V
+	METHOD a selectMenuOption (I)V

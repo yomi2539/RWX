@@ -1,1 +1,13 @@
 CLASS com/corrodinggames/rts/game/units/d/l com/corrodinggames/rts/game/units/buildings/FactoryQueueInterface
+	METHOD a onProjectileReady (Lcom/corrodinggames/rts/game/units/d/j;)V
+	METHOD b onProjectileQueued (Lcom/corrodinggames/rts/game/units/d/j;)V
+	METHOD dA isTransportOverCapacity ()Z
+	METHOD h getQueuedUnitCount (Lcom/corrodinggames/rts/game/units/as;)I
+	METHOD c shouldRefundProjectile (Lcom/corrodinggames/rts/game/units/d/j;)Z
+	METHOD dy isQueueEmpty ()Z
+	METHOD dz finishCurrentQueueItem ()V
+	METHOD dw getCurrentProjectile ()Lcom/corrodinggames/rts/game/units/d/j;
+	METHOD dx getQueuedProjectiles ()Lcom/corrodinggames/rts/gameFramework/utility/m;
+	METHOD a getQueuedActionCount (Lcom/corrodinggames/rts/game/units/a/c;Z)I
+	METHOD a setRallyPoint (Landroid/graphics/PointF;)V
+	METHOD f getQueuedUnitCount (Z)I

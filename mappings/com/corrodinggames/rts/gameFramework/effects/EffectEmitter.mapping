@@ -31,3 +31,8 @@ CLASS com/corrodinggames/rts/gameFramework/d/f com/corrodinggames/rts/gameFramew
 	METHOD b setupAlternateFireEffect (Lcom/corrodinggames/rts/gameFramework/d/e;Z)V
 	METHOD c isVisible ()Z
 	METHOD a shouldDraw (Lcom/corrodinggames/rts/gameFramework/l;)Z
+	METHOD c drawUnit (F)Z
+	METHOD e drawSelectionIndicator (F)V
+	METHOD f drawUnitIcon (F)Z
+	METHOD a drawStatusBars (FZ)V
+	METHOD d drawOverlay (F)V

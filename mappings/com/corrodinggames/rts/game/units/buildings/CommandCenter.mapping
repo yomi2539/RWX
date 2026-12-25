@@ -13,3 +13,16 @@ CLASS com/corrodinggames/rts/game/units/d/e com/corrodinggames/rts/game/units/bu
 	FIELD l frameIndex I
 	METHOD a addAvailableActions (Ljava/util/ArrayList;I)V
 	METHOD b loadTextures ()V
+	METHOD S reloadTextures ()V
+	METHOD d getBaseTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD k getShadowTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD m getBaseEngagementRange ()F
+	METHOD c getTurretRestingRotationSpeed (I)F
+	METHOD b getAttackDelay (I)F
+	METHOD bJ canBuildUnits ()Z
+	METHOD q getTurretDamage (I)F
+	METHOD bp getBloodEffectCount ()I
+	METHOD b updateTurretIdleSweep (IF)Z
+	METHOD e drawSelectionIndicator (F)V
+	METHOD a applyUpgradeState (I)V
+	METHOD a fireTurretAt (Lcom/corrodinggames/rts/game/units/am;I)V

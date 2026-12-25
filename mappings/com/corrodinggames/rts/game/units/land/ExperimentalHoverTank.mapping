@@ -3,3 +3,23 @@ CLASS com/corrodinggames/rts/game/units/e/c com/corrodinggames/rts/game/units/la
 	FIELD i chargedProjectile Lcom/corrodinggames/rts/game/f;
 	FIELD k paint Landroid/graphics/Paint;
 	METHOD f initTextures ()V
+	METHOD T getShieldTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD d getBaseTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD k getShadowTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD d getTurretTexture (I)Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD m getBaseEngagementRange ()F
+	METHOD c getTurretRestingRotationSpeed (I)F
+	METHOD b getAttackDelay (I)F
+	METHOD e getTurretWarmup (I)F
+	METHOD q getTurretDamage (I)F
+	METHOD g getTurretBarrelLength (I)F
+	METHOD B getTurnAcceleration ()F
+	METHOD D getMoveDecelerationSpeed ()F
+	METHOD L getShadowOffsetSpread (I)F
+	METHOD G getTurretBasePosition (I)Landroid/graphics/PointF;
+	METHOD e handleDeath ()Z
+	METHOD bc getReverseSpeedPercentage ()F
+	METHOD c drawUnit (F)Z
+	METHOD e drawSelectionIndicator (F)V
+	METHOD a_ getTextureRect (Z)Landroid/graphics/Rect;
+	METHOD a fireTurretAt (Lcom/corrodinggames/rts/game/units/am;I)V

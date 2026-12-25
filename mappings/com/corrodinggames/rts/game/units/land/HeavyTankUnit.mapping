@@ -5,3 +5,23 @@ CLASS com/corrodinggames/rts/game/units/e/f com/corrodinggames/rts/game/units/la
 	FIELD h turretBounds Landroid/graphics/Rect;
 	METHOD f loadHeavyTankTextures ()V
 	METHOD K spawnHeavyTankSmoke ()V
+	METHOD d getBaseTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD k getShadowTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD d getTurretTexture (I)Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD m getBaseEngagementRange ()F
+	METHOD c getTurretRestingRotationSpeed (I)F
+	METHOD b getAttackDelay (I)F
+	METHOD w getTurretTurnSpeedAcceleration (I)F
+	METHOD q getTurretDamage (I)F
+	METHOD g getTurretBarrelLength (I)F
+	METHOD B getTurnAcceleration ()F
+	METHOD D getMoveDecelerationSpeed ()F
+	METHOD e handleDeath ()Z
+	METHOD bc getReverseSpeedPercentage ()F
+	METHOD c drawUnit (F)Z
+	METHOD e drawSelectionIndicator (F)V
+	METHOD H getTurretRecoilOffset (I)F
+	METHOD I getTurretRecoilOutTime (I)F
+	METHOD J getTurretRecoilReturnTime (I)F
+	METHOD a_ getTextureRect (Z)Landroid/graphics/Rect;
+	METHOD a fireTurretAt (Lcom/corrodinggames/rts/game/units/am;I)V

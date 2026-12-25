@@ -15,3 +15,10 @@ CLASS com/corrodinggames/rts/game/units/al com/corrodinggames/rts/game/units/Tre
 	METHOD q isUnrepairable ()Z
 	METHOD n initializeAfterPlacement ()V
 	METHOD c_ shouldShowOnMinimap ()Z
+	METHOD a_ setTypeFromString (Ljava/lang/String;)V
+	METHOD e handleDeath ()Z
+	METHOD a onCollision (Lcom/corrodinggames/rts/game/units/am;F)Z
+	METHOD c drawUnit (F)Z
+	METHOD a_ getTextureRect (Z)Landroid/graphics/Rect;
+	METHOD i isAirUnit ()Z
+	METHOD d getTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;

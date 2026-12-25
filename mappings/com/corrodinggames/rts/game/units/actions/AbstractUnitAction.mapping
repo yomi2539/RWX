@@ -83,3 +83,4 @@ CLASS com/corrodinggames/rts/game/units/a/s com/corrodinggames/rts/game/units/ac
 	METHOD b isEnabled (Lcom/corrodinggames/rts/game/units/am;)Z
 	METHOD c onDirectAction (Lcom/corrodinggames/rts/game/units/am;)V
 	METHOD a isValidTargetAt (FF)Z
+	METHOD a removeLagHidingResources (Lcom/corrodinggames/rts/game/units/y;)V

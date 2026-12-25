@@ -1,1 +1,10 @@
 CLASS com/corrodinggames/rts/gameFramework/b/y com/corrodinggames/rts/gameFramework/gl/TextureLayer
+	METHOD a resetForFrame (Lcom/corrodinggames/rts/gameFramework/b/a;)V
+	METHOD a updateProjectionUniform ()V
+	METHOD b markShaderDirty ()V
+	METHOD b applyShader (Lcom/corrodinggames/rts/gameFramework/b/a;)V
+	METHOD a bindTexture (Lcom/corrodinggames/rts/gameFramework/b/b;)V
+	METHOD c flushBatch ()V
+	METHOD d endFrame ()V
+	METHOD a setTintColor (I)V
+	METHOD a drawTexturedQuad (Lcom/corrodinggames/rts/gameFramework/b/b;Landroid/graphics/RectF;Landroid/graphics/RectF;[F)V

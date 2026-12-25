@@ -1,1 +1,8 @@
 CLASS com/corrodinggames/rts/gameFramework/b/aa com/corrodinggames/rts/gameFramework/gl/VertexBuffer
+	METHOD a setVertexData ([FII)V
+	METHOD a enableVertexAttributes ()V
+	METHOD b bindAndUpload ()V
+	METHOD a drawElementsOrArrays (III)V
+	METHOD c unbindArrayBuffer ()V
+	METHOD d bindIndexBufferAndAttributes ()V
+	METHOD e unbindIndexBuffer ()V

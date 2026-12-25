@@ -1,1 +1,5 @@
 CLASS com/corrodinggames/rts/game/j com/corrodinggames/rts/game/FrameBufferHelper
+	METHOD a isShaderProgramValid ()Z
+	METHOD a resizeToCurrentViewport (Lcom/corrodinggames/rts/gameFramework/m/y;)V
+	METHOD a ensureBufferSize (Lcom/corrodinggames/rts/gameFramework/m/y;III)V
+	METHOD b drawToScreen ()V

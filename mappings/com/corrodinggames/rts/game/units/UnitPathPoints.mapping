@@ -1,1 +1,3 @@
 CLASS com/corrodinggames/rts/game/units/d com/corrodinggames/rts/game/units/UnitPathPoints
+	METHOD b getControlPoints ()[Landroid/graphics/PointF;
+	METHOD e_ getTargetPoints ()[Landroid/graphics/PointF;

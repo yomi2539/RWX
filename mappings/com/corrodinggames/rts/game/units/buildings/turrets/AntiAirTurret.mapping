@@ -8,3 +8,17 @@ CLASS com/corrodinggames/rts/game/units/d/a/a com/corrodinggames/rts/game/units/
 	METHOD b loadTextures ()V
 	CLASS 1 AnonymousClass1
 	METHOD K getProgressPerTick ()F
+	METHOD d getTurretTexture (I)Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD m getBaseEngagementRange ()F
+	METHOD c getTurretRestingRotationSpeed (I)F
+	METHOD b getAttackDelay (I)F
+	METHOD e getTurretWarmup (I)F
+	METHOD r canTurretShoot (I)Z
+	METHOD u isTurretActive (I)Z
+	METHOD g getTurretBarrelLength (I)F
+	METHOD B getTurnAcceleration ()F
+	METHOD E getTurretBarrelPosition (I)Landroid/graphics/PointF;
+	METHOD cm getUpgradeActionId ()Lcom/corrodinggames/rts/game/units/a/c;
+	METHOD a applyUpgradeState (I)V
+	METHOD a fireTurretAt (Lcom/corrodinggames/rts/game/units/am;I)V
+	METHOD a onProjectileReady (Lcom/corrodinggames/rts/game/units/d/j;)V

@@ -16,3 +16,9 @@ CLASS com/corrodinggames/rts/game/units/d/h com/corrodinggames/rts/game/units/bu
 	CLASS 1 AnonymousClass1
 	CLASS 2 AnonymousClass2
 	METHOD K getProgressPerTick ()F
+	METHOD d getBaseTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD k getShadowTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD bp getBloodEffectCount ()I
+	METHOD cm getUpgradeActionId ()Lcom/corrodinggames/rts/game/units/a/c;
+	METHOD a applyUpgradeState (I)V
+	METHOD a onProjectileReady (Lcom/corrodinggames/rts/game/units/d/j;)V

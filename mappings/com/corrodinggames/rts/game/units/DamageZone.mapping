@@ -11,3 +11,8 @@ CLASS com/corrodinggames/rts/game/units/f com/corrodinggames/rts/game/units/Dama
 	METHOD f findMatchingZone ()Lcom/corrodinggames/rts/game/units/f;
 	METHOD a shouldDraw (Lcom/corrodinggames/rts/gameFramework/l;)Z
 	METHOD u isExcludedFromUnitLogic ()Z
+	METHOD a drawStatusBars (FZ)V
+	METHOD a applyUpgradeState (I)V
+	METHOD a isOutsideTargetRadius (FF)Z
+	METHOD a getPointInsideRadius (FFF)Landroid/graphics/PointF;
+	METHOD a drawOnMinimap (II)Z

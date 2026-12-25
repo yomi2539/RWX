@@ -1,3 +1,18 @@
 CLASS com/corrodinggames/rts/game/units/b/a com/corrodinggames/rts/game/units/air/AirShip
 	METHOD f initTextures ()V
 	METHOD I isMovableUnit ()Z
+	METHOD d getBaseTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD k getShadowTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD d getTurretTexture (I)Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD m getBaseEngagementRange ()F
+	METHOD c getTurretRestingRotationSpeed (I)F
+	METHOD b getAttackDelay (I)F
+	METHOD E isFixedFiring ()Z
+	METHOD w getTurretTurnSpeedAcceleration (I)F
+	METHOD g getTurretBarrelLength (I)F
+	METHOD B getTurnAcceleration ()F
+	METHOD D getMoveDecelerationSpeed ()F
+	METHOD e handleDeath ()Z
+	METHOD bm shouldTurretsRotateWithBody ()Z
+	METHOD a fireTurretAt (Lcom/corrodinggames/rts/game/units/am;I)V
+	METHOD i isAirUnit ()Z

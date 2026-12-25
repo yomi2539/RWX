@@ -11,3 +11,18 @@ CLASS com/corrodinggames/rts/game/units/d/r com/corrodinggames/rts/game/units/bu
 	METHOD M initializeTextures ()V
 	METHOD y getBaseBuildRange ()I
 	METHOD g canReclaimUnit (Lcom/corrodinggames/rts/game/units/am;Z)Z
+	METHOD d getBaseTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD k getShadowTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD m getBaseEngagementRange ()F
+	METHOD c getTurretRestingRotationSpeed (I)F
+	METHOD b getAttackDelay (I)F
+	METHOD E getTurretBarrelPosition (I)Landroid/graphics/PointF;
+	METHOD c getNanoRepairSpeed (Lcom/corrodinggames/rts/game/units/am;)F
+	METHOD c drawUnit (F)Z
+	METHOD e drawSelectionIndicator (F)V
+	METHOD a drawStatusBars (FZ)V
+	METHOD a applyUpgradeState (I)V
+	METHOD a fireTurretAt (Lcom/corrodinggames/rts/game/units/am;I)V
+	METHOD a queueRepairCommand (Lcom/corrodinggames/rts/game/units/y;FFZ)Lcom/corrodinggames/rts/game/units/au;
+	METHOD b getControlPoints ()[Landroid/graphics/PointF;
+	METHOD e_ getTargetPoints ()[Landroid/graphics/PointF;

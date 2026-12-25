@@ -26,3 +26,4 @@ CLASS com/corrodinggames/rts/game/units/d/k com/corrodinggames/rts/game/units/bu
 	METHOD a removePendingQueueAction (Lcom/corrodinggames/rts/game/units/a/s;)V
 	METHOD f getQueueList ()Ljava/util/List;
 	METHOD g getQueueFastList ()Lcom/corrodinggames/rts/gameFramework/utility/m;
+	METHOD h getQueuedUnitCount (Lcom/corrodinggames/rts/game/units/as;)I

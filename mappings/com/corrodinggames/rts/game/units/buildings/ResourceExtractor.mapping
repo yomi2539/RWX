@@ -17,3 +17,15 @@ CLASS com/corrodinggames/rts/game/units/d/g com/corrodinggames/rts/game/units/bu
 	CLASS 1 AnonymousClass1
 	CLASS 2 AnonymousClass2
 	METHOD K getProgressPerTick ()F
+	METHOD S reloadTextures ()V
+	METHOD d getBaseTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD k getShadowTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD m getBaseEngagementRange ()F
+	METHOD c getTurretRestingRotationSpeed (I)F
+	METHOD b getAttackDelay (I)F
+	METHOD bp getBloodEffectCount ()I
+	METHOD cm getUpgradeActionId ()Lcom/corrodinggames/rts/game/units/a/c;
+	METHOD c drawUnit (F)Z
+	METHOD a applyUpgradeState (I)V
+	METHOD a fireTurretAt (Lcom/corrodinggames/rts/game/units/am;I)V
+	METHOD a onProjectileReady (Lcom/corrodinggames/rts/game/units/d/j;)V

@@ -18,3 +18,4 @@ CLASS com/corrodinggames/rts/gameFramework/w com/corrodinggames/rts/gameFramewor
 	METHOD a getUnitById (JZ)Lcom/corrodinggames/rts/game/units/am;
 	METHOD b getOrderableUnitById (JZ)Lcom/corrodinggames/rts/game/units/y;
 	METHOD a shouldDraw (Lcom/corrodinggames/rts/gameFramework/l;)Z
+	METHOD p drawSelectionOverlays (F)V

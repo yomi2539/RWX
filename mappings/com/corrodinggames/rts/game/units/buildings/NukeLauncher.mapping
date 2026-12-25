@@ -15,3 +15,19 @@ CLASS com/corrodinggames/rts/game/units/d/q com/corrodinggames/rts/game/units/bu
 	METHOD b initTextures ()V
 	METHOD K getProgressPerTick ()F
 	METHOD bV getProgressBarFraction ()F
+	METHOD d getBaseTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD k getShadowTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD c getTurretRestingRotationSpeed (I)F
+	METHOD a performUnitActionAt (Lcom/corrodinggames/rts/game/units/a/s;ZLandroid/graphics/PointF;Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD g getTurretBarrelLength (I)F
+	METHOD E getTurretBarrelPosition (I)Landroid/graphics/PointF;
+	METHOD bp getBloodEffectCount ()I
+	METHOD cm getUpgradeActionId ()Lcom/corrodinggames/rts/game/units/a/c;
+	METHOD b updateTurretIdleSweep (IF)Z
+	METHOD c drawUnit (F)Z
+	METHOD e drawSelectionIndicator (F)V
+	METHOD a applyUpgradeState (I)V
+	METHOD a createNukeProjectile (Lcom/corrodinggames/rts/game/units/am;FFFF)Lcom/corrodinggames/rts/game/Projectile;
+	METHOD a launchNukeAt (FF)V
+	METHOD a fireTurretAt (Lcom/corrodinggames/rts/game/units/am;I)V
+	METHOD a onProjectileReady (Lcom/corrodinggames/rts/game/units/d/j;)V

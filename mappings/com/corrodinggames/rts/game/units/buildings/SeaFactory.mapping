@@ -8,3 +8,10 @@ CLASS com/corrodinggames/rts/game/units/d/t com/corrodinggames/rts/game/units/bu
 	FIELD g upgradeActionId Lcom/corrodinggames/rts/game/units/a/c;
 	METHOD a addAvailableActions (Ljava/util/ArrayList;I)V
 	METHOD b loadTextures ()V
+	METHOD d getBaseTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD k getShadowTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD bJ canBuildUnits ()Z
+	METHOD cm getUpgradeActionId ()Lcom/corrodinggames/rts/game/units/a/c;
+	METHOD a applyUpgradeState (I)V
+	METHOD a onProjectileReady (Lcom/corrodinggames/rts/game/units/d/j;)V
+	METHOD dv getSpawnYOffset ()I

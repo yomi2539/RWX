@@ -4,3 +4,21 @@ CLASS com/corrodinggames/rts/game/units/x com/corrodinggames/rts/game/units/Dumm
 	METHOD Q isSubmerged ()Z
 	METHOD P isUntransportable ()Z
 	METHOD f_ updateAliveState ()V
+	METHOD d getBaseTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD k getShadowTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD d getTurretTexture (I)Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD m getBaseEngagementRange ()F
+	METHOD c getTurretRestingRotationSpeed (I)F
+	METHOD b getAttackDelay (I)F
+	METHOD e getTurretWarmup (I)F
+	METHOD f getTurretWarmupCallDownRate (I)F
+	METHOD E isFixedFiring ()Z
+	METHOD g getTurretBarrelLength (I)F
+	METHOD B getTurnAcceleration ()F
+	METHOD D getMoveDecelerationSpeed ()F
+	METHOD e handleDeath ()Z
+	METHOD d canBeAttackedBy (Lcom/corrodinggames/rts/game/units/am;)Z
+	METHOD c drawUnit (F)Z
+	METHOD a drawStatusBars (FZ)V
+	METHOD a fireTurretAt (Lcom/corrodinggames/rts/game/units/am;I)V
+	METHOD i isAirUnit ()Z

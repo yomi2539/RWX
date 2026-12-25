@@ -6,3 +6,23 @@ CLASS com/corrodinggames/rts/game/units/b/d com/corrodinggames/rts/game/units/ai
 	METHOD I isMovableUnit ()Z
 	METHOD d canLoadUnit (Lcom/corrodinggames/rts/game/units/am;Z)Z
 	METHOD e loadUnit (Lcom/corrodinggames/rts/game/units/am;Z)Z
+	METHOD d getBaseTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD k getShadowTexture ()Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD d getTurretTexture (I)Lcom/corrodinggames/rts/gameFramework/m/e;
+	METHOD m getBaseEngagementRange ()F
+	METHOD c getTurretRestingRotationSpeed (I)F
+	METHOD b getAttackDelay (I)F
+	METHOD E isFixedFiring ()Z
+	METHOD g getTurretBarrelLength (I)F
+	METHOD D getMoveDecelerationSpeed ()F
+	METHOD E getTurretBarrelPosition (I)Landroid/graphics/PointF;
+	METHOD e handleDeath ()Z
+	METHOD a fireTurretAt (Lcom/corrodinggames/rts/game/units/am;I)V
+	METHOD i isAirUnit ()Z
+	METHOD f canUnloadTransportedUnits ()Z
+	METHOD j isUnloadActionEnabled ()Z
+	METHOD e removeTransportedUnit (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD M startUnloading ()V
+	METHOD ds stopUnloading ()V
+	METHOD C attachTransportedUnit (Lcom/corrodinggames/rts/game/units/am;)V
+	METHOD f releaseTransportedUnits (Z)V

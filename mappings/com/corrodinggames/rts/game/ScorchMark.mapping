@@ -15,3 +15,8 @@ CLASS com/corrodinggames/rts/game/l com/corrodinggames/rts/game/ScorchMark
 	METHOD a draw (Lcom/corrodinggames/rts/gameFramework/m/y;IIF)V
 	METHOD d enqueueForRendering ()V
 	METHOD a shouldDraw (Lcom/corrodinggames/rts/gameFramework/l;)Z
+	METHOD f drawUnitIcon (F)Z
+	METHOD c drawUnit (F)Z
+	METHOD e drawSelectionIndicator (F)V
+	METHOD a drawStatusBars (FZ)V
+	METHOD d drawOverlay (F)V
