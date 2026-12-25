@@ -126,7 +126,7 @@ public final class PlacementRules {
         unitCountCallback.searchY = f2 + unitSearchRule.searchOffsetY;
         unitCountCallback.rule = unitSearchRule;
         unitCountCallback.count = 0;
-        GameEngine.getInstance().unitSpatialIndex.a(unitCountCallback.searchX, unitCountCallback.searchY, unitSearchRule.searchDistance, orderableUnit, 0.0f, unitCountCallback);
+        GameEngine.getInstance().unitSpatialIndex.queryCircleWithFilter(unitCountCallback.searchX, unitCountCallback.searchY, unitSearchRule.searchDistance, orderableUnit, 0.0f, unitCountCallback);
         if (unitCountCallback.count >= unitSearchRule.minCount && unitCountCallback.count <= unitSearchRule.maxCount) {
             return true;
         }

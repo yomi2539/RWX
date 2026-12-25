@@ -96,7 +96,7 @@ public class CustomAction extends PopupQueueAction {
     /* JADX INFO: renamed from: a */
     public boolean canAfford(BaseUnit baseUnit, boolean z) {
         CustomUnit customUnit = (CustomUnit) baseUnit;
-        if (!this.actionDef.allowMultipleInQueue && customUnit.a(getActionId(), z) > 0) {
+        if (!this.actionDef.allowMultipleInQueue && customUnit.getQueuedActionCount(getActionId(), z) > 0) {
             return false;
         }
         if (this.actionDef.isActive != null) {
@@ -200,7 +200,7 @@ public class CustomAction extends PopupQueueAction {
         if (!this.actionDef.isAlsoViewableByAllies && !this.actionDef.isAlsoViewableByEnemies) {
             return false;
         }
-        if (baseUnit.team.d(playerTeam)) {
+        if (baseUnit.team.isAlliedTeam(playerTeam)) {
             return this.actionDef.isAlsoViewableByAllies;
         }
         return this.actionDef.isAlsoViewableByEnemies;
@@ -498,7 +498,8 @@ public class CustomAction extends PopupQueueAction {
     }
 
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
-    public void a(OrderableUnit orderableUnit) {
+    /* JADX INFO: renamed from: a */
+    public void removeLagHidingResources(OrderableUnit orderableUnit) {
         if (this.actionDef.addResources != null) {
             LagHidingManager.removeResourcesFromSnapshot(orderableUnit, this.actionDef.addResources);
         }

@@ -102,13 +102,13 @@ public class CommandController {
         int i = gameEngine.currentTick;
         int i2 = 0;
         for (Command command : this.pendingCommands) {
-            gameEngine.replayEngine.a(command, i);
+            gameEngine.replayEngine.recordCommand(command, i);
             command.executeCommand();
             i2++;
         }
         this.pendingCommands.clear();
         if (i2 > 0) {
-            gameEngine.replayEngine.c();
+            gameEngine.replayEngine.flushTraceIfEnabled();
         }
     }
 
@@ -121,14 +121,14 @@ public class CommandController {
         while (it.hasNext()) {
             Command command = (Command) it.next();
             if (command.scheduledTick == i) {
-                gameEngine.replayEngine.a(command, i);
+                gameEngine.replayEngine.recordCommand(command, i);
                 command.executeCommand();
                 it.remove();
                 i2++;
             }
         }
         if (i2 > 0) {
-            gameEngine.replayEngine.c();
+            gameEngine.replayEngine.flushTraceIfEnabled();
         }
     }
 }

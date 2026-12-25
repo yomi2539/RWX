@@ -64,8 +64,8 @@ class GunTurretT3 extends TurretImplementation {
     @Override // com.corrodinggames.rts.game.units.buildings.turrets.TurretImplementation
     /* JADX INFO: renamed from: c */
     public PointF getTurretType(final int integer) {
-        final PointF c = this.turretFactory.E(integer);
-        float n = this.turretFactory.E() ? this.turretFactory.rotationSpeed : this.turretFactory.movementLevels[integer].targetX;
+        final PointF c = this.turretFactory.getTurretBarrelPosition(integer);
+        float n = this.turretFactory.isFixedFiring() ? this.turretFactory.rotationSpeed : this.turretFactory.movementLevels[integer].targetX;
         n += ((this.turretFactory.turretType == 1) ? -90 : 90);
         final PointF pointF = c;
         pointF.x += Utility.fastCos(n) * 4.0f;
@@ -78,7 +78,7 @@ class GunTurretT3 extends TurretImplementation {
     /* JADX INFO: renamed from: a */
     public void fireProjectile(BaseUnit baseUnit, int i) {
         PointF turretType = getTurretType(i);
-        Projectile projectileA = Projectile.a(this.turretFactory, turretType.x, turretType.y);
+        Projectile projectileA = Projectile.createSimpleProjectile(this.turretFactory, turretType.x, turretType.y);
         PointF pointFK = this.turretFactory.getShadowOffsetForLevel(i);
         projectileA.trackOffsetX = pointFK.x;
         projectileA.trackOffsetY = pointFK.y;

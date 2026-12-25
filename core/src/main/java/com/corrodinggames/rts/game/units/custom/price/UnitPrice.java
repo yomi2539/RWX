@@ -346,8 +346,8 @@ public class UnitPrice extends PriceCondition implements Comparable<UnitPrice> {
         if (baseUnit.currentEnergy < 0.0f) {
             baseUnit.currentEnergy = 0.0f;
         }
-        if (baseUnit.currentEnergy > baseUnit.bd()) {
-            baseUnit.currentEnergy = baseUnit.bd();
+        if (baseUnit.currentEnergy > baseUnit.getMaxEnergy()) {
+            baseUnit.currentEnergy = baseUnit.getMaxEnergy();
         }
         if (baseUnit.shield < 0.0f) {
             baseUnit.shield = 0.0f;
@@ -443,7 +443,7 @@ public class UnitPrice extends PriceCondition implements Comparable<UnitPrice> {
     /* JADX INFO: renamed from: g */
     public void refund(BaseUnit baseUnit) {
         if (this.credits > 0) {
-            baseUnit.team.b(this.credits);
+            baseUnit.team.addIncome(this.credits);
         } else {
             baseUnit.team.credits += (double) this.credits;
         }

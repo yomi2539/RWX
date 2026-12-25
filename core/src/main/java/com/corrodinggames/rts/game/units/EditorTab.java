@@ -21,7 +21,7 @@ public enum EditorTab {
         @Override // com.corrodinggames.rts.game.units.EditorTab
         /* JADX INFO: renamed from: a */
         public boolean matches(UnitType unitType) {
-            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
+            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.getCurrentEditorOrBuilder();
             if (editorOrBuilderL != null && editorOrBuilderL.F != null) {
                 return editorOrBuilderL.F.matches(unitType);
             }
@@ -52,7 +52,7 @@ public enum EditorTab {
                 if (customUnitConfig.modInfo == null) {
                     return false;
                 }
-                EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
+                EditorOrBuilder editorOrBuilderL = EditorOrBuilder.getCurrentEditorOrBuilder();
                 if (editorOrBuilderL != null && editorOrBuilderL.E != null && customUnitConfig.modInfo != editorOrBuilderL.E) {
                     return false;
                 }
@@ -66,7 +66,7 @@ public enum EditorTab {
         @Override // com.corrodinggames.rts.game.units.EditorTab
         /* JADX INFO: renamed from: a */
         public boolean matches(UnitType unitType) {
-            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
+            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.getCurrentEditorOrBuilder();
             if (editorOrBuilderL == null || editorOrBuilderL.H == null) {
                 return false;
             }
@@ -89,7 +89,7 @@ public enum EditorTab {
         @Override // com.corrodinggames.rts.game.units.EditorTab
         /* JADX INFO: renamed from: b */
         public boolean isEnabled() {
-            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
+            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.getCurrentEditorOrBuilder();
             return (editorOrBuilderL == null || editorOrBuilderL.H == null) ? false : true;
         }
     },

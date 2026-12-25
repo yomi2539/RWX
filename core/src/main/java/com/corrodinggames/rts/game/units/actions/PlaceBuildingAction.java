@@ -79,11 +79,11 @@ public class PlaceBuildingAction extends AbstractUnitAction {
         String strF = getUnitType().getUnitDescription();
         BaseUnit baseUnitCanAttack = BaseUnit.getPrototypeForUnitType(getUnitType());
         if (this.variant != 1 && (baseUnitCanAttack instanceof OrderableUnit)) {
-            ((OrderableUnit) baseUnitCanAttack).a(this.variant);
+            ((OrderableUnit) baseUnitCanAttack).applyUpgradeState(this.variant);
         }
         String str = strF + "\n\n" + GameInterfaceRenderer.clearMessageIfSame(baseUnitCanAttack, false, false, true);
         if (this.variant != 1 && (baseUnitCanAttack instanceof OrderableUnit)) {
-            ((OrderableUnit) baseUnitCanAttack).a(1);
+            ((OrderableUnit) baseUnitCanAttack).applyUpgradeState(1);
         }
         return str;
     }

@@ -22,7 +22,7 @@ public abstract class PopupQueueAction extends AbstractUnitAction {
         if (!(baseUnit instanceof FactoryQueueInterface)) {
             return 99;
         }
-        return ((FactoryQueueInterface) baseUnit).a(getActionId(), z);
+        return ((FactoryQueueInterface) baseUnit).getQueuedActionCount(getActionId(), z);
     }
 
     /* JADX WARN: Multi-variable type inference failed */
@@ -30,7 +30,7 @@ public abstract class PopupQueueAction extends AbstractUnitAction {
     /* JADX INFO: renamed from: p */
     public float getProgress(BaseUnit baseUnit) {
         Projectile projectileDw;
-        if (!(baseUnit instanceof FactoryQueueInterface) || (projectileDw = ((FactoryQueueInterface) baseUnit).dw()) == null || !matchesActionId(projectileDw.j)) {
+        if (!(baseUnit instanceof FactoryQueueInterface) || (projectileDw = ((FactoryQueueInterface) baseUnit).getCurrentProjectile()) == null || !matchesActionId(projectileDw.j)) {
             return -1.0f;
         }
         float f = projectileDw.m;

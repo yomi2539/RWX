@@ -202,6 +202,6 @@ public class UnitSpawnList {
         spawnCallback.spawnerUnit = baseUnit;
         spawnCallback.sourceProjectile = projectile2;
         spawnCallback.sourceUnit = baseUnit2;
-        gameEngine.unitSpatialIndex.a(projectile.posX, projectile.posY, 100.0f, null, 0.0f, spawnCallback);
+        gameEngine.unitSpatialIndex.queryCircleWithFilter(projectile.posX, projectile.posY, 100.0f, null, 0.0f, spawnCallback);
     }
 }

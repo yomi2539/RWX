@@ -409,7 +409,7 @@ public class MissionEngine extends Serializable {
             }
         }
         if (!instance.isInNetworkOrReplay() && !this.isSkirmish) {
-            this.team3 = PlayerTeam.k(3);
+            this.team3 = PlayerTeam.getTeamByIndex(3);
             if (this.team3 != null) {
                 this.team3.teamColorId = 0;
             }
@@ -422,7 +422,7 @@ public class MissionEngine extends Serializable {
                 if (int1 == -2) {
                     throw new RuntimeException("cannot find team for:" + mapObject.name);
                 }
-                final PlayerTeam k = PlayerTeam.k(int1);
+                final PlayerTeam k = PlayerTeam.getTeamByIndex(int1);
                 if (k == null) {
                     GameEngine.logColored("No team loaded for:" + int1 + " skipping");
                     continue;
@@ -470,14 +470,14 @@ public class MissionEngine extends Serializable {
             if ("rotate".equalsIgnoreCase(mapObject.type)) {
                 final float float1 = Float.parseFloat(mapObject.getDescription("dir"));
                 for (final BaseUnit am : BaseUnit.bE) {
-                    if (am instanceof OrderableUnit && !am.bI() && mapObject.containsUnitPosition(am)) {
+                    if (am instanceof OrderableUnit && !am.isBuildingUnit() && mapObject.containsUnitPosition(am)) {
                         am.rotationSpeed = float1;
                     }
                 }
             }
             if ("fall".equalsIgnoreCase(mapObject.type)) {
                 for (final BaseUnit am2 : BaseUnit.bE) {
-                    if (am2 instanceof OrderableUnit && !am2.bI() && mapObject.containsUnitPosition(am2)) {
+                    if (am2 instanceof OrderableUnit && !am2.isBuildingUnit() && mapObject.containsUnitPosition(am2)) {
                         am2.startFalling();
                     }
                 }
@@ -506,11 +506,11 @@ public class MissionEngine extends Serializable {
             }
         }
         for (final BaseUnit baseUnit : BaseUnit.bE) {
-            if (!baseUnit.isExcludedFromUnitLogic() && !(baseUnit instanceof Tree) && !baseUnit.bI() && baseUnit.transportContainer == null && baseUnit.parentEntity == null) {
+            if (!baseUnit.isExcludedFromUnitLogic() && !(baseUnit instanceof Tree) && !baseUnit.isBuildingUnit() && baseUnit.transportContainer == null && baseUnit.parentEntity == null) {
                 BaseUnit baseUnit2 = null;
                 float float1 = 4900.0f;
                 for (final BaseUnit baseUnit3 : BaseUnit.bE) {
-                    if (baseUnit3.canTransportUnits() && baseUnit != baseUnit3 && (baseUnit.team == PlayerTeam.TEAM_ALL || baseUnit3.team.d(baseUnit.team))) {
+                    if (baseUnit3.canTransportUnits() && baseUnit != baseUnit3 && (baseUnit.team == PlayerTeam.TEAM_ALL || baseUnit3.team.isAlliedTeam(baseUnit.team))) {
                         final float distanceSq = Utility.distanceSq(baseUnit3.posX, baseUnit3.posY, baseUnit.posX, baseUnit.posY);
                         if (distanceSq >= float1 || !baseUnit3.canLoadUnit(baseUnit, true)) {
                             continue;
@@ -971,7 +971,7 @@ public class MissionEngine extends Serializable {
                         waveVarD.activate();
                         this.waveNumber++;
                     }
-                } else if (!gameEngine.hasWonGame && !gameEngine.replayEngine.j()) {
+                } else if (!gameEngine.hasWonGame && !gameEngine.replayEngine.isReplaying()) {
                     gameEngine.gameUI.startGameEndSequence();
                 }
             }
@@ -1001,7 +1001,7 @@ public class MissionEngine extends Serializable {
                     z = true;
                 }
             }
-            if (!gameEngine.hasWonGame && !gameEngine.hasLostGame && !gameEngine.replayEngine.j() && !z && !hasActiveModMissionMode()) {
+            if (!gameEngine.hasWonGame && !gameEngine.hasLostGame && !gameEngine.replayEngine.isReplaying() && !z && !hasActiveModMissionMode()) {
                 boolean z2 = true;
                 boolean z3 = true;
                 if (this.waveSpawnMode == WaveSpawnMode.none) {
@@ -1020,7 +1020,7 @@ public class MissionEngine extends Serializable {
                             break;
                         }
                         BaseUnit baseUnit = (BaseUnit) it2.next();
-                        if (gameEngine.playerTeam.c(baseUnit.team) && matchesWaveMode(this.waveSpawnMode, baseUnit)) {
+                        if (gameEngine.playerTeam.isEnemyTeam(baseUnit.team) && matchesWaveMode(this.waveSpawnMode, baseUnit)) {
                             z2 = false;
                             break;
                         }
@@ -1035,7 +1035,7 @@ public class MissionEngine extends Serializable {
                             break;
                         }
                         BaseUnit baseUnit2 = (BaseUnit) it3.next();
-                        if (gameEngine.playerTeam.d(baseUnit2.team) && matchesWaveMode(this.defeatWaveMode, baseUnit2)) {
+                        if (gameEngine.playerTeam.isAlliedTeam(baseUnit2.team) && matchesWaveMode(this.defeatWaveMode, baseUnit2)) {
                             z3 = false;
                             break;
                         }
@@ -1078,16 +1078,16 @@ public class MissionEngine extends Serializable {
             return true;
         }
         if (waveSpawnMode == WaveSpawnMode.allBuildings) {
-            return baseUnit.bI();
+            return baseUnit.isBuildingUnit();
         }
         if (waveSpawnMode == WaveSpawnMode.commandCenter) {
             return (baseUnit instanceof CommandCenter) || baseUnit.isTargetable;
         }
         if (waveSpawnMode == WaveSpawnMode.mainBuildings) {
-            return baseUnit.bI() && baseUnit.bJ() && !(baseUnit instanceof TurretFactory) && !(baseUnit instanceof ResourceExtractor);
+            return baseUnit.isBuildingUnit() && baseUnit.canBuildUnits() && !(baseUnit instanceof TurretFactory) && !(baseUnit instanceof ResourceExtractor);
         }
         if (waveSpawnMode == WaveSpawnMode.noConstructionOrTech) {
-            if (baseUnit.bJ() || baseUnit.canMove()) {
+            if (baseUnit.canBuildUnits() || baseUnit.canMove()) {
                 return true;
             }
             return false;
@@ -1182,7 +1182,7 @@ public class MissionEngine extends Serializable {
                     if (var10
                             && var9.team != var6.team
                             && var9 instanceof OrderableUnit
-                            && !var9.i()
+                            && !var9.isAirUnit()
                             && var9.isAlive()
                             && Utility.distanceSq(var9.posX, var9.posY, var6.posX, var6.posY) < 28900.0F) {
                         var6.changeTeam(var9.team);

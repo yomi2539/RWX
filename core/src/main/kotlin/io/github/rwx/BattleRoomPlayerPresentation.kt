@@ -34,4 +34,4 @@ fun battleRoomAiDifficultyLabel(aiDifficulty: Int): String =
         else -> "Unknown"
     }
 
-fun battleRoomPlayerPingLabel(player: PlayerTeam): String = player.z()
+fun battleRoomPlayerPingLabel(player: PlayerTeam): String = player.getTeamLabel()

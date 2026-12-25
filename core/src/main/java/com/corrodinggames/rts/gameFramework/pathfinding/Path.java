@@ -235,7 +235,7 @@ public class Path {
     /* JADX INFO: renamed from: a */
     public LinkedList getPathPoints() {
         GameEngine gameEngine = GameEngine.getInstance();
-        if (gameEngine.networkEngine.networkGameActive || gameEngine.replayEngine.i()) {
+        if (gameEngine.networkEngine.networkGameActive || gameEngine.replayEngine.isActive()) {
             if (this.isTimedOut) {
                 return this.pathPoints;
             }

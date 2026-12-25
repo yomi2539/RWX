@@ -922,7 +922,7 @@ public abstract class GameEngine {
 
     /* JADX INFO: renamed from: M */
     public boolean isNetworkGameActive() {
-        if (this.networkEngine == null || !this.networkEngine.networkGameActive || this.networkEngine.singleplayerServer || this.replayEngine.j()) {
+        if (this.networkEngine == null || !this.networkEngine.networkGameActive || this.networkEngine.singleplayerServer || this.replayEngine.isReplaying()) {
             return false;
         }
         return true;
@@ -941,7 +941,7 @@ public abstract class GameEngine {
         if (this.networkEngine == null) {
             return false;
         }
-        return this.networkEngine.singleplayerServer || this.networkEngine.networkGameActive || this.replayEngine.j();
+        return this.networkEngine.singleplayerServer || this.networkEngine.networkGameActive || this.replayEngine.isReplaying();
     }
 
     /* JADX INFO: renamed from: P */
@@ -949,7 +949,7 @@ public abstract class GameEngine {
         if (this.networkEngine == null || this.networkEngine.singleplayerServer) {
             return true;
         }
-        return (this.networkEngine.networkGameActive || this.replayEngine.j()) ? false : true;
+        return (this.networkEngine.networkGameActive || this.replayEngine.isReplaying()) ? false : true;
     }
 
     /* JADX INFO: renamed from: Q */
@@ -1880,7 +1880,7 @@ public abstract class GameEngine {
 
     /* JADX INFO: renamed from: ay */
     public boolean isInNetworkOrReplay() {
-        return this.networkEngine.networkGameActive || this.replayEngine.j();
+        return this.networkEngine.networkGameActive || this.replayEngine.isReplaying();
     }
 
     /* JADX INFO: renamed from: a */

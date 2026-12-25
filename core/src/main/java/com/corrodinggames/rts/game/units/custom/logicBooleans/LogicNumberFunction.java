@@ -487,7 +487,7 @@ public abstract class LogicNumberFunction extends LogicBoolean.LogicNumberOnly {
             float number2 = this.y.readNumber(orderableUnit);
             float number3 = this.height.readNumber(orderableUnit);
             float number4 = this.dir.readNumber(orderableUnit);
-            PlayerTeam playerTeamK = PlayerTeam.k((int) this.teamId.readNumber(orderableUnit));
+            PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex((int) this.teamId.readNumber(orderableUnit));
             if (playerTeamK == null) {
                 playerTeamK = PlayerTeam.TEAM_ALL;
             }

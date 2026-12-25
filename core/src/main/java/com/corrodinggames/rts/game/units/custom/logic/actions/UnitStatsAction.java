@@ -189,7 +189,7 @@ public class UnitStatsAction extends LogicAction {
         }
         if (this.deleteSelf) {
             customUnit.removeFromGame();
-            if (customUnit.bI()) {
+            if (customUnit.isBuildingUnit()) {
                 GameEngine.getInstance().pathfindingEngine.updateCostsForUnit(customUnit);
             }
         }
@@ -199,7 +199,7 @@ public class UnitStatsAction extends LogicAction {
         if (this.switchToAggressiveTeam) {
             customUnit.changeTeam(PlayerTeam.TEAM_UNKNOWN);
         }
-        if (this.switchToTeam != null && (playerTeamK = PlayerTeam.k((int) this.switchToTeam.readNumber(customUnit))) != null) {
+        if (this.switchToTeam != null && (playerTeamK = PlayerTeam.getTeamByIndex((int) this.switchToTeam.readNumber(customUnit))) != null) {
             customUnit.changeTeam(playerTeamK);
         }
         if (this.setBodyRotation != null) {
@@ -209,10 +209,10 @@ public class UnitStatsAction extends LogicAction {
             customUnit.posZ = this.setHeight.readNumber(customUnit);
         }
         if (this.teleportTo != null && (unit = this.teleportTo.readUnit(customUnit)) != null) {
-            customUnit.f(unit.posX, unit.posY);
+            customUnit.teleportTo(unit.posX, unit.posY);
         }
         if (this.teleportToActionTarget && pointF != null) {
-            customUnit.f(pointF.x, pointF.y);
+            customUnit.teleportTo(pointF.x, pointF.y);
         }
         if (this.clearAllActionCooldowns) {
             SpecialActionBlockEffect.clearEffects(customUnit, AbstractUnitAction.NONE_ACTION_ID);
@@ -237,11 +237,11 @@ public class UnitStatsAction extends LogicAction {
             }
         }
         if (this.setBuilt >= 0.0f) {
-            customUnit.r(this.setBuilt);
+            customUnit.setBuildProgress(this.setBuilt);
             customUnit.paidBuildProgress = this.setBuilt;
         }
         if (this.offsetSelfAbsolute != null) {
-            customUnit.b(customUnit.posX + this.offsetSelfAbsolute.x, customUnit.posY + this.offsetSelfAbsolute.y);
+            customUnit.setPosition(customUnit.posX + this.offsetSelfAbsolute.x, customUnit.posY + this.offsetSelfAbsolute.y);
             customUnit.posZ += this.offsetSelfAbsolute.z;
             customUnit.isMoving = true;
             return true;

@@ -120,7 +120,7 @@ public class AmphibiousJet extends AirUnit {
         if (gameInputStream.getProtocolVersion() >= 22) {
             this.u = gameInputStream.readFloat();
         }
-        M();
+        updateSubmergedDrawLayer();
         super.readFromInputStream(gameInputStream);
     }
 
@@ -174,7 +174,7 @@ public class AmphibiousJet extends AirUnit {
     /* JADX INFO: renamed from: aQ */
     public boolean drawShadow() {
         if (super.drawShadow()) {
-            f(true);
+            drawTurrets(true);
             return true;
         }
         return false;
@@ -182,21 +182,22 @@ public class AmphibiousJet extends AirUnit {
 
     @Override
     // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public boolean c(float f2) {
-        if (!super.c(f2)) {
+    /* JADX INFO: renamed from: c */
+    public boolean drawUnit(float f2) {
+        if (!super.drawUnit(f2)) {
             return false;
         }
         if (this.isDead) {
             return true;
         }
-        f(false);
+        drawTurrets(false);
         if (!this.isDead) {
             for (int i = 0; i < getTechLevel(); i++) {
-                if (i != ds()) {
-                    float fE = this.movementLevels[i].speed / e(i);
+                if (i != getMovementLevelIndex()) {
+                    float fE = this.movementLevels[i].speed / getTurretWarmup(i);
                     if (fE != 0.0f) {
                         GameEngine gameEngine = GameEngine.getInstance();
-                        PointF pointFE = E(i);
+                        PointF pointFE = getTurretBarrelPosition(i);
                         gameEngine.renderGraphicsEngine.i();
                         gameEngine.renderGraphicsEngine.b(pointFE.x - gameEngine.viewpointXSnapped, (pointFE.y - gameEngine.viewpointYSnapped) - this.posZ);
                         gameEngine.renderGraphicsEngine.a(fE * 0.7f, fE * 0.7f);
@@ -210,7 +211,8 @@ public class AmphibiousJet extends AirUnit {
         return true;
     }
 
-    public void f(boolean z2) {
+    /* JADX INFO: renamed from: f */
+    public void drawTurrets(boolean z2) {
         Paint paintAN;
         Texture texture;
         float f2;
@@ -222,7 +224,7 @@ public class AmphibiousJet extends AirUnit {
             paintAN = this.waterPaint;
         }
         for (int i = 0; i <= 1; i++) {
-            PointF pointFA = a(i, z2);
+            PointF pointFA = getTurretOffsetPoint(i, z2);
             float f3 = pointFA.x - gameEngine.viewpointXSnapped;
             float f4 = pointFA.y - gameEngine.viewpointYSnapped;
             float unitArmorRating = getRenderRotation(false) - 90.0f;
@@ -255,21 +257,23 @@ public class AmphibiousJet extends AirUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public PointF G(int i) {
-        if (i == ds()) {
-            return super.G(i);
+    /* JADX INFO: renamed from: G */
+    public PointF getTurretBasePosition(int i) {
+        if (i == getMovementLevelIndex()) {
+            return super.getTurretBasePosition(i);
         }
         float unitArmorRating = getRenderRotation(false) - 90.0f;
-        PointF pointFA = a(i, false);
+        PointF pointFA = getTurretOffsetPoint(i, false);
         float f2 = pointFA.x;
         float f3 = pointFA.y;
         tempPointF3.a(f2 + (Utility.fastCos(unitArmorRating) * 5.0f), f3 + (Utility.fastSin(unitArmorRating) * 5.0f));
         return tempPointF3;
     }
 
-    public PointF a(int i, boolean z2) {
+    /* JADX INFO: renamed from: a */
+    public PointF getTurretOffsetPoint(int i, boolean z2) {
         float unitArmorRating = getRenderRotation(false) - 90.0f;
-        if (i == ds()) {
+        if (i == getMovementLevelIndex()) {
             throw new RuntimeException("index==2 is for base");
         }
         float f2 = this.posX;
@@ -284,7 +288,8 @@ public class AmphibiousJet extends AirUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return a;
         }
@@ -292,12 +297,14 @@ public class AmphibiousJet extends AirUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return c;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d(int i) {
+    /* JADX INFO: renamed from: d */
+    public Texture getTurretTexture(int i) {
         return d;
     }
 
@@ -322,7 +329,8 @@ public class AmphibiousJet extends AirUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.air.AirUnit, com.corrodinggames.rts.game.units.BaseUnit
-    public boolean e() {
+    /* JADX INFO: renamed from: e */
+    public boolean handleDeath() {
         GameEngine.getInstance().effectManager.createSmallExplosion(this.posX, this.posY, this.posZ);
         this.baseTexture = a;
         setDrawLayer(0);
@@ -331,11 +339,13 @@ public class AmphibiousJet extends AirUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.MovableUnit, com.corrodinggames.rts.game.units.BaseUnit
-    public boolean i() {
+    /* JADX INFO: renamed from: i */
+    public boolean isAirUnit() {
         return !b();
     }
 
-    public void M() {
+    /* JADX INFO: renamed from: M */
+    public void updateSubmergedDrawLayer() {
         if (!this.isSubmerged) {
             setDrawLayer(1);
         } else {
@@ -384,13 +394,13 @@ public class AmphibiousJet extends AirUnit {
                 this.hasWaterEffect = true;
             } else {
                 this.isSubmerged = false;
-                M();
+                updateSubmergedDrawLayer();
                 z2 = true;
             }
         }
         if (!this.isSubmerged && !isSubmerged()) {
             this.isSubmerged = true;
-            M();
+            updateSubmergedDrawLayer();
             z2 = true;
         }
         if (z2) {
@@ -408,22 +418,24 @@ public class AmphibiousJet extends AirUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float q(int i) {
-        if (i == ds()) {
+    /* JADX INFO: renamed from: q */
+    public float getTurretDamage(int i) {
+        if (i == getMovementLevelIndex()) {
             return 0.0f;
         }
         return 45.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(BaseUnit baseUnit, int i) {
-        if (i == ds()) {
+    /* JADX INFO: renamed from: a */
+    public void fireTurretAt(BaseUnit baseUnit, int i) {
+        if (i == getMovementLevelIndex()) {
             return;
         }
-        PointF pointFE = E(i);
-        Projectile projectileA = Projectile.a(this, pointFE.x, pointFE.y, this.posZ, i);
+        PointF pointFE = getTurretBarrelPosition(i);
+        Projectile projectileA = Projectile.createProjectileWithLevel(this, pointFE.x, pointFE.y, this.posZ, i);
         projectileA.color = ArgbColor.a(255, 247, SlickToAndroidKeycodes.AndroidCodes.KEYCODE_EISU, 129);
-        projectileA.damage = q(i);
+        projectileA.damage = getTurretDamage(i);
         projectileA.targetUnit = baseUnit;
         projectileA.lifeTimer = 10.0f;
         projectileA.speed = 4.0f;
@@ -440,7 +452,8 @@ public class AmphibiousJet extends AirUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float m() {
+    /* JADX INFO: renamed from: m */
+    public float getBaseEngagementRange() {
         if (b()) {
             return 100.0f;
         }
@@ -448,17 +461,20 @@ public class AmphibiousJet extends AirUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float b(int i) {
+    /* JADX INFO: renamed from: b */
+    public float getAttackDelay(int i) {
         return 110.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float e(int i) {
+    /* JADX INFO: renamed from: e */
+    public float getTurretWarmup(int i) {
         return 25 + (i * 10);
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float f(int i) {
+    /* JADX INFO: renamed from: f */
+    public float getTurretWarmupCallDownRate(int i) {
         return 0.2f;
     }
 
@@ -481,27 +497,32 @@ public class AmphibiousJet extends AirUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float B() {
+    /* JADX INFO: renamed from: B */
+    public float getTurnAcceleration() {
         return 0.3f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float c(int i) {
+    /* JADX INFO: renamed from: c */
+    public float getTurretRestingRotationSpeed(int i) {
         return 4.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float w(int i) {
+    /* JADX INFO: renamed from: w */
+    public float getTurretTurnSpeedAcceleration(int i) {
         return 0.35f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float y(int i) {
+    /* JADX INFO: renamed from: y */
+    public float getTurretTurnSpeedDeceleration(int i) {
         return 0.38f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean E() {
+    /* JADX INFO: renamed from: E */
+    public boolean isFixedFiring() {
         return false;
     }
 
@@ -512,7 +533,8 @@ public class AmphibiousJet extends AirUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float D() {
+    /* JADX INFO: renamed from: D */
+    public float getMoveDecelerationSpeed() {
         return 0.1f;
     }
 
@@ -550,18 +572,20 @@ public class AmphibiousJet extends AirUnit {
         }
     }
 
-    public int ds() {
+    /* JADX INFO: renamed from: ds */
+    public int getMovementLevelIndex() {
         return 2;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
     /* JADX INFO: renamed from: d */
     public float getRenderRotation(boolean z2) {
-        return this.movementLevels[ds()].targetX + 90.0f;
+        return this.movementLevels[getMovementLevelIndex()].targetX + 90.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean ah() {
+    /* JADX INFO: renamed from: ah */
+    public boolean canAttackLandTargets() {
         if (!isSubmerged()) {
             return true;
         }
@@ -613,8 +637,9 @@ public class AmphibiousJet extends AirUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public void e(float f2) {
-        super.e(f2);
-        GameViewUtils.drawCircle(this, m());
+    /* JADX INFO: renamed from: e */
+    public void drawSelectionIndicator(float f2) {
+        super.drawSelectionIndicator(f2);
+        GameViewUtils.drawCircle(this, getBaseEngagementRange());
     }
 }

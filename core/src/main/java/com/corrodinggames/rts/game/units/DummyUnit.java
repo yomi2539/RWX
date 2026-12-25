@@ -14,22 +14,26 @@ public abstract class DummyUnit extends OrderableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         return BuilderUnit.builderTexture_dead;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return null;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d(int i) {
+    /* JADX INFO: renamed from: d */
+    public Texture getTurretTexture(int i) {
         return null;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean e() {
+    /* JADX INFO: renamed from: e */
+    public boolean handleDeath() {
         return false;
     }
 
@@ -59,36 +63,43 @@ public abstract class DummyUnit extends OrderableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public void a(float f, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void drawStatusBars(float f, boolean z) {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float e(int i) {
+    /* JADX INFO: renamed from: e */
+    public float getTurretWarmup(int i) {
         return 0.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float f(int i) {
+    /* JADX INFO: renamed from: f */
+    public float getTurretWarmupCallDownRate(int i) {
         return 0.0f;
     }
 
     @Override
     // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public boolean c(float f) {
+    /* JADX INFO: renamed from: c */
+    public boolean drawUnit(float f) {
         return false;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(BaseUnit baseUnit, int i) {
+    /* JADX INFO: renamed from: a */
+    public void fireTurretAt(BaseUnit baseUnit, int i) {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float m() {
+    /* JADX INFO: renamed from: m */
+    public float getBaseEngagementRange() {
         return 30.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float b(int i) {
+    /* JADX INFO: renamed from: b */
+    public float getAttackDelay(int i) {
         return 100.0f;
     }
 
@@ -105,12 +116,14 @@ public abstract class DummyUnit extends OrderableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float B() {
+    /* JADX INFO: renamed from: B */
+    public float getTurnAcceleration() {
         return 0.35f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float c(int i) {
+    /* JADX INFO: renamed from: c */
+    public float getTurretRestingRotationSpeed(int i) {
         return 99.0f;
     }
 
@@ -127,17 +140,20 @@ public abstract class DummyUnit extends OrderableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float D() {
+    /* JADX INFO: renamed from: D */
+    public float getMoveDecelerationSpeed() {
         return 0.1f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean E() {
+    /* JADX INFO: renamed from: E */
+    public boolean isFixedFiring() {
         return true;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float g(int i) {
+    /* JADX INFO: renamed from: g */
+    public float getTurretBarrelLength(int i) {
         return 10.0f;
     }
 
@@ -166,7 +182,8 @@ public abstract class DummyUnit extends OrderableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean d(BaseUnit baseUnit) {
+    /* JADX INFO: renamed from: d */
+    public boolean canBeAttackedBy(BaseUnit baseUnit) {
         return false;
     }
 
@@ -201,7 +218,8 @@ public abstract class DummyUnit extends OrderableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean i() {
+    /* JADX INFO: renamed from: i */
+    public boolean isAirUnit() {
         return true;
     }
 

@@ -64,7 +64,8 @@ public class TankUnit extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return tankTexture;
         }
@@ -72,7 +73,8 @@ public class TankUnit extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return tankShadowTexture;
     }
 
@@ -95,7 +97,8 @@ public class TankUnit extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d(int i) {
+    /* JADX INFO: renamed from: d */
+    public Texture getTurretTexture(int i) {
         return tankTurretTexture;
     }
 
@@ -111,11 +114,12 @@ public class TankUnit extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean e() {
+    /* JADX INFO: renamed from: e */
+    public boolean handleDeath() {
         this.baseTexture = tankTexture;
         setDrawLayer(0);
         this.isAlive = false;
-        a(UnitSize.small);
+        playExplosionEffect(UnitSize.small);
         return true;
     }
 
@@ -155,9 +159,10 @@ public class TankUnit extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(BaseUnit baseUnit, int i) {
-        PointF pointFE = E(i);
-        Projectile projectileA = Projectile.a(this, pointFE.x, pointFE.y);
+    /* JADX INFO: renamed from: a */
+    public void fireTurretAt(BaseUnit baseUnit, int i) {
+        PointF pointFE = getTurretBarrelPosition(i);
+        Projectile projectileA = Projectile.createSimpleProjectile(this, pointFE.x, pointFE.y);
         PointF pointFK = getShadowOffsetForLevel(i);
         projectileA.trackOffsetX = pointFK.x;
         projectileA.trackOffsetY = pointFK.y;
@@ -174,12 +179,14 @@ public class TankUnit extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float m() {
+    /* JADX INFO: renamed from: m */
+    public float getBaseEngagementRange() {
         return 130.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float b(int i) {
+    /* JADX INFO: renamed from: b */
+    public float getAttackDelay(int i) {
         return 75.0f;
     }
 
@@ -196,19 +203,22 @@ public class TankUnit extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float c(int i) {
+    /* JADX INFO: renamed from: c */
+    public float getTurretRestingRotationSpeed(int i) {
         return 4.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float B() {
+    /* JADX INFO: renamed from: B */
+    public float getTurnAcceleration() {
         return 0.25f;
     }
 
     @Override
     // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public boolean c(float f) {
-        if (!super.c(f)) {
+    /* JADX INFO: renamed from: c */
+    public boolean drawUnit(float f) {
+        if (!super.drawUnit(f)) {
             return false;
         }
         GameViewUtils.drawUnitEffects((OrderableUnit) this);
@@ -224,7 +234,8 @@ public class TankUnit extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float D() {
+    /* JADX INFO: renamed from: D */
+    public float getMoveDecelerationSpeed() {
         return 0.17f;
     }
 
@@ -241,18 +252,20 @@ public class TankUnit extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float g(int i) {
+    /* JADX INFO: renamed from: g */
+    public float getTurretBarrelLength(int i) {
         return 20.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public Rect a_(boolean z) {
+    /* JADX INFO: renamed from: a_ */
+    public Rect getTextureRect(boolean z) {
         if (z) {
-            return super.a_(z);
+            return super.getTextureRect(z);
         }
         if (this.isDead) {
-            return super.a_(z);
+            return super.getTextureRect(z);
         }
-        return super.a(z, this.animationFrame);
+        return super.getTextureRect(z, this.animationFrame);
     }
 }

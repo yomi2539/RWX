@@ -28,7 +28,7 @@ private class EngineUnitCommandBackend(
     private val owner: Any,
 ) : UnitCommandBackend {
     override fun submit(command: UnitCommandRequest): UnitCommandResult {
-        val team = PlayerTeam.k(command.teamId)
+        val team = PlayerTeam.getTeamByIndex(command.teamId)
             ?: return command.rejected("Unknown team: ${command.teamId}")
         val units = ArrayList<OrderableUnit>(command.unitIds.size)
         command.unitIds.distinct().forEach { instanceId ->

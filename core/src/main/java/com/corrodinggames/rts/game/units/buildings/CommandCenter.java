@@ -117,12 +117,14 @@ public class CommandCenter extends FactoryWithQueue {
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(int i) {
+    /* JADX INFO: renamed from: a */
+    public void applyUpgradeState(int i) {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public void S() {
-        super.S();
+    /* JADX INFO: renamed from: S */
+    public void reloadTextures() {
+        super.reloadTextures();
         if (this.isDead) {
             this.overlayTexture = null;
         } else {
@@ -131,7 +133,8 @@ public class CommandCenter extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return deadTexture;
         }
@@ -139,7 +142,8 @@ public class CommandCenter extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return null;
     }
 
@@ -151,7 +155,7 @@ public class CommandCenter extends FactoryWithQueue {
         this.overlayTexture = null;
         setDrawLayer(0);
         this.isAlive = false;
-        a(UnitSize.large);
+        playExplosionEffect(UnitSize.large);
         float f = this.posX;
         float f2 = this.posY;
         gameEngine.effectManager.setOverrideEffectQuality(EffectQuality.critical);
@@ -221,7 +225,7 @@ public class CommandCenter extends FactoryWithQueue {
         this.resourceGenerationTimer += f;
         if (this.resourceGenerationTimer > PlayerTeam.resourceIncomeUpdateInterval - 0.1f) {
             this.resourceGenerationTimer -= PlayerTeam.resourceIncomeUpdateInterval;
-            this.team.b(getCreditIncomeRate() * (PlayerTeam.resourceIncomeUpdateInterval / PlayerTeam.resourceIncomeRatePeriod));
+            this.team.addIncome(getCreditIncomeRate() * (PlayerTeam.resourceIncomeUpdateInterval / PlayerTeam.resourceIncomeRatePeriod));
         }
     }
 
@@ -231,19 +235,21 @@ public class CommandCenter extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float q(int i) {
+    /* JADX INFO: renamed from: q */
+    public float getTurretDamage(int i) {
         return 70.0f;
     }
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(BaseUnit baseUnit, int i) {
-        Projectile projectileA = Projectile.a(this, this.posX, this.posY);
+    /* JADX INFO: renamed from: a */
+    public void fireTurretAt(BaseUnit baseUnit, int i) {
+        Projectile projectileA = Projectile.createSimpleProjectile(this, this.posX, this.posY);
         PointF pointFK = getShadowOffsetForLevel(i);
         projectileA.trackOffsetX = pointFK.x;
         projectileA.trackOffsetY = pointFK.y;
         projectileA.color = ArgbColor.a(255, SlickToAndroidKeycodes.AndroidCodes.KEYCODE_TV_DATA_SERVICE, SlickToAndroidKeycodes.AndroidCodes.KEYCODE_TV_DATA_SERVICE, 50);
-        projectileA.damage = q(i);
+        projectileA.damage = getTurretDamage(i);
         projectileA.targetUnit = baseUnit;
         projectileA.lifeTimer = 180.0f;
         projectileA.speed = 2.0f;
@@ -259,24 +265,28 @@ public class CommandCenter extends FactoryWithQueue {
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.OrderableUnit
-    public float m() {
+    /* JADX INFO: renamed from: m */
+    public float getBaseEngagementRange() {
         return 280.0f;
     }
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.OrderableUnit
-    public float b(int i) {
+    /* JADX INFO: renamed from: b */
+    public float getAttackDelay(int i) {
         return 70.0f;
     }
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.OrderableUnit
-    public float c(int i) {
+    /* JADX INFO: renamed from: c */
+    public float getTurretRestingRotationSpeed(int i) {
         return 999.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean b(int i, float f) {
+    /* JADX INFO: renamed from: b */
+    public boolean updateTurretIdleSweep(int i, float f) {
         return false;
     }
 
@@ -309,14 +319,16 @@ public class CommandCenter extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean bJ() {
+    /* JADX INFO: renamed from: bJ */
+    public boolean canBuildUnits() {
         return true;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public void e(float f) {
-        super.e(f);
-        GameViewUtils.drawCircle(this, m());
+    /* JADX INFO: renamed from: e */
+    public void drawSelectionIndicator(float f) {
+        super.drawSelectionIndicator(f);
+        GameViewUtils.drawCircle(this, getBaseEngagementRange());
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
@@ -326,7 +338,8 @@ public class CommandCenter extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public int bp() {
+    /* JADX INFO: renamed from: bp */
+    public int getBloodEffectCount() {
         return 35;
     }
 }

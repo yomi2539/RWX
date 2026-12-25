@@ -171,7 +171,7 @@ object RenderRegistry : OwnedRegistry {
                 val age = movement.speed - phaseStart
                 if (unit.isDestroyed || turret.preFireDuration <= 0f || age <= 0f) return@forEachIndexed
 
-                val muzzle = unit.D(turretIndex)
+                val muzzle = unit.getTurretBarrelPosition3D(turretIndex)
                 val activeCanvas = canvas ?: EngineRenderCanvas(gameEngine.renderGraphicsEngine).also { canvas = it }
                 failures.runSafelyOncePerId("pre-fire:$rendererId") {
                     renderer.render(
@@ -211,7 +211,7 @@ object RenderRegistry : OwnedRegistry {
                 val variantId = turret.postFireRendererVariant ?: return@forEachIndexed
                 val renderer = postFireRenderers[rendererId] ?: return@forEachIndexed
                 val movement = unit.movementLevels[turretIndex]
-                val age = unit.b(turretIndex) - movement.rotation
+                val age = unit.getAttackDelay(turretIndex) - movement.rotation
                 if (unit.isDestroyed ||
                     turret.postFireDuration <= 0f ||
                     movement.rotation <= 0f ||
@@ -221,7 +221,7 @@ object RenderRegistry : OwnedRegistry {
                     return@forEachIndexed
                 }
 
-                val muzzle = unit.D(turretIndex)
+                val muzzle = unit.getTurretBarrelPosition3D(turretIndex)
                 val aim = TurretFireCycleObserverRegistry.aimPointOf(unit.objectId, turretIndex)
                 val activeCanvas = canvas ?: EngineRenderCanvas(gameEngine.renderGraphicsEngine).also { canvas = it }
                 failures.runSafelyOncePerId("post-fire:$rendererId") {

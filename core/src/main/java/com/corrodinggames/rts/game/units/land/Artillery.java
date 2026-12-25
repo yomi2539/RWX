@@ -40,7 +40,8 @@ public class Artillery extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return b;
         }
@@ -48,7 +49,8 @@ public class Artillery extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return c;
     }
 
@@ -71,7 +73,8 @@ public class Artillery extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d(int i) {
+    /* JADX INFO: renamed from: d */
+    public Texture getTurretTexture(int i) {
         return null;
     }
 
@@ -87,12 +90,13 @@ public class Artillery extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean e() {
+    /* JADX INFO: renamed from: e */
+    public boolean handleDeath() {
         GameEngine.getInstance();
         this.baseTexture = b;
         setDrawLayer(0);
         this.isAlive = false;
-        a(UnitSize.normal);
+        playExplosionEffect(UnitSize.normal);
         return true;
     }
 
@@ -104,9 +108,10 @@ public class Artillery extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(BaseUnit baseUnit, int i) {
-        PointF pointFE = E(i);
-        Projectile projectileA = Projectile.a(this, pointFE.x, pointFE.y);
+    /* JADX INFO: renamed from: a */
+    public void fireTurretAt(BaseUnit baseUnit, int i) {
+        PointF pointFE = getTurretBarrelPosition(i);
+        Projectile projectileA = Projectile.createSimpleProjectile(this, pointFE.x, pointFE.y);
         PointF pointFK = getShadowOffsetForLevel(i);
         projectileA.trackOffsetX = pointFK.x;
         projectileA.trackOffsetY = pointFK.y;
@@ -117,7 +122,7 @@ public class Artillery extends LandUnit {
         projectileA.textureType = (short) 2;
         projectileA.textureFrame = (short) 1;
         projectileA.renderScale = 0.9f;
-        PointF pointFA = baseUnit.a(pointFE.x, pointFE.y, projectileA.speed, projectileA.lifeTimer, m());
+        PointF pointFA = baseUnit.calculatePredictedAttackPoint(pointFE.x, pointFE.y, projectileA.speed, projectileA.lifeTimer, getBaseEngagementRange());
         projectileA.fliesToPosition = true;
         projectileA.hasFixedTarget = true;
         projectileA.targetX = pointFA.x;
@@ -139,18 +144,20 @@ public class Artillery extends LandUnit {
     /* JADX INFO: renamed from: bW */
     public float getSecondaryBarProgress() {
         if (this.movementLevels[0].rotation > 0.0f) {
-            return 1.0f - (this.movementLevels[0].rotation / b(0));
+            return 1.0f - (this.movementLevels[0].rotation / getAttackDelay(0));
         }
         return super.getSecondaryBarProgress();
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float m() {
+    /* JADX INFO: renamed from: m */
+    public float getBaseEngagementRange() {
         return 290.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float b(int i) {
+    /* JADX INFO: renamed from: b */
+    public float getAttackDelay(int i) {
         return 240.0f;
     }
 
@@ -167,12 +174,14 @@ public class Artillery extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float B() {
+    /* JADX INFO: renamed from: B */
+    public float getTurnAcceleration() {
         return 0.05f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float c(int i) {
+    /* JADX INFO: renamed from: c */
+    public float getTurretRestingRotationSpeed(int i) {
         return 99.0f;
     }
 
@@ -189,12 +198,14 @@ public class Artillery extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public boolean E() {
+    /* JADX INFO: renamed from: E */
+    public boolean isFixedFiring() {
         return true;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float g(int i) {
+    /* JADX INFO: renamed from: g */
+    public float getTurretBarrelLength(int i) {
         return 20.0f;
     }
 
@@ -205,14 +216,16 @@ public class Artillery extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float D() {
+    /* JADX INFO: renamed from: D */
+    public float getMoveDecelerationSpeed() {
         return 0.12f;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public void e(float f) {
-        super.e(f);
-        GameViewUtils.drawCircle(this, m());
+    /* JADX INFO: renamed from: e */
+    public void drawSelectionIndicator(float f) {
+        super.drawSelectionIndicator(f);
+        GameViewUtils.drawCircle(this, getBaseEngagementRange());
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit

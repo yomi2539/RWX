@@ -1306,7 +1306,7 @@ public final class CustomUnitConfig implements UnitType {
                         if (spawnPointType == SpawnPointType.emptyResourcePools_asNeutral && (baseUnitA instanceof OrderableUnit) && ((OrderableUnit) baseUnitA).hasBlockingUnitNearby((BaseUnit) null, (PlayerTeam) null)) {
                             baseUnitA.removeFromGame();
                         } else {
-                            PlayerTeam.c(baseUnitA);
+                            PlayerTeam.activateUnitForTeam(baseUnitA);
                         }
                     }
                 } else if (spawnPointType == SpawnPointType.mapCenter_asNeutral || spawnPointType == SpawnPointType.mapCenter_eachActiveTeam) {
@@ -1318,7 +1318,7 @@ public final class CustomUnitConfig implements UnitType {
                         baseUnitA2.posY = gameEngine.tileMap.cursorTileY;
                         baseUnitA2.posX += baseUnitA2.getTileOffsetX();
                         baseUnitA2.posY += baseUnitA2.getTileOffsetY();
-                        PlayerTeam.c(baseUnitA2);
+                        PlayerTeam.activateUnitForTeam(baseUnitA2);
                     }
                     if (spawnPointType == SpawnPointType.mapCenter_eachActiveTeam) {
                         for (PlayerTeam playerTeam : PlayerTeam.getTeams()) {
@@ -1330,7 +1330,7 @@ public final class CustomUnitConfig implements UnitType {
                                 baseUnitA3.posY = gameEngine.tileMap.cursorTileY;
                                 baseUnitA3.posX += baseUnitA3.getTileOffsetX();
                                 baseUnitA3.posY += baseUnitA3.getTileOffsetY();
-                                PlayerTeam.c(baseUnitA3);
+                                PlayerTeam.activateUnitForTeam(baseUnitA3);
                             }
                         }
                     }
@@ -1346,7 +1346,7 @@ public final class CustomUnitConfig implements UnitType {
                             baseUnitA4.posY = gameEngine.tileMap.cursorTileY;
                             baseUnitA4.posX += baseUnitA4.getTileOffsetX();
                             baseUnitA4.posY += baseUnitA4.getTileOffsetY();
-                            PlayerTeam.c(baseUnitA4);
+                            PlayerTeam.activateUnitForTeam(baseUnitA4);
                         }
                     }
                 } else {
@@ -1828,7 +1828,7 @@ public final class CustomUnitConfig implements UnitType {
     public ArrayList<AbstractUnitAction> getActionsForLevel(int i) {
         if (this.specialActionLists == null) {
             GameEngine gameEngine = GameEngine.getInstance();
-            throw new RuntimeException("specialActionLists==null for:" + this.name + " t:" + i + " networked:" + gameEngine.isNetworkConnected() + " replay:" + gameEngine.replayEngine.j() + " sandbox:" + gameEngine.isGameStarted + " active: " + activeConfigs.contains(this));
+            throw new RuntimeException("specialActionLists==null for:" + this.name + " t:" + i + " networked:" + gameEngine.isNetworkConnected() + " replay:" + gameEngine.replayEngine.isReplaying() + " sandbox:" + gameEngine.isGameStarted + " active: " + activeConfigs.contains(this));
         }
         return this.specialActionLists[i - 1].a;
     }

@@ -27,7 +27,7 @@ public enum StatType {
                         if (b == 0.0f) {
                             continue;
                         }
-                        scaledIncomeRate += (int) (b * n.b(a));
+                        scaledIncomeRate += (int) (b * n.getResourceIncomeRate(a));
                     }
                 }
                 return scaledIncomeRate;

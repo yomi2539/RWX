@@ -31,10 +31,10 @@ internal class UnitWorldImpl(
                 query.definitionIds.isEmpty() || state.ref.definitionId in query.definitionIds
             }
             .filter { state ->
-                val center = query.center ?: return@filter true
+                (val x, val y) = query.center ?: return@filter true
                 val limit = radiusSquared ?: return@filter true
-                val dx = state.position.x - center.x
-                val dy = state.position.y - center.y
+                val dx = state.position.x - x
+                val dy = state.position.y - y
                 dx * dx + dy * dy <= limit
             }
             .sortedBy { it.ref.instanceId }
@@ -84,7 +84,7 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
         definitionIds.clear()
         this.nativeUnits.clear()
         this.nativeUnits.putAll(nativeUnits)
-        nativeUnits.forEach { (definitionId, nativeType) -> definitionIds[nativeType] = definitionId }
+        nativeUnits.forEach { [definitionId, nativeType] -> definitionIds[nativeType] = definitionId }
     }
 
     override fun states(includeDestroyed: Boolean): List<UnitRuntimeState> {
@@ -109,9 +109,9 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
                 if (query.teamId != null && unit.team?.teamId != query.teamId) continue
                 if (query.definitionIds.isNotEmpty() && unit.modDefinitionId() !in query.definitionIds) continue
                 if (radiusSquared != null) {
-                    val center = requireNotNull(query.center)
-                    val dx = unit.posX - center.x
-                    val dy = unit.posY - center.y
+                    (val x, val y) = requireNotNull(query.center)
+                    val dx = unit.posX - x
+                    val dy = unit.posY - y
                     if (dx * dx + dy * dy > radiusSquared) continue
                 }
                 add(unit.toRuntimeState())
@@ -166,11 +166,11 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
     override fun teleport(instanceId: Long, destination: WorldPosition): Boolean {
         val liveUnits = BaseUnit.bE
         val units = liveUnits.getElements()
-        for (index in 0 until liveUnits.size) {
+        for (index in liveUnits.indices) {
             val unit = units[index] ?: continue
             if (unit.objectId != instanceId || unit.isDestroyed) continue
             unit.posZ = destination.height
-            unit.f(destination.x, destination.y)
+            unit.teleportTo(destination.x, destination.y)
             return true
         }
         return false
@@ -178,7 +178,7 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
 
     override fun spawn(request: UnitSpawnRequest): UnitRuntimeRef? {
         val nativeType = nativeUnits[request.unitId] ?: return null
-        val team = PlayerTeam.k(request.teamId) ?: return null
+        val team = PlayerTeam.getTeamByIndex(request.teamId) ?: return null
         val unit = nativeType.createUnitInstance()
         unit.posX = request.position.x
         unit.posY = request.position.y
@@ -190,10 +190,10 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
         unit.setUnitTeam(team)
         unit.setCommandTargetUnit(null)
         if (unit is OrderableUnit) {
-            unit.br()
-            if (unit.bI()) GameEngine.getInstance().pathfindingEngine.updateCostsForUnit(unit)
+            unit.clearObjectsInFootprint()
+            if (unit.isBuildingUnit) GameEngine.getInstance().pathfindingEngine.updateCostsForUnit(unit)
         }
-        PlayerTeam.c(unit)
+        PlayerTeam.activateUnitForTeam(unit)
         return UnitRuntimeRef(
             instanceId = unit.objectId,
             definitionId = request.unitId,
@@ -205,7 +205,7 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
         val unit = findLiveUnit(instanceId) ?: return false
         update.health?.let { unit.currentHealth = it.coerceAtMost(unit.maxHealth) }
         update.constructionProgress?.let { progress ->
-            unit.r(progress)
+            unit.setBuildProgress(progress)
             unit.paidBuildProgress = progress
         }
         return true
@@ -214,7 +214,7 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
     private fun findLiveUnit(instanceId: Long): BaseUnit? {
         val liveUnits = BaseUnit.bE
         val units = liveUnits.getElements()
-        for (index in 0 until liveUnits.size) {
+        for (index in liveUnits.indices) {
             val unit = units[index] ?: continue
             if (unit.objectId == instanceId && !unit.isDestroyed) return unit
         }
@@ -240,7 +240,7 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
             shield = shield,
             maxShield = unitEnergyMax,
             energy = currentEnergy,
-            maxEnergy = orderableUnit?.bd() ?: 0f,
+            maxEnergy = orderableUnit?.maxEnergy ?: 0f,
             armor = (this as? CustomUnit)?.y?.armour ?: unitArmor,
             constructionProgress = buildProgress,
             radius = radius,
@@ -255,7 +255,7 @@ private class EngineUnitWorldBackend : UnitWorldBackend {
             canAttack = canAttack(),
             isBuilding = unitType.isBuildingUnit(),
             isBuilder = availableActions.any(UnitAvailableAction::unitTypeIsBuilding),
-            isFactory = availableActions.any { it.unitTypeId != null && !it.unitTypeIsBuilding },
+            isFactory = availableActions.any { (val unitTypeId, val unitTypeIsBuilding) -> unitTypeId != null && !unitTypeIsBuilding },
             currentTargetId = attackTargetUnit?.objectId,
             tags = tags?.tags
                 ?.map { nativeTag -> nativeTag.toString() }

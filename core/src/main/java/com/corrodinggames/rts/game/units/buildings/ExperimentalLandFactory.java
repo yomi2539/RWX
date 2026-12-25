@@ -73,7 +73,7 @@ public class ExperimentalLandFactory extends FactoryWithQueue {
         /* JADX INFO: renamed from: a */
         public boolean canAfford(BaseUnit baseUnit, boolean z) {
             ExperimentalLandFactory experimentalLandFactory = (ExperimentalLandFactory) baseUnit;
-            if (experimentalLandFactory.isUpgraded || experimentalLandFactory.a(getActionId(), z) > 0) {
+            if (experimentalLandFactory.isUpgraded || experimentalLandFactory.getQueuedActionCount(getActionId(), z) > 0) {
                 return false;
             }
             return super.canAfford(baseUnit, z);
@@ -106,7 +106,7 @@ public class ExperimentalLandFactory extends FactoryWithQueue {
     /* JADX INFO: renamed from: a */
     public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         if (gameInputStream.readBoolean()) {
-            M();
+            applyUpgrade();
         }
         gameInputStream.readByte();
         super.readFromInputStream(gameInputStream);
@@ -144,11 +144,13 @@ public class ExperimentalLandFactory extends FactoryWithQueue {
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(int i) {
+    /* JADX INFO: renamed from: a */
+    public void applyUpgradeState(int i) {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return deadTexture;
         }
@@ -162,8 +164,9 @@ public class ExperimentalLandFactory extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public void S() {
-        super.S();
+    /* JADX INFO: renamed from: S */
+    public void reloadTextures() {
+        super.reloadTextures();
         if (this.isDead) {
             this.overlayTexture = null;
         } else {
@@ -172,7 +175,8 @@ public class ExperimentalLandFactory extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return null;
     }
 
@@ -184,33 +188,37 @@ public class ExperimentalLandFactory extends FactoryWithQueue {
         super.baseTexture = deadTexture;
         setDrawLayer(0);
         this.isAlive = false;
-        a(UnitSize.verylargeBuilding);
+        playExplosionEffect(UnitSize.verylargeBuilding);
         return true;
     }
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.FactoryQueueInterface
-    public void a(Projectile projectile) {
+    /* JADX INFO: renamed from: a */
+    public void onProjectileReady(Projectile projectile) {
         if (projectile.j.equals(upgradeAction.getActionId())) {
-            M();
+            applyUpgrade();
         } else {
-            super.a(projectile);
+            super.onProjectileReady(projectile);
         }
     }
 
-    public void M() {
+    /* JADX INFO: renamed from: M */
+    public void applyUpgrade() {
         if (!this.isUpgraded) {
             this.isUpgraded = true;
-            S();
+            reloadTextures();
         }
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public ActionId cm() {
+    /* JADX INFO: renamed from: cm */
+    public ActionId getUpgradeActionId() {
         return AbstractUnitAction.NONE_ACTION_ID;
     }
 
-    public static void a(ArrayList arrayList, int i) {
+    /* JADX INFO: renamed from: a */
+    public static void populateFactoryActions(ArrayList arrayList, int i) {
         arrayList.add(new SetRallyAction());
         arrayList.add(new QueueUnitAction(UnitTypeEnum.experimentalTank, 2.0f));
         arrayList.add(new QueueUnitAction(UnitTypeEnum.experimentalHoverTank, 3.0f));
@@ -223,7 +231,8 @@ public class ExperimentalLandFactory extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean bJ() {
+    /* JADX INFO: renamed from: bJ */
+    public boolean canBuildUnits() {
         return true;
     }
 

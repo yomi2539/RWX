@@ -8,27 +8,39 @@ import io.github.rwx.geometry.PointF;
 /* JADX INFO: renamed from: com.corrodinggames.rts.game.units.d.l */
 /* JADX INFO: loaded from: game-lib.jar:com/corrodinggames/rts/game/units/d/l.class */
 public interface FactoryQueueInterface {
-    boolean dA();
+    /* JADX INFO: renamed from: dA */
+    boolean isTransportOverCapacity();
 
-    void b(Projectile projectile);
+    /* JADX INFO: renamed from: b */
+    void onProjectileQueued(Projectile projectile);
 
-    void a(Projectile projectile);
+    /* JADX INFO: renamed from: a */
+    void onProjectileReady(Projectile projectile);
 
-    int h(UnitType unitType);
+    /* JADX INFO: renamed from: h */
+    int getQueuedUnitCount(UnitType unitType);
 
-    int f(boolean z);
+    /* JADX INFO: renamed from: f */
+    int getQueuedUnitCount(boolean z);
 
-    int a(ActionId actionId, boolean z);
+    /* JADX INFO: renamed from: a */
+    int getQueuedActionCount(ActionId actionId, boolean z);
 
-    boolean dy();
+    /* JADX INFO: renamed from: dy */
+    boolean isQueueEmpty();
 
-    void a(PointF pointF);
+    /* JADX INFO: renamed from: a */
+    void setRallyPoint(PointF pointF);
 
-    void dz();
+    /* JADX INFO: renamed from: dz */
+    void finishCurrentQueueItem();
 
-    Projectile dw();
+    /* JADX INFO: renamed from: dw */
+    Projectile getCurrentProjectile();
 
-    FastArrayList dx();
+    /* JADX INFO: renamed from: dx */
+    FastArrayList getQueuedProjectiles();
 
-    boolean c(Projectile projectile);
+    /* JADX INFO: renamed from: c */
+    boolean shouldRefundProjectile(Projectile projectile);
 }

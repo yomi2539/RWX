@@ -83,7 +83,7 @@ private fun Int.overrideOrNull(): Int? = takeIf { it != BATTLE_ROOM_CLEAR_OVERRI
 
 private fun autoTeamForSlot(player: PlayerTeam, targetSlot: Int?): Int {
     val slot = targetSlot?.takeIf { it >= 0 } ?: player.teamId.coerceAtLeast(0)
-    val slotPlayer = PlayerTeam.k(slot)
+    val slotPlayer = PlayerTeam.getTeamByIndex(slot)
     return slotPlayer
         ?.takeIf { it !== player && it.teamColorId >= 0 }
         ?.teamColorId

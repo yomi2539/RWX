@@ -47,7 +47,8 @@ public class MammothTank extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return a;
         }
@@ -55,12 +56,14 @@ public class MammothTank extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return d;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d(int i) {
+    /* JADX INFO: renamed from: d */
+    public Texture getTurretTexture(int i) {
         return b;
     }
 
@@ -94,12 +97,13 @@ public class MammothTank extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean e() {
+    /* JADX INFO: renamed from: e */
+    public boolean handleDeath() {
         GameEngine.getInstance();
         this.baseTexture = a;
         setDrawLayer(0);
         this.isAlive = false;
-        a(UnitSize.largeUnit);
+        playExplosionEffect(UnitSize.largeUnit);
         return true;
     }
 
@@ -124,9 +128,10 @@ public class MammothTank extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(BaseUnit baseUnit, int i) {
-        PointF pointFE = E(i);
-        Projectile projectileA = Projectile.a(this, pointFE.x, pointFE.y);
+    /* JADX INFO: renamed from: a */
+    public void fireTurretAt(BaseUnit baseUnit, int i) {
+        PointF pointFE = getTurretBarrelPosition(i);
+        Projectile projectileA = Projectile.createSimpleProjectile(this, pointFE.x, pointFE.y);
         projectileA.color = ArgbColor.a(255, 247, SlickToAndroidKeycodes.AndroidCodes.KEYCODE_EISU, 129);
         projectileA.damage = 260.0f;
         projectileA.targetUnit = baseUnit;
@@ -145,12 +150,14 @@ public class MammothTank extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float m() {
+    /* JADX INFO: renamed from: m */
+    public float getBaseEngagementRange() {
         return 210.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float b(int i) {
+    /* JADX INFO: renamed from: b */
+    public float getAttackDelay(int i) {
         return 140.0f;
     }
 
@@ -161,7 +168,8 @@ public class MammothTank extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float bc() {
+    /* JADX INFO: renamed from: bc */
+    public float getReverseSpeedPercentage() {
         return 1.0f;
     }
 
@@ -172,17 +180,20 @@ public class MammothTank extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float B() {
+    /* JADX INFO: renamed from: B */
+    public float getTurnAcceleration() {
         return 0.5f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float w(int i) {
+    /* JADX INFO: renamed from: w */
+    public float getTurretTurnSpeedAcceleration(int i) {
         return 0.08f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float c(int i) {
+    /* JADX INFO: renamed from: c */
+    public float getTurretRestingRotationSpeed(int i) {
         return 2.5f;
     }
 
@@ -193,26 +204,29 @@ public class MammothTank extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float D() {
+    /* JADX INFO: renamed from: D */
+    public float getMoveDecelerationSpeed() {
         return 0.08f;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public Rect a_(boolean z) {
+    /* JADX INFO: renamed from: a_ */
+    public Rect getTextureRect(boolean z) {
         if (this.isDead && !z) {
-            return super.a_(z);
+            return super.getTextureRect(z);
         }
-        return super.a(z, this.f);
+        return super.getTextureRect(z, this.f);
     }
 
     @Override
     // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public boolean c(float f) {
-        if (!super.c(f)) {
+    /* JADX INFO: renamed from: c */
+    public boolean drawUnit(float f) {
+        if (!super.drawUnit(f)) {
             return false;
         }
         GameViewUtils.drawUnitEffects((OrderableUnit) this);
-        GameViewUtils.drawUnitEffectTexture(this, e, this.movementLevels[0].speed / e(0), 0);
+        GameViewUtils.drawUnitEffectTexture(this, e, this.movementLevels[0].speed / getTurretWarmup(0), 0);
         return true;
     }
 
@@ -229,12 +243,14 @@ public class MammothTank extends LandUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float g(int i) {
+    /* JADX INFO: renamed from: g */
+    public float getTurretBarrelLength(int i) {
         return 22.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float e(int i) {
+    /* JADX INFO: renamed from: e */
+    public float getTurretWarmup(int i) {
         return 60.0f;
     }
 }

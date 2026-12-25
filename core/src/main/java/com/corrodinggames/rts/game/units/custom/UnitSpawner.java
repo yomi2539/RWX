@@ -331,13 +331,13 @@ public class UnitSpawner {
                                 var35.posX = var18;
                                 var35.posY = var19;
                                 var35.posZ = var20;
-                                if (!var35.bI() && !var15.alwaysStartDirAtZero) {
+                                if (!var35.isBuildingUnit() && !var15.alwaysStartDirAtZero) {
                                     var35.rotationSpeed = var21;
                                 }
 
                                 var35.posZ = var35.posZ + var15.offsetHeight;
                                 if (var15.techLevel != -1 && var35 instanceof OrderableUnit) {
-                                    ((OrderableUnit) var35).a(var15.techLevel);
+                                    ((OrderableUnit) var35).applyUpgradeState(var15.techLevel);
                                 }
 
                                 float var26 = var15.offsetDir;
@@ -422,8 +422,8 @@ public class UnitSpawner {
                                         }
                                     }
 
-                                    PlayerTeam.c(var35);
-                                    if (var35.bI() && var35 instanceof OrderableUnit) {
+                                    PlayerTeam.activateUnitForTeam(var35);
+                                    if (var35.isBuildingUnit() && var35 instanceof OrderableUnit) {
                                         var11.pathfindingEngine.updateCostsForUnit((OrderableUnit) var35);
                                     }
 

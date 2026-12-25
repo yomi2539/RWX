@@ -83,12 +83,14 @@ public class FireUnit extends NaturalUnit {
         super.readFromInputStream(gameInputStream);
     }
 
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getTexture() {
         return this.texture;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean e() {
+    /* JADX INFO: renamed from: e */
+    public boolean handleDeath() {
         return false;
     }
 
@@ -223,8 +225,8 @@ public class FireUnit extends NaturalUnit {
             fireUnit.posX = f;
             fireUnit.posY = f2;
             fireUnit.setUnitTeam(this.team);
-            gameEngine.unitSpatialIndex.a(fireUnit);
-            PlayerTeam.c(fireUnit);
+            gameEngine.unitSpatialIndex.updateUnitIndex(fireUnit);
+            PlayerTeam.activateUnitForTeam(fireUnit);
             this.isSpreading = false;
         }
     }
@@ -233,12 +235,13 @@ public class FireUnit extends NaturalUnit {
     public static FireUnit findNearbyFire(float f, float f2) {
         GameEngine gameEngine = GameEngine.getInstance();
         t.setQueryPosition(f, f2);
-        gameEngine.unitSpatialIndex.a(f, f2, 30.0f, null, 1.0f, t);
+        gameEngine.unitSpatialIndex.queryCircleWithFilter(f, f2, 30.0f, null, 1.0f, t);
         return t.foundFireUnit;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public Rect a_(boolean z) {
+    /* JADX INFO: renamed from: a_ */
+    public Rect getTextureRect(boolean z) {
         int i = this.textureOffsetX;
         int i2 = this.textureOffsetY;
         int i3 = i + (this.frameIndex * this.es);
@@ -247,13 +250,14 @@ public class FireUnit extends NaturalUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public boolean c(float f) {
-        Texture textureD = d();
+    /* JADX INFO: renamed from: c */
+    public boolean drawUnit(float f) {
+        Texture textureD = getTexture();
         GameEngine gameEngine = GameEngine.getInstance();
         du.a(getUnitBounds());
         du.a(0.0f, (int) (-this.posZ));
         du.a(this.i, this.j);
-        dv.a(a_(false));
+        dv.a(getTextureRect(false));
         gameEngine.renderGraphicsEngine.k();
         float fD = du.d();
         float fE = du.e();
@@ -270,7 +274,8 @@ public class FireUnit extends NaturalUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean i() {
+    /* JADX INFO: renamed from: i */
+    public boolean isAirUnit() {
         return false;
     }
 

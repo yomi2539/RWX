@@ -69,7 +69,7 @@ private open class TeamStateImpl(protected val team: PlayerTeam) : TeamState {
         )
     override val spectator: Boolean get() = team.teamId < 0 || team.isSpectatorTeamColor
     override val color: RgbaColor
-        get() = RgbaColor.fromArgb(PlayerTeam.i(team.teamColorId))
+        get() = RgbaColor.fromArgb(PlayerTeam.getTeamColorArgbByIndex(team.teamColorId))
 
     override fun resource(id: String): Double = when (id) {
         Cost.CREDITS_ID -> team.credits
@@ -100,10 +100,10 @@ private class TeamActionContextImpl(
     }
 
     override fun grantFlag(id: String) {
-        team.b(AnimationTag.parse(id))
+        team.addTeamAnimationTags(AnimationTag.parse(id))
     }
 
     override fun revokeFlag(id: String) {
-        team.c(AnimationTag.parse(id))
+        team.removeTeamAnimationTags(AnimationTag.parse(id))
     }
 }

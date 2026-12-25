@@ -238,7 +238,8 @@ public class FilteredUnitAction extends AbstractUnitAction {
         this.useWrappedChecks = z;
     }
 
-    public AbstractUnitAction q_() {
+    /* JADX INFO: renamed from: q_ */
+    public AbstractUnitAction getWrappedAction() {
         return this.wrappedAction;
     }
 

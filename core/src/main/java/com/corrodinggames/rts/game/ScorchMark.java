@@ -148,12 +148,14 @@ public class ScorchMark extends GameObject {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject
-    public boolean f(float f) {
+    /* JADX INFO: renamed from: f */
+    public boolean drawUnitIcon(float f) {
         return false;
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject
-    public boolean c(float f) {
+    /* JADX INFO: renamed from: c */
+    public boolean drawUnit(float f) {
         return true;
     }
 
@@ -209,15 +211,18 @@ public class ScorchMark extends GameObject {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject
-    public void e(float f) {
+    /* JADX INFO: renamed from: e */
+    public void drawSelectionIndicator(float f) {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject
-    public void a(float f, boolean z) {
+    /* JADX INFO: renamed from: a */
+    public void drawStatusBars(float f, boolean z) {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject
-    public void d(float f) {
+    /* JADX INFO: renamed from: d */
+    public void drawOverlay(float f) {
     }
 
     @Override // com.corrodinggames.rts.gameFramework.GameObject

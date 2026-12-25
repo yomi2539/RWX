@@ -19,7 +19,7 @@ class SetTerrainTypeAction extends AbstractUnitAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: b */
     public boolean isEnabled(BaseUnit baseUnit) {
-        EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
+        EditorOrBuilder editorOrBuilderL = EditorOrBuilder.getCurrentEditorOrBuilder();
         return editorOrBuilderL == null || editorOrBuilderL.G == EditorTab.terrain;
     }
 

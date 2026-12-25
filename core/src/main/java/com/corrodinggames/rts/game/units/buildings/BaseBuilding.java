@@ -84,7 +84,8 @@ public abstract class BaseBuilding extends OrderableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d(int i) {
+    /* JADX INFO: renamed from: d */
+    public Texture getTurretTexture(int i) {
         return null;
     }
 
@@ -121,15 +122,16 @@ public abstract class BaseBuilding extends OrderableUnit {
 
     /* JADX INFO: renamed from: L */
     public boolean onDeath() {
-        a(UnitSize.large);
+        playExplosionEffect(UnitSize.large);
         return false;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean e() {
+    /* JADX INFO: renamed from: e */
+    public boolean handleDeath() {
         GameEngine.getInstance().pathfindingEngine.updateCostsForUnit(this);
         if (this.buildProgress < 1.0f) {
-            a(UnitSize.verysmall);
+            playExplosionEffect(UnitSize.verysmall);
             return false;
         }
         this.currentAnimationFrame = 0;
@@ -247,8 +249,8 @@ public abstract class BaseBuilding extends OrderableUnit {
         gameEngine.tileMap.setCursorTileIndexFromTileIndex(i, i2);
         float f = gameEngine.tileMap.cursorTileX + gameEngine.tileMap.halfTileWorldSizeX;
         float f2 = gameEngine.tileMap.cursorTileY + gameEngine.tileMap.halfTileWorldSizeY;
-        for (BaseUnit baseUnit : gameEngine.unitSpatialIndex.b(f, f2, 0.0f)) {
-            if (baseUnit.bI() && !baseUnit.isDead && baseUnit.isWithinRange(f, f2, 0.0f)) {
+        for (BaseUnit baseUnit : gameEngine.unitSpatialIndex.queryUnitsIntersectingCircle(f, f2, 0.0f)) {
+            if (baseUnit.isBuildingUnit() && !baseUnit.isDead && baseUnit.isWithinRange(f, f2, 0.0f)) {
                 return baseUnit;
             }
         }
@@ -256,10 +258,12 @@ public abstract class BaseBuilding extends OrderableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(int i) {
+    /* JADX INFO: renamed from: a */
+    public void applyUpgradeState(int i) {
     }
 
-    public static BaseUnit g(UnitType unitType) {
+    /* JADX INFO: renamed from: g */
+    public static BaseUnit createUnitInstance(UnitType unitType) {
         if (unitType == null) {
             throw new RuntimeException("type is null");
         }
@@ -278,7 +282,8 @@ public abstract class BaseBuilding extends OrderableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean i() {
+    /* JADX INFO: renamed from: i */
+    public boolean isAirUnit() {
         return false;
     }
 
@@ -339,7 +344,7 @@ public abstract class BaseBuilding extends OrderableUnit {
             }
         }
         boolean z = gameEngine.settingsEngine.renderAntiAlias;
-        if (!dk()) {
+        if (!isImageSmoothingWhenZoomedIn()) {
             z = false;
             if (gameEngine.zoom < 1.0f) {
                 z = true;
@@ -348,12 +353,13 @@ public abstract class BaseBuilding extends OrderableUnit {
         if (this.isUnitStunned) {
             z = UnitTypeEnum.ag;
         }
-        return a(iA, blendColorFilter, z);
+        return getTeamPaint(iA, blendColorFilter, z);
     }
 
     @Override
     // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public boolean c(float f) {
+    /* JADX INFO: renamed from: c */
+    public boolean drawUnit(float f) {
         GameEngine gameEngine = GameEngine.getInstance();
         int i = this.currentAnimationFrame * this.es;
         RectF rectFCF = getUnitBounds();
@@ -364,8 +370,9 @@ public abstract class BaseBuilding extends OrderableUnit {
 
     @Override
     // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public void d(float f) {
-        super.d(f);
+    /* JADX INFO: renamed from: d */
+    public void drawOverlay(float f) {
+        super.drawOverlay(f);
         if (this.overlayTexture == null) {
             return;
         }
@@ -380,7 +387,8 @@ public abstract class BaseBuilding extends OrderableUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean bI() {
+    /* JADX INFO: renamed from: bI */
+    public boolean isBuildingUnit() {
         return true;
     }
 }

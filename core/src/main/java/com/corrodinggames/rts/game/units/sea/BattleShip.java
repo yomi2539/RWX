@@ -64,7 +64,8 @@ public class BattleShip extends WaterUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return battleShipTexture;
         }
@@ -72,12 +73,14 @@ public class BattleShip extends WaterUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d(int i) {
+    /* JADX INFO: renamed from: d */
+    public Texture getTurretTexture(int i) {
         return battleShipTurretTexture;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return battleShipShadowTexture;
     }
 
@@ -111,7 +114,8 @@ public class BattleShip extends WaterUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean e() {
+    /* JADX INFO: renamed from: e */
+    public boolean handleDeath() {
         GameEngine.getInstance().effectManager.createSmallExplosion(this.posX, this.posY, this.posZ);
         this.baseTexture = battleShipTexture;
         setDrawLayer(0);
@@ -127,18 +131,20 @@ public class BattleShip extends WaterUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float q(int i) {
+    /* JADX INFO: renamed from: q */
+    public float getTurretDamage(int i) {
         return 65.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(BaseUnit baseUnit, int i) {
-        PointF pointFE = E(i);
-        Projectile projectileA = Projectile.a(this, pointFE.x, pointFE.y, this.posZ, i);
+    /* JADX INFO: renamed from: a */
+    public void fireTurretAt(BaseUnit baseUnit, int i) {
+        PointF pointFE = getTurretBarrelPosition(i);
+        Projectile projectileA = Projectile.createProjectileWithLevel(this, pointFE.x, pointFE.y, this.posZ, i);
         PointF pointFK = getShadowOffsetForLevel(i);
         projectileA.trackOffsetX = pointFK.x;
         projectileA.trackOffsetY = pointFK.y;
-        projectileA.damage = q(i);
+        projectileA.damage = getTurretDamage(i);
         projectileA.targetUnit = baseUnit;
         projectileA.lifeTimer = 80.0f;
         projectileA.renderScale = 2.0f;
@@ -157,7 +163,8 @@ public class BattleShip extends WaterUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float m() {
+    /* JADX INFO: renamed from: m */
+    public float getBaseEngagementRange() {
         return 240.0f;
     }
 
@@ -168,13 +175,15 @@ public class BattleShip extends WaterUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float bc() {
+    /* JADX INFO: renamed from: bc */
+    public float getReverseSpeedPercentage() {
         return 1.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float C(int i) {
-        if (this.isRotating && bc() > 0.95d) {
+    /* JADX INFO: renamed from: C */
+    public float getTurretIdleRotation(int i) {
+        if (this.isRotating && getReverseSpeedPercentage() > 0.95d) {
             if (i == 0) {
                 return this.rotationSpeed + 140.0f;
             }
@@ -190,17 +199,20 @@ public class BattleShip extends WaterUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float B() {
+    /* JADX INFO: renamed from: B */
+    public float getTurnAcceleration() {
         return 0.08f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float c(int i) {
+    /* JADX INFO: renamed from: c */
+    public float getTurretRestingRotationSpeed(int i) {
         return 2.5f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float w(int i) {
+    /* JADX INFO: renamed from: w */
+    public float getTurretTurnSpeedAcceleration(int i) {
         return 0.08f;
     }
 
@@ -211,14 +223,16 @@ public class BattleShip extends WaterUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float D() {
+    /* JADX INFO: renamed from: D */
+    public float getMoveDecelerationSpeed() {
         return 0.1f;
     }
 
     @Override
     // com.corrodinggames.rts.game.units.OrderableUnit, com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public boolean c(float f) {
-        if (!super.c(f)) {
+    /* JADX INFO: renamed from: c */
+    public boolean drawUnit(float f) {
+        if (!super.drawUnit(f)) {
             return false;
         }
         GameViewUtils.drawUnitEffects((OrderableUnit) this);
@@ -238,7 +252,8 @@ public class BattleShip extends WaterUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float g(int i) {
+    /* JADX INFO: renamed from: g */
+    public float getTurretBarrelLength(int i) {
         return 15.0f;
     }
 
@@ -249,9 +264,10 @@ public class BattleShip extends WaterUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public PointF G(int i) {
+    /* JADX INFO: renamed from: G */
+    public PointF getTurretBasePosition(int i) {
         float f;
-        PointF pointFG = super.G(i);
+        PointF pointFG = super.getTurretBasePosition(i);
         float f2 = pointFG.x;
         float f3 = pointFG.y;
         if (i == 0) {
@@ -264,33 +280,39 @@ public class BattleShip extends WaterUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float b(int i) {
+    /* JADX INFO: renamed from: b */
+    public float getAttackDelay(int i) {
         return 120 - (i * 28);
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float e(int i) {
+    /* JADX INFO: renamed from: e */
+    public float getTurretWarmup(int i) {
         return i * 30;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public void e(float f) {
-        super.e(f);
-        GameViewUtils.drawCircle(this, m());
+    /* JADX INFO: renamed from: e */
+    public void drawSelectionIndicator(float f) {
+        super.drawSelectionIndicator(f);
+        GameViewUtils.drawCircle(this, getBaseEngagementRange());
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float H(int i) {
+    /* JADX INFO: renamed from: H */
+    public float getTurretRecoilOffset(int i) {
         return -2.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float I(int i) {
+    /* JADX INFO: renamed from: I */
+    public float getTurretRecoilOutTime(int i) {
         return 4.0f;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public float J(int i) {
+    /* JADX INFO: renamed from: J */
+    public float getTurretRecoilReturnTime(int i) {
         return 12.0f;
     }
 }

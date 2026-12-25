@@ -92,12 +92,14 @@ public class Tree extends NaturalUnit {
         }
     }
 
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getTexture() {
         return this.texture;
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean e() {
+    /* JADX INFO: renamed from: e */
+    public boolean handleDeath() {
         destroyTree();
         return true;
     }
@@ -119,7 +121,8 @@ public class Tree extends NaturalUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public void a_(String str) {
+    /* JADX INFO: renamed from: a_ */
+    public void setTypeFromString(String str) {
         int i = -1;
         String[] strArrSplit = str.split("\\.");
         if (strArrSplit.length != 0 && strArrSplit.length != 1) {
@@ -206,7 +209,8 @@ public class Tree extends NaturalUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public Rect a_(boolean z) {
+    /* JADX INFO: renamed from: a_ */
+    public Rect getTextureRect(boolean z) {
         int i = this.textureOffsetX;
         int i2 = this.textureOffsetY;
         int i3 = i + (this.frameIndex * (this.es + 1));
@@ -215,8 +219,9 @@ public class Tree extends NaturalUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit, com.corrodinggames.rts.gameFramework.GameObject
-    public boolean c(float f) {
-        Texture textureD = d();
+    /* JADX INFO: renamed from: c */
+    public boolean drawUnit(float f) {
+        Texture textureD = getTexture();
         GameEngine gameEngine = GameEngine.getInstance();
         if (gameEngine.zoom < 0.15d) {
             return false;
@@ -225,7 +230,7 @@ public class Tree extends NaturalUnit {
         du.a(0.0f, (int) (-this.posZ));
         float fD = du.d();
         float fE = du.e();
-        dv.a(a_(false));
+        dv.a(getTextureRect(false));
         GraphicsEngine graphicsEngine = gameEngine.renderGraphicsEngine;
         graphicsEngine.k();
         if (this.scale != 1.0f) {
@@ -248,7 +253,8 @@ public class Tree extends NaturalUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean i() {
+    /* JADX INFO: renamed from: i */
+    public boolean isAirUnit() {
         return false;
     }
 
@@ -290,7 +296,8 @@ public class Tree extends NaturalUnit {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean a(BaseUnit baseUnit, float f) {
+    /* JADX INFO: renamed from: a */
+    public boolean onCollision(BaseUnit baseUnit, float f) {
         if (!this.h) {
             if (this.i == 0.0f) {
             }

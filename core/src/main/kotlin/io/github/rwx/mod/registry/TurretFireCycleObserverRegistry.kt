@@ -124,7 +124,7 @@ object TurretFireCycleObserverRegistry : OwnedRegistry {
             endWindow(key, Window.PRE_FIRE)
             return
         }
-        val muzzle = unit.D(turretIndex)
+        val muzzle = unit.getTurretBarrelPosition3D(turretIndex)
         advance(
             key = key,
             window = Window.PRE_FIRE,
@@ -158,7 +158,7 @@ object TurretFireCycleObserverRegistry : OwnedRegistry {
         variantId: String,
     ) {
         val movement = unit.movementLevels[turretIndex]
-        val reloadDelay = unit.b(turretIndex)
+        val reloadDelay = unit.getAttackDelay(turretIndex)
         val age = reloadDelay - movement.rotation
         val isActive = !unit.isDestroyed &&
                 turret.postFireDuration > 0f &&
@@ -169,7 +169,7 @@ object TurretFireCycleObserverRegistry : OwnedRegistry {
             endWindow(key, Window.POST_FIRE)
             return
         }
-        val muzzle = unit.D(turretIndex)
+        val muzzle = unit.getTurretBarrelPosition3D(turretIndex)
         val previous = active[key to Window.POST_FIRE]
         // The aim point the shot was taken against. `movementLevels[i].targetX` is the
         // turret's facing in degrees, not a world coordinate, so it cannot stand in here.

@@ -70,7 +70,8 @@ public class SeaFactory extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return deadFactoryTexture;
         }
@@ -84,7 +85,8 @@ public class SeaFactory extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return null;
     }
 
@@ -95,25 +97,27 @@ public class SeaFactory extends FactoryWithQueue {
         this.baseTexture = deadFactoryTexture;
         setDrawLayer(0);
         this.isAlive = false;
-        a(UnitSize.large);
+        playExplosionEffect(UnitSize.large);
         return true;
     }
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.FactoryQueueInterface
-    public void a(Projectile projectile) {
+    /* JADX INFO: renamed from: a */
+    public void onProjectileReady(Projectile projectile) {
         if (projectile.j.equals(upgradeActionId)) {
-            PlayerTeam.b((BaseUnit) this);
-            a(2);
-            PlayerTeam.c(this);
-            W();
+            PlayerTeam.restoreHiddenUnit((BaseUnit) this);
+            this.applyUpgradeState(2);
+            PlayerTeam.activateUnitForTeam(this);
+            logUnitUpgraded();
             return;
         }
-        super.a(projectile);
+        super.onProjectileReady(projectile);
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue
-    public int dv() {
+    /* JADX INFO: renamed from: dv */
+    public int getSpawnYOffset() {
         return -20;
     }
 
@@ -125,17 +129,19 @@ public class SeaFactory extends FactoryWithQueue {
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(int i) {
+    /* JADX INFO: renamed from: a */
+    public void applyUpgradeState(int i) {
         if (i == 1) {
             this.buildingAnimationState = 1;
         } else if (i == 2 && this.buildingAnimationState == 1) {
             this.buildingAnimationState = 2;
         }
-        S();
+        reloadTextures();
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public ActionId cm() {
+    /* JADX INFO: renamed from: cm */
+    public ActionId getUpgradeActionId() {
         if (this.buildingAnimationState == 1) {
             return upgradeActionId;
         }
@@ -163,7 +169,8 @@ public class SeaFactory extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean bJ() {
+    /* JADX INFO: renamed from: bJ */
+    public boolean canBuildUnits() {
         return true;
     }
 }

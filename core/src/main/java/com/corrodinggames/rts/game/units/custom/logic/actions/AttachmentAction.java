@@ -110,7 +110,7 @@ public class AttachmentAction extends LogicAction {
                         if (this.unload) {
                             customUnit.canAttackTargetUnit((BaseUnit) orderableUnit, true, customUnit.transportedUnits.size() % 2 == 0);
                         } else {
-                            orderableUnit.bx();
+                            orderableUnit.detachFromParent();
                         }
                     }
                 }
@@ -161,7 +161,7 @@ public class AttachmentAction extends LogicAction {
                                 break;
                             }
                             AttachmentSlotDefinition attachmentSlotDefinition = (AttachmentSlotDefinition) it3.next();
-                            if (customUnit.getAttachedUnitInSlot(attachmentSlotDefinition) == null && customUnit.a(orderableUnit2, attachmentSlotDefinition)) {
+                            if (customUnit.getAttachedUnitInSlot(attachmentSlotDefinition) == null && customUnit.attachUnit(orderableUnit2, attachmentSlotDefinition)) {
                                 orderableUnit2.attachmentStartTimeMillis = -9999;
                                 z3 = true;
                                 break;
@@ -174,7 +174,7 @@ public class AttachmentAction extends LogicAction {
                                 break;
                             }
                             AttachmentSlotDefinition attachmentSlotDefinition2 = (AttachmentSlotDefinition) it4.next();
-                            if (customUnit.getAttachedUnitInSlot(attachmentSlotDefinition2) == null && customUnit.a(orderableUnit2, attachmentSlotDefinition2)) {
+                            if (customUnit.getAttachedUnitInSlot(attachmentSlotDefinition2) == null && customUnit.attachUnit(orderableUnit2, attachmentSlotDefinition2)) {
                                 orderableUnit2.attachmentStartTimeMillis = -9999;
                                 z3 = true;
                                 break;
@@ -189,11 +189,11 @@ public class AttachmentAction extends LogicAction {
         }
         if (this.disconnectFromParent) {
             if (customUnit.parentEntity != null) {
-                customUnit.bx();
+                customUnit.detachFromParent();
             }
             if (customUnit.transportContainer != null) {
                 if (customUnit.transportContainer instanceof TransportUnitInterface) {
-                    ((TransportUnitInterface) customUnit.transportContainer).e(customUnit);
+                    ((TransportUnitInterface) customUnit.transportContainer).removeTransportedUnit(customUnit);
                     return true;
                 }
                 GameEngine.logWarningAndStack("transportedBy is not a TransportInterface");

@@ -56,7 +56,7 @@ public class TriggerFactory {
                 mapTrigger.name = mapObject.name;
                 Integer numD = mapTrigger.getInteger("team");
                 if (numD != null) {
-                    mapTrigger.team = PlayerTeam.k(numD.intValue());
+                    mapTrigger.team = PlayerTeam.getTeamByIndex(numD.intValue());
                     if (mapTrigger.team == null) {
                         mapTrigger.reportError("Cannot find team:" + numD);
                         return null;

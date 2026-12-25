@@ -462,13 +462,13 @@ public class CustomUnitConfigParser {
             if (baseUnit instanceof CustomUnit) {
                 CustomUnit customUnit = (CustomUnit) baseUnit;
                 if (customUnit.unitConfig == unitType) {
-                    PlayerTeam.b((BaseUnit) customUnit);
+                    PlayerTeam.restoreHiddenUnit((BaseUnit) customUnit);
                     customUnit.changeUnitConfig(customUnitConfig, false, z);
-                    customUnit.S();
+                    customUnit.reloadTextures();
                     if (customUnit.getTrackingManager() != null) {
                         customUnit.getTrackingManager().refreshTrackingGroups(customUnitConfig);
                     }
-                    PlayerTeam.c(customUnit);
+                    PlayerTeam.activateUnitForTeam(customUnit);
                 }
                 if (customUnit.factoryUnitConfig == unitType) {
                     customUnit.factoryUnitConfig = customUnitConfig;

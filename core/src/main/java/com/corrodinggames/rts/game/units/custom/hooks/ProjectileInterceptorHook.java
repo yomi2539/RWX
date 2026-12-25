@@ -24,8 +24,8 @@ public class ProjectileInterceptorHook extends CustomUnitRenderHook {
             TurretConfig turretConfig = customUnitConfig.turrets[i];
             if (turretConfig.laserDefenceEnergyUse != null && customUnit.currentEnergy > 0.0f && !customUnit.needsEnergyRecharge) {
                 float fFloatValue = turretConfig.laserDefenceEnergyUse.floatValue();
-                targetPoint.a(customUnit.E(i));
-                float fM = customUnit.m();
+                targetPoint.a(customUnit.getTurretBarrelPosition(i));
+                float fM = customUnit.getBaseEngagementRange();
                 if (turretConfig.limitingRange < 99999.0f) {
                     fM = turretConfig.limitingRange;
                 }
@@ -56,7 +56,7 @@ public class ProjectileInterceptorHook extends CustomUnitRenderHook {
         int i = Projectile.a.size;
         for (int i2 = 0; i2 < i; i2++) {
             Projectile projectile2 = (Projectile) objArrA[i2];
-            if (projectile2.animationSet != null && projectile2.posZ > f3 && AnimationTag.intersects(projectile2.animationSet, animationSet) && Utility.distanceSq(customUnit.posX, customUnit.posY, projectile2.posX, projectile2.posY) < f2 * f2 && ((Utility.distanceSq(customUnit.posX, customUnit.posY, projectile2.targetX, projectile2.targetY) < f * f || f < 0.0f) && ((projectile2.sourceUnit == null || (!projectile2.sourceUnit.team.d(customUnit.team) && projectile2.sourceUnit.team != customUnit.team)) && projectile2.lifeTimer > 0.0f && !hasInterceptor(projectile2)))) {
+            if (projectile2.animationSet != null && projectile2.posZ > f3 && AnimationTag.intersects(projectile2.animationSet, animationSet) && Utility.distanceSq(customUnit.posX, customUnit.posY, projectile2.posX, projectile2.posY) < f2 * f2 && ((Utility.distanceSq(customUnit.posX, customUnit.posY, projectile2.targetX, projectile2.targetY) < f * f || f < 0.0f) && ((projectile2.sourceUnit == null || (!projectile2.sourceUnit.team.isAlliedTeam(customUnit.team) && projectile2.sourceUnit.team != customUnit.team)) && projectile2.lifeTimer > 0.0f && !hasInterceptor(projectile2)))) {
                 projectile = projectile2;
             }
         }

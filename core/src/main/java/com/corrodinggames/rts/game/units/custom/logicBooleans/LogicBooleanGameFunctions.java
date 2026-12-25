@@ -871,7 +871,7 @@ public class LogicBooleanGameFunctions {
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean.AbstractNumberBoolean
         public float getMaxValue(OrderableUnit orderableUnit) {
-            return orderableUnit.bd();
+            return orderableUnit.getMaxEnergy();
         }
     }
 
@@ -884,12 +884,12 @@ public class LogicBooleanGameFunctions {
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean.AbstractNumberBoolean
         public float getValue(OrderableUnit orderableUnit) {
-            return orderableUnit.currentEnergy + orderableUnit.by().energy;
+            return orderableUnit.currentEnergy + orderableUnit.getQueuedActionPrice().energy;
         }
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean.AbstractNumberBoolean
         public float getMaxValue(OrderableUnit orderableUnit) {
-            return orderableUnit.bd();
+            return orderableUnit.getMaxEnergy();
         }
     }
 
@@ -974,7 +974,7 @@ public class LogicBooleanGameFunctions {
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean.AbstractNumberBoolean
         public float getValue(OrderableUnit orderableUnit) {
-            return orderableUnit.bd();
+            return orderableUnit.getMaxEnergy();
         }
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean.AbstractNumberBoolean
@@ -1551,7 +1551,7 @@ public class LogicBooleanGameFunctions {
             handleCallbackCount.tag = animationTag;
             handleCallbackCount.incompleteBuildings = this.incompleteBuildings;
             handleCallbackCount.targetTeam = playerTeam;
-            GameEngine.getInstance().unitSpatialIndex.a(orderableUnit.posX, orderableUnit.posY, this.withinRange, orderableUnit, 0.0f, handleCallbackCount);
+            GameEngine.getInstance().unitSpatialIndex.queryCircleWithFilter(orderableUnit.posX, orderableUnit.posY, this.withinRange, orderableUnit, 0.0f, handleCallbackCount);
             return handleCallbackCount.count;
         }
 
@@ -1649,9 +1649,9 @@ public class LogicBooleanGameFunctions {
             int iC;
             PlayerTeam playerTeam = orderableUnit.team;
             if (!this.ally) {
-                iC = 0 + playerTeam.b(this._withTag, this.incompleteBuildings, this.factoryQueue);
+                iC = 0 + playerTeam.getOtherColorTeamUnitCount(this._withTag, this.incompleteBuildings, this.factoryQueue);
             } else {
-                iC = 0 + playerTeam.c(this._withTag, this.incompleteBuildings, this.factoryQueue);
+                iC = 0 + playerTeam.getAlliedTeamUnitCount(this._withTag, this.incompleteBuildings, this.factoryQueue);
             }
             if (this.withinRange < 0.0f || iC == 0) {
                 return iC;
@@ -1661,7 +1661,7 @@ public class LogicBooleanGameFunctions {
                 handleCallbackCountEnemies.count = 0;
                 handleCallbackCountEnemies.tag = this._withTag;
                 handleCallbackCountEnemies.incompleteBuildings = this.incompleteBuildings;
-                GameEngine.getInstance().unitSpatialIndex.a(orderableUnit.posX, orderableUnit.posY, this.withinRange, orderableUnit, 0.0f, handleCallbackCountEnemies);
+                GameEngine.getInstance().unitSpatialIndex.queryCircleWithFilter(orderableUnit.posX, orderableUnit.posY, this.withinRange, orderableUnit, 0.0f, handleCallbackCountEnemies);
                 return handleCallbackCountEnemies.count;
             }
             handleCallbackCountAlly.withinRangeSq = this.withinRangeSq;
@@ -1669,7 +1669,7 @@ public class LogicBooleanGameFunctions {
             handleCallbackCountAlly.tag = this._withTag;
             handleCallbackCountAlly.incompleteBuildings = this.incompleteBuildings;
             handleCallbackCountAlly.ally = orderableUnit.team;
-            GameEngine.getInstance().unitSpatialIndex.a(orderableUnit.posX, orderableUnit.posY, this.withinRange, orderableUnit, 0.0f, handleCallbackCountAlly);
+            GameEngine.getInstance().unitSpatialIndex.queryCircleWithFilter(orderableUnit.posX, orderableUnit.posY, this.withinRange, orderableUnit, 0.0f, handleCallbackCountAlly);
             return handleCallbackCountAlly.count;
         }
 
@@ -1740,7 +1740,7 @@ public class LogicBooleanGameFunctions {
 
             @Override // com.corrodinggames.rts.game.units.spatial.UnitSpatialCallback
             public void callback(OrderableUnit orderableUnit, float f, BaseUnit baseUnit) {
-                if (this.ally == baseUnit.team || !this.ally.d(baseUnit.team)) {
+                if (this.ally == baseUnit.team || !this.ally.isAlliedTeam(baseUnit.team)) {
                     return;
                 }
                 AnimationSet unitCombatAnimation = baseUnit.getTags();
@@ -1768,7 +1768,7 @@ public class LogicBooleanGameFunctions {
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean.AbstractNumberBoolean
         public float getValue(OrderableUnit orderableUnit) {
-            return orderableUnit.ammo + orderableUnit.by().ammo;
+            return orderableUnit.ammo + orderableUnit.getQueuedActionPrice().ammo;
         }
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean.AbstractNumberBoolean
@@ -1793,7 +1793,7 @@ public class LogicBooleanGameFunctions {
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean.AbstractNumberBoolean
         public float getValue(OrderableUnit orderableUnit) {
-            return orderableUnit.a(this._withActionTag);
+            return orderableUnit.getQueuedActionCount(this._withActionTag);
         }
 
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean.AbstractNumberBoolean
@@ -1958,7 +1958,7 @@ public class LogicBooleanGameFunctions {
         @Override // com.corrodinggames.rts.game.units.custom.logicBooleans.LogicBoolean
         public boolean read(OrderableUnit orderableUnit) {
             boolean z = false;
-            BaseUnit baseUnitDr = orderableUnit.dr();
+            BaseUnit baseUnitDr = orderableUnit.getParentOrTransportUnit();
             if (baseUnitDr != null) {
                 z = true;
                 if (this._withTag != null) {

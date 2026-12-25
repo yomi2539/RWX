@@ -91,7 +91,7 @@ public class PowerFabricator extends FactoryWithQueue {
         /* JADX INFO: renamed from: a */
         public boolean canAfford(BaseUnit baseUnit, boolean z) {
             PowerFabricator powerFabricator = (PowerFabricator) baseUnit;
-            if (powerFabricator.buildingAnimationState != 1 || powerFabricator.a(getActionId(), z) > 0) {
+            if (powerFabricator.buildingAnimationState != 1 || powerFabricator.getQueuedActionCount(getActionId(), z) > 0) {
                 return false;
             }
             return super.canAfford(baseUnit, z);
@@ -155,7 +155,7 @@ public class PowerFabricator extends FactoryWithQueue {
         /* JADX INFO: renamed from: a */
         public boolean canAfford(BaseUnit baseUnit, boolean z) {
             PowerFabricator powerFabricator = (PowerFabricator) baseUnit;
-            if (powerFabricator.buildingAnimationState != 2 || powerFabricator.a(getActionId(), z) > 0) {
+            if (powerFabricator.buildingAnimationState != 2 || powerFabricator.getQueuedActionCount(getActionId(), z) > 0) {
                 return false;
             }
             return super.canAfford(baseUnit, z);
@@ -207,7 +207,7 @@ public class PowerFabricator extends FactoryWithQueue {
         this.powerGenerationTimer = gameInputStream.readFloat();
         boolean z = gameInputStream.readBoolean();
         if (gameInputStream.getProtocolVersion() < 51 && z) {
-            a(2);
+            applyUpgradeState(2);
         }
         super.readFromInputStream(gameInputStream);
     }
@@ -215,7 +215,7 @@ public class PowerFabricator extends FactoryWithQueue {
     @Override // com.corrodinggames.rts.game.units.buildings.BaseBuilding
     /* JADX INFO: renamed from: R */
     public void setBuildingAnimationState(int i) {
-        a(i);
+        applyUpgradeState(i);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
@@ -271,17 +271,19 @@ public class PowerFabricator extends FactoryWithQueue {
             effectCreateSmallExplosion.delayedStartTimer = 0.0f;
             effectCreateSmallExplosion.startColor = -14492382;
         }
-        bo();
+        createBloodEffects();
         return true;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return null;
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return deadTexture;
         }
@@ -325,7 +327,7 @@ public class PowerFabricator extends FactoryWithQueue {
         this.powerGenerationTimer += f;
         if (this.powerGenerationTimer > PlayerTeam.resourceIncomeUpdateInterval - 0.1f) {
             this.powerGenerationTimer -= PlayerTeam.resourceIncomeUpdateInterval;
-            this.team.b(getCreditIncomeRate() * (PlayerTeam.resourceIncomeUpdateInterval / PlayerTeam.resourceIncomeRatePeriod));
+            this.team.addIncome(getCreditIncomeRate() * (PlayerTeam.resourceIncomeUpdateInterval / PlayerTeam.resourceIncomeRatePeriod));
         }
     }
 
@@ -342,19 +344,21 @@ public class PowerFabricator extends FactoryWithQueue {
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.FactoryQueueInterface
-    public void a(Projectile projectile) {
+    /* JADX INFO: renamed from: a */
+    public void onProjectileReady(Projectile projectile) {
         if (projectile.j.equals(upgradeToLevel2Action.getActionId())) {
-            a(2);
-            W();
+            applyUpgradeState(2);
+            logUnitUpgraded();
         }
         if (projectile.j.equals(upgradeToLevel3Action.getActionId())) {
-            a(3);
-            W();
+            applyUpgradeState(3);
+            logUnitUpgraded();
         }
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public ActionId cm() {
+    /* JADX INFO: renamed from: cm */
+    public ActionId getUpgradeActionId() {
         if (this.buildingAnimationState == 1) {
             return upgradeToLevel2Action.getActionId();
         }
@@ -372,8 +376,9 @@ public class PowerFabricator extends FactoryWithQueue {
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(int i) {
-        PlayerTeam.b((BaseUnit) this);
+    /* JADX INFO: renamed from: a */
+    public void applyUpgradeState(int i) {
+        PlayerTeam.restoreHiddenUnit((BaseUnit) this);
         if (this.buildingAnimationState > i) {
             this.buildingAnimationState = 1;
             this.maxHealth = 800.0f;
@@ -390,8 +395,8 @@ public class PowerFabricator extends FactoryWithQueue {
             this.currentHealth += 1300.0f;
         }
         this.buildingAnimationState = i;
-        PlayerTeam.c(this);
-        S();
+        PlayerTeam.activateUnitForTeam(this);
+        reloadTextures();
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
@@ -407,7 +412,8 @@ public class PowerFabricator extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public int bp() {
+    /* JADX INFO: renamed from: bp */
+    public int getBloodEffectCount() {
         return 12;
     }
 }

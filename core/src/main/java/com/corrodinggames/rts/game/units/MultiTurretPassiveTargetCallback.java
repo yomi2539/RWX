@@ -69,7 +69,7 @@ public class MultiTurretPassiveTargetCallback extends FilteredUnitCallback {
 
     @Override // com.corrodinggames.rts.game.units.spatial.UnitSpatialCallback
     public void callback(OrderableUnit orderableUnit, float f, BaseUnit baseUnit) {
-        if (orderableUnit.b(baseUnit, true)) {
+        if (orderableUnit.isValidPassiveAttackTarget(baseUnit, true)) {
             this.callbackCount++;
             if (this.requireEnemyCanAttackOwner) {
                 if (!(baseUnit instanceof OrderableUnit)) {
@@ -82,7 +82,7 @@ public class MultiTurretPassiveTargetCallback extends FilteredUnitCallback {
             }
             float fDistanceSq = Utility.distanceSq(orderableUnit.posX, orderableUnit.posY, baseUnit.posX, baseUnit.posY);
             for (int i = 0; i < this.turretCount; i++) {
-                if (this.isTurretSelectable[i] && orderableUnit.a(i, baseUnit, true, false) && fDistanceSq < this.bestDistanceSqByTurret[i] && fDistanceSq > orderableUnit.A(i)) {
+                if (this.isTurretSelectable[i] && orderableUnit.canTurretAttackUnit(i, baseUnit, true, false) && fDistanceSq < this.bestDistanceSqByTurret[i] && fDistanceSq > orderableUnit.getTurretLimitingMinRangeSquared(i)) {
                     this.bestDistanceSqByTurret[i] = fDistanceSq;
                     orderableUnit.movementLevels[i].targetUnit = baseUnit;
                 }

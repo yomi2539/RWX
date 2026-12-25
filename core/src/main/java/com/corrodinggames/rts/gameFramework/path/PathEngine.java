@@ -293,7 +293,7 @@ public final class PathEngine {
     /* JADX INFO: renamed from: a */
     public void updateCostsForUnit(OrderableUnit orderableUnit) {
         if (orderableUnit != null) {
-            PlayerTeam.b(orderableUnit);
+            PlayerTeam.notifyAllTeamsUnitBuilt(orderableUnit);
         }
         for (PathCostMap pathCostMap : this.v) {
             pathCostMap.buildBuildingCost(orderableUnit);
@@ -405,7 +405,7 @@ public final class PathEngine {
         } else if (iAbs < 2000 && iAbs2 < 2000) {
             path.remainingTimeMs = 200.0f;
         }
-        if (!gameEngine.networkEngine.networkGameActive && !gameEngine.replayEngine.i()) {
+        if (!gameEngine.networkEngine.networkGameActive && !gameEngine.replayEngine.isActive()) {
             if (iAbs < 1000 && iAbs2 < 1000) {
                 path.remainingTimeMs = 180.0f;
             } else {

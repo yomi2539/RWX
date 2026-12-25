@@ -162,15 +162,15 @@ public class BuildPreview {
 
     /* JADX INFO: renamed from: a */
     public static boolean isUnitOverBlueprint(PlayerTeam playerTeam, OrderableUnit orderableUnit, int i) {
-        tempRectF = orderableUnit.a(GameEngine.getInstance().tileMap, tempRectF);
+        tempRectF = orderableUnit.getConstructionFootprintRect(GameEngine.getInstance().tileMap, tempRectF);
         return isRectOverBlueprint(playerTeam, tempRectF, i);
     }
 
     /* JADX INFO: renamed from: a */
     public static boolean doUnitsOverlap(OrderableUnit orderableUnit, OrderableUnit orderableUnit2) {
         TileMap tileMap = GameEngine.getInstance().tileMap;
-        tempRectF = orderableUnit.a(tileMap, tempRectF);
-        tempRectF2 = orderableUnit2.a(tileMap, tempRectF2);
+        tempRectF = orderableUnit.getConstructionFootprintRect(tileMap, tempRectF);
+        tempRectF2 = orderableUnit2.getConstructionFootprintRect(tileMap, tempRectF2);
         if (Utility.rectanglesOverlap(tempRectF, tempRectF2)) {
             return true;
         }
@@ -189,7 +189,7 @@ public class BuildPreview {
                 } else {
                     baseUnitFindTurretPosition.posX = buildPreview.worldX;
                     baseUnitFindTurretPosition.posY = buildPreview.worldY;
-                    rectFA = baseUnitFindTurretPosition.a(tileMap, rectFA);
+                    rectFA = baseUnitFindTurretPosition.getConstructionFootprintRect(tileMap, rectFA);
                     if (Utility.rectanglesOverlap(rectFA, rectF)) {
                         return true;
                     }
@@ -294,7 +294,7 @@ public class BuildPreview {
                 fFastCos = 1.0f;
             }
         }
-        if (z2 && this.fadeInProgress < 1.0f && (baseUnitCanAttack = BaseUnit.getPrototypeForUnitType(this.unitType)) != null && baseUnitCanAttack.bI() && (rectCd = baseUnitCanAttack.getConstructionFootprint()) != null) {
+        if (z2 && this.fadeInProgress < 1.0f && (baseUnitCanAttack = BaseUnit.getPrototypeForUnitType(this.unitType)) != null && baseUnitCanAttack.isBuildingUnit() && (rectCd = baseUnitCanAttack.getConstructionFootprint()) != null) {
             tempRectF4.a(rectCd);
             tempRectF4.b *= gameEngine.tileMap.tileWorldSizeY;
             tempRectF4.d *= gameEngine.tileMap.tileWorldSizeY;

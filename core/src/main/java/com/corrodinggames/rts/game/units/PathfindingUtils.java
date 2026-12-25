@@ -149,7 +149,7 @@ public final class PathfindingUtils {
 
     /* JADX INFO: renamed from: a */
     public static boolean canAttackTarget(OrderableUnit orderableUnit, BaseUnit baseUnit) {
-        if (baseUnit.transportContainer != null || !orderableUnit.canAttackUnitType(baseUnit) || !baseUnit.d((BaseUnit) orderableUnit)) {
+        if (baseUnit.transportContainer != null || !orderableUnit.canAttackUnitType(baseUnit) || !baseUnit.canBeAttackedBy((BaseUnit) orderableUnit)) {
             return false;
         }
         return true;

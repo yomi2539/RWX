@@ -45,7 +45,7 @@ public class GameMenuController {
                 menu.add(0, 18, 0, Locale.get("menus.ingame.exportMap"));
             }
             menu.add(0, 2, 0, Locale.get("menus.ingame.settings"));
-            if (gameEngine.replayEngine != null && gameEngine.replayEngine.j()) {
+            if (gameEngine.replayEngine != null && gameEngine.replayEngine.isReplaying()) {
                 menu.add(0, 22, 0, Locale.get("menus.ingame.hideInterface"));
             }
             if (gameEngine.isNetworkConnected()) {

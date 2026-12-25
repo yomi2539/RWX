@@ -54,7 +54,7 @@ public class SendMessageAction extends LogicAction {
                 variableScope = new VariableScope();
                 this.sendMessageWithData.writeToMemory(variableScope, customUnit);
             }
-            unit.a(UnitEventType.newMessage, customUnit, this.sendMessageWithTags, variableScope);
+            unit.triggerUnitEvent(UnitEventType.newMessage, customUnit, this.sendMessageWithTags, variableScope);
             return true;
         }
         return true;

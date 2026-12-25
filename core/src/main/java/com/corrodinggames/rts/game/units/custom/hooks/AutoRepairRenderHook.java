@@ -16,7 +16,7 @@ public class AutoRepairRenderHook extends CustomUnitRenderHook {
         customUnit.autoRepairTimer += f;
         if (customUnit.autoRepairTimer > 40.0f && customUnit.hasNoCurrentWaypoint()) {
             customUnit.autoRepairTimer = 0.0f;
-            RepairBay.a((OrderableUnit) customUnit, f, 0.0f, false);
+            RepairBay.queueRepairCommand((OrderableUnit) customUnit, f, 0.0f, false);
         }
     }
 }

@@ -23,7 +23,7 @@ class ChangeTypeFilterAction extends NoneAction {
     @Override // com.corrodinggames.rts.game.units.actions.AbstractUnitAction
     /* JADX INFO: renamed from: b */
     public boolean isEnabled(BaseUnit baseUnit) {
-        EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
+        EditorOrBuilder editorOrBuilderL = EditorOrBuilder.getCurrentEditorOrBuilder();
         return editorOrBuilderL == null || editorOrBuilderL.G == EditorTab.types;
     }
 
@@ -31,7 +31,7 @@ class ChangeTypeFilterAction extends NoneAction {
     /* JADX INFO: renamed from: b */
     public String getDisplayName() {
         if (this.isInfoOnly) {
-            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
+            EditorOrBuilder editorOrBuilderL = EditorOrBuilder.getCurrentEditorOrBuilder();
             if (editorOrBuilderL != null) {
                 if (editorOrBuilderL.F != null) {
                     return editorOrBuilderL.F.getFilterName();
@@ -55,7 +55,7 @@ class ChangeTypeFilterAction extends NoneAction {
             }
             return "->";
         }
-        EditorOrBuilder editorOrBuilderL = EditorOrBuilder.L();
+        EditorOrBuilder editorOrBuilderL = EditorOrBuilder.getCurrentEditorOrBuilder();
         if (editorOrBuilderL == null) {
             return "NA";
         }

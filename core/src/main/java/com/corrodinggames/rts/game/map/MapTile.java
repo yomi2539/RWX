@@ -117,13 +117,13 @@ public final class MapTile {
             if (property2 != null || property3 != null) {
                 String property4 = embeddedPngBase64.getProperty("team");
                 if ("none".equalsIgnoreCase(property4)) {
-                    playerTeamK = PlayerTeam.k(-1);
+                    playerTeamK = PlayerTeam.getTeamByIndex(-1);
                 } else {
                     if (property4 == null) {
                         GameEngine.log("map", "warning: unit has no team property:" + property2 + " at: " + ((int) s) + "," + ((int) s2));
                         return null;
                     }
-                    playerTeamK = PlayerTeam.k(Integer.valueOf(property4).intValue());
+                    playerTeamK = PlayerTeam.getTeamByIndex(Integer.valueOf(property4).intValue());
                     if (playerTeamK == null) {
                         GameEngine.log("map", "skipping unit without player:" + property2 + " at: " + ((int) s) + "," + ((int) s2) + " team:" + property4);
                         return null;
@@ -175,7 +175,7 @@ public final class MapTile {
                 if (playerTeamK != null) {
                     missileShip.setUnitTeam(playerTeamK);
                     if (embeddedPngBase64.getProperty("type") != null) {
-                        missileShip.a_(embeddedPngBase64.getProperty("type"));
+                        missileShip.setTypeFromString(embeddedPngBase64.getProperty("type"));
                     }
                     if (embeddedPngBase64.getProperty("randomRotate") != null) {
                         missileShip.rotationSpeed = Utility.getDeterministicRandomInt(missileShip, -180, SlickToAndroidKeycodes.AndroidCodes.KEYCODE_STB_INPUT);
@@ -184,7 +184,7 @@ public final class MapTile {
                     missileShip.isTargetable = "commandCenter".equalsIgnoreCase(property2) || "commandCenter".equalsIgnoreCase(property3);
                     missileShip.isActive = true;
                     missileShip.initializeAfterPlacement();
-                    PlayerTeam.c(missileShip);
+                    PlayerTeam.activateUnitForTeam(missileShip);
                     GameObject.commitAllPendingChanges();
                     return null;
                 }

@@ -70,7 +70,7 @@ class GunTurret extends TurretImplementation {
     /* JADX INFO: renamed from: a */
     public void fireProjectile(BaseUnit baseUnit, int i) {
         PointF pointFC = getTurretType(i);
-        Projectile projectileA = Projectile.a(this.turretFactory, pointFC.x, pointFC.y);
+        Projectile projectileA = Projectile.createSimpleProjectile(this.turretFactory, pointFC.x, pointFC.y);
         PointF pointFK = this.turretFactory.getShadowOffsetForLevel(i);
         projectileA.trackOffsetX = pointFK.x;
         projectileA.trackOffsetY = pointFK.y;

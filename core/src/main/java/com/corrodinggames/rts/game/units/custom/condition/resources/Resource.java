@@ -367,9 +367,9 @@ public class Resource {
     /* JADX INFO: renamed from: a */
     public double getAmount(BaseUnit baseUnit) {
         if (this.global) {
-            return baseUnit.team.c(this);
+            return baseUnit.team.getCustomResourceAmount(this);
         }
-        return baseUnit.a(this);
+        return baseUnit.getCustomResourceAmount(this);
     }
 
     /* JADX INFO: renamed from: a */

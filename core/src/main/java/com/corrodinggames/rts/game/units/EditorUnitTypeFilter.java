@@ -14,7 +14,7 @@ public enum EditorUnitTypeFilter {
                 return false;
             }
             BaseUnit baseUnitCanAttack = BaseUnit.getPrototypeForUnitType(unitType);
-            return (baseUnitCanAttack.bO() || unitType.isBuildingUnit() || baseUnitCanAttack.getMovementType() == UnitMovementType.AIR || baseUnitCanAttack.getMovementType() == UnitMovementType.WATER) ? false : true;
+            return (baseUnitCanAttack.isBio() || unitType.isBuildingUnit() || baseUnitCanAttack.getMovementType() == UnitMovementType.AIR || baseUnitCanAttack.getMovementType() == UnitMovementType.WATER) ? false : true;
         }
     },
     air { // from class: com.corrodinggames.rts.game.units.o.2
@@ -26,7 +26,7 @@ public enum EditorUnitTypeFilter {
                 return false;
             }
             BaseUnit baseUnitCanAttack = BaseUnit.getPrototypeForUnitType(unitType);
-            return (baseUnitCanAttack.bO() || unitType.isBuildingUnit() || baseUnitCanAttack.getMovementType() != UnitMovementType.AIR) ? false : true;
+            return (baseUnitCanAttack.isBio() || unitType.isBuildingUnit() || baseUnitCanAttack.getMovementType() != UnitMovementType.AIR) ? false : true;
         }
     },
     sea { // from class: com.corrodinggames.rts.game.units.o.3
@@ -38,7 +38,7 @@ public enum EditorUnitTypeFilter {
                 return false;
             }
             BaseUnit baseUnitCanAttack = BaseUnit.getPrototypeForUnitType(unitType);
-            return (baseUnitCanAttack.bO() || unitType.isBuildingUnit() || baseUnitCanAttack.getMovementType() != UnitMovementType.WATER) ? false : true;
+            return (baseUnitCanAttack.isBio() || unitType.isBuildingUnit() || baseUnitCanAttack.getMovementType() != UnitMovementType.WATER) ? false : true;
         }
     },
     buildings { // from class: com.corrodinggames.rts.game.units.o.4
@@ -46,7 +46,7 @@ public enum EditorUnitTypeFilter {
         @Override // com.corrodinggames.rts.game.units.EditorUnitTypeFilter
         /* JADX INFO: renamed from: a */
         public boolean matches(UnitType unitType) {
-            return (unitType == null || BaseUnit.getPrototypeForUnitType(unitType).bO() || !unitType.isBuildingUnit()) ? false : true;
+            return (unitType == null || BaseUnit.getPrototypeForUnitType(unitType).isBio() || !unitType.isBuildingUnit()) ? false : true;
         }
     },
     bio { // from class: com.corrodinggames.rts.game.units.o.5
@@ -57,7 +57,7 @@ public enum EditorUnitTypeFilter {
             if (unitType == null) {
                 return false;
             }
-            return BaseUnit.getPrototypeForUnitType(unitType).bO();
+            return BaseUnit.getPrototypeForUnitType(unitType).isBio();
         }
     };
 

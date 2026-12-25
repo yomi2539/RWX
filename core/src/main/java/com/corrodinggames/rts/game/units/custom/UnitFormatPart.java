@@ -15,6 +15,6 @@ public class UnitFormatPart extends LogicFormatPart {
         // com.corrodinggames.rts.game.units.custom.LocalePart
     /* JADX INFO: renamed from: a */
     String format(OrderableUnit orderableUnit) {
-        return BaseUnit.f(this.logicBoolean.readUnit(orderableUnit), false);
+        return BaseUnit.getUnitDisplayName(this.logicBoolean.readUnit(orderableUnit), false);
     }
 }

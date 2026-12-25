@@ -79,7 +79,7 @@ public class StatsHistoryChart {
         Iterator it = arrayList.iterator();
         while (it.hasNext()) {
             StatisticsData statisticsData = (StatisticsData) it.next();
-            PlayerTeam playerTeamK = PlayerTeam.k(statisticsData.teamHistory.getTeamId());
+            PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(statisticsData.teamHistory.getTeamId());
             this.teamCharts.add(new TeamHistoryChart(statisticsData.teamHistory, playerTeamK.teamName, playerTeamK.getTeamColorArgb()));
         }
         for (Integer num : PlayerTeam.getTeamColorIds()) {
@@ -87,12 +87,12 @@ public class StatsHistoryChart {
             Iterator it2 = arrayList.iterator();
             while (it2.hasNext()) {
                 StatisticsData statisticsData2 = (StatisticsData) it2.next();
-                if (PlayerTeam.k(statisticsData2.teamHistory.getTeamId()).teamColorId == num.intValue()) {
+                if (PlayerTeam.getTeamByIndex(statisticsData2.teamHistory.getTeamId()).teamColorId == num.intValue()) {
                     arrayList3.add(statisticsData2);
                 }
             }
             if (!arrayList3.isEmpty()) {
-                this.combinedTeamCharts.add(new TeamHistoryChart(new TeamStatistics(arrayList3).teamHistory, "Team " + PlayerTeam.getTeamSlotLabel(num.intValue()), PlayerTeam.i(num.intValue())));
+                this.combinedTeamCharts.add(new TeamHistoryChart(new TeamStatistics(arrayList3).teamHistory, "Team " + PlayerTeam.getTeamSlotLabel(num.intValue()), PlayerTeam.getTeamColorArgbByIndex(num.intValue())));
             }
         }
         for (StatisticType statisticType : StatisticType.values()) {

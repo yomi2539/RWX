@@ -47,7 +47,7 @@ class AirFactoryUpgradeT2 extends PopupQueueAction {
     /* JADX INFO: renamed from: a */
     public boolean canAfford(BaseUnit baseUnit, boolean z) {
         AirFactory airFactory = (AirFactory) baseUnit;
-        if (airFactory.factoryLevel != 1 || airFactory.a(getActionId(), z) > 0) {
+        if (airFactory.factoryLevel != 1 || airFactory.getQueuedActionCount(getActionId(), z) > 0) {
             return false;
         }
         return super.canAfford(baseUnit, z);

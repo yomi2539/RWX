@@ -353,7 +353,7 @@ object DamageRegistry : OwnedRegistry {
         if (target.isDead || !target.isAlive || target.transportContainer != null) return false
         val sourceTeam = source.team ?: return false
         val targetTeam = target.team ?: return false
-        if (!sourceTeam.c(targetTeam)) return false
+        if (!sourceTeam.isEnemyTeam(targetTeam)) return false
         val tags = damage.rayDamageSecondaryTargetTags ?: return true
         return AnimationTag.intersects(tags, target.tags)
     }

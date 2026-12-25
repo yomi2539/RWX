@@ -542,7 +542,7 @@ private class GameImpl(private val api: Api) : Game {
 
     override fun localTeam(): TeamState? = GameEngine.getInstance().playerTeam?.toTeamState()
 
-    override fun team(teamId: Int): TeamState? = PlayerTeam.k(teamId)?.toTeamState()
+    override fun team(teamId: Int): TeamState? = PlayerTeam.getTeamByIndex(teamId)?.toTeamState()
     override fun teams(): List<TeamState> = PlayerTeam.getTeams().filterNotNull().map { it.toTeamState() }
     override fun endMatch(winningAllyGroup: Int) {
         if (!isJvmModSimulationAllowed()) return
@@ -809,10 +809,10 @@ private class AiBehaviorImpl(
         (0 until PlayerTeam.TEAM_NEUTRAL).mapNotNull { teamId -> getPlayerState(teamId) }
 
     override fun getPlayerState(teamId: Int): AiPlayerState? =
-        PlayerTeam.k(teamId)?.toAiPlayerState(playerConfigs[teamId])
+        PlayerTeam.getTeamByIndex(teamId)?.toAiPlayerState(playerConfigs[teamId])
 
     override fun configurePlayer(config: AiPlayerConfig): AiPlayerState? {
-        val team = PlayerTeam.k(config.teamId) ?: return null
+        val team = PlayerTeam.getTeamByIndex(config.teamId) ?: return null
         if (config.agentId != null && config.agentId !in agents) {
             logger.warn { "Configuring AI player ${config.teamId} with unregistered agent ${config.agentId}" }
         }
@@ -939,7 +939,7 @@ private class AiBehaviorImpl(
 
     private fun observeTeams(scope: AiObservationScope): List<AiTeamObservation> =
         (0 until PlayerTeam.TEAM_NEUTRAL)
-            .mapNotNull { PlayerTeam.k(it) }
+            .mapNotNull { PlayerTeam.getTeamByIndex(it) }
             .filter { scope.teamIds.isEmpty() || it.teamId in scope.teamIds || scope.includeEnemies }
             .map {
                 AiTeamObservation(
@@ -1096,8 +1096,8 @@ private class AiBehaviorImpl(
         if (teamId in teamIds) return true
         if (teamIds.isEmpty()) return includeNeutral || teamId >= 0
         if (teamId < 0 || teamId >= PlayerTeam.TEAM_NEUTRAL) return includeNeutral
-        val team = PlayerTeam.k(teamId) ?: return includeNeutral
-        return includeEnemies && teamIds.none { selectedTeamId -> PlayerTeam.k(selectedTeamId)?.d(team) == true }
+        val team = PlayerTeam.getTeamByIndex(teamId) ?: return includeNeutral
+        return includeEnemies && teamIds.none { selectedTeamId -> PlayerTeam.getTeamByIndex(selectedTeamId)?.isAlliedTeam(team) == true }
     }
 
     private fun AiObservationScope.includesPosition(x: Float, y: Float): Boolean {
@@ -1109,9 +1109,9 @@ private class AiBehaviorImpl(
     }
 
     private fun areEnemies(teamId: Int, otherTeamId: Int): Boolean {
-        val team = PlayerTeam.k(teamId) ?: return false
-        val otherTeam = PlayerTeam.k(otherTeamId) ?: return false
-        return !team.d(otherTeam)
+        val team = PlayerTeam.getTeamByIndex(teamId) ?: return false
+        val otherTeam = PlayerTeam.getTeamByIndex(otherTeamId) ?: return false
+        return !team.isAlliedTeam(otherTeam)
     }
 
     private fun UnitCommandRequest.rejected(message: String): UnitCommandResult =

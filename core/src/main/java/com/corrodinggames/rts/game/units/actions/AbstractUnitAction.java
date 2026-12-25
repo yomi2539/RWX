@@ -539,7 +539,8 @@ public abstract class AbstractUnitAction implements Comparable<AbstractUnitActio
         return false;
     }
 
-    public void a(OrderableUnit orderableUnit) {
+    /* JADX INFO: renamed from: a */
+    public void removeLagHidingResources(OrderableUnit orderableUnit) {
     }
 
     /* JADX INFO: renamed from: a */

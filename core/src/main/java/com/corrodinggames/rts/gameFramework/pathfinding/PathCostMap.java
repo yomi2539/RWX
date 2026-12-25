@@ -423,8 +423,8 @@ public final class PathCostMap {
         int size = BaseUnit.bE.size();
         for (int i = 0; i < size; i++) {
             BaseUnit baseUnit = baseUnitArrA[i];
-            if (baseUnit.bI() && !baseUnit.isDead) {
-                Point pointA = baseUnit.a(tileMap, this.n);
+            if (baseUnit.isBuildingUnit() && !baseUnit.isDead) {
+                Point pointA = baseUnit.getTileCoordinates(tileMap, this.n);
                 int i2 = pointA.worldX;
                 int i3 = pointA.worldY;
                 if (this.a.equals(UnitMovementType.BUILDING)) {
@@ -457,7 +457,7 @@ public final class PathCostMap {
         final BaseUnit[] a = BaseUnit.bE.getElements();
         for (int i = 0; i < BaseUnit.bE.size(); ++i) {
             final BaseUnit baseUnit = a[i];
-            if (baseUnit.isAlive && !baseUnit.bI() && !baseUnit.isMoving && !(baseUnit instanceof Tree) && !baseUnit.isDead && !baseUnit.i() && baseUnit.transportContainer == null && !baseUnit.isSubmerged()) {
+            if (baseUnit.isAlive && !baseUnit.isBuildingUnit() && !baseUnit.isMoving && !(baseUnit instanceof Tree) && !baseUnit.isDead && !baseUnit.isAirUnit() && baseUnit.transportContainer == null && !baseUnit.isSubmerged()) {
                 int n = 2;
                 q.setCursorTileIndexFromWorldPoint(baseUnit.posX, baseUnit.posY);
                 final int cursorTileX = q.cursorTileX;

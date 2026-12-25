@@ -44,11 +44,11 @@ public class TrackingSpatialCallback extends FilteredUnitCallback {
         AnimationSet unitAICombatTimer;
         if (orderableUnit != baseUnit && (unitAICombatTimer = baseUnit.getTrackingTags()) != null && AnimationTag.intersects(this.trackingEntry.animationSet, unitAICombatTimer)) {
             if (orderableUnit.team != baseUnit.team) {
-                if (orderableUnit.team.d(baseUnit.team)) {
+                if (orderableUnit.team.isAlliedTeam(baseUnit.team)) {
                     if (!this.trackingEntry.trackAllies) {
                         return;
                     }
-                } else if (!orderableUnit.team.c(baseUnit.team) || !this.trackingEntry.trackEnemies) {
+                } else if (!orderableUnit.team.isEnemyTeam(baseUnit.team) || !this.trackingEntry.trackEnemies) {
                     return;
                 }
             }

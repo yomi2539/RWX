@@ -160,10 +160,10 @@ public class MapObject {
                     throw new MapLoadException("Unit object team missing for:" + (property != null ? property : property2));
                 }
                 if ("none".equalsIgnoreCase(property3)) {
-                    playerTeamK = PlayerTeam.k(-1);
+                    playerTeamK = PlayerTeam.getTeamByIndex(-1);
                 } else {
                     try {
-                        playerTeamK = PlayerTeam.k(Integer.valueOf(property3).intValue());
+                        playerTeamK = PlayerTeam.getTeamByIndex(Integer.valueOf(property3).intValue());
                         if (playerTeamK == null) {
                             GameEngine.log("map", "Unit object without team:" + property + " (skipping unit)");
                             return;
@@ -202,22 +202,22 @@ public class MapObject {
                 }
                 baseUnitA.posX = fD;
                 baseUnitA.posY = fE;
-                if (!baseUnitA.bI()) {
+                if (!baseUnitA.isBuildingUnit()) {
                     baseUnitA.setRotation(this.rotation);
                 }
                 if (playerTeamK != null) {
                     baseUnitA.setUnitTeam(playerTeamK);
                     if (properties.getProperty("type") != null) {
-                        baseUnitA.a_(properties.getProperty("type"));
+                        baseUnitA.setTypeFromString(properties.getProperty("type"));
                     }
-                    if (properties.getProperty("randomRotate") != null && !baseUnitA.bI()) {
+                    if (properties.getProperty("randomRotate") != null && !baseUnitA.isBuildingUnit()) {
                         baseUnitA.setRotation(Utility.getDeterministicRandomInt(baseUnitA, -180, SlickToAndroidKeycodes.AndroidCodes.KEYCODE_STB_INPUT));
                     }
                     baseUnitA.isBuilder = "builder".equalsIgnoreCase(property) || "builder".equalsIgnoreCase(property2);
                     baseUnitA.isTargetable = "commandCenter".equalsIgnoreCase(property) || "commandCenter".equalsIgnoreCase(property2);
                     baseUnitA.isActive = true;
                     baseUnitA.initializeAfterPlacement();
-                    PlayerTeam.c(baseUnitA);
+                    PlayerTeam.activateUnitForTeam(baseUnitA);
                     GameObject.commitAllPendingChanges();
                     return;
                 }

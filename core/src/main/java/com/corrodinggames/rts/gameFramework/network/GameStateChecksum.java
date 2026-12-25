@@ -102,7 +102,7 @@ public class GameStateChecksum {
             }
         }
         for (int i = 0; i < PlayerTeam.TEAM_NEUTRAL; i++) {
-            PlayerTeam playerTeamK = PlayerTeam.k(i);
+            PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(i);
             if (playerTeamK != null) {
                 this.teamCreditsChecksum.value += (long) ((int) playerTeamK.credits);
                 if (i == 0) {

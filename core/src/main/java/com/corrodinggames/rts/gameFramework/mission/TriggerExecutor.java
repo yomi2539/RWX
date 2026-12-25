@@ -128,7 +128,7 @@ public class TriggerExecutor {
             }
             final Integer d2 = a.getInteger("add");
             if (d2 != null) {
-                a3.d((float) d2);
+                a3.addCredits((float) d2);
             }
             b2 = true;
         } else if (a.triggerType == TriggerType.event_teamTags) {
@@ -139,11 +139,11 @@ public class TriggerExecutor {
             }
             final String a5 = a.getPropertyOrDefault("addTeamTags", (String) null);
             if (a5 != null) {
-                a4.b(AnimationTag.parse(a5));
+                a4.addTeamAnimationTags(AnimationTag.parse(a5));
             }
             final String a6 = a.getPropertyOrDefault("removeTeamTags", (String) null);
             if (a6 != null) {
-                a4.c(AnimationTag.parse(a6));
+                a4.removeTeamAnimationTags(AnimationTag.parse(a6));
             }
             b2 = true;
         } else {
@@ -158,7 +158,7 @@ public class TriggerExecutor {
                     if (list.size() > 0) {
                         for (final BaseUnit baseUnit : list) {
                             baseUnit.removeFromGame();
-                            if (baseUnit instanceof OrderableUnit && baseUnit.bI()) {
+                            if (baseUnit instanceof OrderableUnit && baseUnit.isBuildingUnit()) {
                                 instance.pathfindingEngine.updateCostsForUnit((OrderableUnit) baseUnit);
                             }
                         }

@@ -59,7 +59,7 @@ public class LandFactory extends FactoryWithQueue {
     /* JADX INFO: renamed from: a */
     public void readFromInputStream(GameInputStream gameInputStream) throws IOException {
         if (gameInputStream.readBoolean()) {
-            a(2);
+            applyUpgradeState(2);
         }
         gameInputStream.readByte();
         super.readFromInputStream(gameInputStream);
@@ -98,8 +98,9 @@ public class LandFactory extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public void S() {
-        super.S();
+    /* JADX INFO: renamed from: S */
+    public void reloadTextures() {
+        super.reloadTextures();
         if (this.isDead) {
             this.overlayTexture = null;
         } else {
@@ -108,7 +109,8 @@ public class LandFactory extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture d() {
+    /* JADX INFO: renamed from: d */
+    public Texture getBaseTexture() {
         if (this.isDead) {
             return deadTexture;
         }
@@ -122,7 +124,8 @@ public class LandFactory extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.OrderableUnit
-    public Texture k() {
+    /* JADX INFO: renamed from: k */
+    public Texture getShadowTexture() {
         return null;
     }
 
@@ -141,30 +144,33 @@ public class LandFactory extends FactoryWithQueue {
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue, com.corrodinggames.rts.game.units.buildings.FactoryQueueInterface
-    public void a(Projectile projectile) {
+    /* JADX INFO: renamed from: a */
+    public void onProjectileReady(Projectile projectile) {
         if (upgradeActionId.fromString(projectile.j)) {
-            PlayerTeam.b((BaseUnit) this);
-            a(2);
-            PlayerTeam.c(this);
-            W();
+            PlayerTeam.restoreHiddenUnit((BaseUnit) this);
+            applyUpgradeState(2);
+            PlayerTeam.activateUnitForTeam(this);
+            logUnitUpgraded();
             return;
         }
-        super.a(projectile);
+        super.onProjectileReady(projectile);
     }
 
     @Override
     // com.corrodinggames.rts.game.units.buildings.BaseBuilding, com.corrodinggames.rts.game.units.OrderableUnit
-    public void a(int i) {
+    /* JADX INFO: renamed from: a */
+    public void applyUpgradeState(int i) {
         if (i == 1) {
             this.isUpgraded = false;
         } else if (i == 2 && !this.isUpgraded) {
             this.isUpgraded = true;
         }
-        S();
+        reloadTextures();
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public ActionId cm() {
+    /* JADX INFO: renamed from: cm */
+    public ActionId getUpgradeActionId() {
         if (!this.isUpgraded) {
             return upgradeActionId;
         }
@@ -205,12 +211,14 @@ public class LandFactory extends FactoryWithQueue {
     }
 
     @Override // com.corrodinggames.rts.game.units.buildings.FactoryWithQueue
-    public FactoryQueueManager du() {
+    /* JADX INFO: renamed from: du */
+    public FactoryQueueManager createQueueManager() {
         return new LandFactoryQueueManager(this);
     }
 
     @Override // com.corrodinggames.rts.game.units.BaseUnit
-    public boolean bJ() {
+    /* JADX INFO: renamed from: bJ */
+    public boolean canBuildUnits() {
         return true;
     }
 

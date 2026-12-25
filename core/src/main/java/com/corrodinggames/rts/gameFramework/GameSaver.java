@@ -199,7 +199,7 @@ public class GameSaver {
             gameOutputStream.writeInt(i);
             gameOutputStream.writeInt(PlayerTeam.TEAM_NEUTRAL);
             for (int i2 = 0; i2 < PlayerTeam.TEAM_NEUTRAL; i2++) {
-                PlayerTeam playerTeamK = PlayerTeam.k(i2);
+                PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(i2);
                 gameOutputStream.writeBoolean(playerTeamK instanceof AIController);
                 gameOutputStream.writeBoolean(playerTeamK instanceof AIPlayer);
                 gameOutputStream.writeBoolean(playerTeamK != null);
@@ -250,7 +250,7 @@ public class GameSaver {
             gameEngine.gameUI.writeTo(gameOutputStream);
             gameEngine.gameStatistics.saveToStream(gameOutputStream);
             for (int i3 = 0; i3 < PlayerTeam.TEAM_NEUTRAL; i3++) {
-                PlayerTeam playerTeamK2 = PlayerTeam.k(i3);
+                PlayerTeam playerTeamK2 = PlayerTeam.getTeamByIndex(i3);
                 if (playerTeamK2 != null) {
                     playerTeamK2.writeTo(gameOutputStream);
                 }
@@ -376,7 +376,7 @@ public class GameSaver {
                     }
                     if (i >= 54) {
                         gameInputStream.startBlockNamed("customUnitsBlock");
-                        if (gameEngine.replayEngine.j() && !z3) {
+                        if (gameEngine.replayEngine.isReplaying() && !z3) {
                             GameEngine.log("Loading mods from replay");
                             try {
                                 CustomUnitConfig.loadAndValidateCustomUnits(gameInputStream);
@@ -391,7 +391,7 @@ public class GameSaver {
                     }
                     Integer numValueOf = null;
                     Integer numValueOf2 = null;
-                    if (gameEngine.replayEngine.j() && z3) {
+                    if (gameEngine.replayEngine.isReplaying() && z3) {
                         numValueOf = Integer.valueOf(gameEngine.currentUnitCap);
                         numValueOf2 = Integer.valueOf(gameEngine.maxUnitCap);
                     }
@@ -404,13 +404,13 @@ public class GameSaver {
                             z6 = gameInputStream.readBoolean();
                             z5 = gameInputStream.readBoolean();
                         }
-                        if ((gameEngine.replayEngine.j() || !gameEngine.networkEngine.networkGameActive) && !z3 && z5) {
+                        if ((gameEngine.replayEngine.isReplaying() || !gameEngine.networkEngine.networkGameActive) && !z3 && z5) {
                             GameEngine.log("Using game rules from save");
                             gameEngine.replayEngine.hasGameSetupRead = true;
                             gameEngine.networkEngine.readFromInputStream(gameInputStream);
                             numValueOf = Integer.valueOf(gameEngine.currentUnitCap);
                             numValueOf2 = Integer.valueOf(gameEngine.maxUnitCap);
-                            if ((z4 || z6) && !gameEngine.networkEngine.singleplayerServer && !gameEngine.networkEngine.networkGameActive && !gameEngine.replayEngine.j()) {
+                            if ((z4 || z6) && !gameEngine.networkEngine.singleplayerServer && !gameEngine.networkEngine.networkGameActive && !gameEngine.replayEngine.isReplaying()) {
                                 GameEngine.log("Enabling use of singlePlayer rules from saved game.");
                                 gameEngine.networkEngine.singleplayerServer = true;
                             }
@@ -425,12 +425,12 @@ public class GameSaver {
                         if (z7) {
                             GameEngine.log("Reading remote map stream");
                             gameEngine.remoteMapStream = gameInputStream.readNestedStream();
-                            if (gameEngine.replayEngine.j() && !z3) {
+                            if (gameEngine.replayEngine.isReplaying() && !z3) {
                                 gameEngine.networkEngine.receivedCustomMapStream = gameEngine.remoteMapStream;
                             }
                         }
                     }
-                    boolean canReuseReceivedMap = gameEngine.replayEngine.j()
+                    boolean canReuseReceivedMap = gameEngine.replayEngine.isReplaying()
                             || (gameEngine.networkEngine.networkGameActive && !gameEngine.networkEngine.isServer);
                     if (canReuseReceivedMap && z3 && gameEngine.networkEngine.receivedCustomMapStream != null && !z7) {
                         gameEngine.currentMapPath = VariableScope.nullOrMissingString;
@@ -506,13 +506,13 @@ public class GameSaver {
                             i3 = gameInputStream.readInt();
                             PlayerTeam.setMaxTeamId(i3, false);
                             for (int i4 = 0; i4 < PlayerTeam.TEAM_NEUTRAL; i4++) {
-                                if (i4 >= i3 && !z && (playerTeamK = PlayerTeam.k(i4)) != null) {
+                                if (i4 >= i3 && !z && (playerTeamK = PlayerTeam.getTeamByIndex(i4)) != null) {
                                     playerTeamK.removeFromTeamRegistry();
                                 }
                             }
                         }
                         for (int i5 = 0; i5 < i3; i5++) {
-                            PlayerTeam playerTeamK2 = PlayerTeam.k(i5);
+                            PlayerTeam playerTeamK2 = PlayerTeam.getTeamByIndex(i5);
                             boolean z12 = gameInputStream.readBoolean();
                             boolean z13 = false;
                             if (i >= 7) {
@@ -543,7 +543,7 @@ public class GameSaver {
                                     if (z) {
                                         GameEngine.logColored("Replacing team:" + i5 + " with Player");
                                         if (playerTeamK2 != null) {
-                                            playerTeamK2.c("Existing");
+                                            playerTeamK2.logTeamMessage("Existing");
                                         }
                                     }
                                     playerTeamK2 = new GameTeam(i5);
@@ -558,21 +558,21 @@ public class GameSaver {
                                     playerTeamK2.resetVictoryAndSurrenderState();
                                     if (z) {
                                         playerTeamK2.teamAIDifficultyOverride = num;
-                                        playerTeamK2.c("networkLoad aiDifficultyOverride=" + num);
+                                        playerTeamK2.logTeamMessage("networkLoad aiDifficultyOverride=" + num);
                                         gameEngine.networkEngine.a(playerTeamK2);
                                         gameEngine.networkEngine.updateAiTeamName(playerTeamK2);
                                     }
                                     if (playerTeamK2 != null && playerTeamK2 != playerTeamK2) {
-                                        playerTeamK2.c("Transfering team stats");
+                                        playerTeamK2.logTeamMessage("Transfering team stats");
                                         playerTeamK2.credits = playerTeamK2.credits;
                                         playerTeamK2.getCustomResources().copyFrom(playerTeamK2.getCustomResources());
                                     }
                                 }
-                            } else if (z && !gameEngine.replayEngine.j()) {
+                            } else if (z && !gameEngine.replayEngine.isReplaying()) {
                                 GameEngine.logColored("GameSaver: Would normally remove team:" + i5 + VariableScope.nullOrMissingString);
                                 playerTeamArr[i5] = PlayerTeam.TEAM_NULL;
                             } else {
-                                PlayerTeam playerTeamK3 = PlayerTeam.k(i5);
+                                PlayerTeam playerTeamK3 = PlayerTeam.getTeamByIndex(i5);
                                 if (playerTeamK3 != null) {
                                     playerTeamK3.removeFromTeamRegistry();
                                 }
@@ -580,13 +580,13 @@ public class GameSaver {
                         }
                         boolean z14 = false;
                         gameEngine.networkEngine.updateAiTeamNames();
-                        if (gameEngine.replayEngine.j()) {
+                        if (gameEngine.replayEngine.isReplaying()) {
                             gameEngine.playerTeam = PlayerTeam.TEAM_ALL;
                         } else if (gameEngine.networkEngine.networkGameActive) {
                             if (gameEngine.networkEngine.localPlayerTeam != null) {
                                 int i6 = gameEngine.networkEngine.localPlayerTeam.teamId;
                                 if (i6 != -3) {
-                                    PlayerTeam playerTeamK4 = PlayerTeam.k(i6);
+                                    PlayerTeam playerTeamK4 = PlayerTeam.getTeamByIndex(i6);
                                     if (playerTeamK4 == null) {
                                         throw new RuntimeException("GameSaver: Cannot relink player team: " + i6);
                                     }
@@ -594,11 +594,11 @@ public class GameSaver {
                                 }
                             }
                         } else if (i2 != -1 && i2 != -3) {
-                            gameEngine.playerTeam = PlayerTeam.k(i2);
+                            gameEngine.playerTeam = PlayerTeam.getTeamByIndex(i2);
                         } else {
                             for (int i7 = 0; i7 < PlayerTeam.TEAM_NEUTRAL; i7++) {
-                                if (PlayerTeam.k(i7) instanceof GameTeam) {
-                                    gameEngine.playerTeam = PlayerTeam.k(i7);
+                                if (PlayerTeam.getTeamByIndex(i7) instanceof GameTeam) {
+                                    gameEngine.playerTeam = PlayerTeam.getTeamByIndex(i7);
                                 }
                             }
                         }
@@ -622,7 +622,7 @@ public class GameSaver {
                             if (b == 1) {
                                 UnitTypeEnum unitTypeEnum = (UnitTypeEnum) gameInputStream.readEnumOrdinalOrNull(UnitTypeEnum.class);
                                 if (unitTypeEnum == UnitTypeEnum.editorOrBuilder) {
-                                    if (gameEngine.replayEngine.j() || gameEngine.isGameStarted) {
+                                    if (gameEngine.replayEngine.isReplaying() || gameEngine.isGameStarted) {
                                         GameEngine.log("Creating DebugEditorBuilder for replay");
                                         effectEmitter = new EditorOrBuilder(false);
                                         EditorOrBuilder editorOrBuilder = gameEngine.gameUI.getEditorOrBuilder();
@@ -706,7 +706,7 @@ public class GameSaver {
                         }
                         if (i >= 7) {
                             for (int i10 = 0; i10 < i3; i10++) {
-                                PlayerTeam playerTeamK5 = PlayerTeam.k(i10);
+                                PlayerTeam playerTeamK5 = PlayerTeam.getTeamByIndex(i10);
                                 if (playerTeamArr[i10] != null) {
                                     playerTeamK5 = playerTeamArr[i10];
                                     if (playerTeamK5 == PlayerTeam.TEAM_NULL) {
@@ -719,7 +719,7 @@ public class GameSaver {
                                     if (!z3) {
                                         if (z) {
                                             playerTeamK5.teamAIDifficultyOverride = num2;
-                                            playerTeamK5.c("networkLoad2 aiDifficultyOverride=" + num2);
+                                            playerTeamK5.logTeamMessage("networkLoad2 aiDifficultyOverride=" + num2);
                                         }
                                         gameEngine.networkEngine.a(playerTeamK5);
                                         gameEngine.networkEngine.updateAiTeamName(playerTeamK5);
@@ -746,7 +746,7 @@ public class GameSaver {
                             for (GameObject gameObject3 : GameObject.commitAndGetGameObjects()) {
                                 if (gameObject3 instanceof BaseUnit) {
                                     BaseUnit baseUnit = (BaseUnit) gameObject3;
-                                    if (!gameEngine.replayEngine.j() && !gameEngine.isGameStarted && baseUnit.getUnitType() == UnitTypeEnum.editorOrBuilder) {
+                                    if (!gameEngine.replayEngine.isReplaying() && !gameEngine.isGameStarted && baseUnit.getUnitType() == UnitTypeEnum.editorOrBuilder) {
                                         baseUnit.removeFromGame();
                                     }
                                 }
@@ -801,19 +801,19 @@ public class GameSaver {
                         GameEngine.log("gameSaver", "Fixing map cost done.");
                         PlayerTeam.markAllTeamsReady();
                         for (int i14 = 0; i14 < PlayerTeam.TEAM_NEUTRAL; i14++) {
-                            PlayerTeam playerTeamK6 = PlayerTeam.k(i14);
+                            PlayerTeam playerTeamK6 = PlayerTeam.getTeamByIndex(i14);
                             if (playerTeamK6 != null) {
-                                playerTeamK6.d(false);
+                                playerTeamK6.refreshTeamStatistics(false);
                             }
                         }
                         PlayerTeam.refreshTeamInstances();
                         GameEngine.log("gameSaver", "Rebuilt unit caches");
                         PlayerTeam.markAllTeamsReady();
                         PlayerTeam.resetSpecialTeamStates();
-                        PlayerTeam.TEAM_ALL.d(false);
-                        PlayerTeam.TEAM_UNKNOWN.d(false);
+                        PlayerTeam.TEAM_ALL.refreshTeamStatistics(false);
+                        PlayerTeam.TEAM_UNKNOWN.refreshTeamStatistics(false);
                         for (int i15 = 0; i15 < PlayerTeam.TEAM_NEUTRAL; i15++) {
-                            PlayerTeam playerTeamK7 = PlayerTeam.k(i15);
+                            PlayerTeam playerTeamK7 = PlayerTeam.getTeamByIndex(i15);
                             if (playerTeamK7 != null && (playerTeamK7 instanceof AIController)) {
                                 ((AIController) playerTeamK7).checkZoneIntegrity();
                             }
@@ -842,7 +842,7 @@ public class GameSaver {
                         GameEngine.log("GameObject.fastGameObjectList:" + GameObject.fastGameObjectList.size());
                         GameEngine.log("Unit.fastLiveUnitList:" + BaseUnit.bE.size());
                         if (!z3) {
-                            gameEngine.replayEngine.a(z3);
+                            gameEngine.replayEngine.startRecordingIfEnabled(z3);
                         }
                         if (this.isProfilingEnabled) {
                             performanceProfiler.endSection(ProfilerSection.load_total);
@@ -907,7 +907,7 @@ public class GameSaver {
     /* JADX INFO: renamed from: a */
     public boolean canAutosave() {
         GameEngine gameEngine = GameEngine.getInstance();
-        if (!gameEngine.settingsEngine.autosaving || GameEngine.isDedicatedServer() || !gameEngine.hasLoadedLevel || gameEngine.isMenuBackgroundMap || gameEngine.replayEngine.j() || gameEngine.isNetworkGameActive()) {
+        if (!gameEngine.settingsEngine.autosaving || GameEngine.isDedicatedServer() || !gameEngine.hasLoadedLevel || gameEngine.isMenuBackgroundMap || gameEngine.replayEngine.isReplaying() || gameEngine.isNetworkGameActive()) {
             return false;
         }
         return true;

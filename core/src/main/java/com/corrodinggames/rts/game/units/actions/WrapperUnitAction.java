@@ -243,7 +243,8 @@ public class WrapperUnitAction extends AbstractUnitAction {
         this.sortOrder = this.wrappedAction.sortOrder;
     }
 
-    public AbstractUnitAction p_() {
+    /* JADX INFO: renamed from: p_ */
+    public AbstractUnitAction getWrappedAction() {
         return this.wrappedAction;
     }
 

@@ -51,7 +51,7 @@ public class SingleTargetPassiveCallback extends FilteredUnitCallback {
 
     @Override // com.corrodinggames.rts.game.units.spatial.UnitSpatialCallback
     public void callback(OrderableUnit orderableUnit, float f, BaseUnit baseUnit) {
-        if (orderableUnit.b(baseUnit, true)) {
+        if (orderableUnit.isValidPassiveAttackTarget(baseUnit, true)) {
             this.callbackCount++;
             if (this.checkLineOfSight) {
                 if (!(baseUnit instanceof OrderableUnit)) {

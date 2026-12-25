@@ -263,7 +263,7 @@ public class Command {
     /* JADX INFO: renamed from: a */
     public void deserializeCommand(GameInputStream gameInputStream) throws IOException {
         gameInputStream.startBlockNamed("c");
-        this.team = PlayerTeam.k(gameInputStream.readByte());
+        this.team = PlayerTeam.getTeamByIndex(gameInputStream.readByte());
         if (this.team == null) {
             throw new IOException("team==null");
         }
@@ -503,7 +503,7 @@ public class Command {
         UnitCommand lastWaypoint;
         String str;
         GameEngine gameEngine = GameEngine.getInstance();
-        if (gameEngine.replayEngine.j() && !this.isReplayCommand) {
+        if (gameEngine.replayEngine.isReplaying() && !this.isReplayCommand) {
             return;
         }
         resolvePendingUnitIds();
@@ -540,7 +540,7 @@ public class Command {
                     for (Object o : BaseUnit.bE) {
                         BaseUnit baseUnit = (BaseUnit) o;
                         if (baseUnit.team == this.team && (baseUnit instanceof OrderableUnit)) {
-                            ((OrderableUnit) baseUnit).c(false);
+                            ((OrderableUnit) baseUnit).updateFogVisibility(false);
                         }
                     }
                     return;
@@ -585,17 +585,17 @@ public class Command {
                     }
                     baseUnitA.setCommandTargetUnit(null);
                     if (buildQueueSize != 1 && (baseUnitA instanceof OrderableUnit)) {
-                        ((OrderableUnit) baseUnitA).a(buildQueueSize);
+                        ((OrderableUnit) baseUnitA).applyUpgradeState(buildQueueSize);
                     }
                     baseUnitA.onUnitSpawned();
                     if (baseUnitA instanceof OrderableUnit) {
                         OrderableUnit orderableUnit = (OrderableUnit) baseUnitA;
-                        orderableUnit.br();
-                        if (baseUnitA.bI()) {
+                        orderableUnit.clearObjectsInFootprint();
+                        if (baseUnitA.isBuildingUnit()) {
                             gameEngine.pathfindingEngine.updateCostsForUnit(orderableUnit);
                         }
                     }
-                    PlayerTeam.c(baseUnitA);
+                    PlayerTeam.activateUnitForTeam(baseUnitA);
                     if (gameEngine.playerTeam == baseUnitA.team && baseUnitA.team != PlayerTeam.TEAM_ALL && !baseUnitA.isExcludedFromUnitLogic() && z) {
                         gameEngine.centerViewpoint(baseUnitA.posX, baseUnitA.posY);
                         gameEngine.gameUI.selectUnit(baseUnitA);
@@ -685,7 +685,7 @@ public class Command {
                 } else {
                     UnitCommand unitCommandAppendWaypointCopy = orderableUnit6.appendWaypointCopy(this.unitCommand);
                     formationGroupB.attachUnitCommand(orderableUnit6, unitCommandAppendWaypointCopy);
-                    orderableUnit6.a(unitCommandAppendWaypointCopy);
+                    orderableUnit6.onWaypointAdded(unitCommandAppendWaypointCopy);
                 }
             }
             formationGroupB.update();
@@ -702,15 +702,15 @@ public class Command {
                         CommandController.logWithRateLimit("Command source:" + this.debugStackTrace);
                     }
                 } else {
-                    orderableUnit7.a(abstractUnitActionA);
+                    orderableUnit7.cancelPendingUnitAction(abstractUnitActionA);
                     LagHidingManager.onUnitActionStarted(orderableUnit7, abstractUnitActionA);
-                    orderableUnit7.a(abstractUnitActionA, this.stopCurrentAction, this.targetPoint, this.targetUnit);
+                    orderableUnit7.performUnitActionAt(abstractUnitActionA, this.stopCurrentAction, this.targetPoint, this.targetUnit);
                 }
             }
             PingMapAction pingMapActionA = PingMapAction.findByActionId(this.actionId);
             if (pingMapActionA != null) {
                 if (gameEngine.playerTeam != null && this.team != null) {
-                    if (this.team.d(gameEngine.playerTeam)) {
+                    if (this.team.isAlliedTeam(gameEngine.playerTeam)) {
                         gameEngine.gameUI.sendMapPing(this.targetPoint.x, this.targetPoint.y, this.team, pingMapActionA);
                     }
                 } else {
@@ -727,7 +727,7 @@ public class Command {
         if (this.rallyPoint != null) {
             for (Object obj : this.selectedUnits) {
                 if (obj instanceof FactoryQueueInterface) {
-                    ((FactoryQueueInterface) obj).a(this.rallyPoint);
+                    ((FactoryQueueInterface) obj).setRallyPoint(this.rallyPoint);
                 }
             }
         }
@@ -735,7 +735,7 @@ public class Command {
 
     /* JADX INFO: renamed from: a */
     public boolean canIssueOrdersToTeam(PlayerTeam playerTeam, PlayerTeam playerTeam2) {
-        if (playerTeam != null && playerTeam2 != null && playerTeam2.d(playerTeam) && (this.allowedTeamMask & (1 << playerTeam2.teamId)) != 0) {
+        if (playerTeam != null && playerTeam2 != null && playerTeam2.isAlliedTeam(playerTeam) && (this.allowedTeamMask & (1 << playerTeam2.teamId)) != 0) {
             return true;
         }
         return false;
@@ -747,7 +747,7 @@ public class Command {
         BaseUnit baseUnitFindTurretPosition;
         this.allowedTeamMask = (short) 0;
         for (int i = 0; i < PlayerTeam.TEAM_NEUTRAL; i++) {
-            PlayerTeam playerTeamK = PlayerTeam.k(i);
+            PlayerTeam playerTeamK = PlayerTeam.getTeamByIndex(i);
             if (playerTeamK != null && playerTeamK.isSharedControlEnabled()) {
                 this.allowedTeamMask = (short) (this.allowedTeamMask | (1 << i));
             }

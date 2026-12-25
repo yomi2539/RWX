@@ -56,7 +56,8 @@ public class MessageAction extends LogicAction {
         }
     }
 
-    public String a(CustomUnit customUnit, String str) {
+    /* JADX INFO: renamed from: a */
+    public String formatMessageForUnit(CustomUnit customUnit, String str) {
         if (str == null) {
             str = null;
         }
@@ -68,22 +69,22 @@ public class MessageAction extends LogicAction {
     public boolean doAction(CustomUnit customUnit, AbstractUnitAction abstractUnitAction, PointF pointF, BaseUnit baseUnit, int i) {
         GameEngine gameEngine = GameEngine.getInstance();
         if (this.showMessageToPlayer != null && customUnit.team == gameEngine.playerTeam) {
-            NetworkEngine.a((String) null, a(customUnit, this.showMessageToPlayer.formatForUnit(customUnit)));
+            NetworkEngine.a((String) null, formatMessageForUnit(customUnit, this.showMessageToPlayer.formatForUnit(customUnit)));
         }
         if (this.showMessageToAllPlayers != null) {
-            NetworkEngine.a((String) null, a(customUnit, this.showMessageToAllPlayers.formatForUnit(customUnit)));
+            NetworkEngine.a((String) null, formatMessageForUnit(customUnit, this.showMessageToAllPlayers.formatForUnit(customUnit)));
         }
-        if (this.showMessageToAllEnemyPlayers != null && gameEngine.playerTeam != null && customUnit.team.c(gameEngine.playerTeam)) {
-            NetworkEngine.a((String) null, a(customUnit, this.showMessageToAllEnemyPlayers.formatForUnit(customUnit)));
+        if (this.showMessageToAllEnemyPlayers != null && gameEngine.playerTeam != null && customUnit.team.isEnemyTeam(gameEngine.playerTeam)) {
+            NetworkEngine.a((String) null, formatMessageForUnit(customUnit, this.showMessageToAllEnemyPlayers.formatForUnit(customUnit)));
         }
         if (this.showQuickWarLogToPlayer != null && customUnit.team == gameEngine.playerTeam) {
-            gameEngine.gameUI.warLogDisplay.logMessage(a(customUnit, this.showQuickWarLogToPlayer.formatForUnit(customUnit)));
+            gameEngine.gameUI.warLogDisplay.logMessage(formatMessageForUnit(customUnit, this.showQuickWarLogToPlayer.formatForUnit(customUnit)));
         }
         if (this.showQuickWarLogToAllPlayers != null) {
-            gameEngine.gameUI.warLogDisplay.logMessage(a(customUnit, this.showQuickWarLogToAllPlayers.formatForUnit(customUnit)));
+            gameEngine.gameUI.warLogDisplay.logMessage(formatMessageForUnit(customUnit, this.showQuickWarLogToAllPlayers.formatForUnit(customUnit)));
         }
         if (this.debugMessage != null && gameEngine.isGameStarted && gameEngine.isDebugTempMode) {
-            NetworkEngine.a((String) null, customUnit.getUnitType().getUnitTypeDescriptionShort() + "(" + customUnit.objectId + ") Debug: " + a(customUnit, this.debugMessage.formatForUnit(customUnit)));
+            NetworkEngine.a((String) null, customUnit.getUnitType().getUnitTypeDescriptionShort() + "(" + customUnit.objectId + ") Debug: " + formatMessageForUnit(customUnit, this.debugMessage.formatForUnit(customUnit)));
             return true;
         }
         return true;
