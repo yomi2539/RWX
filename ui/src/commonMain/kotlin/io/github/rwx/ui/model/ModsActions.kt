@@ -1,6 +1,6 @@
 package io.github.rwx.ui.model
 
-import io.github.rwx.ui.AppScreen
+import io.github.rwx.ui.PageRoute
 
 
 sealed interface ModsAction {
@@ -33,7 +33,7 @@ sealed interface ModsAction {
 }
 
 sealed interface ModsOutcome {
-    data class Navigate(val screen: AppScreen) : ModsOutcome
+    data class Navigate(val screen: PageRoute) : ModsOutcome
     data object ReloadRequested : ModsOutcome
     data object ImportRequested : ModsOutcome
     data object DisableAllRequested : ModsOutcome
@@ -49,7 +49,7 @@ sealed interface ModsOutcome {
 
 object ModsNavigation {
     fun outcomeFor(action: ModsAction): ModsOutcome = when (action) {
-        ModsAction.Back -> ModsOutcome.Navigate(AppScreen.MainMenu)
+        ModsAction.Back -> ModsOutcome.Navigate(PageRoute.MainMenu)
         ModsAction.Reload -> ModsOutcome.ReloadRequested
         ModsAction.ImportFile -> ModsOutcome.ImportRequested
         ModsAction.DisableAll -> ModsOutcome.DisableAllRequested

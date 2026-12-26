@@ -12,10 +12,9 @@ import kotlinx.coroutines.launch
 import com.corrodinggames.rts.gameFramework.InputController as LegacyInputController
 
 class SettingsViewModel(
-    val model: SettingsModel = SettingsModel(),
     private val onAction: (SettingsAction) -> Unit = {},
 ) : StateViewModel<SettingsPageState>(SettingsPageState(SettingsPage.Display, emptyList())) {
-    private val catalog = SettingsCatalog(model)
+    private val catalog = SettingsCatalog()
     private var settingsRepository: GameSettingsRepository? = null
     private var platformBridge: PlatformBridge? = null
     private var isCurrent: () -> Boolean = { true }
@@ -87,7 +86,7 @@ class SettingsViewModel(
                 if (page.page == SettingsPage.Theme &&
                     page.items.filterIsInstance<SettingsPageItem.UiStyleSelector>().any { it.id == action.id }
                 ) {
-                    model.selectedUiStyleId.value = action.id
+                    SettingsModel.selectedUiStyleId.value = action.id
                     dispatch(SettingsAction.ApplyChanges)
                 }
             }
@@ -101,7 +100,7 @@ class SettingsViewModel(
                 if (page.page == SettingsPage.Theme &&
                     page.items.filterIsInstance<SettingsPageItem.ColorSchemeSelector>().any { it.id == action.id }
                 ) {
-                    model.selectedColorSchemeId.value = action.id
+                    SettingsModel.selectedColorSchemeId.value = action.id
                     dispatch(SettingsAction.ApplyChanges)
                 }
             }
@@ -120,7 +119,7 @@ class SettingsViewModel(
                     items.filterIsInstance<SettingsPageItem.RenderBackend>().isNotEmpty()
                 ) {
                     val normalized = if (action.backendId.lowercase() == "skia") "skia" else "slick"
-                    model.desktopRenderBackend.value = normalized
+                    SettingsModel.desktopRenderBackend.value = normalized
                     dispatch(SettingsAction.ApplyChanges)
                 }
             }
@@ -131,7 +130,7 @@ class SettingsViewModel(
                     items.filterIsInstance<SettingsPageItem.StorageLocation>().isNotEmpty() &&
                     (action.storageType == 0 || action.storageType == 2)
                 ) {
-                    model.storageType.value = action.storageType
+                    SettingsModel.storageType.value = action.storageType
                     dispatch(SettingsAction.ApplyChanges)
                 }
             }
@@ -143,7 +142,7 @@ class SettingsViewModel(
                         if (selection == null) return@launch
                         if (cleared || !isCurrent()) return@launch
                         settingsRepository?.saveExternalStorageLink(selection.uri)
-                        model.storageType.value = 2
+                        SettingsModel.storageType.value = 2
                         dispatch(SettingsAction.ApplyChanges)
                     }
                 }

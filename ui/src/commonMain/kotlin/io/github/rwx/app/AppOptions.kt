@@ -5,7 +5,7 @@ import io.github.rwx.ui.model.LevelSelectMode
 import io.github.rwx.ui.model.SettingsPage
 
 data class AppOptions(
-    val initialScreen: AppScreen = AppScreen.MainMenu,
+    val initialTarget: LaunchTarget = LaunchTarget.Page(PageRoute.MainMenu),
     val colorSchemeId: ColorSchemeId = ColorSchemeRegistry.defaultSchemeId,
     val levelSelectMode: LevelSelectMode? = null,
     val showDemoDialog: Boolean = false,
@@ -43,19 +43,19 @@ data class AppOptions(
         private const val TICKS_PREFIX = "--ticks="
 
         private val screensByArgument = mapOf(
-            "main-menu" to AppScreen.MainMenu,
-            "single-player" to AppScreen.MainMenu,
-            "level-select" to AppScreen.LevelSelect,
-            "replay-select" to AppScreen.ReplaySelect,
-            "replays" to AppScreen.ReplaySelect,
-            "settings" to AppScreen.Settings,
-            "loading" to AppScreen.Loading,
-            "in-game" to AppScreen.InGame,
-            "multiplayer" to AppScreen.Multiplayer,
-            "mods" to AppScreen.Mods,
-            "resource-browser" to AppScreen.ResourceBrowser,
-            "resources" to AppScreen.ResourceBrowser,
-            "battleroom" to AppScreen.BattleRoom,
+            "main-menu" to LaunchTarget.Page(PageRoute.MainMenu),
+            "single-player" to LaunchTarget.Page(PageRoute.MainMenu),
+            "level-select" to LaunchTarget.Page(PageRoute.LevelSelect),
+            "replay-select" to LaunchTarget.Page(PageRoute.ReplaySelect),
+            "replays" to LaunchTarget.Page(PageRoute.ReplaySelect),
+            "settings" to LaunchTarget.Page(PageRoute.Settings),
+            "loading" to LaunchTarget.Page(PageRoute.MainMenu),
+            "in-game" to LaunchTarget.Game,
+            "multiplayer" to LaunchTarget.Page(PageRoute.Multiplayer),
+            "mods" to LaunchTarget.Page(PageRoute.Mods),
+            "resource-browser" to LaunchTarget.Page(PageRoute.ResourceBrowser),
+            "resources" to LaunchTarget.Page(PageRoute.ResourceBrowser),
+            "battleroom" to LaunchTarget.Page(PageRoute.BattleRoom),
         )
         private val levelModesByArgument = mapOf(
             "campaign" to LevelSelectMode.Campaign,
@@ -76,7 +76,7 @@ data class AppOptions(
         )
 
         fun parseArgs(args: Array<String>, isDesktop: Boolean = false): AppOptions {
-            var initialScreen = AppScreen.MainMenu
+            var initialTarget: LaunchTarget = LaunchTarget.Page(PageRoute.MainMenu)
             var colorSchemeId = ColorSchemeRegistry.defaultSchemeId
             var levelSelectMode: LevelSelectMode? = null
             var showDemoDialog = false
@@ -95,7 +95,7 @@ data class AppOptions(
 
             args.forEach { arg ->
                 when {
-                    arg.startsWith(SCREEN_PREFIX) -> initialScreen = parseScreen(arg.removePrefix(SCREEN_PREFIX))
+                    arg.startsWith(SCREEN_PREFIX) -> initialTarget = parseScreen(arg.removePrefix(SCREEN_PREFIX))
                     arg.startsWith(COLOR_SCHEME_PREFIX) -> {
                         colorSchemeId = parseColorScheme(arg.removePrefix(COLOR_SCHEME_PREFIX))
                     }
@@ -163,7 +163,7 @@ data class AppOptions(
             }
 
             return AppOptions(
-                initialScreen = initialScreen,
+                initialTarget = initialTarget,
                 colorSchemeId = colorSchemeId,
                 levelSelectMode = levelSelectMode,
                 showDemoDialog = showDemoDialog,
@@ -182,7 +182,7 @@ data class AppOptions(
             )
         }
 
-        private fun parseScreen(value: String): AppScreen = requireNotNull(screensByArgument[value]) {
+        private fun parseScreen(value: String): LaunchTarget = requireNotNull(screensByArgument[value]) {
             "Unsupported app screen: $value"
         }
 

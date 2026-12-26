@@ -9,8 +9,8 @@ object FeatureIds {
 
 @Serializable
 data class FeatureMessage(
-    var magic: String = "rwx-feature-channel",
-    var schema: Int = 1,
+    var magic: String = "peer-features-v2",
+    var schema: Int = 2,
     var roomId: String? = null,
     var fromPeerId: String? = null,
     var toPeerId: String? = null,
@@ -22,8 +22,8 @@ data class FeatureMessage(
     var requiredFeatures: List<String> = emptyList(),
 ) {
     fun isValid(): Boolean =
-        magic == "rwx-feature-channel" &&
-                schema == 1 &&
+        magic == "peer-features-v2" &&
+                schema == 2 &&
                 !roomId.isNullOrBlank() &&
                 !fromPeerId.isNullOrBlank() &&
                 type.isNotBlank()

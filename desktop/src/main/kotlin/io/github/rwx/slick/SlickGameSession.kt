@@ -139,6 +139,7 @@ class SlickGameSession(
                     handleMapError(request.loadingPath.orEmpty(), error)
                 } finally {
                     // Linux JAWT surfaces retain their creator thread's JNIEnv, so release before this thread exits.
+                    runCatching { clearMenuWorldSnapshot() }
                     runCatching { containerToDestroy?.destroy() }
                         .onFailure { error -> logger.warn(error) { "Failed to destroy the embedded Slick container" } }
                     container = null
@@ -254,7 +255,7 @@ class SlickGameSession(
     override fun prepareSavedGameAsync(saveName: String, viewport: Viewport) {
         val requestedSaveName = saveName.takeIf { it.isNotBlank() } ?: return
         if (isMapLoaded(requestedSaveName)) return
-        beginRendererMapPreparation(requestedSaveName)
+        beginRendererStandalonePreparation(SessionMapRequest.SavedGame(requestedSaveName))
         prepareRendererRequest(
             viewport,
             SlickSessionRequest.SavedGame(requestedSaveName),
@@ -388,25 +389,17 @@ class SlickGameSession(
         val activeCanvas = SlickCanvasHost.gameCanvas()
         val exposedCanvasForReload = activeCanvas != null && !activeCanvas.isShowing
         val activeGame = activeGame() ?: return false
-        // The render thread performs the reload; the flag keeps Compose UI reads off the engine
-        // (and off gameLock) while it runs.
-        modReloadInProgress = true
-        val request = activeGame.modReloadQueue.request()
-        if (exposedCanvasForReload) {
-            SlickCanvasHost.setGameVisible(visible = true, overlay = true)
-        }
-        try {
-            request.await()
-        } finally {
-            modReloadInProgress = false
-            if (!request.isCompleted) {
-                activeGame.modReloadQueue.cancelPending(request)
+        return withModReload {
+            val request = activeGame.modReloadQueue.request()
+            if (exposedCanvasForReload) SlickCanvasHost.setGameVisible(visible = true, overlay = true)
+            try {
+                request.await()
+            } finally {
+                if (!request.isCompleted) activeGame.modReloadQueue.cancelPending(request)
+                if (exposedCanvasForReload && !gameVisible) SlickCanvasHost.setGameVisible(visible = false)
             }
-            if (exposedCanvasForReload && !gameVisible) {
-                SlickCanvasHost.setGameVisible(visible = false)
-            }
+            true
         }
-        return true
     }
 
     // The Slick render thread owns the engine while it is alive and never takes gameLock, so the
@@ -494,7 +487,7 @@ class SlickGameSession(
         val mapPath = synchronized(gameLock) {
             val engine = activeEngineLocked() ?: return@synchronized null
             val networkEngine = engine.networkEngine ?: return@synchronized null
-            if (!networkEngine.hasActiveStartedGameConnection()) return@synchronized null
+            if (!(networkEngine.sessionState() is NetworkSessionState.Playing)) return@synchronized null
             networkEngine.selectedMapPath?.takeIf { it.isNotBlank() }
                 ?: engine.currentMapPath?.takeIf { it.isNotBlank() }
         } ?: return false
@@ -518,10 +511,14 @@ class SlickGameSession(
         if (requestState.desired is SlickSessionRequest.Replay) {
             return
         }
-        if (loadState.menuBackgroundActive || requestState.desired is SlickSessionRequest.MenuBackground) {
+        val engine = gameEngine
+        if (loadState.runningMapPath != null && engine?.hasLoadedLevel == true && !engine.isMenuBackgroundMap) {
             return
         }
-        beginRendererStandalonePreparation(MENU_BACKGROUND_REQUEST)
+        if (loadState.menuBackgroundActive) {
+            return
+        }
+        beginRendererStandalonePreparation(SessionMapRequest.MenuBackground) ?: return
         prepareRendererRequest(viewport, SlickSessionRequest.MenuBackground)
         startSlickGameIfNeeded()
     }
@@ -534,7 +531,7 @@ class SlickGameSession(
             viewport,
             SlickSessionRequest.Replay(requestedReplayName),
         )
-        beginRendererStandalonePreparation(requestedReplayName)
+        beginRendererStandalonePreparation(SessionMapRequest.Replay(requestedReplayName))
         startSlickGameIfNeeded()
     }
 
@@ -643,7 +640,7 @@ class SlickGameSession(
         val menuBackgroundReady = requestState.dispatched is SlickSessionRequest.MenuBackground
         val viewport = lastSlickViewport
         if (menuBackgroundReady) {
-            markRendererMenuBackgroundReady()
+            markRendererMenuBackgroundReady(mapPath)
             SessionEventQueue.requestMenuBackgroundReady()
             logger.info { "Embedded Slick menu background ready: $mapPath" }
             return

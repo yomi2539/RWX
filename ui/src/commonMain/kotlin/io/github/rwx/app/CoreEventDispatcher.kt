@@ -1,62 +1,58 @@
 package io.github.rwx.app
 
-import io.github.rwx.ui.viewmodel.*
-import io.github.rwx.ui.AppScreen
 import io.github.rwx.session.SessionEvent
 import io.github.rwx.session.SessionEventQueue
+import io.github.rwx.ui.AppNavigator
 
 internal class CoreEventDispatcher(
-    private val currentScreen: () -> AppScreen,
-    private val multiplayerViewModel: MultiplayerViewModel,
-    private val battleRoomViewModel: BattleRoomViewModel,
-    private val battleRoomLaunchCommands: BattleRoomLaunchCommands,
-    private val resourceBrowserViewModel: ResourceBrowserViewModel,
-    private val gameDialogCommands: GameDialogCommands,
-    private val openInGameSettings: () -> Unit,
-    private val requestInGameSurrender: () -> Unit,
-    private val exitRwGameToMainMenu: () -> Unit,
-    private val returnRwGameToBattleRoom: () -> Unit,
-    private val openInGameModWindow: () -> Unit,
-    private val closeInGameModWindow: () -> Unit,
-    private val refreshMenuBackground: () -> Unit,
-    private val onBattleRoomClosed: (reason: String?, message: String?) -> Unit,
+    private val models: AppModels,
+    private val navigator: AppNavigator,
+    private val game: AppGame,
+    private val multiplayer: AppMultiplayer,
 ) {
     fun drain() {
         SessionEventQueue.drain { event ->
             when (event) {
-                SessionEvent.OriginalRoomListRefresh -> multiplayerViewModel.handleOriginalRoomListRefresh()
-                SessionEvent.P2PRoomListRefresh -> multiplayerViewModel.handleP2PRoomListRefresh()
-                SessionEvent.BattleRoomRefresh -> battleRoomViewModel.updateFromNetwork()
-                SessionEvent.BattleRoomGameStarted -> battleRoomLaunchCommands.handleBattleRoomGameStarted()
-                SessionEvent.ResourceBrowserSearchCompleted -> resourceBrowserViewModel.handleSearchCompleted()
-                SessionEvent.ResourceBrowserDownloadProgress -> resourceBrowserViewModel.handleDownloadProgress()
-                SessionEvent.ResourceBrowserDownloadCompleted -> resourceBrowserViewModel.handleDownloadCompleted()
+                is SessionEvent.SteamLobbyJoinRequested -> multiplayer.connection.joinSteamLobby(event.lobbyId)
+                is SessionEvent.SteamLobbyInvite -> multiplayer.connection.showSteamInvite(
+                    event.lobbyId,
+                    event.friendName
+                )
+
+                SessionEvent.OriginalRoomListRefresh -> models.multiplayer.handleOriginalRoomListRefresh()
+                SessionEvent.P2PRoomListRefresh -> models.multiplayer.handleP2PRoomListRefresh()
+                SessionEvent.BattleRoomRefresh -> models.battleRoom.updateFromNetwork()
+                SessionEvent.BattleRoomGameStarted -> multiplayer.launcher.handleBattleRoomGameStarted()
+                SessionEvent.ResourceBrowserSearchCompleted -> models.resourceBrowser.handleSearchCompleted()
+                SessionEvent.ResourceBrowserDownloadProgress -> models.resourceBrowser.handleDownloadProgress()
+                SessionEvent.ResourceBrowserDownloadCompleted -> models.resourceBrowser.handleDownloadCompleted()
                 SessionEvent.MenuBackgroundReady -> {
-                    if (supportsBackgroundBattle(currentScreen())) refreshMenuBackground()
+                    if (navigator.snapshot.supportsBackgroundBattle) game.surface.apply(navigator.snapshot)
                 }
-                SessionEvent.InGameSaveRequested -> gameDialogCommands.showSaveGameDialog()
-                SessionEvent.InGameExportMapRequested -> gameDialogCommands.showExportMapDialog()
-                SessionEvent.InGameSettingsRequested -> openInGameSettings()
-                SessionEvent.InGameSurrenderRequested -> requestInGameSurrender()
+
+                SessionEvent.InGameSaveRequested -> game.dialogs.showSaveGameDialog()
+                SessionEvent.InGameExportMapRequested -> game.dialogs.showExportMapDialog()
+                SessionEvent.InGameSettingsRequested -> game.session.openInGameSettings()
+                SessionEvent.InGameSurrenderRequested -> game.session.requestInGameSurrender()
                 SessionEvent.InGameExitRequested ->
-                    gameDialogCommands.showExitGameDialog(exitRwGameToMainMenu)
+                    game.dialogs.showExitGameDialog(game.session::exitRwGameToMainMenu)
 
                 SessionEvent.InGameReturnToBattleRoomRequested -> {
-                    returnRwGameToBattleRoom()
-                    battleRoomViewModel.returnToRoom()
+                    game.session.returnRwGameToBattleRoom()
+                    models.battleRoom.returnToRoom()
                 }
 
-                is SessionEvent.InGameChatRequested -> gameDialogCommands.showInGameChatDialog(event.teamOnly)
-                SessionEvent.InGamePlayerListRequested -> gameDialogCommands.showInGamePlayerListDialog()
-                SessionEvent.InGameModWindowRequested -> openInGameModWindow()
-                SessionEvent.InGameModWindowBackRequested -> closeInGameModWindow()
-                is SessionEvent.MessageDialogRequested -> gameDialogCommands.showLegacyMessageDialog(event)
-                is SessionEvent.PasswordDialogRequested -> gameDialogCommands.showLegacyPasswordDialog(event)
-                is SessionEvent.FormDialogRequested -> gameDialogCommands.showLegacyFormDialog(event)
+                is SessionEvent.InGameChatRequested -> game.dialogs.showInGameChatDialog(event.teamOnly)
+                SessionEvent.InGamePlayerListRequested -> game.dialogs.showInGamePlayerListDialog()
+                SessionEvent.InGameModWindowRequested -> game.session.openInGameModWindow()
+                SessionEvent.InGameModWindowBackRequested -> game.session.closeInGameModWindow()
+                is SessionEvent.MessageDialogRequested -> game.dialogs.showLegacyMessageDialog(event)
+                is SessionEvent.PasswordDialogRequested -> game.dialogs.showLegacyPasswordDialog(event)
+                is SessionEvent.FormDialogRequested -> game.dialogs.showLegacyFormDialog(event)
                 is SessionEvent.BattleRoomChatMessage ->
-                    battleRoomViewModel.appendChat(event.text, event.teamColorIndex)
+                    models.battleRoom.appendChat(event.text, event.teamColorIndex)
 
-                is SessionEvent.BattleRoomClosed -> onBattleRoomClosed(event.reason, event.message)
+                is SessionEvent.BattleRoomClosed -> multiplayer.onRoomClosed(event.reason, event.message)
             }
         }
     }

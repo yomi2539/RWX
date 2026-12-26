@@ -8,6 +8,8 @@ import net.peanuuutz.tomlkt.TomlComment
 import net.peanuuutz.tomlkt.decodeFromString
 import org.koin.mp.KoinPlatform.getKoin
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.attribute.BasicFileAttributes
 
 @Serializable
 data class P2PConfig(
@@ -28,7 +30,7 @@ data class P2PConfig(
 
     @Serializable
     data class WebRtcConfig(
-        @TomlComment("WebRTC DataChannel ICE servers. TURN entries may use turn:user:pass@host:port.")
+        @TomlComment("WebRTC DataChannel ICE servers. Defaults use public STUN and free Open Relay TURN; replace TURN entries with your own turn:user:pass@host:port if needed.")
         val iceServers: List<String> = WebRtcTunnelProxy.DEFAULT_ICE_SERVERS,
         val proxy: WebRtcProxyConfig = WebRtcProxyConfig()
     )
@@ -44,50 +46,60 @@ data class P2PConfig(
 
     @Serializable
     data class DiscoveryConfig(
-        @TomlComment("Interval for the lobby service tick, including room announcements and discovery refreshes.")
         val roomAnnounceIntervalMs: Long = 3000L,
-        val service: ServiceDiscoveryConfig = ServiceDiscoveryConfig(),
+        val dht: DhtConfig = DhtConfig(),
+        val lan: LanConfig = LanConfig(),
     )
 
     @Serializable
-    data class ServiceDiscoveryConfig(
-        @TomlComment("HTTP lobby service endpoints for room discovery. Each URL can be a base URL or /rooms.")
+    data class LanConfig(
         val enable: Boolean = true,
-        val urls: List<String> = listOf(
-            "https://p2p-lobby-services.shuangx339.workers.dev"
-        ),
+        @TomlComment("Shared local discovery port; peers use signed UDP handshakes after discovery.")
+        val discoveryPort: Int = 39483,
+        val announceIntervalMs: Long = 3000L,
+    )
+
+    @Serializable
+    data class DhtConfig(
+        @TomlComment("Mainline DHT and signed peer UDP ports; zero selects an available port.")
+        val listeningPort: Int = 0,
+        val peerPort: Int = 0,
         val refreshIntervalMs: Long = 30000L,
-        val timeoutMs: Int = 15000,
-        val maxBytes: Int = 262144,
-        val maxRoomsPerUrl: Int = 200,
-        val publish: ServicePublishConfig = ServicePublishConfig()
+        val announceIntervalMs: Long = 120000L,
+        val roomTtlMs: Long = 90000L,
+        val maxRooms: Int = 1024,
+        @TomlComment("Discovery namespaces; use two during a coordinated namespace transition.")
+        val namespaces: List<String> = listOf("p2p-room-discovery:v4"),
+        val lookupIntervalMs: Long = 2000L,
+        val maxConcurrentLookups: Int = 4,
     )
 
-    @Serializable
-    data class ServicePublishConfig(
-        @TomlComment("Optional: publish this client's hosted room to the lobby service.")
-        val enable: Boolean = true,
-        val timeoutMs: Int = 15000,
-        val updateIntervalMs: Long = 120000L,
-        val roomTtlMs: Long = 600000L,
-        val deleteOnClose: Boolean = true
-    )
-
-    fun normalized(): P2PConfig {
-        return copy(
-            webrtc = webrtc.copy(
-                iceServers = webrtc.iceServers.filter { isIceServer(it) }.distinct()
-                    .ifEmpty { WebRtcTunnelProxy.DEFAULT_ICE_SERVERS }
+    fun normalized(): P2PConfig = copy(
+        webrtc = webrtc.copy(
+            iceServers = webrtc.iceServers.filter { isIceServer(it) }.distinct()
+                .ifEmpty { WebRtcTunnelProxy.DEFAULT_ICE_SERVERS }
+        ),
+        discovery = discovery.copy(
+            roomAnnounceIntervalMs = discovery.roomAnnounceIntervalMs.coerceIn(1000, 30000),
+            lan = discovery.lan.copy(
+                discoveryPort = discovery.lan.discoveryPort.coerceIn(1, 65535),
+                announceIntervalMs = discovery.lan.announceIntervalMs.coerceIn(1000, 15000),
             ),
-            discovery = discovery.copy(
-                service = discovery.service.copy(
-                    urls = discovery.service.urls
-                        .filter { it.startsWith("http://") || it.startsWith("https://") }
-                        .distinct(),
-                )
-            )
-        )
-    }
+            dht = discovery.dht.copy(
+                listeningPort = discovery.dht.listeningPort.coerceIn(0, 65535),
+                peerPort = discovery.dht.peerPort.coerceIn(0, 65535),
+                refreshIntervalMs = discovery.dht.refreshIntervalMs.coerceIn(10000, 120000),
+                announceIntervalMs = discovery.dht.announceIntervalMs.coerceIn(60000, 600000),
+                roomTtlMs = discovery.dht.roomTtlMs.coerceIn(30000, 180000),
+                maxRooms = discovery.dht.maxRooms.coerceIn(16, 8192),
+                namespaces = discovery.dht.namespaces.filter {
+                    it.length in 1..64 && it.all { ch -> ch.isLetterOrDigit() || ch in "-_:" }
+                }.distinct().take(2).ifEmpty { listOf("p2p-room-discovery:v4") },
+                lookupIntervalMs = discovery.dht.lookupIntervalMs.coerceIn(1000, 10000),
+                maxConcurrentLookups = discovery.dht.maxConcurrentLookups.coerceIn(1, 8),
+            ),
+        ),
+    )
 
     companion object {
         private fun isIceServer(value: String): Boolean {
@@ -98,10 +110,20 @@ data class P2PConfig(
 
 object P2PConfigLoader {
     private const val CONFIG_FILE_NAME = "p2p.toml"
-    private val toml = Toml { ignoreUnknownKeys = true }
+    private const val DEFAULTS_RELEASE_AT_MS = 1798174984372L
+    private val toml = Toml { ignoreUnknownKeys = false }
 
     fun load(): P2PConfig {
         val file = File(getKoin().get<PlatformStorage>().rootDir.file, CONFIG_FILE_NAME)
+        if (file.exists() && wasCreatedBefore(file, DEFAULTS_RELEASE_AT_MS)) {
+            runCatching {
+                file.delete()
+                file.writeText(defaultConfigText(), Charsets.UTF_8)
+            }.onFailure { error ->
+                logger.warn(error) { "Failed to regenerate $CONFIG_FILE_NAME: ${error.message}" }
+            }
+            return P2PConfig().normalized()
+        }
         if (!file.exists()) {
             runCatching { file.writeText(defaultConfigText(), Charsets.UTF_8) }
                 .onFailure { logger.warn(it) { "Failed to create $CONFIG_FILE_NAME: ${it.message}" } }
@@ -109,11 +131,23 @@ object P2PConfigLoader {
 
         return runCatching { toml.decodeFromString<P2PConfig>(file.readText(Charsets.UTF_8)).normalized() }
             .onFailure { logger.warn(it) { "Failed to parse $CONFIG_FILE_NAME: ${it.message}" } }
-            .getOrElse { P2PConfig().normalized() }
+            .getOrElse {
+                runCatching { file.writeText(defaultConfigText(), Charsets.UTF_8) }
+                    .onFailure { error -> logger.warn(error) { "Failed to reset peer discovery configuration" } }
+                P2PConfig().normalized()
+            }
+    }
+
+    private fun wasCreatedBefore(file: File, timestampMs: Long): Boolean {
+        val created = runCatching {
+            Files.readAttributes(file.toPath(), BasicFileAttributes::class.java).creationTime().toMillis()
+        }.getOrNull()?.takeIf { it > 0L }
+        val effectiveTime = created ?: file.lastModified()
+        return effectiveTime in 1..<timestampMs
     }
 
     private fun defaultConfigText(): String {
-        return "# RWX P2P configuration\n# Edit this file locally.\n\n" +
+        return "# P2P configuration\n# Edit this file locally.\n\n" +
                 toml.encodeToString(P2PConfig.serializer(), P2PConfig())
     }
 }

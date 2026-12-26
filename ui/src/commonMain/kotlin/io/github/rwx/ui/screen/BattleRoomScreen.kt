@@ -138,6 +138,14 @@ private fun RoomInfo(
         model.info.rwxCompatibilityLabel?.let { Text(it, color = palette.textSecondary, modifier = Modifier.testTag("battle-room-compatibility")) }
         model.info.detailLines.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         if (model.isHost) {
+            if (model.canInviteSteamFriends) {
+                OutlinedButton(
+                    onClick = { onAction(BattleRoomAction.InviteSteamFriends) },
+                    modifier = Modifier.fillMaxWidth().testTag("battle-room-invite-steam"),
+                ) {
+                    Text(I18n.steam.inviteFriends())
+                }
+            }
             OutlinedButton(onClick = { onAction(BattleRoomAction.OpenOptions) }, modifier = Modifier.fillMaxWidth().testTag("battle-room-options")) {
                 Text(I18n.battleroom.options())
             }

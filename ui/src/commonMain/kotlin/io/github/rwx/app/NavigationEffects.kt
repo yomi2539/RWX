@@ -1,62 +1,52 @@
 package io.github.rwx.app
 
-import io.github.rwx.ui.viewmodel.*
-import io.github.rwx.ui.settings.GameSettingsRepository
-import io.github.rwx.ui.AppScreen
+import io.github.rwx.ui.AppFlowState
+import io.github.rwx.ui.PageRoute
 import io.github.rwx.ui.model.LevelSelectAction
 import io.github.rwx.ui.model.MainMenuAction
-import io.github.rwx.ui.model.SettingsModel
-import io.github.rwx.ui.viewmodel.ReplaySelectViewModel
 
 internal class NavigationEffects(
-    private val gameSurfaceCoordinator: GameSurfaceCoordinator,
-    private val actions: ActionHandlers,
-    private val battleRoomViewModel: BattleRoomViewModel,
-    private val battleRoomLaunchCommands: BattleRoomLaunchCommands,
-    private val replaySelectViewModel: ReplaySelectViewModel,
-    private val multiplayerViewModel: MultiplayerViewModel,
-    private val modsViewModel: ModsViewModel,
-    private val resourceBrowserViewModel: ResourceBrowserViewModel,
-    private val settingsRepository: GameSettingsRepository,
-    private val settingsModel: SettingsModel,
-    private val refreshMainMenu: () -> Unit,
-    autoStartSinglePlayerFromUi: Boolean,
-    autoStartBattleRoom: Boolean,
+    private val models: AppModels,
+    private val game: AppGame,
+    private val multiplayer: AppMultiplayer,
+    private val settings: AppSettings,
+    options: AppOptions,
 ) {
-    private var pendingAutoStartSinglePlayerFromUi = autoStartSinglePlayerFromUi
+    private var pendingAutoStartSinglePlayerFromUi = options.autoStartSinglePlayerFromUi
     private var pendingAutoSelectSinglePlayerMap = false
-    private var pendingAutoStartBattleRoom = autoStartBattleRoom
+    private var pendingAutoStartBattleRoom = options.autoStartBattleRoom
 
-    fun onScreenChanged(screen: AppScreen) {
-        if (screen != AppScreen.ResourceBrowser) resourceBrowserViewModel.leaveScreen()
-        gameSurfaceCoordinator.apply(screen)
-        if (screen == AppScreen.MainMenu) {
-            modsViewModel.refresh()
-            refreshMainMenu()
+    fun onStateChanged(state: AppFlowState) {
+        val screen = state.page
+        if (screen != PageRoute.ResourceBrowser) models.resourceBrowser.leaveScreen()
+        game.surface.apply(state)
+        if (screen == PageRoute.MainMenu) {
+            models.mods.refresh()
+            game.refreshMainMenu()
             if (pendingAutoStartSinglePlayerFromUi) {
                 pendingAutoStartSinglePlayerFromUi = false
                 pendingAutoSelectSinglePlayerMap = true
-                actions.menu(MainMenuAction.SinglePlayer)
+                models.dispatch(AppCommand.Menu(MainMenuAction.SinglePlayer))
             }
         }
-        if (screen == AppScreen.LevelSelect && pendingAutoSelectSinglePlayerMap) {
+        if (screen == PageRoute.LevelSelect && pendingAutoSelectSinglePlayerMap) {
             pendingAutoSelectSinglePlayerMap = false
             pendingAutoStartBattleRoom = true
-            battleRoomViewModel.selectDefaultMap()?.let { map ->
-                actions.levelSelect(LevelSelectAction.SelectMap(map))
+            models.battleRoom.selectDefaultMap()?.let { map ->
+                models.dispatch(AppCommand.LevelSelect(LevelSelectAction.SelectMap(map)))
             }
         }
-        if (screen == AppScreen.ReplaySelect) replaySelectViewModel.refresh()
-        if (screen == AppScreen.Multiplayer) multiplayerViewModel.requestRefresh()
-        if (screen == AppScreen.Mods) modsViewModel.refresh()
-        if (screen == AppScreen.ResourceBrowser) {
-            resourceBrowserViewModel.beginVisit()
-            resourceBrowserViewModel.requestInitialSearchIfEmpty()
+        if (screen == PageRoute.ReplaySelect) models.replaySelect.refresh()
+        if (screen == PageRoute.Multiplayer) models.multiplayer.requestRefresh()
+        if (screen == PageRoute.Mods) models.mods.refresh()
+        if (screen == PageRoute.ResourceBrowser) {
+            models.resourceBrowser.beginVisit()
+            models.resourceBrowser.requestInitialSearchIfEmpty()
         }
-        if (screen == AppScreen.Settings) settingsRepository.loadInto(settingsModel)
-        if (screen == AppScreen.BattleRoom && pendingAutoStartBattleRoom) {
+        if (screen == PageRoute.Settings) settings.repository.loadInto()
+        if (screen == PageRoute.BattleRoom && pendingAutoStartBattleRoom) {
             pendingAutoStartBattleRoom = false
-            battleRoomLaunchCommands.startBattleRoomGame()
+            multiplayer.launcher.startBattleRoomGame()
         }
     }
 

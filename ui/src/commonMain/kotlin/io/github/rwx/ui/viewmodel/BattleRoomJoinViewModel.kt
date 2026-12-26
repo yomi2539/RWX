@@ -7,6 +7,7 @@ import io.github.rwx.app.BattleRoomJoinPollResult
 import io.github.rwx.app.battleRoomJoinPollResult
 import io.github.rwx.i18n.I18n
 import io.github.rwx.logger
+import io.github.rwx.session.BattleRoomJoinState
 import io.github.rwx.session.BattleRoomSnapshot
 import io.github.rwx.session.GameSession
 import io.github.rwx.ui.model.LoadingDialogHandle
@@ -88,14 +89,14 @@ class BattleRoomJoinViewModel(
         val pending = pendingJoin ?: return
         val latest = observation.get()?.takeIf { it.token == pending.token }
         val latestProbe = latest?.probe
-        val joinError = latest?.errorMessage ?: latestProbe?.errorMessage
+        val joinState = latestProbe?.joinState ?: BattleRoomJoinState.Connecting
+        val joinError = (joinState as? BattleRoomJoinState.Failed)?.message
         when (
             battleRoomJoinPollResult(
                 startedAtNanos = pending.startedAtNanos,
                 nowNanos = nowNanos,
                 hasBattleRoomSnapshot = latestProbe?.hasJoinedSnapshot == true,
-                isJoinInProgress = latestProbe?.isJoinInProgress ?: true,
-                errorMessage = joinError,
+                joinState = joinState,
             )
         ) {
             BattleRoomJoinPollResult.Connecting -> Unit
@@ -108,6 +109,12 @@ class BattleRoomJoinViewModel(
 
             BattleRoomJoinPollResult.Failed -> {
                 fail("${pending.failurePrefix}: ${joinError ?: "connection failed"}")
+            }
+
+            BattleRoomJoinPollResult.Cancelled -> {
+                clearPending()
+                hideLoading()
+                onSettled(false)
             }
 
             BattleRoomJoinPollResult.TimedOut -> {
@@ -136,26 +143,24 @@ class BattleRoomJoinViewModel(
         }.onFailure { error ->
             logger.warn(error) { "Battle room join request failed" }
             observation.updateAndGet { current ->
-                if (current?.token == token) current.copy(errorMessage = "$failurePrefix: ${error.message ?: error.javaClass.simpleName}") else current
+                if (current?.token == token) current.copy(probe = PendingBattleRoomJoinProbe(
+                    joinState = BattleRoomJoinState.Failed("$failurePrefix: ${error.message ?: error.javaClass.simpleName}")
+                )) else current
             }
             return
         }
         while (observation.get()?.token == token) {
             val snapshot = gameSession.currentBattleRoom()
-            val isJoinInProgress = gameSession.isJoiningBattleRoom
-            val hasJoinedSnapshot = snapshot != null &&
-                    snapshot.players.isNotEmpty()
-            val errorMessage = gameSession.latestBattleRoomJoinError
+            val joinState = gameSession.battleRoomJoinState
             val probe = PendingBattleRoomJoinProbe(
                 snapshot = snapshot,
-                hasJoinedSnapshot = hasJoinedSnapshot,
-                isJoinInProgress = isJoinInProgress,
-                errorMessage = errorMessage,
+                joinState = joinState,
             )
             observation.updateAndGet { current ->
                 if (current?.token == token) current.copy(probe = probe) else current
             }
-            if (!errorMessage.isNullOrBlank() || (hasJoinedSnapshot && !isJoinInProgress)) {
+            if (joinState is BattleRoomJoinState.Failed || joinState == BattleRoomJoinState.Cancelled ||
+                (probe.hasJoinedSnapshot && joinState == BattleRoomJoinState.Connected)) {
                 return
             }
             delay(BATTLE_ROOM_JOIN_POLL_INTERVAL_MS.milliseconds)
@@ -198,13 +203,12 @@ private data class PendingBattleRoomJoin(
 
 private data class PendingBattleRoomJoinProbe(
     val snapshot: BattleRoomSnapshot? = null,
-    val hasJoinedSnapshot: Boolean = false,
-    val isJoinInProgress: Boolean = false,
-    val errorMessage: String? = null,
-)
+    val joinState: BattleRoomJoinState = BattleRoomJoinState.Connecting,
+) {
+    val hasJoinedSnapshot: Boolean get() = snapshot?.players?.isNotEmpty() == true
+}
 
 private data class JoinObservation(
     val token: String,
-    val probe: PendingBattleRoomJoinProbe = PendingBattleRoomJoinProbe(isJoinInProgress = true),
-    val errorMessage: String? = null,
+    val probe: PendingBattleRoomJoinProbe = PendingBattleRoomJoinProbe(),
 )

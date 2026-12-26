@@ -3,7 +3,7 @@ package io.github.rwx.ui.model
 import io.github.rwx.i18n.I18n
 import io.github.rwx.i18n.I18nText
 import io.github.rwx.mod.registry.GameModeRegistry
-import io.github.rwx.ui.AppScreen
+import io.github.rwx.ui.PageRoute
 
 
 enum class LevelSelectMode(
@@ -45,6 +45,8 @@ data class MapEntry(
     val displayName: String
         get() = displayName(fileName)
     val isSavedGame: Boolean get() = type == LevelSelectMode.SavedGames
+    val isScriptedScenario: Boolean
+        get() = type in listOf(LevelSelectMode.Campaign, LevelSelectMode.Challenge, LevelSelectMode.Survival)
 
     companion object {
         private val previewCacheLock = Any()
@@ -175,14 +177,14 @@ sealed interface LevelSelectAction {
 }
 
 sealed interface LevelSelectOutcome {
-    data class Navigate(val screen: AppScreen) : LevelSelectOutcome
+    data class Navigate(val screen: PageRoute) : LevelSelectOutcome
     data class StartGame(val map: MapEntry) : LevelSelectOutcome
 }
 
 object LevelSelectNavigation {
     fun outcomeFor(action: LevelSelectAction): LevelSelectOutcome = when (action) {
         is LevelSelectAction.SelectMap -> LevelSelectOutcome.StartGame(action.map)
-        is LevelSelectAction.SelectMode -> LevelSelectOutcome.Navigate(AppScreen.LevelSelect)
-        LevelSelectAction.Back -> LevelSelectOutcome.Navigate(AppScreen.MainMenu)
+        is LevelSelectAction.SelectMode -> LevelSelectOutcome.Navigate(PageRoute.LevelSelect)
+        LevelSelectAction.Back -> LevelSelectOutcome.Navigate(PageRoute.MainMenu)
     }
 }

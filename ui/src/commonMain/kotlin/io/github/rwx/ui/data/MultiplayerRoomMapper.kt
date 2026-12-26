@@ -11,12 +11,13 @@ internal fun p2pRoomToMultiplayerItem(room: P2PRoomAdvertisement): MultiplayerRo
     MultiplayerRoomItem(
         roomId = room.roomId.orEmpty(),
         hostName = room.createdBy ?: I18n.multiplayer.unknown(),
-        mapName = room.getMapDisplayName().withRwxModeSuffix(room.requiredRwxFeatures),
+        mapName = room.getMapDisplayName().withModeSuffix(room.requiredFeatures),
         playersLabel = "${room.currentPlayers.coerceAtLeast(0)}/${room.maxPlayers.coerceAtLeast(0)}",
         versionLabel = room.gameVersionString?.let { "v$it" } ?: I18n.multiplayer.unknown(),
         requiresPassword = room.requiresPassword,
         hasMods = room.hasMods,
         transportLabel = when {
+            room.isLanRoom -> "LAN"
             !room.webrtcSignaling.isNullOrBlank() -> "WebRTC"
             else -> "P2P"
         },
@@ -24,8 +25,8 @@ internal fun p2pRoomToMultiplayerItem(room: P2PRoomAdvertisement): MultiplayerRo
         infoText = room.getInfoText(),
     )
 
-private fun String.withRwxModeSuffix(requiredRwxFeatures: List<String>): String =
-    requiredRwxFeatures.ModeLabel()?.let { "$this - $it" } ?: this
+private fun String.withModeSuffix(requiredFeatures: List<String>): String =
+    requiredFeatures.ModeLabel()?.let { "$this - $it" } ?: this
 
 internal fun serverInfoToMultiplayerItem(server: ServerInfo): MultiplayerRoomItem =
     MultiplayerRoomItem(

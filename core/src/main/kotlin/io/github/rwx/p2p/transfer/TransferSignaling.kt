@@ -1,5 +1,6 @@
 package io.github.rwx.p2p.transfer
 
+import io.github.rwx.p2p.DhtIdentity
 import io.github.rwx.p2p.SignalEnvelope
 import io.github.rwx.p2p.WebRtcTunnelProxy
 import java.util.UUID
@@ -7,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
 class TransferSignaling(
-    private val identity: TransferIdentity,
+    private val identity: DhtIdentity,
     private val localClientId: String,
 ) {
     private data class Peer(
@@ -23,7 +24,7 @@ class TransferSignaling(
 
     fun prepareClient(roomId: String, sessionId: String, hostClientId: String, hostKey: String,
         nowMs: Long = System.currentTimeMillis()) {
-        TransferIdentity.decode(hostKey, maximum = TransferIdentity.MAX_KEY_BYTES)
+        DhtIdentity.decode(hostKey, maximum = DhtIdentity.MAX_KEY_BYTES)
         transferRequire(peers.putIfAbsent(sessionId, Peer(roomId, hostClientId, hostKey,
             UUID.randomUUID().toString(), nowMs + 120_000)) == null)
     }
@@ -33,7 +34,7 @@ class TransferSignaling(
         transferRequire(signal.roomId == peer.roomId && signal.fromPeerId == localClientId && signal.toPeerId == peer.clientId)
         val sequence = peer.sequence.getAndIncrement()
         transferRequire(sequence <= TransferLimits.MAX_SIGNALS_PER_SESSION, TransferErrorCode.LIMIT_EXCEEDED)
-        return identity.sign(signal, TransferIdentity.decode(peer.publicKey, maximum = TransferIdentity.MAX_KEY_BYTES).sha256(), peer.nonce, sequence)
+        return identity.sign(signal, DhtIdentity.decode(peer.publicKey, maximum = DhtIdentity.MAX_KEY_BYTES).sha256(), peer.nonce, sequence)
     }
 
     @Synchronized
@@ -54,7 +55,7 @@ class TransferSignaling(
     }
 
     fun peerIdentity(sessionId: String): String? = peers[sessionId]?.let {
-        TransferIdentity.decode(it.publicKey, maximum = TransferIdentity.MAX_KEY_BYTES).sha256()
+        DhtIdentity.decode(it.publicKey, maximum = DhtIdentity.MAX_KEY_BYTES).sha256()
     }
 
     fun close(sessionId: String) {

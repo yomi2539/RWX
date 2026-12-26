@@ -1,17 +1,15 @@
 package io.github.rwx.p2p
 
-import io.github.rwx.p2p.transfer.TransferIdentity
+import io.github.rwx.p2p.WebRtcTransferPipe.Companion.TRANSFER_PURPOSE_LABEL
+import io.github.rwx.p2p.WebRtcTunnelProxy.Companion.GAME_PURPOSE_LABEL
 import kotlinx.serialization.Serializable
 import java.util.UUID
-
-internal fun serviceSignalingAvailable(config: P2PConfig.ServiceDiscoveryConfig): Boolean =
-    config.enable && config.urls.isNotEmpty()
 
 private fun hasValidTransferSignature(envelope: SignalEnvelope): Boolean {
     if (envelope.signerKey.isNullOrBlank() || envelope.signature.isNullOrBlank()) return false
     return runCatching {
-        TransferIdentity.decode(envelope.signerKey!!, maximum = TransferIdentity.MAX_KEY_BYTES)
-        TransferIdentity.decode(envelope.signature!!, maximum = TransferIdentity.MAX_SIGNATURE_BYTES)
+        DhtIdentity.decode(envelope.signerKey!!, maximum = DhtIdentity.MAX_KEY_BYTES)
+        DhtIdentity.decode(envelope.signature!!, maximum = DhtIdentity.MAX_SIGNATURE_BYTES)
     }.isSuccess
 }
 
@@ -33,19 +31,18 @@ data class SignalEnvelope(
     var candidateSdpMLineIndex: Int = 0,
     var candidateSdp: String? = null,
     var messageId: String? = null,
-    var seq: Long = 0,
     var createdAtMs: Long = 0,
 ) {
     fun isValid(): Boolean =
-        protocolVersion == 1 && listOf(roomId, fromClientId, toClientId, sessionId, messageId).all {
+        protocolVersion == 2 && listOf(roomId, fromClientId, toClientId, sessionId, messageId).all {
             !it.isNullOrBlank() && it.length <= 128
         } && type in setOf("offer", "answer", "ice") && when (purpose) {
-            "game" -> when (type) {
-                "offer", "answer" -> sdpType.equals(type, ignoreCase = true) && !sdp.isNullOrBlank()
-                "ice" -> !candidateSdp.isNullOrBlank() && candidateSdpMLineIndex in 0..65535
+            GAME_PURPOSE_LABEL -> when (type) {
+                "offer", "answer" -> sdpType.equals(type, ignoreCase = true) && !sdp.isNullOrBlank() && sdp!!.length <= 48 * 1024
+                "ice" -> !candidateSdp.isNullOrBlank() && candidateSdp!!.length <= 4096 && candidateSdpMLineIndex in 0..65535
                 else -> false
             }
-            "transfer-v1" -> !signedPayload.isNullOrBlank() &&
+            TRANSFER_PURPOSE_LABEL -> !signedPayload.isNullOrBlank() &&
                 signedPayload!!.length <= 64 * 1024 && hasValidTransferSignature(this)
             else -> false
         }
@@ -53,7 +50,7 @@ data class SignalEnvelope(
     companion object {
         fun fromProxySignal(signal: WebRtcTunnelProxy.Signal, nowMs: Long): SignalEnvelope =
             SignalEnvelope(
-                protocolVersion = 1,
+                protocolVersion = 2,
                 purpose = signal.purpose,
                 roomId = signal.roomId,
                 fromClientId = signal.fromPeerId,
@@ -71,7 +68,7 @@ data class SignalEnvelope(
     }
 
     fun toProxySignal(): WebRtcTunnelProxy.Signal {
-        require(purpose == "game") { "Transfer signals require identity verification" }
+        require(purpose == GAME_PURPOSE_LABEL) { "Transfer signals require identity verification" }
         return WebRtcTunnelProxy.Signal(
             roomId = roomId,
             sessionId = sessionId,
@@ -88,10 +85,7 @@ data class SignalEnvelope(
 }
 
 class WebRtcSignalExchange(val roomId: String, val localClientId: String) {
-    private data class EndpointState(var cursor: Long = 0)
-
     private var active = true
-    private val endpoints = mutableMapOf<String, EndpointState>()
     private val receivedMessages = LinkedHashMap<String, Long>()
     private val dispatchLock = Any()
 
@@ -101,7 +95,6 @@ class WebRtcSignalExchange(val roomId: String, val localClientId: String) {
     @Synchronized
     fun close() {
         active = false
-        endpoints.clear()
         receivedMessages.clear()
     }
 
@@ -111,48 +104,20 @@ class WebRtcSignalExchange(val roomId: String, val localClientId: String) {
         return SignalEnvelope.fromProxySignal(signal, nowMs).takeIf { it.isValid() }
     }
 
-    @Synchronized
-    fun cursor(serviceUrl: String): Long? {
-        if (!active) return null
-        return endpoints.getOrPut(serviceUrl) { EndpointState() }.cursor
-    }
-
-    fun receive(
-        serviceUrl: String,
-        envelopes: List<SignalEnvelope>,
-        nowMs: Long,
-        handle: (SignalEnvelope) -> Unit,
-        onError: (Exception) -> Unit,
-    ): Unit = synchronized(dispatchLock) {
-        synchronized(this) {
-            if (!active) return
-            endpoints.getOrPut(serviceUrl) { EndpointState() }
+    /** UDP delivery is unordered. Deduplicate by sender and message ID, never by a global cursor. */
+    fun receivePeer(envelope: SignalEnvelope, nowMs: Long, handle: (SignalEnvelope) -> Unit,
+        onError: (Exception) -> Unit): Unit = synchronized(dispatchLock) {
+        val accepted = synchronized(this) {
             receivedMessages.entries.removeIf { nowMs - it.value >= 300_000L }
-        }
-        for (envelope in envelopes.sortedBy { it.seq }) {
-            val accepted = synchronized(this) {
-                if (!active) return
-                val endpoint = endpoints.getValue(serviceUrl)
-                if (envelope.roomId != roomId || envelope.toClientId != localClientId || envelope.seq <= endpoint.cursor) false
-                else {
-                    endpoint.cursor = envelope.seq
-                    if (envelope.fromClientId == localClientId || !envelope.isValid()) false
-                    else {
-                        val fresh = receivedMessages.putIfAbsent(envelope.messageId!!, nowMs) == null
-                        while (receivedMessages.size > 10_000) receivedMessages.remove(receivedMessages.keys.first())
-                        fresh
-                    }
-                }
-            }
-            if (!accepted || !isActive()) continue
-            try {
-                // JNI can wait for a signaling callback which needs isActive/prepareOutgoing.
-                // Serialize delivery separately, never holding the exchange state monitor.
-                handle(envelope)
-            } catch (error: Exception) {
-                onError(error)
+            if (!active || !envelope.isValid() || envelope.roomId != roomId ||
+                envelope.toClientId != localClientId || envelope.fromClientId == localClientId) false
+            else {
+                val fresh = receivedMessages.putIfAbsent("${envelope.fromClientId}:${envelope.messageId}", nowMs) == null
+                while (receivedMessages.size > 10_000) receivedMessages.remove(receivedMessages.keys.first())
+                fresh
             }
         }
+        if (accepted && isActive()) try { handle(envelope) } catch (error: Exception) { onError(error) }
     }
 
 }

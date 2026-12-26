@@ -19,3 +19,17 @@ object AppMetadataBridge {
         return runCatching { getKoin().get<AppMetadata>() }.getOrDefault(AppMetadata())
     }
 }
+data class AppMetadata(
+    val packageName: String = "com.corrodinggames.rts.gdx",
+    val installerPackageName: String = "java-gdx",
+    val versionName: String = VERSION_NAME,
+    val versionCode: Int = AppVersion.CODE,
+    val compatibleCoreVersionCode: Int = COMPATIBLE_CORE_VERSION_CODE,
+    val signature: String? = null,
+) {
+    companion object {
+        const val APP_NAME = "Rusted Warfare Extension"
+        const val VERSION_NAME = AppVersion.NAME
+        const val COMPATIBLE_CORE_VERSION_CODE = 176
+    }
+}

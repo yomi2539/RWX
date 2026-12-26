@@ -1,6 +1,7 @@
 package io.github.rwx.session
 
 import com.corrodinggames.rts.game.PlayerTeam
+import com.corrodinggames.rts.game.AtmosphereGameLogic
 import com.corrodinggames.rts.game.map.TileMap
 import com.corrodinggames.rts.game.units.BaseUnit
 import com.corrodinggames.rts.gameFramework.*
@@ -15,28 +16,59 @@ import io.github.rwx.geometry.Viewport
 import io.github.rwx.logger
 import io.github.rwx.map.MapMetadata
 import io.github.rwx.net.SessionNetworkCallbacks
+import com.corrodinggames.rts.gameFramework.steam.DisabledSteamEngine
+import io.github.rwx.steam.SteamLobbyConnection
 import io.github.rwx.platform.CoreGameView
 import io.github.rwx.render.RenderBackend
-import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
 data class RunningMultiplayerExitInfo(
     val isHost: Boolean,
 )
 
-fun NetworkEngine.hasActiveStartedGameConnection(): Boolean =
-    gameHasBeenStarted &&
-            (singleplayerServer || (
-                    networkGameActive &&
-                            (isServer || getActiveServerConnection()?.isConnected == true)
-                    ))
-
 internal fun battleRoomPlayerTeams(): List<PlayerTeam> = PlayerTeam.getSortedTeams(true)
 
 abstract class GameSession {
+    init {
+        if (GameEngine.getInstance() == null) {
+            GameEngine.gameEngineFactory = AtmosphereGameLogic.Factory
+        }
+    }
+
     protected val gameLock = Any()
     private val engineStartLock = Any()
     val inGameMenuController = GameMenuController()
+    private val menuWorldSnapshot = MenuWorldSnapshot()
+
+    val isMenuWorldSnapshotVisible: Boolean get() = menuWorldSnapshot.visible
+
+    fun setMenuWorldSnapshotVisible(visible: Boolean) {
+        if (visible && !menuWorldSnapshot.visible) clearInputState()
+        menuWorldSnapshot.setVisible(visible)
+    }
+
+    fun clearMenuWorldSnapshot() = menuWorldSnapshot.clear()
+
+    /** Called with the backend's frame bound; multiplayer can keep ticking behind the fixed image. */
+    fun renderMenuWorldSnapshot(
+        engine: GameEngine,
+        graphics: GraphicsEngine,
+        width: Int,
+        height: Int,
+        deltaMillis: Int,
+    ): Boolean {
+        if (!menuWorldSnapshot.render(engine, graphics, width, height)) return false
+        if (engine.isNetworkGameActive() && engine.networkEngine?.gameHasBeenStarted == true) {
+            val previousSkipDraw = engine.shouldSkipNextDraw
+            engine.shouldSkipNextDraw = true
+            try {
+                engine.gameLoop(deltaMillis * 0.060000002f, deltaMillis)
+            } finally {
+                engine.shouldSkipNextDraw = previousSkipDraw
+            }
+        }
+        return true
+    }
 
     protected abstract val renderBackend: RenderBackend
     protected open val defaultPreloadViewport: Viewport = Viewport(1280, 720)
@@ -45,26 +77,6 @@ abstract class GameSession {
 
     @Volatile
     protected var gameEngine: GameEngine? = null
-
-    /**
-     * Every pending-request / load-progress value the session tracks, as one immutable state.
-     *
-     * All mutation goes through [updateLoadState] — a lock-free CAS loop — so writers on any
-     * thread never block, and readers always observe a *consistent combination* of these fields
-     * instead of the half-updated views the previous individual `@Volatile` fields allowed.
-     * [gameLock] now guards engine access only, never this state.
-     */
-    data class SessionLoadState(
-        val pendingMapPath: String? = null,
-        val pendingRendererBattleRoomConfig: BattleRoomLaunchConfig? = null,
-        val activeRendererBattleRoomConfig: BattleRoomLaunchConfig? = null,
-        val runningMapPath: String? = null,
-        val asyncMapLoadPath: String? = null,
-        val asyncMapLoadInProgress: Boolean = false,
-        val asyncMapLoadError: Throwable? = null,
-        val mapLoadGeneration: Long = 0L,
-        val menuBackgroundActive: Boolean = false,
-    )
 
     private val loadStateRef = AtomicReference(SessionLoadState())
 
@@ -89,26 +101,28 @@ abstract class GameSession {
     @Volatile
     protected var lastViewport: Viewport = Viewport(0, 0)
 
-    private val asyncEnginePreloadInProgress = AtomicBoolean(false)
+    private val engineWork = EngineWorkTracker()
 
-    @Volatile
-    protected var asyncEnginePreloadError: Throwable? = null
+    private val enginePreloader = EnginePreloader(
+        work = engineWork,
+        prepare = ::preloadEngine,
+        onStarted = { lastViewport = it },
+        taskName = { "${renderBackend.id}-engine-preloader" },
+    )
 
-    /**
-     * True while a mod reload owns the engine (and typically [gameLock]) for seconds. UI-facing
-     * reads consult this *before* touching [gameLock] so the frame loop never parks behind the
-     * reload — set it before acquiring the lock, clear it after releasing.
-     */
-    @Volatile
-    protected var modReloadInProgress: Boolean = false
+    protected val modReloadInProgress: Boolean get() = engineWork.contains(EngineWorkTracker.Kind.ModReload)
 
-    /**
-     * True while some background worker holds the engine for a long stretch (map load, engine
-     * preload, mod reload). UI-facing reads return a fast fallback instead of blocking on
-     * [gameLock] behind that work.
-     */
-    protected fun isEngineBusyForUiReads(): Boolean =
-        modReloadInProgress || asyncEnginePreloadInProgress.get() || loadState.asyncMapLoadInProgress
+    protected fun isEngineBusyForUiReads(): Boolean = engineWork.isBusy || loadState.asyncMapLoadInProgress
+
+    protected fun <T> withMapLoadEngine(action: () -> T): T {
+        val ticket = engineWork.begin(EngineWorkTracker.Kind.Map)
+        try { return action() } finally { engineWork.end(ticket) }
+    }
+
+    protected suspend fun <T> withModReload(action: suspend () -> T): T {
+        val ticket = engineWork.begin(EngineWorkTracker.Kind.ModReload)
+        try { return action() } finally { engineWork.end(ticket) }
+    }
 
     // Last successfully built engine-backed UI views. Rebuilds happen on battle-room UI events and
     // the app layer's 500ms network poll; while the engine is busy, readers get these instead of
@@ -117,8 +131,8 @@ abstract class GameSession {
     private val publishedPlayerList = AtomicReference<List<BattleRoomPlayerSnapshot>>(emptyList())
     private val publishedChatHistory = AtomicReference<List<MultiplayerChatSnapshot>>(emptyList())
 
-    @Volatile
-    private var activeBattleRoomJoinConnector: SocketConnector? = null
+    private val roomConnections = BattleRoomConnectionController(::postEngineCommand)
+    private val publishedNetworkSession = AtomicReference<NetworkSessionState>(NetworkSessionState.Detached)
 
     @Volatile
     private var cachedBattleRoomRequiredModsSummary: String? = null
@@ -126,8 +140,8 @@ abstract class GameSession {
     @Volatile
     private var cachedBattleRoomNetworkStatusText: String? = null
 
-    @Volatile
-    var latestBattleRoomJoinError: String? = null
+    val latestBattleRoomJoinError: String? get() = roomConnections.error
+    val battleRoomJoinState: BattleRoomJoinState get() = roomConnections.status
 
     /**
      * Runs [command] against the live engine on whichever thread owns it and returns its result,
@@ -227,142 +241,83 @@ abstract class GameSession {
             engine.colorizeLogMessage(view, false)
             view.onResume()
             engine.updateWindowResolution(width, height)
-            asyncEnginePreloadInProgress.set(false)
-            asyncEnginePreloadError = null
+            enginePreloader.engineReady()
             return engine
         }
     }
 
     open fun prepareEngineAsync(viewport: Viewport) {
-        if (gameEngine != null) {
-            return
-        }
-        if (!asyncEnginePreloadInProgress.compareAndSet(false, true)) {
-            return
-        }
-        asyncEnginePreloadError = null
-        lastViewport = viewport
-        logger.info { "Preparing engine asynchronously" }
-        launchOnIO("${renderBackend.id}-engine-preloader") {
-            preloadEngineInBackground(viewport)
-        }
+        if (gameEngine != null) enginePreloader.engineReady()
+        else enginePreloader.prepare(viewport)
     }
 
-    open fun isPreparingEngine(): Boolean = asyncEnginePreloadInProgress.get()
+    open fun isPreparingEngine(): Boolean = enginePreloader.isPreparing
 
     open fun requestMap(mapPath: String?) {
-        updateLoadState {
-            it.copy(
-                menuBackgroundActive = false,
-                pendingRendererBattleRoomConfig = null,
-                activeRendererBattleRoomConfig = null,
-                pendingMapPath = mapPath?.takeIf { path -> path.isNotBlank() },
-            )
-        }
+        val request = mapPath?.takeIf { it.isNotBlank() }?.let { SessionMapRequest.Map(it) }
+        updateLoadState { it.queue(request).copy(activeRendererBattleRoomConfig = null) }
     }
 
     open fun prepareMapAsync(mapPath: String?, viewport: Viewport) {
-        val requestedMapPath = mapPath?.takeIf { it.isNotBlank() } ?: return
-        if (isMapLoaded(requestedMapPath)) {
-            return
-        }
-        val generation = tryBeginAsyncLoad(
-            requestKey = requestedMapPath,
-            viewport = viewport,
-            resetLastFrame = { it.runningMapPath != requestedMapPath },
-            mutate = { it.copy(pendingRendererBattleRoomConfig = null, activeRendererBattleRoomConfig = null) },
-        ) ?: return
-        logger.info { "Preparing map asynchronously: $requestedMapPath" }
-        launchOnIO("${renderBackend.id}-map-loader") {
-            loadMapInBackground(requestedMapPath, viewport, generation)
-        }
+        val path = mapPath?.takeIf { it.isNotBlank() } ?: return
+        if (!isMapLoaded(path)) prepareLevelAsync(SessionMapRequest.Map(path), viewport)
     }
 
     open fun prepareSavedGameAsync(saveName: String, viewport: Viewport) {
-        val requestedSaveName = saveName.takeIf { it.isNotBlank() } ?: return
-        if (isMapLoaded(requestedSaveName)) {
-            return
-        }
-        val generation = tryBeginAsyncLoad(
-            requestKey = requestedSaveName,
-            viewport = viewport,
-            resetLastFrame = { true },
-            mutate = { it.copy(pendingRendererBattleRoomConfig = null, activeRendererBattleRoomConfig = null) },
-        ) ?: return
-        logger.info { "Preparing saved game asynchronously: $requestedSaveName" }
-        launchOnIO("${renderBackend.id}-saved-game-loader") {
-            loadSavedGameInBackground(requestedSaveName, viewport, generation)
-        }
+        val name = saveName.takeIf { it.isNotBlank() } ?: return
+        if (!isMapLoaded(name)) prepareLevelAsync(SessionMapRequest.SavedGame(name), viewport)
     }
 
     open fun prepareReplayAsync(replayName: String, viewport: Viewport) {
-        val requestedReplayName = replayName.takeIf { it.isNotBlank() } ?: return
-        val generation = tryBeginAsyncLoad(
-            requestKey = requestedReplayName,
-            viewport = viewport,
-            resetLastFrame = { true },
-        ) ?: return
-        logger.info { "Preparing replay asynchronously: $requestedReplayName" }
-        launchOnIO("${renderBackend.id}-replay-loader") {
-            loadReplayInBackground(requestedReplayName, viewport, generation)
-        }
+        val name = replayName.takeIf { it.isNotBlank() } ?: return
+        prepareLevelAsync(SessionMapRequest.Replay(name), viewport)
     }
 
     open fun prepareBattleRoomAsync(config: BattleRoomLaunchConfig, viewport: Viewport) {
-        val requestedMapPath = config.room.mapPath.takeIf { it.isNotBlank() } ?: return
-        if (isMapLoaded(requestedMapPath) && loadState.activeRendererBattleRoomConfig == config) {
-            return
-        }
-        val generation = tryBeginAsyncLoad(
-            requestKey = requestedMapPath,
-            viewport = viewport,
-            resetLastFrame = { it.runningMapPath != requestedMapPath },
-            mutate = {
-                it.copy(
-                    pendingMapPath = requestedMapPath,
-                    pendingRendererBattleRoomConfig = config,
-                )
-            },
-        ) ?: return
-        logger.info { "Preparing battle room map asynchronously: $requestedMapPath" }
-        launchOnIO("${renderBackend.id}-battleroom-map-loader") {
-            loadMapInBackground(requestedMapPath, viewport, generation)
+        if (config.room.mapPath.isBlank()) return
+        if (isMapLoaded(config.room.mapPath) && loadState.activeRendererBattleRoomConfig == config) return
+        prepareLevelAsync(SessionMapRequest.BattleRoom(config), viewport)
+    }
+
+    private fun prepareLevelAsync(request: SessionMapRequest, viewport: Viewport) {
+        val generation = beginMapPreparation(request) ?: return
+        launchOnIO("${renderBackend.id}-level-loader") {
+            loadLevelInBackground(request, viewport, generation)
+        }.invokeOnCompletion { error ->
+            if (error != null) failMapPreparation(generation, error)
         }
     }
 
-    /**
-     * Registers a new asynchronous load and returns its [SessionLoadState.mapLoadGeneration]
-     * ticket, or null when an identical request is already in flight. [mutate] stages the
-     * request-specific pending fields inside the same atomic update.
-     *
-     * The ticket is what makes a superseded load harmless: the loader compares it against the
-     * current generation before it publishes a frame or records an error.
-     */
-    private fun tryBeginAsyncLoad(
-        requestKey: String,
-        viewport: Viewport,
-        resetLastFrame: (SessionLoadState) -> Boolean,
-        mutate: (SessionLoadState) -> SessionLoadState = { it },
-    ): Long? {
-        var ticket: Long? = null
-        var resetFrame = false
-        updateLoadState { current ->
-            if (current.asyncMapLoadInProgress && current.asyncMapLoadPath == requestKey) {
-                ticket = null
-                current
-            } else {
-                resetFrame = resetLastFrame(current)
-                mutate(current).copy(
-                    mapLoadGeneration = current.mapLoadGeneration + 1,
-                    asyncMapLoadPath = requestKey,
-                    asyncMapLoadInProgress = true,
-                    asyncMapLoadError = null,
-                    menuBackgroundActive = false,
-                ).also { ticket = it.mapLoadGeneration }
-            }
+    /** Atomically claims a request; no callback side effects occur inside a retried transform. */
+    protected fun beginMapPreparation(request: SessionMapRequest, clearRunningMap: Boolean = false): Long? {
+        while (true) {
+            val current = loadState
+            val next = current.begin(request, clearRunningMap)
+            if (next == current) return null
+            if (loadStateRef.compareAndSet(current, next)) return next.mapLoadGeneration
         }
-        val issuedTicket = ticket ?: return null
-        return issuedTicket
+    }
+
+    protected fun beginMenuBackgroundPreparation(): Long? {
+        while (true) {
+            val current = loadState
+            if (current.pendingRequest != null || current.asyncMapLoadInProgress || current.menuBackgroundActive) return null
+            val next = current.begin(SessionMapRequest.MenuBackground)
+            if (loadStateRef.compareAndSet(current, next)) return next.mapLoadGeneration
+        }
+    }
+
+    protected fun completeMapPreparation(generation: Long, mapPath: String): Boolean {
+        while (true) {
+            val current = loadState
+            val next = current.complete(generation, mapPath)
+            if (next == current) return false
+            if (loadStateRef.compareAndSet(current, next)) return true
+        }
+    }
+
+    protected fun failMapPreparation(generation: Long, error: Throwable) {
+        updateLoadState { it.fail(generation, error) }
     }
 
     open fun adoptStartedGameFromEngine(viewport: Viewport): Boolean = false
@@ -370,9 +325,9 @@ abstract class GameSession {
     open fun prepareLocalBattleRoom(config: BattleRoomLaunchConfig): Boolean {
         updateLoadState {
             it.copy(
-                menuBackgroundActive = false,
-                pendingMapPath = config.room.mapPath.takeIf { path -> path.isNotBlank() },
-                pendingRendererBattleRoomConfig = config,
+                pendingRequest = SessionMapRequest.BattleRoom(config),
+                preparation = MapPreparation.Idle,
+                mapLoadGeneration = it.mapLoadGeneration + 1,
             )
         }
         disconnectUnstartedNetworking("starting local battleroom")
@@ -383,14 +338,14 @@ abstract class GameSession {
     /** Drops a network room that was opened but never started. */
     private fun disconnectUnstartedNetworking(reason: String) {
         synchronized(gameLock) {
-            gameEngine?.networkEngine?.takeIf { it.networkGameActive && !it.gameHasBeenStarted }
+            gameEngine?.networkEngine?.takeIf { it.sessionState() is NetworkSessionState.Room }
                 ?.disconnectNetworking(reason)
         }
     }
 
     open fun enterLocalBattleRoomLive(config: BattleRoomLaunchConfig): Boolean =
         runBattleRoomCommand("enter local battle room") { engine, networkEngine ->
-            if (networkEngine.networkGameActive && !networkEngine.gameHasBeenStarted) {
+            if (networkEngine.sessionState() is NetworkSessionState.Room) {
                 networkEngine.disconnectNetworking("starting local battleroom")
             }
             initBattleRoomMap(
@@ -405,6 +360,13 @@ abstract class GameSession {
             BattleRoomRuntime.refreshNetworkState()
             true
         }
+
+    fun networkSessionState(): NetworkSessionState {
+        if (isEngineBusyForUiReads()) return publishedNetworkSession.get()
+        val network = (gameEngine ?: GameEngine.getInstance())?.networkEngine
+            ?: return NetworkSessionState.Detached
+        return network.sessionState().also(publishedNetworkSession::set)
+    }
 
     /** True when a live engine-backed battle room is open (host or client), started or not. */
     open fun isBattleRoomLive(): Boolean {
@@ -426,7 +388,7 @@ abstract class GameSession {
         rwxP2PSession: Boolean = false
     ): Boolean =
         runBattleRoomCommand("host battle room") { engine, networkEngine ->
-            if (networkEngine.networkGameActive) {
+            if (networkEngine.sessionState() !is NetworkSessionState.Detached) {
                 networkEngine.disconnectNetworking("starting new host")
             }
             engine.currentMapPath = mapPath
@@ -442,87 +404,53 @@ abstract class GameSession {
     open fun joinBattleRoom(address: String, serverId: String?, p2pSession: Boolean): Boolean {
         val trimmedAddress = address.trim()
         if (trimmedAddress.isBlank()) {
-            latestBattleRoomJoinError = "Missing server address"
+            reportBattleRoomJoinFailure("Missing server address")
             return false
         }
-        return runBattleRoomCommand("join battle room") { engine, networkEngine ->
-            activeBattleRoomJoinConnector?.cancel()
-            activeBattleRoomJoinConnector = null
-            latestBattleRoomJoinError = null
-            networkEngine.serverAddress = serverId
-            initBattleRoomMap(engine, networkEngine.selectedMapPath, force = false)
-            lateinit var connector: SocketConnector
-            connector = SocketConnector(
-                trimmedAddress,
-                true,
-                Runnable {
-                    if (activeBattleRoomJoinConnector !== connector) {
-                        return@Runnable
-                    }
-                    val errorMessage = connector.errorMessage
-                    if (errorMessage != null) {
-                        latestBattleRoomJoinError = "Connection failed: $errorMessage"
-                        activeBattleRoomJoinConnector = null
-                        return@Runnable
-                    }
-                    val socket = connector.connectedSocket
-                    if (socket == null) {
-                        latestBattleRoomJoinError = "Connection failed: no socket returned"
-                        activeBattleRoomJoinConnector = null
-                        return@Runnable
-                    }
-                    postEngineCommand("connect battle room socket") {
-                        if (activeBattleRoomJoinConnector !== connector) {
-                            socket.close(); return@postEngineCommand
-                        }
-                        runCatching {
-                            networkEngine.disconnectNetworking("starting new")
-                            networkEngine.a(socket)
-                            networkEngine.p2pSession = p2pSession
-                            BattleRoomRuntime.refreshNetworkState()
-                        }.onFailure { error ->
-                            socket.close()
-                            latestBattleRoomJoinError =
-                                "Connection failed: ${error.message ?: error.javaClass.simpleName}"
-                        }
-                        activeBattleRoomJoinConnector = null
-                    }
-                },
-            )
-            activeBattleRoomJoinConnector = connector
-            connector.startConnection()
-            true
+        return runBattleRoomCommand("join battle room") { engine, network ->
+            network.serverAddress = serverId
+            initBattleRoomMap(engine, network.selectedMapPath, force = false)
+            roomConnections.startDirect(trimmedAddress, p2pSession)
         }
     }
 
-    val isJoiningBattleRoom: Boolean
-        get() = activeBattleRoomJoinConnector != null
+    val isJoiningBattleRoom: Boolean get() = roomConnections.isJoining
 
-    open fun cancelBattleRoomJoin() {
-        val connector = activeBattleRoomJoinConnector
-        activeBattleRoomJoinConnector = null
-        connector?.cancel()
-        // A completed connect may still be waiting to hand its socket to the engine owner.
-        runCatching { connector?.connectedSocket?.close() }
-            .onFailure { error -> logger.warn(error) { "Failed to close a pending battle room connection" } }
+    open fun joinSteamBattleRoom(lobbyId: Long): Boolean {
+        val steam = DisabledSteamEngine.getInstance() as? SteamLobbyConnection ?: return false
+        if (lobbyId <= 0) return false
+        return runBattleRoomCommand("join Steam battle room") { engine, network ->
+            network.disconnectNetworking("joining Steam lobby")
+            network.serverAddress = null
+            initBattleRoomMap(engine, network.selectedMapPath, force = false)
+            roomConnections.startSteam(steam, lobbyId)
+        }
     }
 
+    fun reportBattleRoomJoinFailure(message: String) = roomConnections.reportFailure(message)
+
+    open fun inviteSteamFriends(): Boolean = runBattleRoomCommand("invite Steam friends") { _, network ->
+        val steam = DisabledSteamEngine.getInstance()
+        val state = network.sessionState()
+        if (state.authority != NetworkAuthority.Host || !state.isMultiplayer ||
+            (steam as? SteamLobbyConnection)?.canInviteFriends != true) return@runBattleRoomCommand false
+        steam.showInviteDialog()
+        true
+    }
+
+    open fun cancelBattleRoomJoin() = roomConnections.cancel()
+
     open fun leaveBattleRoom() {
-        activeBattleRoomJoinConnector?.cancel()
-        activeBattleRoomJoinConnector = null
-        latestBattleRoomJoinError = null
+        cancelBattleRoomJoin()
+        roomConnections.clear()
+        publishedNetworkSession.set(NetworkSessionState.Detached)
         publishedBattleRoom.set(null)
         publishedPlayerList.set(emptyList())
         publishedChatHistory.set(emptyList())
-        updateLoadState {
-            it.copy(
-                pendingRendererBattleRoomConfig = null,
-                pendingMapPath = null,
-            )
-        }
+        updateLoadState { it.clearPending() }
         synchronized(gameLock) {
             val engine = gameEngine ?: GameEngine.getInstance() ?: return
-            engine.networkEngine?.takeIf { it.networkGameActive && !it.gameHasBeenStarted }
+            engine.networkEngine?.takeIf { it.sessionState() is NetworkSessionState.Room }
                 ?.disconnectNetworking("left battleroom")
         }
     }
@@ -574,7 +502,7 @@ abstract class GameSession {
         return runBattleRoomCommand(label, commandLiveRoom)
     }
 
-    open fun setBattleRoomMap(mapPath: String, gameModeType: GameModeType): Boolean {
+    open fun setBattleRoomMap(mapPath: String, gameModeType: GameModeType, useMapRules: Boolean = false): Boolean {
         val requestedMapPath = mapPath.takeIf { it.isNotBlank() } ?: return false
         val isSavedGame = gameModeType == GameModeType.savedGame
         return editBattleRoom(
@@ -584,19 +512,37 @@ abstract class GameSession {
                     this.gameModeType = gameModeType
                     this.mapPath = if (isSavedGame) requestedMapPath
                     else MapMetadata.getMapNameFromPath(requestedMapPath)
+                    if (useMapRules && !draft.useMapRules) {
+                        fogMode = -1
+                        revealedMap = false
+                    }
                 }
                 state.copy(
-                    pendingMapPath = requestedMapPath,
-                    pendingRendererBattleRoomConfig = draft.copy(
+                    pendingRequest = SessionMapRequest.BattleRoom(draft.copy(
+                        useMapRules = useMapRules,
                         room = draft.room.copy(
                             mapPath = requestedMapPath,
                             options = newOptions,
                         ),
-                    ),
+                    )),
                 )
             },
         ) { engine, networkEngine ->
             initBattleRoomMap(engine, requestedMapPath, force = true, savedGame = isSavedGame)
+            if (networkEngine.sessionState().authority == NetworkAuthority.Local) {
+                if (useMapRules && !LocalBattleRoomRules.appliesTo(engine)) {
+                    networkEngine.roomSettings.fogMode = -1
+                    networkEngine.roomSettings.revealedMap = false
+                }
+                LocalBattleRoomRules.set(engine, useMapRules)
+                if (useMapRules) engine.configureLocalScenarioTeams()
+                updateLoadState { current ->
+                    current.copy(activeRendererBattleRoomConfig = current.activeRendererBattleRoomConfig?.copy(
+                        useMapRules = useMapRules,
+                        room = BattleRoomCoreConfig(requestedMapPath, networkEngine.roomSettings),
+                    ))
+                }
+            }
             networkEngine.getEditableRoomSettings()?.let { settings ->
                 settings.gameModeType = gameModeType
                 settings.mapPath = if (isSavedGame) requestedMapPath else engine.currentMapFilename
@@ -613,7 +559,7 @@ abstract class GameSession {
         return editBattleRoom(
             "add battle room AI",
             editDraft = { state, draft ->
-                state.copy(pendingRendererBattleRoomConfig = draft.copy(aiPlayerCount = draft.aiPlayerCount + addCount))
+                state.copy(pendingRequest = SessionMapRequest.BattleRoom(draft.copy(aiPlayerCount = draft.aiPlayerCount + addCount)))
             },
         ) { _, networkEngine ->
             repeat(addCount) {
@@ -628,7 +574,7 @@ abstract class GameSession {
         val target = maxPlayers.coerceIn(BATTLE_ROOM_MIN_MAX_PLAYERS, BATTLE_ROOM_MAX_MAX_PLAYERS)
         // Team slots are an engine-global, so there is no draft equivalent to edit.
         return runBattleRoomCommand("set battle room max players") { _, networkEngine ->
-            if (!networkEngine.isServer) return@runBattleRoomCommand false
+            if (!networkEngine.sessionState().canAdministerServer) return@runBattleRoomCommand false
             if (PlayerTeam.TEAM_NEUTRAL == target) return@runBattleRoomCommand true
             PlayerTeam.setMaxTeamId(target, true)
             BattleRoomRuntime.refreshNetworkState()
@@ -640,7 +586,7 @@ abstract class GameSession {
         editBattleRoom(
             "apply battle room team layout",
             editDraft = { state, draft ->
-                state.copy(pendingRendererBattleRoomConfig = draft.copy(teamLayout = layout))
+                state.copy(pendingRequest = SessionMapRequest.BattleRoom(draft.copy(teamLayout = layout)))
             },
         ) { _, networkEngine ->
             networkEngine.applyBattleRoomTeamLayout(layout)
@@ -652,7 +598,7 @@ abstract class GameSession {
         editBattleRoom(
             "apply battle room options",
             editDraft = { state, draft ->
-                state.copy(pendingRendererBattleRoomConfig = draft.copy(room = draft.room.copy(options = options)))
+                state.copy(pendingRequest = SessionMapRequest.BattleRoom(draft.copy(room = draft.room.copy(options = options))))
             },
         ) { _, networkEngine ->
             networkEngine.roomSettings = options
@@ -691,11 +637,11 @@ abstract class GameSession {
                 if (index == null || index <= 0 || index > draft.aiPlayerCount) {
                     null
                 } else {
-                    state.copy(pendingRendererBattleRoomConfig = draft.copy(aiPlayerCount = draft.aiPlayerCount - 1))
+                    state.copy(pendingRequest = SessionMapRequest.BattleRoom(draft.copy(aiPlayerCount = draft.aiPlayerCount - 1)))
                 }
             },
         ) { engine, networkEngine ->
-            if (!(networkEngine.isServer || networkEngine.isProxyController)) {
+            if (!networkEngine.sessionState().canManageRoom) {
                 return@editBattleRoom false
             }
             val player = resolveBattleRoomPlayer(playerId, engine, networkEngine)
@@ -728,7 +674,7 @@ abstract class GameSession {
 
     open fun sendBattleRoomSystemMessage(message: String): Boolean {
         return message.isNotBlank() && runBattleRoomCommand("send battle room system message") { _, networkEngine ->
-            if (!networkEngine.isServer) return@runBattleRoomCommand false
+            if (!networkEngine.sessionState().canAdministerServer) return@runBattleRoomCommand false
             networkEngine.j(message)
             true
         }
@@ -757,7 +703,8 @@ abstract class GameSession {
     }
 
     open fun loadingStatus(): GameLoadingStatus {
-        asyncEnginePreloadError?.let { error ->
+        val preload = enginePreloader.snapshot
+        (preload as? EnginePreloadState.Failed)?.error?.let { error ->
             return GameLoadingStatus(
                 text = "Loading failed: ${error.message ?: error.javaClass.simpleName}",
                 progress = 1.0f,
@@ -773,7 +720,7 @@ abstract class GameSession {
         val progress = engine?.getLoadingProgress()?.coerceIn(0.0f, 1.0f)
             ?: when {
                 state.asyncMapLoadInProgress -> 0.15f
-                asyncEnginePreloadInProgress.get() -> 0.05f
+                preload is EnginePreloadState.Loading -> 0.05f
                 else -> null
             }
         return GameLoadingStatus(text = text, progress = progress)
@@ -865,141 +812,65 @@ abstract class GameSession {
     protected fun beginRendererMapPreparation(
         mapPath: String,
         battleRoomConfig: BattleRoomLaunchConfig? = null,
-    ) {
+    ): Long? {
         require(battleRoomConfig == null || battleRoomConfig.room.mapPath == mapPath) {
             "Battle room path does not match renderer map path"
         }
-        updateLoadState {
-            it.copy(
-                mapLoadGeneration = it.mapLoadGeneration + 1,
-                pendingMapPath = mapPath,
-                pendingRendererBattleRoomConfig = battleRoomConfig,
-                activeRendererBattleRoomConfig = null,
-                asyncMapLoadPath = mapPath,
-                asyncMapLoadInProgress = true,
-                asyncMapLoadError = null,
-                runningMapPath = null,
-                menuBackgroundActive = false,
-            )
-        }
+        val request = battleRoomConfig?.let { SessionMapRequest.BattleRoom(it) } ?: SessionMapRequest.Map(mapPath)
+        return beginMapPreparation(request, clearRunningMap = true)
     }
 
-    protected fun beginRendererStandalonePreparation(requestPath: String) {
-        updateLoadState {
-            it.copy(
-                mapLoadGeneration = it.mapLoadGeneration + 1,
-                pendingMapPath = null,
-                pendingRendererBattleRoomConfig = null,
-                activeRendererBattleRoomConfig = null,
-                asyncMapLoadPath = requestPath,
-                asyncMapLoadInProgress = true,
-                asyncMapLoadError = null,
-                runningMapPath = null,
-                menuBackgroundActive = false,
-            )
-        }
-    }
+    protected fun beginRendererStandalonePreparation(request: SessionMapRequest): Long? =
+        beginMapPreparation(request, clearRunningMap = true)
 
-    protected fun beginRendererStartedGamePreparation(mapPath: String) {
-        updateLoadState {
-            it.copy(
-                pendingMapPath = null,
-                pendingRendererBattleRoomConfig = null,
-                asyncMapLoadPath = mapPath,
-                asyncMapLoadInProgress = true,
-                asyncMapLoadError = null,
-                runningMapPath = null,
-                menuBackgroundActive = false,
-            )
-        }
-    }
+    protected fun beginRendererStartedGamePreparation(mapPath: String): Long? =
+        beginMapPreparation(SessionMapRequest.StartedGame(mapPath), clearRunningMap = true)
 
-    protected fun markRendererMenuBackgroundReady() {
-        updateLoadState {
-            it.copy(
-                asyncMapLoadPath = null,
-                asyncMapLoadInProgress = false,
-                asyncMapLoadError = null,
-                menuBackgroundActive = true,
-            )
+    protected fun markRendererMenuBackgroundReady(mapPath: String) {
+        val state = loadState
+        if ((state.preparation as? MapPreparation.Loading)?.request == SessionMapRequest.MenuBackground) {
+            completeMapPreparation(state.mapLoadGeneration, mapPath)
         }
     }
 
     protected fun markRendererMenuBackgroundError(requestPath: String, error: Throwable) {
-        updateLoadState {
-            it.copy(
-                asyncMapLoadPath = requestPath,
-                asyncMapLoadInProgress = false,
-                asyncMapLoadError = error,
-                menuBackgroundActive = false,
-            )
-        }
+        val state = loadState
+        if ((state.preparation as? MapPreparation.Loading)?.request == SessionMapRequest.MenuBackground &&
+            state.asyncMapLoadPath == requestPath) failMapPreparation(state.mapLoadGeneration, error)
     }
 
     protected fun markRendererSurfaceStopped() {
-        updateLoadState {
-            it.copy(menuBackgroundActive = false)
+        updateLoadState { state ->
+            if (state.preparation is MapPreparation.Loading) {
+                state.copy(preparation = MapPreparation.Idle, mapLoadGeneration = state.mapLoadGeneration + 1)
+            } else state.stopMenuBackground()
         }
     }
 
     open fun markRendererMapReady(mapPath: String, viewport: Viewport) {
         lastViewport = viewport
-        updateLoadState { current ->
-            val promotesBattleRoomConfig = current.pendingRendererBattleRoomConfig?.room?.mapPath == mapPath
-            current.copy(
-                pendingMapPath = current.pendingMapPath.takeUnless { it == mapPath },
-                pendingRendererBattleRoomConfig = if (promotesBattleRoomConfig) {
-                    null
-                } else {
-                    current.pendingRendererBattleRoomConfig
-                },
-                activeRendererBattleRoomConfig = if (promotesBattleRoomConfig) {
-                    current.pendingRendererBattleRoomConfig
-                } else {
-                    current.activeRendererBattleRoomConfig
-                },
-                asyncMapLoadPath = null,
-                asyncMapLoadInProgress = false,
-                asyncMapLoadError = null,
-                menuBackgroundActive = false,
-                runningMapPath = mapPath,
-            )
+        val state = loadState
+        val request = (state.preparation as? MapPreparation.Loading)?.request ?: return
+        if (request != SessionMapRequest.MenuBackground && request.path == mapPath) {
+            completeMapPreparation(state.mapLoadGeneration, mapPath)
         }
     }
 
     open fun markRendererMapError(mapPath: String, error: Throwable) {
-        updateLoadState { current ->
-            current.copy(
-                pendingMapPath = current.pendingMapPath.takeUnless { it == mapPath },
-                pendingRendererBattleRoomConfig = current.pendingRendererBattleRoomConfig
-                    ?.takeUnless { it.room.mapPath == mapPath },
-                asyncMapLoadPath = mapPath,
-                asyncMapLoadInProgress = false,
-                asyncMapLoadError = error,
-            )
-        }
+        val state = loadState
+        if (state.asyncMapLoadPath == mapPath) failMapPreparation(state.mapLoadGeneration, error)
     }
 
-
     open fun discardRunningGame() {
+        roomConnections.clear()
+        clearMenuWorldSnapshot()
+        publishedNetworkSession.set(NetworkSessionState.Detached)
         publishedBattleRoom.set(null)
         publishedPlayerList.set(emptyList())
         publishedChatHistory.set(emptyList())
-        updateLoadState {
-            it.copy(
-                mapLoadGeneration = it.mapLoadGeneration + 1,
-                pendingMapPath = null,
-                pendingRendererBattleRoomConfig = null,
-                activeRendererBattleRoomConfig = null,
-                asyncMapLoadPath = null,
-                asyncMapLoadInProgress = false,
-                asyncMapLoadError = null,
-                runningMapPath = null,
-                menuBackgroundActive = false,
-            )
-        }
-        asyncEnginePreloadInProgress.set(false)
-        asyncEnginePreloadError = null
+        updateLoadState { it.discard() }
+        enginePreloader.reset(engineAvailable = gameEngine != null)
+        // Physical workers keep their own leases until they actually release the engine.
         clearInputState()
         synchronized(gameLock) {
             gameEngine?.let { engine ->
@@ -1072,30 +943,23 @@ abstract class GameSession {
             true
         } == true
 
-    open suspend fun requestReloadTransfer(): Boolean {
-        // Flag first, lock second: readers check the flag before touching gameLock, so the frame
-        // loop keeps rendering (and the reload dialog stays clickable) for the whole reload.
-        modReloadInProgress = true
-        try {
-            synchronized(gameLock) {
-                val engine = gameEngine ?: ensureStarted(lastViewport)
-                runCatching {
-                    engine.beginLoadingStatus("Loading custom unit data", 12)
-                    engine.loadLevel("Loading custom unit data")
-                    engine.modManager.saveModSelection()
-                    engine.modManager.applyAndSaveMods()
-                    engine.markLoadingStatusComplete("Mods reloaded")
-                    engine.settingsEngine?.save()
-                }.onFailure { error ->
-                    logger.error(error) { "Failed to reload mods" }
-                    engine.gameUI?.showHighPriorityMessage("Mod reload failed: ${error.message ?: error.javaClass.simpleName}")
-                    throw error
-                }
+    open suspend fun requestReloadTransfer(): Boolean = withModReload {
+        synchronized(gameLock) {
+            val engine = gameEngine ?: ensureStarted(lastViewport)
+            runCatching {
+                engine.beginLoadingStatus("Loading custom unit data", 12)
+                engine.loadLevel("Loading custom unit data")
+                engine.modManager.saveModSelection()
+                engine.modManager.applyAndSaveMods()
+                engine.markLoadingStatusComplete("Mods reloaded")
+                engine.settingsEngine?.save()
+            }.onFailure { error ->
+                logger.error(error) { "Failed to reload mods" }
+                engine.gameUI?.showHighPriorityMessage("Mod reload failed: ${error.message ?: error.javaClass.simpleName}")
+                throw error
             }
-        } finally {
-            modReloadInProgress = false
         }
-        return true
+        true
     }
 
     open fun requestSurrender() {
@@ -1154,8 +1018,9 @@ abstract class GameSession {
         return synchronized(gameLock) {
             val engine = activeEngineLocked() ?: return@synchronized null
             val networkEngine = engine.networkEngine ?: return@synchronized null
-            if (!engine.isNetworkGameActive() || !networkEngine.gameHasBeenStarted) return@synchronized null
-            RunningMultiplayerExitInfo(isHost = networkEngine.isServer)
+            val state = networkEngine.sessionState() as? NetworkSessionState.Playing ?: return@synchronized null
+            if (!state.isMultiplayer || engine.replayEngine.isReplaying) return@synchronized null
+            RunningMultiplayerExitInfo(isHost = state.authority == NetworkAuthority.Host)
         }
     }
 
@@ -1168,7 +1033,8 @@ abstract class GameSession {
     open fun scheduleReturnToBattleRoom(): Boolean =
         runEngineCommand("schedule return to battle room") { engine ->
             val networkEngine = engine.networkEngine ?: return@runEngineCommand false
-            if (!networkEngine.networkGameActive || !networkEngine.gameHasBeenStarted || !networkEngine.isServer) {
+            val state = networkEngine.sessionState()
+            if (state !is NetworkSessionState.Playing || state.authority != NetworkAuthority.Host) {
                 return@runEngineCommand false
             }
             networkEngine.scheduleDefaultReturnToBattleroom()
@@ -1243,7 +1109,7 @@ abstract class GameSession {
 
     protected abstract fun applyViewport(engine: GameEngine, viewport: Viewport)
 
-    protected open fun clearInputState() = Unit
+    open fun clearInputState() = Unit
 
     protected open fun activeRunningMapPath(engine: GameEngine): String? =
         loadState.runningMapPath
@@ -1285,22 +1151,11 @@ abstract class GameSession {
             ensureStarted(viewport)
         }
 
-    protected fun preloadEngineInBackground(requestedViewport: Viewport) {
-        val startedAt = System.nanoTime()
-        runCatching {
-            val viewport = requestedViewport.takeIf { it.width > 0 && it.height > 0 } ?: defaultPreloadViewport
-            lastViewport = viewport
-            val engine = ensureStartedOutsideGameLock(viewport)
-            synchronized(gameLock) {
-                applyViewport(engine, viewport)
-            }
-            logger.info { "Prepared engine asynchronously: ${elapsedMs(startedAt)}ms" }
-        }.onFailure { error ->
-            asyncEnginePreloadError = error
-            logger.error(error) { "async engine preload failed" }
-        }.also {
-            asyncEnginePreloadInProgress.set(false)
-        }
+    private fun preloadEngine(requestedViewport: Viewport) {
+        val viewport = requestedViewport.takeIf { it.width > 0 && it.height > 0 } ?: defaultPreloadViewport
+        lastViewport = viewport
+        val engine = ensureStartedOutsideGameLock(viewport)
+        synchronized(gameLock) { applyViewport(engine, viewport) }
     }
 
     private fun runBattleRoomCommand(
@@ -1322,12 +1177,17 @@ abstract class GameSession {
     private fun currentBattleRoomFromEngineLocked(refreshNetworkStatus: Boolean = true): BattleRoomSnapshot? {
         val engine = gameEngine ?: GameEngine.getInstance() ?: return null
         val networkEngine = engine.networkEngine ?: return null
-        if (!networkEngine.networkGameActive && !networkEngine.isServer && !networkEngine.isProxyController) return null
+        val state = networkEngine.sessionState()
+        publishedNetworkSession.set(state)
+        if (state is NetworkSessionState.Detached || state is NetworkSessionState.Disconnected) return null
         val settings = networkEngine.roomSettings
         val players = battleRoomPlayerTeams().map { team ->
             team.toBattleRoomPlayer(
                 isLocal = team == networkEngine.localPlayerTeam || team == engine.playerTeam,
             )
+        }
+        if (players.isNotEmpty()) {
+            networkEngine.getActiveServerConnection()?.socket?.let(roomConnections::roomReady)
         }
         return BattleRoomSnapshot(
             room = BattleRoomCoreConfig(
@@ -1337,9 +1197,11 @@ abstract class GameSession {
             mapDisplayName = settings.mapPath?.let(MapMetadata::getMapName) ?: "Unknown map",
             mapTypeLabel = settings.gameModeType?.getDisplayName() ?: "Multiplayer",
             players = players,
-            isHost = networkEngine.isServer || networkEngine.isProxyController,
-            isNetworkMultiplayer = engine.isNetworkGameActive(),
+            isHost = state.canManageRoom,
+            isNetworkMultiplayer = state.isMultiplayer && !engine.replayEngine.isReplaying,
             rwxP2PSession = networkEngine.p2pSession,
+            canInviteSteamFriends = state.authority == NetworkAuthority.Host && state.isMultiplayer &&
+                    (DisabledSteamEngine.getInstance() as? SteamLobbyConnection)?.canInviteFriends == true,
             requiredModsSummary = if (refreshNetworkStatus || cachedBattleRoomRequiredModsSummary == null) {
                 runCatching { networkEngine.requiredModsSummary }.getOrNull()
                     .also { cachedBattleRoomRequiredModsSummary = it }
@@ -1369,13 +1231,7 @@ abstract class GameSession {
     )
 
     private fun prepareActiveBattleRoomEngine(engine: GameEngine) {
-        updateLoadState {
-            it.copy(
-                menuBackgroundActive = false,
-                pendingRendererBattleRoomConfig = null,
-                pendingMapPath = null,
-            )
-        }
+        updateLoadState { it.queue(null) }
         engine.isStopped = false
         engine.isPaused = false
         installCoreNetworkCallbacksIfMissing(engine)
@@ -1396,7 +1252,7 @@ abstract class GameSession {
     ) {
         val networkEngine = engine.networkEngine ?: return
         val resolvedPath = mapPath?.takeIf { it.isNotBlank() }
-            ?: networkEngine.selectedMapPath?.takeIf { it.isNotBlank() }
+            ?: networkEngine.networkMapPath?.takeIf { it.isNotBlank() }
             ?: "maps/skirmish/[z;p10]Crossing Large (10p).tmx"
         engine.currentMapPath = resolvedPath
         networkEngine.selectedMapPath = resolvedPath
@@ -1449,132 +1305,66 @@ abstract class GameSession {
         )
     }
 
-    /**
-     * Loads a level on the calling thread while holding [gameLock], then publishes its first frame.
-     *
-     * [generation] is the load's ticket: a newer request bumps [mapLoadGeneration], so a load that
-     * finds its generation stale is discarded instead of overwriting the current frame or reporting
-     * an error for a request nobody is waiting on any more.
-     *
-     * @param kind noun used in log lines, e.g. "map", "replay".
-     * @param requestKey what was asked for, logged alongside [kind].
-     */
     private fun loadLevelInBackground(
-        kind: String,
-        requestKey: String,
+        request: SessionMapRequest,
         requestedViewport: Viewport,
         generation: Long,
-        load: (GameEngine) -> Unit,
-    ) {
-        var loadMs = 0L
-        var firstFrameMs = 0L
+    ) = withMapLoadEngine {
         val startedAt = System.nanoTime()
-        var loadedCurrentRequest = false
         runCatching {
             synchronized(gameLock) {
-                if (generation != loadState.mapLoadGeneration) {
-                    return@synchronized
-                }
+                if (generation != loadState.mapLoadGeneration) return@synchronized false
                 val viewport = requestedViewport.takeIf { it.width > 0 && it.height > 0 } ?: defaultPreloadViewport
                 lastViewport = viewport
                 val engine = ensureStarted(viewport)
                 applyViewport(engine, viewport)
-                val loadStartedAt = System.nanoTime()
-                load(engine)
-                loadMs = elapsedMs(loadStartedAt)
-                val firstFrameStartedAt = System.nanoTime()
-                firstFrameMs = elapsedMs(firstFrameStartedAt)
-                if (generation == loadState.mapLoadGeneration) {
-                    loadedCurrentRequest = true
-                }
+                loadRequestedLevel(engine, request)
+                completeMapPreparation(generation, request.path)
             }
-            if (!loadedCurrentRequest) {
-                logger.info { "Discarded $kind preparation: $requestKey" }
-                return@runCatching
-            }
-            logger.info {
-                "Prepared $kind asynchronously: $requestKey " +
-                        "(total=${elapsedMs(startedAt)}ms, load=${loadMs}ms, firstFrame=${firstFrameMs}ms)"
-            }
+        }.onSuccess { published ->
+            if (published) logger.info { "Prepared level: ${request.path} (${elapsedMs(startedAt)}ms)" }
         }.onFailure { error ->
-            if (loadState.mapLoadGeneration == generation) {
-                updateLoadState { if (it.mapLoadGeneration == generation) it.copy(asyncMapLoadError = error) else it }
-                logger.error(error) { " async $kind load failed: $requestKey" }
-            } else {
-                logger.info { "Ignored stale  $kind load failure for: $requestKey" }
-            }
-        }.also {
-            updateLoadState { if (it.mapLoadGeneration == generation) it.copy(asyncMapLoadInProgress = false) else it }
+            failMapPreparation(generation, error)
+            if (loadState.mapLoadGeneration == generation) logger.error(error) { "Level load failed: ${request.path}" }
         }
+        Unit
     }
-
-    private fun loadMapInBackground(mapPath: String, requestedViewport: Viewport, generation: Long) =
-        loadLevelInBackground("map", mapPath, requestedViewport, generation) { engine ->
-            loadMap(engine, mapPath)
-        }
-
-    private fun loadSavedGameInBackground(
-        saveName: String,
-        requestedViewport: Viewport,
-        generation: Long,
-    ) = loadLevelInBackground("saved game", saveName, requestedViewport, generation) { engine ->
-        loadSavedGame(engine, saveName)
-    }
-
-    private fun loadReplayInBackground(replayName: String, requestedViewport: Viewport, generation: Long) =
-        loadLevelInBackground("replay", replayName, requestedViewport, generation) { engine ->
-            loadReplay(engine, replayName)
-        }
 
     protected fun loadPendingMap(engine: GameEngine) {
         val staged = loadState
-        val mapPath = staged.pendingMapPath ?: return
-        val battleRoomConfig = staged.pendingRendererBattleRoomConfig?.takeIf { it.room.mapPath == mapPath }
-        // Consume only the values read above: a request staged concurrently by another thread must
-        // survive this clear instead of being wiped along with the one being handled.
-        updateLoadState { current ->
-            current.copy(
-                pendingMapPath = current.pendingMapPath.takeUnless { it == mapPath },
-                pendingRendererBattleRoomConfig = if (staged.runningMapPath == mapPath && engine.hasLoadedLevel) {
-                    current.pendingRendererBattleRoomConfig?.takeUnless { it === staged.pendingRendererBattleRoomConfig }
-                } else {
-                    current.pendingRendererBattleRoomConfig
-                },
-            )
-        }
-        if (staged.runningMapPath == mapPath && engine.hasLoadedLevel) {
-            return
-        }
+        val request = staged.pendingRequest ?: return
+        val loading = staged.begin(request)
+        if (loading == staged || !loadStateRef.compareAndSet(staged, loading)) return
+        val generation = loading.mapLoadGeneration
         runCatching {
-            if (battleRoomConfig != null) {
-                loadBattleRoomMap(engine, battleRoomConfig)
-            } else {
-                loadMap(engine, mapPath)
+            val sameRoom = request !is SessionMapRequest.BattleRoom || staged.activeRendererBattleRoomConfig == request.config
+            if (staged.runningMapPath != request.path || !engine.hasLoadedLevel || !sameRoom) {
+                loadRequestedLevel(engine, request)
             }
+            completeMapPreparation(generation, request.path)
         }.onFailure { error ->
-            // A successful load clears the draft itself. On failure it must be dropped here too:
-            // currentBattleRoom() reads the draft before the engine, so a leaked one would keep
-            // showing a room that was never created.
-            if (battleRoomConfig != null) {
-                updateLoadState { current ->
-                    current.copy(
-                        pendingRendererBattleRoomConfig = current.pendingRendererBattleRoomConfig
-                            ?.takeUnless { it == battleRoomConfig },
-                    )
-                }
-            }
-            logger.error(error) { " map load failed: $mapPath" }
+            failMapPreparation(generation, error)
+            logger.error(error) { "Map load failed: ${request.path}" }
         }
     }
 
-    protected open fun loadMap(engine: GameEngine, mapPath: String) {
-        updateLoadState {
-            it.copy(
-                menuBackgroundActive = false,
-                activeRendererBattleRoomConfig = null,
-                runningMapPath = mapPath,
-            )
+    private fun loadRequestedLevel(engine: GameEngine, request: SessionMapRequest) {
+        when (request) {
+            is SessionMapRequest.Map -> loadMap(engine, request.path)
+            is SessionMapRequest.SavedGame -> loadSavedGame(engine, request.path)
+            is SessionMapRequest.Replay -> loadReplay(engine, request.path)
+            is SessionMapRequest.BattleRoom -> loadBattleRoomMap(engine, request.config)
+            is SessionMapRequest.StartedGame -> BattleRoomRuntime.setupGame()
+            SessionMapRequest.MenuBackground -> engine.loadMenuBackground()
         }
+        check(engine.hasLoadedLevel) { "Level did not load: ${request.path}" }
+    }
+
+    protected open fun loadMap(engine: GameEngine, mapPath: String) {
+        // Standalone missions create their own teams and use the map's rules. A previous
+        // local room must not leave its server flags, teams or income settings active.
+        engine.networkEngine?.disconnectNetworking("loading new map")
+        engine.remoteMapStream = null
         engine.isStopped = false
         engine.isPaused = false
         engine.currentMapPath = mapPath
@@ -1582,13 +1372,6 @@ abstract class GameSession {
     }
 
     protected open fun loadSavedGame(engine: GameEngine, saveName: String) {
-        updateLoadState {
-            it.copy(
-                menuBackgroundActive = false,
-                activeRendererBattleRoomConfig = null,
-                runningMapPath = saveName,
-            )
-        }
         engine.networkEngine?.disconnectNetworking("loading new save")
         engine.isStopped = false
         engine.isPaused = false
@@ -1599,12 +1382,6 @@ abstract class GameSession {
     }
 
     protected open fun loadBattleRoomMap(engine: GameEngine, config: BattleRoomLaunchConfig) {
-        updateLoadState {
-            it.copy(
-                menuBackgroundActive = false,
-                runningMapPath = config.room.mapPath,
-            )
-        }
         engine.currentMapPath = config.room.mapPath
         engine.isStopped = false
         engine.isPaused = false
@@ -1620,23 +1397,9 @@ abstract class GameSession {
 
         check(networkEngine.startBattleRoomGame()) { "Unable to start battle room game" }
         BattleRoomRuntime.setupGame()
-        val resolvedMapPath = activeRunningMapPath(engine) ?: config.room.mapPath
-        updateLoadState {
-            it.copy(
-                activeRendererBattleRoomConfig = config,
-                pendingRendererBattleRoomConfig = null,
-                runningMapPath = resolvedMapPath,
-            )
-        }
     }
 
     protected open fun loadReplay(engine: GameEngine, replayName: String) {
-        updateLoadState {
-            it.copy(
-                menuBackgroundActive = false,
-                runningMapPath = replayName,
-            )
-        }
         engine.isGameStarted = false
         engine.isStopped = false
         engine.isPaused = false

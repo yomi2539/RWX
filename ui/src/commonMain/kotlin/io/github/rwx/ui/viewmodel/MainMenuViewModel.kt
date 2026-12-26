@@ -2,7 +2,7 @@ package io.github.rwx.ui.viewmodel
 
 import io.github.rwx.session.GameSession
 import io.github.rwx.session.RunningGameSnapshot
-import io.github.rwx.ui.AppScreen
+import io.github.rwx.ui.PageRoute
 import io.github.rwx.ui.model.*
 
 class MainMenuViewModel(
@@ -25,7 +25,7 @@ class MainMenuViewModel(
         publish(state.value.copy(items = MainMenuItems.items(canResume)))
     }
 
-    fun refresh(screen: AppScreen, canResume: Boolean, nowMillis: Long) {
+    fun refresh(screen: PageRoute?, canResume: Boolean, nowMillis: Long) {
         publish(MainMenuUiState(MainMenuItems.items(canResume), refreshOverview(screen, canResume, nowMillis)))
     }
 
@@ -36,8 +36,8 @@ class MainMenuViewModel(
         if (!cleared && state.value.items.any { it.action == action }) onAction(action)
     }
 
-    private fun refreshOverview(screen: AppScreen, canResume: Boolean, nowMillis: Long): MainMenuOverview? {
-        if (screen != AppScreen.MainMenu) {
+    private fun refreshOverview(screen: PageRoute?, canResume: Boolean, nowMillis: Long): MainMenuOverview? {
+        if (screen != PageRoute.MainMenu) {
             active = false; return null
         }
         if (!active) {

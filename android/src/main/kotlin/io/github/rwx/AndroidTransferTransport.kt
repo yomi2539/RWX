@@ -43,7 +43,7 @@ internal class AndroidTransferTransport(
         require(!sessions.containsKey(id) && sessions.size < 4)
         val session = create(room, id, local, remote, ice, send)
         try {
-            attach(session, session.peer.createDataChannel(WebRtcTransferPipe.LABEL, DataChannel.Init().apply { ordered = true }))
+            attach(session, session.peer.createDataChannel(WebRtcTransferPipe.TRANSFER_PURPOSE_LABEL, DataChannel.Init().apply { ordered = true }))
             session.peer.createOffer(descriptionObserver(session, "offer"), MediaConstraints())
         } catch (error: Exception) {
             session.pipe.fail(error)
@@ -54,7 +54,7 @@ internal class AndroidTransferTransport(
 
     @Synchronized
     fun handle(signal: WebRtcTunnelProxy.Signal) {
-        if (!signal.isValid() || signal.purpose != WebRtcTransferPipe.LABEL) return
+        if (!signal.isValid() || signal.purpose != WebRtcTransferPipe.TRANSFER_PURPOSE_LABEL) return
         val id = signal.sessionId!!
         val session = sessions[id]
         if (session == null) {
@@ -109,14 +109,14 @@ internal class AndroidTransferTransport(
                 if (candidate == null) return
                 emit(session, WebRtcTunnelProxy.Signal(roomId = room, sessionId = id, fromPeerId = local, toPeerId = remote,
                     type = "ice", candidateSdpMid = candidate.sdpMid, candidateSdpMLineIndex = candidate.sdpMLineIndex,
-                    candidateSdp = candidate.sdp, purpose = WebRtcTransferPipe.LABEL))
+                    candidateSdp = candidate.sdp, purpose = WebRtcTransferPipe.TRANSFER_PURPOSE_LABEL))
             }
             override fun onIceCandidatesRemoved(candidates: Array<out IceCandidate>?) = Unit
             override fun onAddStream(stream: MediaStream?) = Unit
             override fun onRemoveStream(stream: MediaStream?) = Unit
             override fun onDataChannel(channel: DataChannel?) {
                 if (channel == null) return
-                if (session.closed.get() || channel.label() != WebRtcTransferPipe.LABEL || session.channel != null) {
+                if (session.closed.get() || channel.label() != WebRtcTransferPipe.TRANSFER_PURPOSE_LABEL || session.channel != null) {
                     channel.close()
                     channel.dispose()
                     return
@@ -167,7 +167,7 @@ internal class AndroidTransferTransport(
                 override fun onSetSuccess() {
                     emit(session, WebRtcTunnelProxy.Signal(roomId = session.room, sessionId = session.id,
                         fromPeerId = session.local, toPeerId = session.remote, type = type,
-                        sdpType = description.type.canonicalForm(), sdp = description.description, purpose = WebRtcTransferPipe.LABEL))
+                        sdpType = description.type.canonicalForm(), sdp = description.description, purpose = WebRtcTransferPipe.TRANSFER_PURPOSE_LABEL))
                 }
                 override fun onSetFailure(error: String?) = session.pipe.fail(IOException("Could not set transfer session description"))
             }, description)

@@ -24,6 +24,7 @@ data class BattleRoomModel(
     val revision: Long = 0,
     val mapRevision: Long = 0,
     val isAvailable: Boolean = true,
+    val canInviteSteamFriends: Boolean = false,
 ) {
     fun canConfigurePlayer(playerId: String): Boolean = isAvailable && playerId.isNotBlank() &&
         players.any { (val id, val isLocal) -> id == playerId && (isHost || isLocal) }
@@ -34,6 +35,7 @@ data class BattleRoomModel(
         if (action == BattleRoomAction.Back) return action
         if (!isAvailable) return null
         return when (action) {
+            BattleRoomAction.InviteSteamFriends -> action.takeIf { isHost && canInviteSteamFriends }
             BattleRoomAction.SelectMap, BattleRoomAction.OpenOptions, BattleRoomAction.Start, BattleRoomAction.AddAI -> action.takeIf { isHost }
             is BattleRoomAction.SelectPlayer -> action.takeIf { canConfigurePlayer(it.playerId) }
             is BattleRoomAction.ConfigurePlayers -> {
@@ -53,6 +55,7 @@ data class BattleRoomModel(
 }
 
 sealed interface BattleRoomAction {
+    data object InviteSteamFriends : BattleRoomAction
     data object Back : BattleRoomAction
 
     /** Host: open the map-select screen. */
@@ -84,6 +87,7 @@ enum class BattleRoomPlayerOperation {
 }
 
 sealed interface BattleRoomOutcome {
+    data object InviteSteamFriends : BattleRoomOutcome
     data object Close : BattleRoomOutcome
     data object StartGame : BattleRoomOutcome
     data object OpenMapSelect : BattleRoomOutcome
@@ -97,6 +101,7 @@ sealed interface BattleRoomOutcome {
 
 object BattleRoomNavigation {
     fun outcomeFor(action: BattleRoomAction): BattleRoomOutcome = when (action) {
+        BattleRoomAction.InviteSteamFriends -> BattleRoomOutcome.InviteSteamFriends
         BattleRoomAction.Back -> BattleRoomOutcome.Close
         BattleRoomAction.SelectMap -> BattleRoomOutcome.OpenMapSelect
         BattleRoomAction.OpenOptions -> BattleRoomOutcome.OpenGameOptions

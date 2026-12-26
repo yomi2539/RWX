@@ -1,23 +1,18 @@
 package io.github.rwx.app
 
-internal sealed interface FrameSource {
-    data object Game : FrameSource
-    data object BackgroundBattle : FrameSource
-    data object Loading : FrameSource
-    data object Empty : FrameSource
+import io.github.rwx.ui.AppFlowState
+
+internal enum class FrameSource {
+    Game, BackgroundBattle, WorldSnapshot, Loading, Empty;
 
     companion object {
-        fun from(
-            presentation: ScreenPresentation,
-            isJoinPending: Boolean,
-            isStartupMenuBackgroundLoading: Boolean,
-            isEngineLoading: Boolean,
-        ): FrameSource = when {
+        fun from(state: AppFlowState, presentation: ScreenPresentation, isJoinPending: Boolean): FrameSource = when {
             isJoinPending -> Empty
-            isStartupMenuBackgroundLoading || isEngineLoading -> Loading
+            state is AppFlowState.Loading -> Loading
             else -> when (presentation.gameSurface) {
                 GameSurface.InGame -> Game
                 GameSurface.MenuBackground, GameSurface.PreparingMenuBackground -> BackgroundBattle
+                GameSurface.WorldSnapshot -> WorldSnapshot
                 GameSurface.Hidden -> Empty
             }
         }

@@ -2,6 +2,8 @@ package io.github.rwx.steam
 
 import com.codedisaster.steamworks.SteamAPI
 import com.codedisaster.steamworks.SteamLibraryLoader
+import com.corrodinggames.rts.gameFramework.steam.DisabledSteamEngine
+import io.github.rwx.logger
 import java.io.IOException
 import java.io.InputStream
 import java.lang.foreign.Arena
@@ -114,10 +116,13 @@ class SteamBridge(
     private val backend: SteamBackend = SteamworksBackend(),
     private val env: (String) -> String? = System::getenv,
 ) {
+    private var lobbyEngine: SteamLobbyEngine? = null
     var enabled: Boolean = false
         private set
 
+    @Synchronized
     fun init(noSteam: Boolean): Boolean {
+        if (enabled) return true
         if (noSteam) return false
         if (env(NO_STEAM_ENV) == "1") return false
         setSteamAppIdEnv()
@@ -127,6 +132,14 @@ class SteamBridge(
             } catch (_: Throwable) {
                 false
             }
+        if (enabled && backend is SteamworksBackend) {
+            runCatching { SteamLobbyEngine() }.onSuccess { engine ->
+                lobbyEngine = engine
+                DisabledSteamEngine.instance = engine
+            }.onFailure { error ->
+                logger.warn(error) { "Unable to initialize Steam multiplayer" }
+            }
+        }
         return enabled
     }
 
@@ -159,21 +172,30 @@ class SteamBridge(
         }
     }
 
+    @Synchronized
     fun pump() {
         if (!enabled) return
         try {
             backend.pump()
+            lobbyEngine?.pump()
         } catch (_: Throwable) {
         }
     }
 
+    @Synchronized
     fun shutdown() {
         if (!enabled) return
         try {
-            backend.shutdown()
+            lobbyEngine?.dispose()
         } catch (_: Throwable) {
         } finally {
+            if (DisabledSteamEngine.instance === lobbyEngine) DisabledSteamEngine.instance = DisabledSteamEngine()
+            lobbyEngine = null
             enabled = false
+            try {
+                backend.shutdown()
+            } catch (_: Throwable) {
+            }
         }
     }
 

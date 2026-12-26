@@ -56,7 +56,7 @@ internal fun AppOverlayContent(
                 AppNavHost(pages) { action ->
                     if (canInteract) dispatch(action)
                 }
-                if (state.showComposeOverlay && state.screen == AppScreen.ModWindow) {
+                if (state.showComposeOverlay && state.flow is AppFlowState.ModWindow) {
                     StyleScreen(state, { if (canInteract) dispatch(it) }) {
                         state.modWindow?.let { page ->
                             ModWindowScreen(page) {

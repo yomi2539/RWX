@@ -226,7 +226,7 @@ class SkiaGraphicsEngine private constructor(
             val shaped = resources.fonts.line(str, paint)
             val left = alignedX(f, shaped.width, paint)
             drawRect(SkiaRect(left - f3, f2 - f3, left + shaped.width + f3, f2 + shaped.height + f3), paint2)
-            a(str, f, f2 - shaped.ascent, paint)
+            a(str, f, f2 + ceil(shaped.height), paint)
             return
         }
         val rows = resources.fonts.shapedLines(str, paint)
@@ -252,7 +252,8 @@ class SkiaGraphicsEngine private constructor(
                     canvas.drawTextBlob(
                         it,
                         alignedX(f, shaped.width, paint),
-                        f2,
+                        // Legacy desktop callers position text by the bottom of its first line box.
+                        f2 - ceil(shaped.height) - shaped.ascent,
                         paints.configure(paint)
                     )
                 }
@@ -262,7 +263,9 @@ class SkiaGraphicsEngine private constructor(
         val rows = resources.fonts.shapedLines(str, paint)
         val width = rows.maxOf { it?.width ?: 0f }
         val left = alignedX(f, width, paint)
-        drawTextRows(rows, left, f2, spacing = resources.fonts.lineSpacing(str, paint), paint)
+        val firstRow = rows.firstOrNull() ?: resources.fonts.line("", paint)
+        val firstBaseline = f2 - ceil(firstRow.height) - firstRow.ascent
+        drawTextRows(rows, left, firstBaseline, spacing = resources.fonts.lineSpacing(str, paint), paint)
     }
 
     override fun a(str: String?, paint: Paint?): Int {

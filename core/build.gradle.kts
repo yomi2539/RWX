@@ -27,7 +27,7 @@ dependencies {
     compileOnly(libs.httpclient)
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.cio)
-    implementation(libs.ktor.client.websockets)
+    implementation(libs.mldht)
     implementation(libs.commons.compress)
     api(libs.kotlinx.coroutines.core)
     api(libs.tomlkt)
@@ -50,4 +50,12 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testRuntimeOnly(libs.junit.platform.launcher)
     testImplementation(libs.httpclient)
+}
+
+tasks.register<JavaExec>("publicDhtDiagnostics") {
+    group = "verification"
+    description = "Checks public Mainline bootstrap, announce_peer and independent get_peers readback."
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("io.github.rwx.p2p.P2PDiagnosticsMain")
+    args("public-dht", "240000", layout.buildDirectory.dir("public-dht").get().asFile.absolutePath)
 }

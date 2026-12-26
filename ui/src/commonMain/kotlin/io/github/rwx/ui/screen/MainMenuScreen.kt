@@ -13,38 +13,19 @@ import io.github.rwx.AppMetadata
 import io.github.rwx.app.AppAction
 import io.github.rwx.ui.*
 import io.github.rwx.ui.component.GradientText
-import io.github.rwx.ui.model.MainMenuAction
-import io.github.rwx.ui.model.MainMenuItem
-import io.github.rwx.ui.model.MainMenuOverview
 import io.github.rwx.ui.style.UiScreenContext
 import io.github.rwx.ui.style.console.MainMenu
 
-/** The host fallback uses the same default menu as the selected tactical style. */
 @Composable
 fun MainMenuScreen(
-    items: List<MainMenuItem>,
-    colorSchemeId: ColorSchemeId = ColorSchemeRegistry.defaultSchemeId,
-    menuBackgroundVisible: Boolean = false,
-    enableAnimations: Boolean = true,
-    overview: MainMenuOverview? = null,
-    onReplayAction: (Long, String) -> Unit = { _, _ -> },
-    onMenuAction: (MainMenuAction) -> Unit = {},
-    onDiscardGame: () -> Unit = {},
+    state: AppUiState,
+    dispatch: (AppAction) -> Unit,
 ) {
-    val scheme = ColorSchemeRegistry.schemeFor(colorSchemeId).withOverlayOpacity(LocalOverlayOpacity.current)
+    val scheme = ColorSchemeRegistry.schemeFor(state.colorSchemeId).withOverlayOpacity(LocalOverlayOpacity.current)
     CompositionLocalProvider(LocalColorScheme provides scheme) {
         MainMenu(UiScreenContext(
-            state = AppUiState(screen = AppScreen.MainMenu, composeEnabled = true, mainMenuItems = items,
-                mainMenuOverview = overview, colorSchemeId = colorSchemeId, enableAnimations = enableAnimations,
-                menuBackgroundVisible = menuBackgroundVisible),
-            dispatch = { action ->
-                when (action) {
-                    is AppAction.Menu -> onMenuAction(action.action)
-                    is AppAction.MenuReplay -> onReplayAction(action.revision, action.replayName)
-                    AppAction.DiscardGame -> onDiscardGame()
-                    else -> Unit
-                }
-            },
+            state = state,
+            dispatch = dispatch,
             defaultContent = {},
         ))
     }

@@ -57,6 +57,7 @@ class MapCatalog(
                 val fileName = mapPath.substringAfterLast('/')
                 MapEntry(
                     mapAssetPath = mapPath,
+                    type = mode,
                     playerCount = playerCount(fileName),
                     requiredRwxFeatures = MapFeatureDetector.requiredFeaturesForMap(mapPath),
                     previewOverride = preview,
@@ -126,6 +127,7 @@ class MapCatalog(
         }
         return MapEntry(
             mapAssetPath = mapPath,
+            type = mode,
             playerCount = playerCount(fileName),
             requiredRwxFeatures = MapFeatureDetector.requiredFeaturesForMap(mapPath),
             previewOverride = siblingPreview,
@@ -194,6 +196,7 @@ class MapCatalog(
         val fileName = mapAssetPath.substringAfterLast('/')
         return MapEntry(
             mapAssetPath = mapAssetPath,
+            type = mode,
             playerCount = playerCount(fileName),
             requiredRwxFeatures = MapFeatureDetector.requiredFeaturesForMap(mapAssetPath),
             previewOverride = MapEntry.cachedPreview(mapAssetPath),

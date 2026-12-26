@@ -75,7 +75,7 @@ class WebRtcTransferPipe(
     override fun close() = fail()
 
     companion object {
-        const val LABEL = "transfer-v1"
+        const val TRANSFER_PURPOSE_LABEL = "transfer-v1"
         const val MAX_PACKET_BYTES = 64 * 1024
     }
 }

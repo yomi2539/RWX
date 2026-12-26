@@ -7,14 +7,6 @@ import com.corrodinggames.rts.gameFramework.GameEngine
 import com.corrodinggames.rts.gameFramework.network.NetworkEngine
 import com.corrodinggames.rts.gameFramework.network.TeamLayoutType
 
-/**
- * Applies the room fog rules restored by a standalone skirmish/sandbox save to the loaded map.
- *
- * A sandbox save restores its room rules but deliberately leaves the map's initial fog untouched.
- * Android initializes a skirmish map without explicit fog metadata as no-fog, while the desktop
- * engine initializes it as LOS. Apply the restored room rules here so that backend default does
- * not change the saved game mode.
- */
 fun GameEngine.applyLoadedSinglePlayerFogRules() {
     val network = networkEngine ?: return
     if (!network.singleplayerServer || network.networkGameActive) return
@@ -103,6 +95,7 @@ fun GameEngine.configureLocalBattleRoom(
     // Starting a local server resets its mutable settings. Snapshot the requested rules first,
     // including when a caller captured them directly from this engine's current room.
     val settings = config.room.options.clone()
+    LocalBattleRoomRules.set(this, config.useMapRules)
     if (networkEngine.roomSettings === config.room.options) {
         networkEngine.roomSettings = networkEngine.roomSettings.clone()
     }
@@ -140,8 +133,12 @@ fun GameEngine.configureLocalBattleRoom(
     networkEngine.roomSettings = settings
     networkEngine.a(settings)
 
-    repeat(config.aiPlayerCount.coerceAtLeast(0)) {
-        networkEngine.addAIToGame()
+    if (config.useMapRules) {
+        configureLocalScenarioTeams()
+    } else {
+        repeat(config.aiPlayerCount.coerceAtLeast(0)) {
+            networkEngine.addAIToGame()
+        }
     }
     config.teamLayout?.let(networkEngine::applyBattleRoomTeamLayout)
     return networkEngine

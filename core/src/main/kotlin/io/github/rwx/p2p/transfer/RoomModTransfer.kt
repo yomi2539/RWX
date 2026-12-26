@@ -1,7 +1,9 @@
 package io.github.rwx.p2p.transfer
 
+import io.github.rwx.p2p.DhtIdentity
+
 import io.github.rwx.PlatformStorage
-import io.github.rwx.p2p.P2PLobbyService
+import io.github.rwx.p2p.P2PRoomService
 import io.github.rwx.p2p.PreparedP2PPeer
 import io.github.rwx.session.GameLoadingStatus
 import io.github.rwx.session.GameSession
@@ -33,18 +35,18 @@ interface ModTransferPreparationCallbacks {
 class RoomModTransfer(
     private val game: GameSession,
     private val storage: () -> PlatformStorage,
-    private val lobby: P2PLobbyService,
+    private val lobby: P2PRoomService,
 ) : AutoCloseable {
     private val cache by lazy { ArtifactCache(storage().cacheDir.file.toPath().resolve("transfer")) }
     private val host by lazy {
-        TransferHostRepository(game, lobby.transferIdentity, cache, lobby::updateTransferAdvertisement)
+        TransferHostRepository(game, lobby.identity, cache, lobby::updateTransferAdvertisement)
     }
 
     fun beginJoin(roomId: String): Join = Join(roomId)
 
     fun startHost(roomId: String, share: Boolean) {
         lobby.setTransferHandler(host::accept)
-        host.prepare(roomId, share, lobby.signalingServices(), lobby::hostPassword, lobby::hostIsJoinable)
+        host.prepare(roomId, share, lobby.signalingEndpoints(), lobby::hostPassword, lobby::hostIsJoinable)
     }
 
     fun refreshHost() = host.refresh()
@@ -64,7 +66,7 @@ class RoomModTransfer(
                 if (!callbacks.confirmManualJoin()) throw CancellationException()
                 return
             }
-            val fingerprint = TransferIdentity.decode(summary.hostKey!!, maximum = TransferIdentity.MAX_KEY_BYTES).sha256()
+            val fingerprint = DhtIdentity.decode(summary.hostKey!!, maximum = DhtIdentity.MAX_KEY_BYTES).sha256()
             val trustFile = storage().localDir.file.toPath().resolve("trusted-transfer-hosts.json")
             val trusted = if (Files.isRegularFile(trustFile) && Files.size(trustFile) <= 128 * 1024) {
                 runCatching {

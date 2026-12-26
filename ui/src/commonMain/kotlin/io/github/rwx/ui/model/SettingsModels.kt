@@ -1,9 +1,11 @@
 package io.github.rwx.ui.model
 
 import com.corrodinggames.rts.gameFramework.GameEngine
+import io.github.rwx.RENDER_MAP_ATMOSPHERE
+import io.github.rwx.VarBackedStateFlow
 import io.github.rwx.i18n.I18n
 import io.github.rwx.i18n.I18nText
-import io.github.rwx.ui.AppScreen
+import io.github.rwx.ui.PageRoute
 import io.github.rwx.ui.ColorSchemeId
 import io.github.rwx.ui.ColorSchemeRegistry
 import io.github.rwx.ui.DEFAULT_OVERLAY_OPACITY
@@ -69,7 +71,7 @@ enum class AndroidStoragePreference(val storageType: Int, private val text: I18n
     }
 }
 
-class SettingsModel {
+object SettingsModel {
     // Display & Input
     val batterySaving: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val highRefreshRate: MutableStateFlow<Boolean> = MutableStateFlow(true)
@@ -80,6 +82,7 @@ class SettingsModel {
     val showZoomButton: MutableStateFlow<Boolean> = MutableStateFlow(true)
     val showFps: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val renderClouds: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    val renderMapAtmosphere: MutableStateFlow<Boolean> = VarBackedStateFlow(::RENDER_MAP_ATMOSPHERE)
     val renderDoubleScale: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val uiRenderScale: MutableStateFlow<Float> = MutableStateFlow(1f)
     val softFogFading: MutableStateFlow<Boolean> = MutableStateFlow(false)
@@ -174,19 +177,16 @@ sealed interface SettingsAction {
 sealed interface SettingsOutcome {
     data object PreviewChanges : SettingsOutcome
     data object ApplyChanges : SettingsOutcome
-    data class Navigate(val screen: AppScreen) : SettingsOutcome
+    data class Navigate(val screen: PageRoute) : SettingsOutcome
 }
 
 object SettingsNavigation {
-    fun outcomeFor(action: SettingsAction, origin: AppScreen = AppScreen.MainMenu): SettingsOutcome = when (action) {
+    fun outcomeFor(action: SettingsAction): SettingsOutcome = when (action) {
         SettingsAction.PreviewChanges -> SettingsOutcome.PreviewChanges
         SettingsAction.ApplyChanges -> SettingsOutcome.ApplyChanges
         SettingsAction.Back ->
             SettingsOutcome.Navigate(
-                if (origin == AppScreen.InGame)
-                    AppScreen.InGame
-                else
-                    AppScreen.MainMenu
+PageRoute.MainMenu
             )
     }
 }

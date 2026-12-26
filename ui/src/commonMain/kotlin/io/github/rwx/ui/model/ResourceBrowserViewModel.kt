@@ -5,7 +5,7 @@ import io.github.rwx.net.ResourceItem
 import io.github.rwx.net.ResourcePage
 import io.github.rwx.net.ResourceSource
 import io.github.rwx.net.ResourceType
-import io.github.rwx.ui.AppScreen
+import io.github.rwx.ui.PageRoute
 
 val ResourceType.label: String
     get() = when (this) {
@@ -78,7 +78,7 @@ sealed interface ResourceBrowserAction {
 }
 
 sealed interface ResourceBrowserOutcome {
-    data class Navigate(val screen: AppScreen) : ResourceBrowserOutcome
+    data class Navigate(val screen: PageRoute) : ResourceBrowserOutcome
     data object SearchRequested : ResourceBrowserOutcome
     data class SearchSubmitted(val keyword: String) : ResourceBrowserOutcome
     data object LoadMoreRequested : ResourceBrowserOutcome
@@ -90,7 +90,7 @@ sealed interface ResourceBrowserOutcome {
 
 object ResourceBrowserNavigation {
     fun outcomeFor(action: ResourceBrowserAction): ResourceBrowserOutcome = when (action) {
-        ResourceBrowserAction.Back -> ResourceBrowserOutcome.Navigate(AppScreen.MainMenu)
+        ResourceBrowserAction.Back -> ResourceBrowserOutcome.Navigate(PageRoute.MainMenu)
         ResourceBrowserAction.Search -> ResourceBrowserOutcome.SearchRequested
         is ResourceBrowserAction.SubmitSearch -> ResourceBrowserOutcome.SearchSubmitted(action.keyword)
         ResourceBrowserAction.LoadMore -> ResourceBrowserOutcome.LoadMoreRequested

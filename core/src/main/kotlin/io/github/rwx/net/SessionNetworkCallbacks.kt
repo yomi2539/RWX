@@ -1,6 +1,7 @@
 package io.github.rwx.net
 
 import com.corrodinggames.rts.gameFramework.GameEngine
+import com.corrodinggames.rts.gameFramework.network.GameModeType
 import com.corrodinggames.rts.gameFramework.network.NetworkCallbacks
 import com.corrodinggames.rts.gameFramework.network.NetworkConnection
 import io.github.rwx.session.SessionEventQueue
@@ -27,7 +28,19 @@ open class SessionNetworkCallbacks : NetworkCallbacks() {
 
     /** Battle-room UI refresh (original desktop runs librocket `mp.refreshUI()` here). */
     override fun c() {
-        if (GameEngine.getInstance()?.networkEngine?.gameHasBeenStarted == true) return
+        val engine = GameEngine.getInstance()
+        val networkEngine = engine?.networkEngine
+        if (networkEngine?.gameHasBeenStarted == true) return
+        if (networkEngine != null && !networkEngine.isServer && networkEngine.gameSetupReceived) {
+            val mapPath = networkEngine.roomSettings.mapPath?.takeIf { it.isNotBlank() }?.let { mapName ->
+                if (networkEngine.roomSettings.gameModeType == GameModeType.savedGame) mapName
+                else networkEngine.networkMapPath
+            }
+            if (!mapPath.isNullOrBlank()) {
+                networkEngine.selectedMapPath = mapPath
+                engine.currentMapPath = mapPath
+            }
+        }
         SessionEventQueue.requestBattleRoomRefresh()
     }
 }

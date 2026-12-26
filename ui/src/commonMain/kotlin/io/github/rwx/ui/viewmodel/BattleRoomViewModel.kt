@@ -7,7 +7,7 @@ import io.github.rwx.app.defaultBattleRoomAiPlayerCount
 import io.github.rwx.app.toBattleRoomModel
 import io.github.rwx.logger
 import io.github.rwx.session.*
-import io.github.rwx.ui.AppScreen
+import io.github.rwx.ui.PageRoute
 import io.github.rwx.ui.data.MapCatalogFactory
 import io.github.rwx.ui.model.*
 
@@ -82,7 +82,7 @@ class BattleRoomViewModel(private val onAction: (BattleRoomAction) -> Unit = {})
     var selectedMap: MapEntry? = null
         private set
     var isSelectingMapForBattleRoom: Boolean = false
-    private var returnScreen: AppScreen = AppScreen.LevelSelect
+    private var returnScreen: PageRoute = PageRoute.LevelSelect
     private val chatLines = mutableListOf<MultiplayerChatSnapshot>()
     private var roomOpen = false
     private var previewMapPath: String? = null
@@ -126,22 +126,27 @@ class BattleRoomViewModel(private val onAction: (BattleRoomAction) -> Unit = {})
     fun prepareForMap(
         map: MapEntry,
         sandbox: Boolean = false,
-        returnScreen: AppScreen = AppScreen.LevelSelect,
+        returnScreen: PageRoute = PageRoute.LevelSelect,
     ) {
         openRoom()
         selectedMap = map
         this.returnScreen = returnScreen
         val newConfig = BattleRoomLaunchConfig(
             sandbox = sandbox,
-            aiPlayerCount = defaultBattleRoomAiPlayerCount(map.playerCount),
+            aiPlayerCount = if (map.isScriptedScenario) 7 else defaultBattleRoomAiPlayerCount(map.playerCount),
             room = BattleRoomCoreConfig(
                 mapPath = map.mapAssetPath,
                 options = GameRoomSettings(),
             ),
+            useMapRules = map.isScriptedScenario,
         )
         newConfig.room.options.apply {
             aiDifficulty = GameEngine.getInstance()?.settingsEngine?.aiDifficulty ?: 1
             if (map.isSavedGame) gameModeType = GameModeType.savedGame
+            if (map.isScriptedScenario) {
+                fogMode = -1
+                revealedMap = false
+            }
             if (sandbox) {
                 fogMode = 0
                 revealedMap = true
@@ -164,12 +169,12 @@ class BattleRoomViewModel(private val onAction: (BattleRoomAction) -> Unit = {})
         prepareForMap(
             map = map,
             sandbox = true,
-            returnScreen = AppScreen.MainMenu,
+            returnScreen = PageRoute.MainMenu,
         )
         return true
     }
 
-    fun closeRoom(): AppScreen {
+    fun closeRoom(): PageRoute {
         isSelectingMapForBattleRoom = false
         roomOpen = false
         chatLines.clear()
@@ -184,7 +189,7 @@ class BattleRoomViewModel(private val onAction: (BattleRoomAction) -> Unit = {})
     fun selectBattleRoomMap(map: MapEntry) {
         selectedMap = map
         runCatching {
-            check(gameSession.setBattleRoomMap(map.mapAssetPath, gameModeTypeFor(map))) {
+            check(gameSession.setBattleRoomMap(map.mapAssetPath, gameModeTypeFor(map), map.isScriptedScenario)) {
                 "Game session rejected map change"
             }
         }.onFailure { error ->
@@ -197,13 +202,13 @@ class BattleRoomViewModel(private val onAction: (BattleRoomAction) -> Unit = {})
 
     fun prepareHostRoom(map: MapEntry) {
         openRoom()
-        returnScreen = AppScreen.Multiplayer
+        returnScreen = PageRoute.Multiplayer
         selectedMap = map
     }
 
     fun markJoinedRoomStarted() {
         openRoom()
-        returnScreen = AppScreen.Multiplayer
+        returnScreen = PageRoute.Multiplayer
     }
 
     fun updateConnectedRoom(snapshot: BattleRoomSnapshot?): Boolean {
@@ -214,7 +219,7 @@ class BattleRoomViewModel(private val onAction: (BattleRoomAction) -> Unit = {})
 
     fun isMultiplayerRoom(): Boolean =
         runCatching { currentSnapshot(refreshNetworkStatus = false)?.isNetworkMultiplayer }
-            .getOrNull() ?: (returnScreen == AppScreen.Multiplayer)
+            .getOrNull() ?: (returnScreen == PageRoute.Multiplayer)
 
     fun allowedMapSelectModes(): List<LevelSelectMode> =
         if (isMultiplayerRoom()) MULTIPLAYER_MAP_MODES else LevelSelectMode.entries
@@ -231,7 +236,7 @@ class BattleRoomViewModel(private val onAction: (BattleRoomAction) -> Unit = {})
         val snapshot = currentSnapshot()
         if (!roomOpen) {
             openRoom()
-            returnScreen = if (snapshot?.isNetworkMultiplayer == true) AppScreen.Multiplayer else AppScreen.LevelSelect
+            returnScreen = if (snapshot?.isNetworkMultiplayer == true) PageRoute.Multiplayer else PageRoute.LevelSelect
         }
         if (snapshot == null) markUnavailable() else publishRoom(snapshot)
     }

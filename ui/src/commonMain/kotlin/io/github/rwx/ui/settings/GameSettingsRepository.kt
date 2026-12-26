@@ -5,11 +5,10 @@ import com.corrodinggames.rts.gameFramework.SettingsEngine
 import io.github.rwx.PREFERENCE_NAME
 import io.github.rwx.Preference
 import io.github.rwx.PreferenceStorage
-import io.github.rwx.settings.KEY_ANDROID_OPENGL_RENDERER
 import io.github.rwx.ui.ColorSchemeId
 import io.github.rwx.ui.DEFAULT_OVERLAY_OPACITY
-import io.github.rwx.ui.normalizeOverlayOpacity
 import io.github.rwx.ui.model.SettingsModel
+import io.github.rwx.ui.normalizeOverlayOpacity
 
 private fun normalizeUiRenderScale(value: Float): Float =
     if (value.isFinite()) value.coerceIn(0.5f, 3f) else 1f
@@ -20,64 +19,64 @@ class GameSettingsRepository(
     private val preferences: Preference
         get() = preferenceStorage.preference(PREFERENCE_NAME)
 
-    fun loadInto(model: SettingsModel) {
-        loadFromPreferences(model)
+    fun loadInto() {
+        loadFromPreferences()
         val live = GameEngine.getInstance()?.settingsEngine ?: return
-        model.batterySaving.value = live.batterySaving
-        model.highRefreshRate.value = live.highRefreshRate
-        model.slick2dFullScreen.value = live.slick2dFullScreen
-        model.vsync.value = live.renderVsync
-        model.showUnitHp.value = live.showHp
-        model.showWaypoints.value = live.showUnitWaypoints
-        model.showZoomButton.value = live.showZoomButton
-        model.showFps.value = live.showFps
-        model.renderClouds.value = live.renderClouds
-        model.renderDoubleScale.value = live.renderDoubleScale
-        model.uiRenderScale.value = normalizeUiRenderScale(live.uiRenderScale)
-        model.softFogFading.value = live.softFogFading
-        model.shaderEffects.value = live.shaderEffects
-        model.teamShaders.value = live.teamShaders
-        model.useAndroidOpenGlRenderer.value = live.newRender
-        model.renderBackground.value = live.renderBackground
-        model.renderExtraLayers.value = live.renderExtraLayers
-        model.showHpChanges.value = live.showHpChanges
-        model.showUnitIcons.value = live.showUnitIcons
-        model.useMinimapAllyColors.value = live.useMinimapAllyColors
-        model.showWarLogOnScreen.value = live.showWarLogOnScreen
+        SettingsModel.batterySaving.value = live.batterySaving
+        SettingsModel.highRefreshRate.value = live.highRefreshRate
+        SettingsModel.slick2dFullScreen.value = live.slick2dFullScreen
+        SettingsModel.vsync.value = live.renderVsync
+        SettingsModel.showUnitHp.value = live.showHp
+        SettingsModel.showWaypoints.value = live.showUnitWaypoints
+        SettingsModel.showZoomButton.value = live.showZoomButton
+        SettingsModel.showFps.value = live.showFps
+        SettingsModel.renderClouds.value = live.renderClouds
+        SettingsModel.renderDoubleScale.value = live.renderDoubleScale
+        SettingsModel.uiRenderScale.value = normalizeUiRenderScale(live.uiRenderScale)
+        SettingsModel.softFogFading.value = live.softFogFading
+        SettingsModel.shaderEffects.value = live.shaderEffects
+        SettingsModel.teamShaders.value = live.teamShaders
+        SettingsModel.useAndroidOpenGlRenderer.value = live.newRender
+        SettingsModel.renderBackground.value = live.renderBackground
+        SettingsModel.renderExtraLayers.value = live.renderExtraLayers
+        SettingsModel.showHpChanges.value = live.showHpChanges
+        SettingsModel.showUnitIcons.value = live.showUnitIcons
+        SettingsModel.useMinimapAllyColors.value = live.useMinimapAllyColors
+        SettingsModel.showWarLogOnScreen.value = live.showWarLogOnScreen
 
-        model.mouseCaptureEnabled.value = live.enableMouseCapture
-        model.mouseSupport.value = live.mouseSupport
-        model.keyboardSupport.value = live.keyboardSupport
-        model.gestureZoom.value = live.gestureZoom
-        model.useCircleSelect.value = live.useCircleSelect
-        model.showUnitGroups.value = live.showUnitGroups
-        model.immersiveFullScreen.value = live.immersiveFullScreen
-        model.unlockedScreenRotation.value = live.unlockedScreenRotation
-        model.classicInterface.value = live.classicInterface
-        model.forceEnglish.value = live.forceEnglish
+        SettingsModel.mouseCaptureEnabled.value = live.enableMouseCapture
+        SettingsModel.mouseSupport.value = live.mouseSupport
+        SettingsModel.keyboardSupport.value = live.keyboardSupport
+        SettingsModel.gestureZoom.value = live.gestureZoom
+        SettingsModel.useCircleSelect.value = live.useCircleSelect
+        SettingsModel.showUnitGroups.value = live.showUnitGroups
+        SettingsModel.immersiveFullScreen.value = live.immersiveFullScreen
+        SettingsModel.unlockedScreenRotation.value = live.unlockedScreenRotation
+        SettingsModel.classicInterface.value = live.classicInterface
+        SettingsModel.forceEnglish.value = live.forceEnglish
 
-        model.quickRally.value = live.quickRally
-        model.doubleClickToAttackMove.value = live.doubleClickToAttackMove
-        model.showMapPingsOnBattlefield.value = live.showMapPingsOnBattlefield
-        model.showMapPingsOnMinimap.value = live.showMapPingsOnMinimap
-        model.showPlayerChatInGame.value = live.showPlayerChatInGame
-        model.showChatAndPingShortcuts.value = live.showChatAndPingShortcuts
-        model.smartSelection.value = live.smartSelection_v2
-        model.autosaving.value = live.autosaving
-        model.udpInMultiplayer.value = live.udpInMultiplayer
-        model.saveMultiplayerReplays.value = live.saveMultiplayerReplays
-        model.replaysShowRecordedChat.value = live.replaysShowRecordedChat
-        model.sendReports.value = live.sendReports
+        SettingsModel.quickRally.value = live.quickRally
+        SettingsModel.doubleClickToAttackMove.value = live.doubleClickToAttackMove
+        SettingsModel.showMapPingsOnBattlefield.value = live.showMapPingsOnBattlefield
+        SettingsModel.showMapPingsOnMinimap.value = live.showMapPingsOnMinimap
+        SettingsModel.showPlayerChatInGame.value = live.showPlayerChatInGame
+        SettingsModel.showChatAndPingShortcuts.value = live.showChatAndPingShortcuts
+        SettingsModel.smartSelection.value = live.smartSelection_v2
+        SettingsModel.autosaving.value = live.autosaving
+        SettingsModel.udpInMultiplayer.value = live.udpInMultiplayer
+        SettingsModel.saveMultiplayerReplays.value = live.saveMultiplayerReplays
+        SettingsModel.replaysShowRecordedChat.value = live.replaysShowRecordedChat
+        SettingsModel.sendReports.value = live.sendReports
 
-        model.enableSounds.value = live.enableSounds
-        model.masterVolume.value = live.masterVolume.coerceIn(0f, 1f)
-        model.gameVolume.value = live.gameVolume.coerceIn(0f, 1f)
-        model.interfaceVolume.value = live.interfaceVolume.coerceIn(0f, 1f)
-        model.musicVolume.value = live.musicVolume.coerceIn(0f, 1f)
-        model.scrollSpeed.value = live.scrollSpeed
-        model.edgeScrollSpeed.value = live.edgeScrollSpeed
+        SettingsModel.enableSounds.value = live.enableSounds
+        SettingsModel.masterVolume.value = live.masterVolume.coerceIn(0f, 1f)
+        SettingsModel.gameVolume.value = live.gameVolume.coerceIn(0f, 1f)
+        SettingsModel.interfaceVolume.value = live.interfaceVolume.coerceIn(0f, 1f)
+        SettingsModel.musicVolume.value = live.musicVolume.coerceIn(0f, 1f)
+        SettingsModel.scrollSpeed.value = live.scrollSpeed
+        SettingsModel.edgeScrollSpeed.value = live.edgeScrollSpeed
         val externalStorageLink = live.externalSAFLink
-        model.storageType.value = if (
+        SettingsModel.storageType.value = if (
             GameEngine.isAndroidPlatform() &&
             live.storageType >= 2 &&
             externalStorageLink.isNullOrBlank()
@@ -88,70 +87,71 @@ class GameSettingsRepository(
         }
     }
 
-    private fun loadFromPreferences(model: SettingsModel) {
+    private fun loadFromPreferences() {
         val prefs = preferences
-        model.selectedUiStyleId.value = prefs.getString(KEY_UI_STYLE, "tactical") ?: "tactical"
-        model.batterySaving.value = prefs.getBoolean(KEY_BATTERY_SAVING, false)
-        model.highRefreshRate.value = prefs.getBoolean(KEY_HIGH_REFRESH_RATE, GameEngine.isPC())
-        model.slick2dFullScreen.value = prefs.getBoolean(KEY_SLICK2D_FULL_SCREEN, GameEngine.isPC())
-        model.vsync.value = prefs.getBoolean(KEY_RENDER_VSYNC, false)
-        model.showUnitHp.value = prefs.getBoolean(KEY_SHOW_HP, true)
-        model.showWaypoints.value = prefs.getBoolean(KEY_SHOW_UNIT_WAYPOINTS, true)
-        model.showZoomButton.value = prefs.getBoolean(KEY_SHOW_ZOOM_BUTTON, true)
-        model.showFps.value = prefs.getBoolean(KEY_SHOW_FPS, false)
-        model.renderClouds.value = prefs.getBoolean(KEY_RENDER_CLOUDS, false)
-        model.renderDoubleScale.value = prefs.getBoolean(KEY_RENDER_DOUBLE_SCALE, false)
-        model.uiRenderScale.value = normalizeUiRenderScale(prefs.getFloat(KEY_UI_RENDER_SCALE, 1f))
-        model.softFogFading.value = prefs.getBoolean(KEY_SOFT_FOG_FADING, false)
-        model.shaderEffects.value = prefs.getBoolean(KEY_SHADER_EFFECTS, false)
-        model.teamShaders.value = prefs.getBoolean(KEY_TEAM_SHADERS, false)
-        model.useAndroidOpenGlRenderer.value = prefs.getBoolean(KEY_ANDROID_OPENGL_RENDERER, false)
-        model.showBackgroundBattleDemo.value = prefs.getBoolean(KEY_SHOW_BACKGROUND_BATTLE_DEMO, true)
-        model.renderBackground.value = prefs.getBoolean(KEY_RENDER_BACKGROUND, true)
-        model.renderExtraLayers.value = prefs.getBoolean(KEY_RENDER_EXTRA_LAYERS, true)
-        model.showHpChanges.value = prefs.getBoolean(KEY_SHOW_HP_CHANGES, true)
-        model.showUnitIcons.value = prefs.getBoolean(KEY_SHOW_UNIT_ICONS, true)
-        model.useMinimapAllyColors.value = prefs.getBoolean(KEY_USE_MINIMAP_ALLY_COLORS, true)
-        model.showWarLogOnScreen.value = prefs.getBoolean(KEY_SHOW_WAR_LOG_ON_SCREEN, true)
+        SettingsModel.selectedUiStyleId.value = prefs.getString(KEY_UI_STYLE, "tactical") ?: "tactical"
+        SettingsModel.batterySaving.value = prefs.getBoolean(KEY_BATTERY_SAVING, false)
+        SettingsModel.highRefreshRate.value = prefs.getBoolean(KEY_HIGH_REFRESH_RATE, GameEngine.isPC())
+        SettingsModel.slick2dFullScreen.value = prefs.getBoolean(KEY_SLICK2D_FULL_SCREEN, GameEngine.isPC())
+        SettingsModel.vsync.value = prefs.getBoolean(KEY_RENDER_VSYNC, false)
+        SettingsModel.showUnitHp.value = prefs.getBoolean(KEY_SHOW_HP, true)
+        SettingsModel.showWaypoints.value = prefs.getBoolean(KEY_SHOW_UNIT_WAYPOINTS, true)
+        SettingsModel.showZoomButton.value = prefs.getBoolean(KEY_SHOW_ZOOM_BUTTON, true)
+        SettingsModel.showFps.value = prefs.getBoolean(KEY_SHOW_FPS, false)
+        SettingsModel.renderClouds.value = prefs.getBoolean(KEY_RENDER_CLOUDS, false)
+        SettingsModel.renderMapAtmosphere.value = prefs.getBoolean(KEY_RENDER_MAP_ATMOSPHERE, true)
+        SettingsModel.renderDoubleScale.value = prefs.getBoolean(KEY_RENDER_DOUBLE_SCALE, false)
+        SettingsModel.uiRenderScale.value = normalizeUiRenderScale(prefs.getFloat(KEY_UI_RENDER_SCALE, 1f))
+        SettingsModel.softFogFading.value = prefs.getBoolean(KEY_SOFT_FOG_FADING, false)
+        SettingsModel.shaderEffects.value = prefs.getBoolean(KEY_SHADER_EFFECTS, false)
+        SettingsModel.teamShaders.value = prefs.getBoolean(KEY_TEAM_SHADERS, false)
+        SettingsModel.useAndroidOpenGlRenderer.value = prefs.getBoolean(KEY_ANDROID_OPENGL_RENDERER, false)
+        SettingsModel.showBackgroundBattleDemo.value = prefs.getBoolean(KEY_SHOW_BACKGROUND_BATTLE_DEMO, true)
+        SettingsModel.renderBackground.value = prefs.getBoolean(KEY_RENDER_BACKGROUND, true)
+        SettingsModel.renderExtraLayers.value = prefs.getBoolean(KEY_RENDER_EXTRA_LAYERS, true)
+        SettingsModel.showHpChanges.value = prefs.getBoolean(KEY_SHOW_HP_CHANGES, true)
+        SettingsModel.showUnitIcons.value = prefs.getBoolean(KEY_SHOW_UNIT_ICONS, true)
+        SettingsModel.useMinimapAllyColors.value = prefs.getBoolean(KEY_USE_MINIMAP_ALLY_COLORS, true)
+        SettingsModel.showWarLogOnScreen.value = prefs.getBoolean(KEY_SHOW_WAR_LOG_ON_SCREEN, true)
 
-        model.mouseCaptureEnabled.value = prefs.getBoolean(KEY_ENABLE_MOUSE_CAPTURE, false)
-        model.mouseSupport.value = prefs.getBoolean(KEY_MOUSE_SUPPORT, !GameEngine.isBlueStacks())
-        model.keyboardSupport.value = prefs.getBoolean(KEY_KEYBOARD_SUPPORT, true)
-        model.gestureZoom.value = prefs.getBoolean(KEY_GESTURE_ZOOM, true)
-        model.useCircleSelect.value = prefs.getBoolean(KEY_USE_CIRCLE_SELECT, false)
-        model.showUnitGroups.value = prefs.getBoolean(KEY_SHOW_UNIT_GROUPS, true)
-        model.immersiveFullScreen.value = prefs.getBoolean(KEY_IMMERSIVE_FULL_SCREEN, true)
-        model.unlockedScreenRotation.value = prefs.getBoolean(KEY_UNLOCKED_SCREEN_ROTATION, false)
-        model.classicInterface.value = prefs.getBoolean(KEY_CLASSIC_INTERFACE, false)
-        model.forceEnglish.value = prefs.getBoolean(KEY_FORCE_ENGLISH, false)
-        model.enableAnimations.value = prefs.getBoolean(KEY_ENABLE_ANIMATIONS, true)
-        model.overlayOpacity.value = normalizeOverlayOpacity(prefs.getFloat(KEY_OVERLAY_OPACITY, DEFAULT_OVERLAY_OPACITY))
-        model.desktopRenderBackend.value =
+        SettingsModel.mouseCaptureEnabled.value = prefs.getBoolean(KEY_ENABLE_MOUSE_CAPTURE, false)
+        SettingsModel.mouseSupport.value = prefs.getBoolean(KEY_MOUSE_SUPPORT, !GameEngine.isBlueStacks())
+        SettingsModel.keyboardSupport.value = prefs.getBoolean(KEY_KEYBOARD_SUPPORT, true)
+        SettingsModel.gestureZoom.value = prefs.getBoolean(KEY_GESTURE_ZOOM, true)
+        SettingsModel.useCircleSelect.value = prefs.getBoolean(KEY_USE_CIRCLE_SELECT, false)
+        SettingsModel.showUnitGroups.value = prefs.getBoolean(KEY_SHOW_UNIT_GROUPS, true)
+        SettingsModel.immersiveFullScreen.value = prefs.getBoolean(KEY_IMMERSIVE_FULL_SCREEN, true)
+        SettingsModel.unlockedScreenRotation.value = prefs.getBoolean(KEY_UNLOCKED_SCREEN_ROTATION, false)
+        SettingsModel.classicInterface.value = prefs.getBoolean(KEY_CLASSIC_INTERFACE, false)
+        SettingsModel.forceEnglish.value = prefs.getBoolean(KEY_FORCE_ENGLISH, false)
+        SettingsModel.enableAnimations.value = prefs.getBoolean(KEY_ENABLE_ANIMATIONS, true)
+        SettingsModel.overlayOpacity.value = normalizeOverlayOpacity(prefs.getFloat(KEY_OVERLAY_OPACITY, DEFAULT_OVERLAY_OPACITY))
+        SettingsModel.desktopRenderBackend.value =
             normalizeDesktopRenderBackend(prefs.getString(KEY_DESKTOP_RENDER_BACKEND, "slick") ?: "slick")
 
-        model.quickRally.value = prefs.getBoolean(KEY_QUICK_RALLY, true)
-        model.doubleClickToAttackMove.value = prefs.getBoolean(KEY_DOUBLE_CLICK_TO_ATTACK_MOVE, true)
-        model.showMapPingsOnBattlefield.value = prefs.getBoolean(KEY_SHOW_MAP_PINGS_ON_BATTLEFIELD, true)
-        model.showMapPingsOnMinimap.value = prefs.getBoolean(KEY_SHOW_MAP_PINGS_ON_MINIMAP, true)
-        model.showPlayerChatInGame.value = prefs.getBoolean(KEY_SHOW_PLAYER_CHAT_IN_GAME, true)
-        model.showChatAndPingShortcuts.value = prefs.getBoolean(KEY_SHOW_CHAT_AND_PING_SHORTCUTS, true)
-        model.smartSelection.value = prefs.getBoolean(KEY_SMART_SELECTION, true)
-        model.autosaving.value = prefs.getBoolean(KEY_AUTOSAVING, true)
-        model.udpInMultiplayer.value = prefs.getBoolean(KEY_UDP_IN_MULTIPLAYER, false)
-        model.saveMultiplayerReplays.value = prefs.getBoolean(KEY_SAVE_MULTIPLAYER_REPLAYS, GameEngine.isPC())
-        model.replaysShowRecordedChat.value = prefs.getBoolean(KEY_REPLAYS_SHOW_RECORDED_CHAT, true)
-        model.sendReports.value = prefs.getBoolean(KEY_SEND_REPORTS, true)
+        SettingsModel.quickRally.value = prefs.getBoolean(KEY_QUICK_RALLY, true)
+        SettingsModel.doubleClickToAttackMove.value = prefs.getBoolean(KEY_DOUBLE_CLICK_TO_ATTACK_MOVE, true)
+        SettingsModel.showMapPingsOnBattlefield.value = prefs.getBoolean(KEY_SHOW_MAP_PINGS_ON_BATTLEFIELD, true)
+        SettingsModel.showMapPingsOnMinimap.value = prefs.getBoolean(KEY_SHOW_MAP_PINGS_ON_MINIMAP, true)
+        SettingsModel.showPlayerChatInGame.value = prefs.getBoolean(KEY_SHOW_PLAYER_CHAT_IN_GAME, true)
+        SettingsModel.showChatAndPingShortcuts.value = prefs.getBoolean(KEY_SHOW_CHAT_AND_PING_SHORTCUTS, true)
+        SettingsModel.smartSelection.value = prefs.getBoolean(KEY_SMART_SELECTION, true)
+        SettingsModel.autosaving.value = prefs.getBoolean(KEY_AUTOSAVING, true)
+        SettingsModel.udpInMultiplayer.value = prefs.getBoolean(KEY_UDP_IN_MULTIPLAYER, false)
+        SettingsModel.saveMultiplayerReplays.value = prefs.getBoolean(KEY_SAVE_MULTIPLAYER_REPLAYS, GameEngine.isPC())
+        SettingsModel.replaysShowRecordedChat.value = prefs.getBoolean(KEY_REPLAYS_SHOW_RECORDED_CHAT, true)
+        SettingsModel.sendReports.value = prefs.getBoolean(KEY_SEND_REPORTS, true)
 
-        model.enableSounds.value = prefs.getBoolean(KEY_ENABLE_SOUNDS, true)
-        model.masterVolume.value = prefs.getFloat(KEY_MASTER_VOLUME, 0.5f).coerceIn(0f, 1f)
-        model.gameVolume.value = prefs.getFloat(KEY_GAME_VOLUME, 1.0f).coerceIn(0f, 1f)
-        model.interfaceVolume.value = prefs.getFloat(KEY_INTERFACE_VOLUME, 0.8f).coerceIn(0f, 1f)
-        model.musicVolume.value = prefs.getFloat(KEY_MUSIC_VOLUME, 0.25f).coerceIn(0f, 1f)
-        model.scrollSpeed.value = prefs.getFloat(KEY_SCROLL_SPEED, 1.0f)
-        model.edgeScrollSpeed.value = prefs.getFloat(KEY_EDGE_SCROLL_SPEED, 1.0f)
+        SettingsModel.enableSounds.value = prefs.getBoolean(KEY_ENABLE_SOUNDS, true)
+        SettingsModel.masterVolume.value = prefs.getFloat(KEY_MASTER_VOLUME, 0.5f).coerceIn(0f, 1f)
+        SettingsModel.gameVolume.value = prefs.getFloat(KEY_GAME_VOLUME, 1.0f).coerceIn(0f, 1f)
+        SettingsModel.interfaceVolume.value = prefs.getFloat(KEY_INTERFACE_VOLUME, 0.8f).coerceIn(0f, 1f)
+        SettingsModel.musicVolume.value = prefs.getFloat(KEY_MUSIC_VOLUME, 0.25f).coerceIn(0f, 1f)
+        SettingsModel.scrollSpeed.value = prefs.getFloat(KEY_SCROLL_SPEED, 1.0f)
+        SettingsModel.edgeScrollSpeed.value = prefs.getFloat(KEY_EDGE_SCROLL_SPEED, 1.0f)
         val storedStorageType = prefs.getInt(KEY_STORAGE_TYPE, if (GameEngine.isAndroidPlatform()) 2 else 0)
         val externalStorageLink = prefs.getString(KEY_EXTERNAL_SAF_LINK)
-        model.storageType.value = if (
+        SettingsModel.storageType.value = if (
             GameEngine.isAndroidPlatform() &&
             storedStorageType >= 2 &&
             externalStorageLink.isNullOrBlank()
@@ -160,18 +160,12 @@ class GameSettingsRepository(
         } else {
             storedStorageType
         }
-        prefs.getString(KEY_COLOR_SCHEME)?.let { model.selectedColorSchemeId.value = ColorSchemeId(it) }
+        prefs.getString(KEY_COLOR_SCHEME)?.let { SettingsModel.selectedColorSchemeId.value = ColorSchemeId(it) }
     }
 
-    /**
-     * Applies the current settings model to the running game without writing preferences.
-     *
-     * Sliders use this path while being dragged so audio and camera speed changes are observable
-     * immediately, while [saveFrom] remains the only path that flushes settings to disk.
-     */
-    fun applyLive(model: SettingsModel) {
-        normalizeAudioSettings(model)
-        applySliderSettings(model, runtimeSettings())
+    fun applyLive() {
+        normalizeAudioSettings()
+        applySliderSettings(runtimeSettings())
         GameEngine.getInstance()?.musicManager?.onSettingsChanged()
     }
 
@@ -181,13 +175,13 @@ class GameSettingsRepository(
         runtimeSettings().externalSAFLink = uri
     }
 
-    fun saveFrom(model: SettingsModel) {
-        normalizeAudioSettings(model)
+    fun saveFrom() {
+        normalizeAudioSettings()
         val settings = runtimeSettings()
-        applyToLiveSettings(model, settings)
+        applyToLiveSettings(settings)
         settings.save()
         GameEngine.getInstance()?.musicManager?.onSettingsChanged()
-        writePreferences(model)
+        writePreferences()
         preferenceStorage.flush()
     }
 
@@ -201,148 +195,150 @@ class GameSettingsRepository(
     private fun runtimeSettings(): SettingsEngine =
         GameEngine.getInstance()?.settingsEngine ?: SettingsEngine.getInstance()
 
-    private fun applyToLiveSettings(model: SettingsModel, settings: SettingsEngine) {
-        settings.batterySaving = model.batterySaving.value
-        settings.highRefreshRate = model.highRefreshRate.value
-        settings.slick2dFullScreen = model.slick2dFullScreen.value
-        settings.renderVsync = model.vsync.value
-        settings.showHp = model.showUnitHp.value
-        settings.showUnitWaypoints = model.showWaypoints.value
-        settings.showZoomButton = model.showZoomButton.value
-        settings.showFps = model.showFps.value
-        settings.renderClouds = model.renderClouds.value
-        settings.renderDoubleScale = model.renderDoubleScale.value
-        model.uiRenderScale.value = normalizeUiRenderScale(model.uiRenderScale.value)
-        settings.uiRenderScale = model.uiRenderScale.value
-        settings.softFogFading = model.softFogFading.value
-        settings.shaderEffects = model.shaderEffects.value
-        settings.teamShaders = model.teamShaders.value
-        settings.newRender = model.useAndroidOpenGlRenderer.value
-        settings.renderBackground = model.renderBackground.value
-        settings.renderExtraLayers = model.renderExtraLayers.value
-        settings.showHpChanges = model.showHpChanges.value
-        settings.showUnitIcons = model.showUnitIcons.value
-        settings.useMinimapAllyColors = model.useMinimapAllyColors.value
-        settings.showWarLogOnScreen = model.showWarLogOnScreen.value
-        settings.enableMouseCapture = model.mouseCaptureEnabled.value
-        settings.mouseSupport = model.mouseSupport.value
-        settings.keyboardSupport = model.keyboardSupport.value
-        settings.gestureZoom = model.gestureZoom.value
-        settings.useCircleSelect = model.useCircleSelect.value
-        settings.showUnitGroups = model.showUnitGroups.value
-        settings.immersiveFullScreen = model.immersiveFullScreen.value
-        settings.unlockedScreenRotation = model.unlockedScreenRotation.value
-        settings.classicInterface = model.classicInterface.value
-        settings.forceEnglish = model.forceEnglish.value
-        settings.quickRally = model.quickRally.value
-        settings.doubleClickToAttackMove = model.doubleClickToAttackMove.value
-        settings.showMapPingsOnBattlefield = model.showMapPingsOnBattlefield.value
-        settings.showMapPingsOnMinimap = model.showMapPingsOnMinimap.value
-        settings.showPlayerChatInGame = model.showPlayerChatInGame.value
-        settings.showChatAndPingShortcuts = model.showChatAndPingShortcuts.value
-        settings.smartSelection_v2 = model.smartSelection.value
-        settings.autosaving = model.autosaving.value
-        settings.udpInMultiplayer = model.udpInMultiplayer.value
-        settings.saveMultiplayerReplays = model.saveMultiplayerReplays.value
-        settings.replaysShowRecordedChat = model.replaysShowRecordedChat.value
-        settings.sendReports = model.sendReports.value
-        settings.enableSounds = model.enableSounds.value
-        settings.masterVolume = model.masterVolume.value
-        settings.gameVolume = model.gameVolume.value
-        settings.interfaceVolume = model.interfaceVolume.value
-        settings.musicVolume = model.musicVolume.value
-        settings.scrollSpeed = model.scrollSpeed.value
-        settings.edgeScrollSpeed = model.edgeScrollSpeed.value
-        settings.storageType = model.storageType.value
+    private fun applyToLiveSettings(settings: SettingsEngine) {
+        settings.batterySaving = SettingsModel.batterySaving.value
+        settings.highRefreshRate = SettingsModel.highRefreshRate.value
+        settings.slick2dFullScreen = SettingsModel.slick2dFullScreen.value
+        settings.renderVsync = SettingsModel.vsync.value
+        settings.showHp = SettingsModel.showUnitHp.value
+        settings.showUnitWaypoints = SettingsModel.showWaypoints.value
+        settings.showZoomButton = SettingsModel.showZoomButton.value
+        settings.showFps = SettingsModel.showFps.value
+        settings.renderClouds = SettingsModel.renderClouds.value
+        settings.renderDoubleScale = SettingsModel.renderDoubleScale.value
+        SettingsModel.uiRenderScale.value = normalizeUiRenderScale(SettingsModel.uiRenderScale.value)
+        settings.uiRenderScale = SettingsModel.uiRenderScale.value
+        settings.softFogFading = SettingsModel.softFogFading.value
+        settings.shaderEffects = SettingsModel.shaderEffects.value
+        settings.teamShaders = SettingsModel.teamShaders.value
+        settings.newRender = SettingsModel.useAndroidOpenGlRenderer.value
+        settings.renderBackground = SettingsModel.renderBackground.value
+        settings.renderExtraLayers = SettingsModel.renderExtraLayers.value
+        settings.showHpChanges = SettingsModel.showHpChanges.value
+        settings.showUnitIcons = SettingsModel.showUnitIcons.value
+        settings.useMinimapAllyColors = SettingsModel.useMinimapAllyColors.value
+        settings.showWarLogOnScreen = SettingsModel.showWarLogOnScreen.value
+        settings.enableMouseCapture = SettingsModel.mouseCaptureEnabled.value
+        settings.mouseSupport = SettingsModel.mouseSupport.value
+        settings.keyboardSupport = SettingsModel.keyboardSupport.value
+        settings.gestureZoom = SettingsModel.gestureZoom.value
+        settings.useCircleSelect = SettingsModel.useCircleSelect.value
+        settings.showUnitGroups = SettingsModel.showUnitGroups.value
+        settings.immersiveFullScreen = SettingsModel.immersiveFullScreen.value
+        settings.unlockedScreenRotation = SettingsModel.unlockedScreenRotation.value
+        settings.classicInterface = SettingsModel.classicInterface.value
+        settings.forceEnglish = SettingsModel.forceEnglish.value
+        settings.quickRally = SettingsModel.quickRally.value
+        settings.doubleClickToAttackMove = SettingsModel.doubleClickToAttackMove.value
+        settings.showMapPingsOnBattlefield = SettingsModel.showMapPingsOnBattlefield.value
+        settings.showMapPingsOnMinimap = SettingsModel.showMapPingsOnMinimap.value
+        settings.showPlayerChatInGame = SettingsModel.showPlayerChatInGame.value
+        settings.showChatAndPingShortcuts = SettingsModel.showChatAndPingShortcuts.value
+        settings.smartSelection_v2 = SettingsModel.smartSelection.value
+        settings.autosaving = SettingsModel.autosaving.value
+        settings.udpInMultiplayer = SettingsModel.udpInMultiplayer.value
+        settings.saveMultiplayerReplays = SettingsModel.saveMultiplayerReplays.value
+        settings.replaysShowRecordedChat = SettingsModel.replaysShowRecordedChat.value
+        settings.sendReports = SettingsModel.sendReports.value
+        settings.enableSounds = SettingsModel.enableSounds.value
+        settings.masterVolume = SettingsModel.masterVolume.value
+        settings.gameVolume = SettingsModel.gameVolume.value
+        settings.interfaceVolume = SettingsModel.interfaceVolume.value
+        settings.musicVolume = SettingsModel.musicVolume.value
+        settings.scrollSpeed = SettingsModel.scrollSpeed.value
+        settings.edgeScrollSpeed = SettingsModel.edgeScrollSpeed.value
+        settings.storageType = SettingsModel.storageType.value
         if (GameEngine.isAndroidPlatform()) {
             settings.hasSelectedAStorageType = true
         }
     }
 
-    private fun applySliderSettings(model: SettingsModel, settings: SettingsEngine) {
-        model.uiRenderScale.value = normalizeUiRenderScale(model.uiRenderScale.value)
-        settings.uiRenderScale = model.uiRenderScale.value
-        settings.enableSounds = model.enableSounds.value
-        settings.masterVolume = model.masterVolume.value
-        settings.gameVolume = model.gameVolume.value
-        settings.interfaceVolume = model.interfaceVolume.value
-        settings.musicVolume = model.musicVolume.value
-        settings.scrollSpeed = model.scrollSpeed.value
-        settings.edgeScrollSpeed = model.edgeScrollSpeed.value
+    private fun applySliderSettings(settings: SettingsEngine) {
+        SettingsModel.uiRenderScale.value = normalizeUiRenderScale(SettingsModel.uiRenderScale.value)
+        settings.uiRenderScale = SettingsModel.uiRenderScale.value
+        settings.enableSounds = SettingsModel.enableSounds.value
+        settings.masterVolume = SettingsModel.masterVolume.value
+        settings.gameVolume = SettingsModel.gameVolume.value
+        settings.interfaceVolume = SettingsModel.interfaceVolume.value
+        settings.musicVolume = SettingsModel.musicVolume.value
+        settings.scrollSpeed = SettingsModel.scrollSpeed.value
+        settings.edgeScrollSpeed = SettingsModel.edgeScrollSpeed.value
     }
 
     private fun normalizeDesktopRenderBackend(id: String?): String =
         if (id?.lowercase() == "skia") "skia" else "slick"
 
-    private fun normalizeAudioSettings(model: SettingsModel) {
-        model.masterVolume.value = model.masterVolume.value.coerceIn(0f, 1f)
-        model.gameVolume.value = model.gameVolume.value.coerceIn(0f, 1f)
-        model.interfaceVolume.value = model.interfaceVolume.value.coerceIn(0f, 1f)
-        model.musicVolume.value = model.musicVolume.value.coerceIn(0f, 1f)
+    private fun normalizeAudioSettings() {
+        SettingsModel.masterVolume.value = SettingsModel.masterVolume.value.coerceIn(0f, 1f)
+        SettingsModel.gameVolume.value = SettingsModel.gameVolume.value.coerceIn(0f, 1f)
+        SettingsModel.interfaceVolume.value = SettingsModel.interfaceVolume.value.coerceIn(0f, 1f)
+        SettingsModel.musicVolume.value = SettingsModel.musicVolume.value.coerceIn(0f, 1f)
     }
 
-    private fun writePreferences(model: SettingsModel) {
+    private fun writePreferences() {
         preferences
-            .putString(KEY_UI_STYLE, model.selectedUiStyleId.value)
-            .putBoolean(KEY_BATTERY_SAVING, model.batterySaving.value)
-            .putBoolean(KEY_HIGH_REFRESH_RATE, model.highRefreshRate.value)
-            .putBoolean(KEY_SLICK2D_FULL_SCREEN, model.slick2dFullScreen.value)
-            .putBoolean(KEY_RENDER_VSYNC, model.vsync.value)
-            .putBoolean(KEY_SHOW_HP, model.showUnitHp.value)
-            .putBoolean(KEY_SHOW_UNIT_WAYPOINTS, model.showWaypoints.value)
-            .putBoolean(KEY_SHOW_ZOOM_BUTTON, model.showZoomButton.value)
-            .putBoolean(KEY_SHOW_FPS, model.showFps.value)
-            .putBoolean(KEY_RENDER_CLOUDS, model.renderClouds.value)
-            .putBoolean(KEY_RENDER_DOUBLE_SCALE, model.renderDoubleScale.value)
-            .putFloat(KEY_UI_RENDER_SCALE, normalizeUiRenderScale(model.uiRenderScale.value))
-            .putBoolean(KEY_SOFT_FOG_FADING, model.softFogFading.value)
-            .putBoolean(KEY_SHADER_EFFECTS, model.shaderEffects.value)
-            .putBoolean(KEY_TEAM_SHADERS, model.teamShaders.value)
-            .putBoolean(KEY_ANDROID_OPENGL_RENDERER, model.useAndroidOpenGlRenderer.value)
-            .putBoolean(KEY_SHOW_BACKGROUND_BATTLE_DEMO, model.showBackgroundBattleDemo.value)
-            .putBoolean(KEY_RENDER_BACKGROUND, model.renderBackground.value)
-            .putBoolean(KEY_RENDER_EXTRA_LAYERS, model.renderExtraLayers.value)
-            .putBoolean(KEY_SHOW_HP_CHANGES, model.showHpChanges.value)
-            .putBoolean(KEY_SHOW_UNIT_ICONS, model.showUnitIcons.value)
-            .putBoolean(KEY_USE_MINIMAP_ALLY_COLORS, model.useMinimapAllyColors.value)
-            .putBoolean(KEY_SHOW_WAR_LOG_ON_SCREEN, model.showWarLogOnScreen.value)
-            .putBoolean(KEY_ENABLE_MOUSE_CAPTURE, model.mouseCaptureEnabled.value)
-            .putBoolean(KEY_MOUSE_SUPPORT, model.mouseSupport.value)
-            .putBoolean(KEY_KEYBOARD_SUPPORT, model.keyboardSupport.value)
-            .putBoolean(KEY_GESTURE_ZOOM, model.gestureZoom.value)
-            .putBoolean(KEY_USE_CIRCLE_SELECT, model.useCircleSelect.value)
-            .putBoolean(KEY_SHOW_UNIT_GROUPS, model.showUnitGroups.value)
-            .putBoolean(KEY_IMMERSIVE_FULL_SCREEN, model.immersiveFullScreen.value)
-            .putBoolean(KEY_UNLOCKED_SCREEN_ROTATION, model.unlockedScreenRotation.value)
-            .putBoolean(KEY_CLASSIC_INTERFACE, model.classicInterface.value)
-            .putBoolean(KEY_FORCE_ENGLISH, model.forceEnglish.value)
-            .putBoolean(KEY_ENABLE_ANIMATIONS, model.enableAnimations.value)
-            .putFloat(KEY_OVERLAY_OPACITY, normalizeOverlayOpacity(model.overlayOpacity.value))
-            .putString(KEY_DESKTOP_RENDER_BACKEND, normalizeDesktopRenderBackend(model.desktopRenderBackend.value))
-            .putBoolean(KEY_QUICK_RALLY, model.quickRally.value)
-            .putBoolean(KEY_DOUBLE_CLICK_TO_ATTACK_MOVE, model.doubleClickToAttackMove.value)
-            .putBoolean(KEY_SHOW_MAP_PINGS_ON_BATTLEFIELD, model.showMapPingsOnBattlefield.value)
-            .putBoolean(KEY_SHOW_MAP_PINGS_ON_MINIMAP, model.showMapPingsOnMinimap.value)
-            .putBoolean(KEY_SHOW_PLAYER_CHAT_IN_GAME, model.showPlayerChatInGame.value)
-            .putBoolean(KEY_SHOW_CHAT_AND_PING_SHORTCUTS, model.showChatAndPingShortcuts.value)
-            .putBoolean(KEY_SMART_SELECTION, model.smartSelection.value)
-            .putBoolean(KEY_AUTOSAVING, model.autosaving.value)
-            .putBoolean(KEY_UDP_IN_MULTIPLAYER, model.udpInMultiplayer.value)
-            .putBoolean(KEY_SAVE_MULTIPLAYER_REPLAYS, model.saveMultiplayerReplays.value)
-            .putBoolean(KEY_REPLAYS_SHOW_RECORDED_CHAT, model.replaysShowRecordedChat.value)
-            .putBoolean(KEY_SEND_REPORTS, model.sendReports.value)
-            .putBoolean(KEY_ENABLE_SOUNDS, model.enableSounds.value)
-            .putFloat(KEY_MASTER_VOLUME, model.masterVolume.value)
-            .putFloat(KEY_GAME_VOLUME, model.gameVolume.value)
-            .putFloat(KEY_INTERFACE_VOLUME, model.interfaceVolume.value)
-            .putFloat(KEY_MUSIC_VOLUME, model.musicVolume.value)
-            .putFloat(KEY_SCROLL_SPEED, model.scrollSpeed.value)
-            .putFloat(KEY_EDGE_SCROLL_SPEED, model.edgeScrollSpeed.value)
-            .putInt(KEY_STORAGE_TYPE, model.storageType.value)
-            .putString(KEY_COLOR_SCHEME, model.selectedColorSchemeId.value.value)
+            .putString(KEY_UI_STYLE, SettingsModel.selectedUiStyleId.value)
+            .putBoolean(KEY_BATTERY_SAVING, SettingsModel.batterySaving.value)
+            .putBoolean(KEY_HIGH_REFRESH_RATE, SettingsModel.highRefreshRate.value)
+            .putBoolean(KEY_SLICK2D_FULL_SCREEN, SettingsModel.slick2dFullScreen.value)
+            .putBoolean(KEY_RENDER_VSYNC, SettingsModel.vsync.value)
+            .putBoolean(KEY_SHOW_HP, SettingsModel.showUnitHp.value)
+            .putBoolean(KEY_SHOW_UNIT_WAYPOINTS, SettingsModel.showWaypoints.value)
+            .putBoolean(KEY_SHOW_ZOOM_BUTTON, SettingsModel.showZoomButton.value)
+            .putBoolean(KEY_SHOW_FPS, SettingsModel.showFps.value)
+            .putBoolean(KEY_RENDER_CLOUDS, SettingsModel.renderClouds.value)
+            .putBoolean(KEY_RENDER_MAP_ATMOSPHERE, SettingsModel.renderMapAtmosphere.value)
+            .putBoolean(KEY_RENDER_DOUBLE_SCALE, SettingsModel.renderDoubleScale.value)
+            .putFloat(KEY_UI_RENDER_SCALE, normalizeUiRenderScale(SettingsModel.uiRenderScale.value))
+            .putBoolean(KEY_SOFT_FOG_FADING, SettingsModel.softFogFading.value)
+            .putBoolean(KEY_SHADER_EFFECTS, SettingsModel.shaderEffects.value)
+            .putBoolean(KEY_TEAM_SHADERS, SettingsModel.teamShaders.value)
+            .putBoolean(KEY_ANDROID_OPENGL_RENDERER, SettingsModel.useAndroidOpenGlRenderer.value)
+            .putBoolean(KEY_SHOW_BACKGROUND_BATTLE_DEMO, SettingsModel.showBackgroundBattleDemo.value)
+            .putBoolean(KEY_RENDER_BACKGROUND, SettingsModel.renderBackground.value)
+            .putBoolean(KEY_RENDER_EXTRA_LAYERS, SettingsModel.renderExtraLayers.value)
+            .putBoolean(KEY_SHOW_HP_CHANGES, SettingsModel.showHpChanges.value)
+            .putBoolean(KEY_SHOW_UNIT_ICONS, SettingsModel.showUnitIcons.value)
+            .putBoolean(KEY_USE_MINIMAP_ALLY_COLORS, SettingsModel.useMinimapAllyColors.value)
+            .putBoolean(KEY_SHOW_WAR_LOG_ON_SCREEN, SettingsModel.showWarLogOnScreen.value)
+            .putBoolean(KEY_ENABLE_MOUSE_CAPTURE, SettingsModel.mouseCaptureEnabled.value)
+            .putBoolean(KEY_MOUSE_SUPPORT, SettingsModel.mouseSupport.value)
+            .putBoolean(KEY_KEYBOARD_SUPPORT, SettingsModel.keyboardSupport.value)
+            .putBoolean(KEY_GESTURE_ZOOM, SettingsModel.gestureZoom.value)
+            .putBoolean(KEY_USE_CIRCLE_SELECT, SettingsModel.useCircleSelect.value)
+            .putBoolean(KEY_SHOW_UNIT_GROUPS, SettingsModel.showUnitGroups.value)
+            .putBoolean(KEY_IMMERSIVE_FULL_SCREEN, SettingsModel.immersiveFullScreen.value)
+            .putBoolean(KEY_UNLOCKED_SCREEN_ROTATION, SettingsModel.unlockedScreenRotation.value)
+            .putBoolean(KEY_CLASSIC_INTERFACE, SettingsModel.classicInterface.value)
+            .putBoolean(KEY_FORCE_ENGLISH, SettingsModel.forceEnglish.value)
+            .putBoolean(KEY_ENABLE_ANIMATIONS, SettingsModel.enableAnimations.value)
+            .putFloat(KEY_OVERLAY_OPACITY, normalizeOverlayOpacity(SettingsModel.overlayOpacity.value))
+            .putString(KEY_DESKTOP_RENDER_BACKEND, normalizeDesktopRenderBackend(SettingsModel.desktopRenderBackend.value))
+            .putBoolean(KEY_QUICK_RALLY, SettingsModel.quickRally.value)
+            .putBoolean(KEY_DOUBLE_CLICK_TO_ATTACK_MOVE, SettingsModel.doubleClickToAttackMove.value)
+            .putBoolean(KEY_SHOW_MAP_PINGS_ON_BATTLEFIELD, SettingsModel.showMapPingsOnBattlefield.value)
+            .putBoolean(KEY_SHOW_MAP_PINGS_ON_MINIMAP, SettingsModel.showMapPingsOnMinimap.value)
+            .putBoolean(KEY_SHOW_PLAYER_CHAT_IN_GAME, SettingsModel.showPlayerChatInGame.value)
+            .putBoolean(KEY_SHOW_CHAT_AND_PING_SHORTCUTS, SettingsModel.showChatAndPingShortcuts.value)
+            .putBoolean(KEY_SMART_SELECTION, SettingsModel.smartSelection.value)
+            .putBoolean(KEY_AUTOSAVING, SettingsModel.autosaving.value)
+            .putBoolean(KEY_UDP_IN_MULTIPLAYER, SettingsModel.udpInMultiplayer.value)
+            .putBoolean(KEY_SAVE_MULTIPLAYER_REPLAYS, SettingsModel.saveMultiplayerReplays.value)
+            .putBoolean(KEY_REPLAYS_SHOW_RECORDED_CHAT, SettingsModel.replaysShowRecordedChat.value)
+            .putBoolean(KEY_SEND_REPORTS, SettingsModel.sendReports.value)
+            .putBoolean(KEY_ENABLE_SOUNDS, SettingsModel.enableSounds.value)
+            .putFloat(KEY_MASTER_VOLUME, SettingsModel.masterVolume.value)
+            .putFloat(KEY_GAME_VOLUME, SettingsModel.gameVolume.value)
+            .putFloat(KEY_INTERFACE_VOLUME, SettingsModel.interfaceVolume.value)
+            .putFloat(KEY_MUSIC_VOLUME, SettingsModel.musicVolume.value)
+            .putFloat(KEY_SCROLL_SPEED, SettingsModel.scrollSpeed.value)
+            .putFloat(KEY_EDGE_SCROLL_SPEED, SettingsModel.edgeScrollSpeed.value)
+            .putInt(KEY_STORAGE_TYPE, SettingsModel.storageType.value)
+            .putString(KEY_COLOR_SCHEME, SettingsModel.selectedColorSchemeId.value.value)
     }
 
     companion object {
+        const val KEY_ANDROID_OPENGL_RENDERER = "newRender"
         private const val KEY_UI_STYLE = "uiStyle"
         private const val KEY_COLOR_SCHEME = "colorSchemeId"
         private const val KEY_ENABLE_ANIMATIONS = "enableAnimations"
@@ -356,6 +352,7 @@ class GameSettingsRepository(
         private const val KEY_SHOW_ZOOM_BUTTON = "showZoomButton"
         private const val KEY_SHOW_FPS = "showFps"
         private const val KEY_RENDER_CLOUDS = "renderClouds"
+        private const val KEY_RENDER_MAP_ATMOSPHERE = "renderMapAtmosphere"
         private const val KEY_RENDER_DOUBLE_SCALE = "renderDoubleScale"
         private const val KEY_UI_RENDER_SCALE = "uiRenderScale"
         private const val KEY_SOFT_FOG_FADING = "softFogFading"

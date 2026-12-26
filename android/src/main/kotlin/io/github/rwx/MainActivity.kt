@@ -17,13 +17,13 @@ import androidx.lifecycle.lifecycleScope
 import io.github.rwx.app.*
 import io.github.rwx.session.launchOnIO
 import io.github.rwx.di.selectedAndroidRenderBackend
-import io.github.rwx.p2p.P2PLobbyService
+import io.github.rwx.p2p.P2PRoomService
 import io.github.rwx.session.GameSession
-import io.github.rwx.settings.KEY_ANDROID_OPENGL_RENDERER
 import io.github.rwx.ui.AndroidComposeOverlay
 import io.github.rwx.ui.AppUiState
 import io.github.rwx.ui.model.LoadingUiState
 import io.github.rwx.ui.platform.createAndroidComposeHost
+import io.github.rwx.ui.settings.GameSettingsRepository.Companion.KEY_ANDROID_OPENGL_RENDERER
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -71,19 +71,21 @@ class MainActivity : ComponentActivity(), PlatformFilePickerHost, KoinComponent 
         val scheduler = AndroidFrameScheduler(lifecycle)
         frameScheduler = scheduler
         val session = installApp(
-            viewportProvider = gameSession::viewport,
-            scheduler = scheduler,
-            // updateFrame records and submits directly to the native Canvas/OpenGL presenter.
-            presenter = GameFramePresenter { },
+            host = AppHost(
+                viewport = gameSession::viewport,
+                scheduler = scheduler,
+                // updateFrame submits directly to the native Canvas/OpenGL presenter.
+                presenter = GameFramePresenter { },
+                onQuit = ::exitApplication,
+            ),
             options = AppOptions(isDesktop = false),
-            onQuit = ::exitApplication,
         )
         appSession = session
         composeOverlay?.attach(session)
         launchOnIO(exceptionHandler = { _, error ->
-            logger.warn(error) { "Unable to prewarm RWX P2P during startup" }
+            logger.warn(error) { "Unable to start peer discovery during startup" }
         }) {
-            P2PLobbyService.getInstance().startIfNeeded()
+            P2PRoomService.getInstance().startIfNeeded()
         }
     }
 

@@ -354,7 +354,8 @@ class SlickGraphicsEngine private constructor(
         val oldFont = g.font
         withPaint(paint) {
             g.font = font
-            g.drawString(text, transform.x(alignedX(text, f, paint)), transform.y(f2 - (paint?.k() ?: 16f)))
+            // The legacy desktop text API supplies the bottom of the first line, not its baseline.
+            g.drawString(text, transform.x(alignedX(text, f, paint)), transform.y(f2 - font.getLineHeight()))
         }
         g.font = oldFont
     }
@@ -1083,8 +1084,9 @@ class SlickGraphicsEngine private constructor(
     }
 
     private fun activateGraphics(g: Graphics) {
+        // Slick's own flushes and callers can change the current target independently of our cache.
+        Graphics.setCurrent(g)
         if (lastActiveGraphics !== g) {
-            Graphics.setCurrent(g)
             Color.setRebindRequired()
             lastActiveGraphics = g
             applyClip(g)

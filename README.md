@@ -27,22 +27,6 @@ English, [简体中文](README_zh.md)
 - **Area Control** mode: capture zones, continuous scoring, new win conditions
 - **JVM modding** for deeper gameplay extensions
 
-## Roadmap
-
-### Platforms
-
-- [x] Desktop build (Windows / Linux / macOS)
-- [x] Android build
-
-### Multiplayer
-
-- [x] P2P-based multiplayer system
-- [ ] Dedicated relay / fallback path improvements
-
-### Gameplay features
-
-- [x] Area Control mode
-
 ## Building
 
 Java 25 is required. Common release tasks:

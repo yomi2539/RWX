@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.skiaCanvas
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import io.github.rwx.app.OverlayGameInputSink
-import io.github.rwx.ui.AppScreen
+import io.github.rwx.ui.AppFlowState
 import io.github.rwx.ui.AppUiState
 import io.github.rwx.ui.input.forwardUnconsumedInputToGame
 import io.github.rwx.ui.model.GameInputEvent
@@ -113,4 +113,4 @@ internal fun acceptsDirectSkiaInput(state: AppUiState?): Boolean =
     acceptsSkiaGameInput(state) && state?.inGameOverlay?.visible != true
 
 internal fun acceptsSkiaGameInput(state: AppUiState?): Boolean =
-    state?.screen == AppScreen.InGame && state.inGameOverlay?.pausesGame != true
+    state?.flow is AppFlowState.Playing && state.inGameOverlay?.pausesGame != true

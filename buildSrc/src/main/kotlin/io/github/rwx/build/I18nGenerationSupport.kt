@@ -109,8 +109,8 @@ object I18nGenerationSupport {
         validateLocaleBundles(bundles)
 
         config.outputFile.parentFile.mkdirs()
-        config.outputFile.writeText(generateI18nSourceContent(bundles, config.defaultLocaleTag))
-        project.logger.lifecycle("Generated I18n.kt from ${bundles.size} ${config.inputFormat.id} locale files.")
+        config.outputFile.writeText(generateI18nSourceContent(bundles))
+        project.logger.lifecycle("Generated I18n key tree from ${bundles.size} ${config.inputFormat.id} locale files.")
     }
 
     private fun resolveConfig(project: Project, extension: I18nGenerationExtension): I18nInputConfig {
@@ -232,107 +232,55 @@ object I18nGenerationSupport {
         return root
     }
 
-    private fun appendEntryInitializer(
-        builder: StringBuilder,
-        indent: String,
-        keyPath: String,
-        bundles: List<LocaleBundle>,
-        firstLineIndent: String = indent,
-    ) {
-        builder.append(firstLineIndent).append("entry(\n")
-        builder.append(indent).append("    key = \"").append(escapeKotlinString(keyPath)).append("\",\n")
-        builder.append(indent).append("    translations = linkedMapOf(\n")
-        bundles.forEach { bundle ->
-            val value = bundle.entries.getValue(keyPath)
-            builder.append(indent)
-                .append("        \"")
-                .append(escapeKotlinString(bundle.localeTag))
-                .append("\" to \"")
-                .append(escapeKotlinString(value))
-                .append("\",\n")
-        }
-        builder.append(indent).append("    ),\n")
-        builder.append(indent).append(")")
-    }
-
     private fun appendTreeNode(
         builder: StringBuilder,
         node: I18nTreeNode,
         indent: String,
-        bundles: List<LocaleBundle>,
     ) {
         node.children.toSortedMap().values.forEach { child ->
             val identifier = sanitizeIdentifier(child.segment)
-            val hasValue = child.keyPath != null
+            val keyPath = child.keyPath
             val hasChildren = child.children.isNotEmpty()
             when {
-                hasValue && !hasChildren -> {
-                    builder.append(indent).append("val ").append(identifier).append(" = ")
-                    appendEntryInitializer(builder, indent, child.keyPath!!, bundles, firstLineIndent = "")
-                    builder.append("\n\n")
+                keyPath != null && !hasChildren -> {
+                    builder.append(indent)
+                        .append("val ")
+                        .append(identifier)
+                        .append(" = I18nText(\"")
+                        .append(escapeKotlinString(keyPath))
+                        .append("\")\n\n")
                 }
 
-                hasValue && hasChildren -> {
-                    builder.append(indent).append("object ").append(identifier).append(" : I18nNode(\n")
-                    appendEntryInitializer(builder, indent + "    ", child.keyPath!!, bundles)
-                    builder.append("\n")
-                    builder.append(indent).append(") {\n")
-                    appendTreeNode(builder, child, indent + "    ", bundles)
+                keyPath != null && hasChildren -> {
+                    builder.append(indent)
+                        .append("object ")
+                        .append(identifier)
+                        .append(" : I18nNode(\"")
+                        .append(escapeKotlinString(keyPath))
+                        .append("\") {\n")
+                    appendTreeNode(builder, child, indent + "    ")
                     builder.append(indent).append("}\n\n")
                 }
 
                 else -> {
                     builder.append(indent).append("object ").append(identifier).append(" {\n")
-                    appendTreeNode(builder, child, indent + "    ", bundles)
+                    appendTreeNode(builder, child, indent + "    ")
                     builder.append(indent).append("}\n\n")
                 }
             }
         }
     }
 
-    private fun generateI18nSourceContent(bundles: List<LocaleBundle>, preferredDefaultLocaleTag: String): String {
+    private fun generateI18nSourceContent(bundles: List<LocaleBundle>): String {
         val keys = bundles.first().entries.keys
         val tree = buildI18nTree(keys)
-        val defaultLocaleTag =
-            bundles.firstOrNull { it.localeTag.equals(preferredDefaultLocaleTag, ignoreCase = true) }?.localeTag
-            ?: bundles.first().localeTag
 
         return buildString {
             appendLine("package io.github.rwx.i18n")
             appendLine()
-            appendLine("import java.util.Locale")
-            appendLine()
             appendLine("// Auto-generated file - Do not modify")
-            appendLine("object I18n {")
-            appendLine("    const val defaultLocaleTag: String = \"${escapeKotlinString(defaultLocaleTag)}\"")
-            appendLine()
-            appendLine("    @Volatile")
-            appendLine("    var currentLocale: Locale = Locale.getDefault()")
-            appendLine("        private set")
-            appendLine()
-            appendLine("    val supportedLocaleTags: Set<String> = linkedSetOf(")
-            bundles.forEach { bundle ->
-                appendLine("        \"${escapeKotlinString(bundle.localeTag)}\",")
-            }
-            appendLine("    )")
-            appendLine()
-            appendLine("    val supportedLocales: List<Locale> = supportedLocaleTags.map(Locale::forLanguageTag)")
-            appendLine()
-            appendLine("    fun setLocale(locale: Locale) {")
-            appendLine("        currentLocale = locale")
-            appendLine("    }")
-            appendLine()
-            appendLine("    private fun entry(")
-            appendLine("        key: String,")
-            appendLine("        translations: Map<String, String>,")
-            appendLine("    ): I18nText = I18nText(")
-            appendLine("        key = key,")
-            appendLine("        translations = translations,")
-            appendLine("        localeProvider = { currentLocale },")
-            appendLine("        fallbackLocaleTag = defaultLocaleTag,")
-            appendLine("    )")
-            appendLine()
-            appendTreeNode(this, tree, "    ", bundles)
+            appendLine("object I18n : I18nCatalog() {")
+            appendTreeNode(this, tree, "    ")
             appendLine("}")
         }
     }

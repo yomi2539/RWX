@@ -1,5 +1,7 @@
 package io.github.rwx.p2p.transfer
 
+import io.github.rwx.p2p.DhtIdentity
+
 import io.github.rwx.logger
 import io.github.rwx.p2p.WebRtcTransferConnection
 import io.github.rwx.session.GameSession
@@ -18,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 internal class TransferHostRepository(
     private val session: GameSession,
-    private val identity: TransferIdentity,
+    private val identity: DhtIdentity,
     private val cache: ArtifactCache,
     private val onAdvertisement: (String, TransferAdvertisement) -> Unit,
 ) : AutoCloseable {
@@ -34,12 +36,12 @@ internal class TransferHostRepository(
     private var restart: (() -> Unit)? = null
     private val processKey = UUID.randomUUID().toString()
 
-    fun prepare(roomId: String, share: Boolean, services: List<String>, password: () -> String?, available: () -> Boolean) {
+    fun prepare(roomId: String, share: Boolean, endpoints: List<String>, password: () -> String?, available: () -> Boolean) {
         val closing = connections.toList()
         stopRoom()
         room = roomId
         attemptedRevision = TransferRevision.current
-        restart = { prepare(roomId, share, services, password, available) }
+        restart = { prepare(roomId, share, endpoints, password, available) }
         failure = null
         server = TransferServer(roomId, identity.fingerprint, {
             failure?.let { throw TransferException(it) }
@@ -48,7 +50,7 @@ internal class TransferHostRepository(
         fun announce(state: String, snapshot: HostedSnapshot? = null) {
             if (room != roomId) return
             onAdvertisement(roomId, TransferAdvertisement(listOf(1), "webrtc-datachannel", identity.publicKey,
-                services, state, snapshot?.manifest?.manifestId, snapshot?.manifest?.artifacts?.size, snapshot?.manifest?.totalBytes))
+                endpoints, state, snapshot?.manifest?.manifestId, snapshot?.manifest?.artifacts?.size, snapshot?.manifest?.totalBytes))
         }
         announce(if (share) "preparing" else "disabled")
         buildJob = scope.launch {

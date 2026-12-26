@@ -51,7 +51,6 @@ val uiModule = module {
     }
     factory { parameters ->
         SettingsViewModel(
-            model = parameters.getOrNull<SettingsModel>() ?: SettingsModel(),
             onAction = parameters.getOrNull<(SettingsAction) -> Unit>() ?: {},
         )
     }

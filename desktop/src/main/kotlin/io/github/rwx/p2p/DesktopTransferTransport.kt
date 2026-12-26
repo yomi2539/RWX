@@ -40,7 +40,7 @@ internal class DesktopTransferTransport(
         require(!sessions.containsKey(id) && sessions.size < 4)
         val session = create(room, id, local, remote, ice, send)
         try {
-            val channel = session.peer.createDataChannel(WebRtcTransferPipe.LABEL, RTCDataChannelInit().apply { ordered = true })
+            val channel = session.peer.createDataChannel(WebRtcTransferPipe.TRANSFER_PURPOSE_LABEL, RTCDataChannelInit().apply { ordered = true })
             attach(session, channel)
             session.peer.createOffer(RTCOfferOptions(), descriptionObserver(session, "offer"))
         } catch (error: Exception) {
@@ -52,7 +52,7 @@ internal class DesktopTransferTransport(
 
     @Synchronized
     fun handle(signal: WebRtcTunnelProxy.Signal) {
-        if (!signal.isValid() || signal.purpose != WebRtcTransferPipe.LABEL) return
+        if (!signal.isValid() || signal.purpose != WebRtcTransferPipe.TRANSFER_PURPOSE_LABEL) return
         val id = signal.sessionId!!
         var session = sessions[id]
         if (session == null) {
@@ -100,10 +100,10 @@ internal class DesktopTransferTransport(
             override fun onIceCandidate(candidate: RTCIceCandidate) {
                 emit(session, WebRtcTunnelProxy.Signal(roomId = room, sessionId = id, fromPeerId = local, toPeerId = remote,
                     type = "ice", candidateSdpMid = candidate.sdpMid, candidateSdpMLineIndex = candidate.sdpMLineIndex,
-                    candidateSdp = candidate.sdp, purpose = WebRtcTransferPipe.LABEL))
+                    candidateSdp = candidate.sdp, purpose = WebRtcTransferPipe.TRANSFER_PURPOSE_LABEL))
             }
             override fun onDataChannel(channel: RTCDataChannel) {
-                if (session.closed.get() || channel.label != WebRtcTransferPipe.LABEL || session.channel != null) {
+                if (session.closed.get() || channel.label != WebRtcTransferPipe.TRANSFER_PURPOSE_LABEL || session.channel != null) {
                     channel.close()
                     return
                 }
@@ -150,7 +150,7 @@ internal class DesktopTransferTransport(
                 override fun onSuccess() {
                     emit(session, WebRtcTunnelProxy.Signal(roomId = session.room, sessionId = session.id,
                         fromPeerId = session.local, toPeerId = session.remote, type = type,
-                        sdpType = description.sdpType.name, sdp = description.sdp, purpose = WebRtcTransferPipe.LABEL))
+                        sdpType = description.sdpType.name, sdp = description.sdp, purpose = WebRtcTransferPipe.TRANSFER_PURPOSE_LABEL))
                 }
                 override fun onFailure(error: String) = session.pipe.fail(IOException("Could not set transfer session description"))
             })

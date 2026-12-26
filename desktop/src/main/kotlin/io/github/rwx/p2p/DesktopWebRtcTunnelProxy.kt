@@ -6,6 +6,8 @@ import io.github.rwx.logger
 import dev.onvoid.webrtc.*
 import dev.onvoid.webrtc.media.audio.AudioDeviceModule
 import dev.onvoid.webrtc.media.audio.AudioLayer
+import io.github.rwx.p2p.WebRtcTunnelProxy.Companion.FEATURE_DATA_CHANNEL_LABEL
+import io.github.rwx.p2p.WebRtcTunnelProxy.Companion.GAME_DATA_CHANNEL_LABEL
 import java.io.IOException
 import java.net.*
 import java.nio.ByteBuffer
@@ -49,12 +51,6 @@ class DesktopWebRtcTunnelProxy(
 
     private val modTransfers = DesktopTransferTransport({ ensureFactory(); factory!! }, ::createRtcConfig,
         { work -> executor.execute { work() } })
-
-    companion object {
-        private const val GAME_DATA_CHANNEL_LABEL = "rwx-game"
-        private const val FEATURE_DATA_CHANNEL_LABEL = "rwx-feature"
-
-    }
 
     private fun createExecutor(): ScheduledExecutorService {
         return Executors.newScheduledThreadPool(config.executorThreads.coerceAtLeast(1)) { r ->

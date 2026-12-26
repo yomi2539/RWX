@@ -5,6 +5,7 @@ import android.content.Intent
 import android.media.AudioAttributes
 import android.media.SoundPool
 import android.net.Uri
+import android.net.wifi.WifiManager
 import android.net.http.AndroidHttpClient
 import android.os.Build
 import com.corrodinggames.rts.gameFramework.audio.SoundEngine
@@ -24,6 +25,15 @@ class AndroidPlatformBridge(context: Context) : PlatformBridge {
     override val audio: PlatformAudio = AndroidPlatformAudio(appContext)
     override var filePickerHost: PlatformFilePickerHost?=null
     override val isMobilePlatform: Boolean = true
+
+    override fun acquireLanMulticast(): AutoCloseable? {
+        val wifi = appContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager ?: return null
+        val lock = wifi.createMulticastLock("peer-lan-discovery").apply {
+            setReferenceCounted(false)
+            acquire()
+        }
+        return AutoCloseable { if (lock.isHeld) lock.release() }
+    }
 
     override fun createModClassLoader(modFile: File, parent: ClassLoader): ClassLoader {
         val jarFingerprint = sha1Hex(modFile)

@@ -1,0 +1,140 @@
+package io.github.rwx.app
+
+import io.github.rwx.geometry.Viewport
+import io.github.rwx.i18n.I18n
+import io.github.rwx.logger
+import io.github.rwx.p2p.MapFeatureDetector
+import io.github.rwx.p2p.P2PRoomService
+import io.github.rwx.session.BattleRoomLaunchConfig
+import io.github.rwx.session.GameSession
+import io.github.rwx.session.NetworkSessionState
+import io.github.rwx.ui.AppFlowState
+import io.github.rwx.ui.PageRoute
+
+internal class BattleRoomLauncher(
+    private val gameSession: GameSession,
+    private val viewport: () -> Viewport,
+    private val currentState: () -> AppFlowState,
+    private val enterRwGame: (Boolean, BattleRoomLaunchConfig?) -> Unit,
+    private val clearPendingStartState: () -> Unit,
+    private val setPendingStartState: (String, PageRoute) -> Unit,
+    private val showGame: () -> Unit,
+    private val showUnavailableDialog: (String) -> Unit,
+) {
+    private var startGamePending = false
+
+    fun clearPendingGameStart() { startGamePending = false }
+
+    fun startBattleRoomGame() {
+        if (gameSession.currentBattleRoom(refreshNetworkStatus = false)?.isHost != true) {
+            showUnavailableDialog("Only the current room host can start the game")
+            return
+        }
+        val launchConfig = gameSession.loadState.pendingRendererBattleRoomConfig
+        currentOriginalMultiplayerRwxMapBlockMessage()?.let { message ->
+            showUnavailableDialog(message)
+            return
+        }
+        P2PRoomService.getInstance().currentMissingRequiredFeatureSummary()?.let { message ->
+            showUnavailableDialog(message)
+            return
+        }
+        val snapshot = gameSession.currentBattleRoom()
+        // A live host room (network multiplayer OR a live local skirmish/sandbox room started at
+        // entry) starts the game in place via startBattleRoomGame on the already-live server, so the
+        // host's live spawn/team edits and player list are preserved. Only when there is no live
+        // room do we fall back to enterRwGame, which builds the room from the static launch config.
+        if (shouldStartLiveBattleRoomInPlace(
+                hasLaunchConfig = launchConfig != null,
+                isHost = snapshot?.isHost == true,
+                isNetworkMultiplayer = snapshot?.isNetworkMultiplayer == true,
+                isBattleRoomLive = gameSession.isBattleRoomLive(),
+            ) && snapshot != null
+        ) {
+            runCatching {
+                check(gameSession.startBattleRoom()) { "Game session rejected start request" }
+                enterStartedBattleRoomGame()
+            }.onFailure { error ->
+                logger.warn(error) { "Unable to start RW battle room game" }
+                showUnavailableDialog(
+                    I18n.battleroom.unableToStartGame(error.message ?: error.javaClass.simpleName)
+                )
+            }
+            return
+        }
+        enterRwGame(true, launchConfig)
+    }
+
+    fun handleBattleRoomGameStarted() {
+        val networkGameStarted =
+            gameSession.networkSessionState() is NetworkSessionState.Playing
+        if (currentState().game != null || !networkGameStarted) {
+            if (currentState().game != null) {
+                startGamePending = false
+            } else if (gameSession.currentBattleRoom()?.isNetworkMultiplayer == true) {
+                // As in the original battleroom, hold the start event until the UI can act on
+                // it (the network thread may fire it before gameHasBeenStarted is visible or
+                // while another screen is open); FrameDriver replays it every frame.
+                if (!startGamePending) {
+                    logger.info { "Deferring battle room game-start callback until the UI is ready" }
+                }
+                startGamePending = true
+            } else {
+                startGamePending = false
+                logger.warn {
+                    "Ignoring battle room game-start callback without a started in-process network game"
+                }
+            }
+        } else {
+            startGamePending = false
+            enterStartedBattleRoomGame()
+        }
+    }
+
+    /** Replays a deferred network game-start event once per frame until the UI can handle it. */
+    fun driveDeferredNetworkGameStart() {
+        if (!startGamePending) return
+        if (gameSession.currentBattleRoom()?.isNetworkMultiplayer != true) {
+            startGamePending = false
+            return
+        }
+        handleBattleRoomGameStarted()
+    }
+
+    private fun enterStartedBattleRoomGame() {
+        val mapPath = gameSession.currentBattleRoom()?.room?.mapPath?.takeIf { it.isNotBlank() }
+        if (mapPath == null) {
+            logger.warn { "Unable to enter started battle room without an active map" }
+            showUnavailableDialog(
+                I18n.battleroom.unableToStartGame("Network game is no longer active")
+            )
+            return
+        }
+        if (!gameSession.adoptStartedGameFromEngine(viewport())) {
+            logger.warn { "Game session rejected the started battle room game" }
+            showUnavailableDialog(
+                I18n.battleroom.unableToStartGame("Renderer could not adopt the started game")
+            )
+            return
+        }
+        if (gameSession.isMapLoaded(mapPath)) {
+            clearPendingStartState()
+        } else {
+            setPendingStartState(mapPath, currentState().page ?: PageRoute.MainMenu)
+        }
+        showGame()
+    }
+
+    private fun currentOriginalMultiplayerRwxMapBlockMessage(): String? {
+        val snapshot = gameSession.currentBattleRoom() ?: return null
+        if (snapshot.room.isSavedGame) return null
+        if (!snapshot.isHost || !snapshot.isNetworkMultiplayer || snapshot.rwxP2PSession) {
+            return null
+        }
+        val requiredFeatures = MapFeatureDetector.requiredFeaturesForMap(snapshot.room.mapPath)
+        if (requiredFeatures.isEmpty()) {
+            return null
+        }
+        return "RWX map modes require RWX P2P multiplayer. Switch to P2P or choose a vanilla-compatible map."
+    }
+}

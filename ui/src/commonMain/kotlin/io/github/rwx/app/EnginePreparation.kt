@@ -3,118 +3,72 @@ package io.github.rwx.app
 import io.github.rwx.geometry.Viewport
 import io.github.rwx.logger
 import io.github.rwx.session.GameSession
-import io.github.rwx.ui.AppScreen
-import io.github.rwx.ui.AppNavigator
+import io.github.rwx.ui.*
+import io.github.rwx.ui.model.SettingsModel
 import io.github.rwx.ui.viewmodel.LoadingViewModel
 
 internal class EnginePreparation(
     private val gameSession: GameSession,
     private val loadingViewModel: LoadingViewModel,
-    private val navigator: () -> AppNavigator,
-    private val isBackgroundBattleDemoEnabled: () -> Boolean,
+    private val navigator: AppNavigator,
 ) {
-    private var pendingEngineLoad = false
-    private var deferEnginePreparation = false
-    private var pendingEnginePreparation = false
-    private var engineTargetScreen = AppScreen.InGame
-    private var pendingStartupMenuBackgroundLoad = false
-    private var deferStartupMenuBackground = false
-    private var pendingStartupMenuBackgroundPreparation = false
-    private var startupMenuBackgroundSurfaceVisible = false
-    private var startupMenuBackgroundReadyFramePending = false
-
-    fun request(mapPath: String?, targetScreen: AppScreen) {
-        clear()
+    fun request(mapPath: String?, target: LaunchTarget) {
         if (mapPath != null) {
             gameSession.requestMap(mapPath)
-            navigator().resetTo(targetScreen)
+            navigator.startGame(mapPath, PageRoute.MainMenu)
             return
         }
-        if (targetScreen == AppScreen.MainMenu && supportsBackgroundBattle(targetScreen) && isBackgroundBattleDemoEnabled()) {
-            pendingStartupMenuBackgroundLoad = true
-            deferStartupMenuBackground = true
-            pendingStartupMenuBackgroundPreparation = true
-        } else {
-            pendingEngineLoad = true
-            deferEnginePreparation = true
-            pendingEnginePreparation = true
-            engineTargetScreen = targetScreen
-        }
+        val phase =
+            if (target == LaunchTarget.Page(PageRoute.MainMenu) && SettingsModel.showBackgroundBattleDemo.value) {
+                StartupPhase.BackgroundDeferred
+            } else StartupPhase.EngineDeferred
         loadingViewModel.update(gameSession.loadingStatus())
-        navigator().resetTo(AppScreen.Loading)
+        navigator.beginStartup(target, phase)
     }
 
-    fun clear() {
-        pendingEngineLoad = false
-        deferEnginePreparation = false
-        pendingEnginePreparation = false
-        pendingStartupMenuBackgroundLoad = false
-        deferStartupMenuBackground = false
-        pendingStartupMenuBackgroundPreparation = false
-        startupMenuBackgroundReadyFramePending = false
-        startupMenuBackgroundSurfaceVisible = false
+    fun renderLoadingFrame(canvasViewport: Viewport, deltaSeconds: Float) {
+        val loading = navigator.snapshot as? AppFlowState.Loading ?: return
+        when (loading.phase) {
+            StartupPhase.EngineDeferred -> navigator.advanceStartup(StartupPhase.EngineRequested)
+            StartupPhase.EngineRequested -> {
+                gameSession.prepareEngineAsync(canvasViewport)
+                navigator.advanceStartup(StartupPhase.EngineAwaiting)
+            }
+
+            StartupPhase.EngineAwaiting -> {
+                if (gameSession.isPreparingEngine()) return
+                val engine = gameSession.preload(canvasViewport)
+                engine.settingsEngine.numIncompleteLoadAttempts = 0
+                engine.settingsEngine.numLoadsSinceRunningGameOrNormalExit = 0
+                engine.settingsEngine.save()
+                navigator.completeStartup()
+            }
+
+            StartupPhase.BackgroundDeferred -> navigator.advanceStartup(StartupPhase.BackgroundRequested)
+            StartupPhase.BackgroundRequested -> {
+                gameSession.prepareMenuBackgroundAsync(canvasViewport)
+                gameSession.setGameVisible(true, canvasViewport, uiOverlay = true)
+                navigator.advanceStartup(StartupPhase.BackgroundAwaiting)
+                renderBackgroundFrame(canvasViewport, deltaSeconds)
+            }
+
+            StartupPhase.BackgroundAwaiting, StartupPhase.BackgroundReadyFrame ->
+                renderBackgroundFrame(canvasViewport, deltaSeconds)
+        }
+        if (navigator.snapshot is AppFlowState.Loading) loadingViewModel.update(gameSession.loadingStatus())
     }
 
-    fun isStartupMenuBackgroundLoading(screen: AppScreen): Boolean =
-        screen == AppScreen.Loading && pendingStartupMenuBackgroundLoad
-
-    fun isEngineLoading(screen: AppScreen): Boolean =
-        screen == AppScreen.Loading && pendingEngineLoad
-
-    fun renderStartupMenuBackgroundLoadingFrame(canvasViewport: Viewport, deltaSeconds: Float) {
-        if (deferStartupMenuBackground) {
-            deferStartupMenuBackground = false
-            return
-        }
-        if (pendingStartupMenuBackgroundPreparation) {
-            pendingStartupMenuBackgroundPreparation = false
-            gameSession.prepareMenuBackgroundAsync(canvasViewport)
-        }
+    private fun renderBackgroundFrame(viewport: Viewport, deltaSeconds: Float) {
         gameSession.mapLoadError(null)?.let { error ->
             logger.warn(error) { "Unable to prepare menu background" }
-            pendingStartupMenuBackgroundLoad = false
-            navigator().resetTo(AppScreen.MainMenu)
+            navigator.resetTo(PageRoute.MainMenu)
             return
         }
-        if (!startupMenuBackgroundSurfaceVisible) {
-            gameSession.setGameVisible(true, canvasViewport, uiOverlay = true)
-            startupMenuBackgroundSurfaceVisible = true
-        }
-        gameSession.updateFrame(canvasViewport, deltaSeconds, drainVisibleLayerBuffers = true)
+        gameSession.updateFrame(viewport, deltaSeconds, drainVisibleLayerBuffers = true)
+        val phase = (navigator.snapshot as? AppFlowState.Loading)?.phase ?: return
         if (!gameSession.isPreparingMap() && gameSession.isMenuBackgroundActive()) {
-            if (startupMenuBackgroundReadyFramePending) {
-                clear()
-                navigator().resetTo(AppScreen.MainMenu)
-            } else {
-                startupMenuBackgroundReadyFramePending = true
-            }
-        } else {
-            startupMenuBackgroundReadyFramePending = false
-        }
-    }
-
-    fun renderEngineLoadingFrame(canvasViewport: Viewport) {
-        if (deferEnginePreparation) {
-            deferEnginePreparation = false
-            return
-        }
-        if (pendingEnginePreparation) {
-            pendingEnginePreparation = false
-            gameSession.prepareEngineAsync(canvasViewport)
-            return
-        }
-        if (gameSession.isPreparingEngine()) return
-        val engine = gameSession.preload(canvasViewport)
-        engine.settingsEngine.numIncompleteLoadAttempts = 0
-        engine.settingsEngine.numLoadsSinceRunningGameOrNormalExit = 0
-        engine.settingsEngine.save()
-        pendingEngineLoad = false
-        navigator().resetTo(engineTargetScreen)
-    }
-
-    fun updateLoadingStatus(screen: AppScreen) {
-        if (isStartupMenuBackgroundLoading(screen) || isEngineLoading(screen)) {
-            loadingViewModel.update(gameSession.loadingStatus())
-        }
+            if (phase == StartupPhase.BackgroundReadyFrame) navigator.completeStartup()
+            else navigator.advanceStartup(StartupPhase.BackgroundReadyFrame)
+        } else navigator.advanceStartup(StartupPhase.BackgroundAwaiting)
     }
 }

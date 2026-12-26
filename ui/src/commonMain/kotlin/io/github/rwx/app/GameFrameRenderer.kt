@@ -2,7 +2,7 @@ package io.github.rwx.app
 
 import io.github.rwx.geometry.Viewport
 import io.github.rwx.session.GameSession
-import io.github.rwx.ui.AppScreen
+import io.github.rwx.ui.AppFlowState
 
 internal class GameFrameRenderer(
     private val gameSession: GameSession,
@@ -11,34 +11,20 @@ internal class GameFrameRenderer(
     private val presenter: GameFramePresenter,
 ) {
     fun render(
-        screen: AppScreen,
+        state: AppFlowState,
         isBattleRoomJoinPending: Boolean,
         canResumeForFrame: Boolean,
         canvasViewport: Viewport,
         deltaSeconds: Float,
     ) {
-        gameSurfaceCoordinator.refresh(screen, canResumeForFrame)
-        val source = FrameSource.from(
-            presentation = gameSurfaceCoordinator.presentation,
-            isJoinPending = isBattleRoomJoinPending,
-            isStartupMenuBackgroundLoading = enginePreparation.isStartupMenuBackgroundLoading(screen),
-            isEngineLoading = enginePreparation.isEngineLoading(screen),
-        )
-        when (source) {
+        gameSurfaceCoordinator.refresh(state, canResumeForFrame)
+        when (FrameSource.from(state, gameSurfaceCoordinator.presentation, isBattleRoomJoinPending)) {
             FrameSource.Game -> gameSession.updateFrame(canvasViewport, deltaSeconds)
-            FrameSource.BackgroundBattle ->
+            FrameSource.BackgroundBattle, FrameSource.WorldSnapshot ->
                 gameSession.updateFrame(canvasViewport, deltaSeconds, drainVisibleLayerBuffers = true)
-
-            FrameSource.Loading -> when {
-                enginePreparation.isStartupMenuBackgroundLoading(screen) ->
-                    enginePreparation.renderStartupMenuBackgroundLoadingFrame(canvasViewport, deltaSeconds)
-                enginePreparation.isEngineLoading(screen) ->
-                    enginePreparation.renderEngineLoadingFrame(canvasViewport)
-                else -> Unit
-            }
+            FrameSource.Loading -> enginePreparation.renderLoadingFrame(canvasViewport, deltaSeconds)
             FrameSource.Empty -> Unit
         }
-        enginePreparation.updateLoadingStatus(screen)
         presenter.present()
     }
 }

@@ -61,7 +61,7 @@ object TacticalStyle : ComposeUiStyle {
     @Composable
     override fun Screen(context: UiScreenContext) {
         when (context.state.screen) {
-            AppScreen.MainMenu -> MainMenu(context)
+            PageRoute.MainMenu -> MainMenu(context)
             else -> context.DefaultContent()
         }
     }

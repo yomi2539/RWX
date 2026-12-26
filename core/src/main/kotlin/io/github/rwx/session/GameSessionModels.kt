@@ -26,6 +26,7 @@ data class BattleRoomLaunchConfig(
     val aiPlayerCount: Int = 0,
     val teamLayout: BattleRoomTeamLayout? = null,
     val room: BattleRoomCoreConfig,
+    val useMapRules: Boolean = false,
 )
 
 
@@ -44,6 +45,7 @@ data class BattleRoomSnapshot(
     val networkStatusText: String? = null,
     /** Max player slots in the room (engine-global team count; not a GameRoomSettings field). */
     val maxPlayers: Int = 10,
+    val canInviteSteamFriends: Boolean = false,
 )
 
 data class MultiplayerChatSnapshot(

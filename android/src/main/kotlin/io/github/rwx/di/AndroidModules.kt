@@ -4,7 +4,7 @@ import android.content.Context
 import io.github.rwx.*
 import io.github.rwx.p2p.WebRtcTunnelProxy
 import io.github.rwx.session.GameSession
-import io.github.rwx.settings.KEY_ANDROID_OPENGL_RENDERER
+import io.github.rwx.ui.settings.GameSettingsRepository.Companion.KEY_ANDROID_OPENGL_RENDERER
 import org.koin.dsl.module
 
 fun androidModule(context: Context) = module {

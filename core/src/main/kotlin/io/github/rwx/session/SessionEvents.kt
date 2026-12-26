@@ -27,6 +27,8 @@ data class FormDialogInfoRowRequest(
 )
 
 sealed interface SessionEvent {
+    data class SteamLobbyJoinRequested(val lobbyId: Long) : SessionEvent
+    data class SteamLobbyInvite(val lobbyId: Long, val friendName: String) : SessionEvent
     data object OriginalRoomListRefresh : SessionEvent
     data object P2PRoomListRefresh : SessionEvent
     data object BattleRoomRefresh : SessionEvent
@@ -84,6 +86,14 @@ sealed interface SessionEvent {
 }
 
 object SessionEventQueue {
+    fun requestSteamLobbyJoin(lobbyId: Long) {
+        if (lobbyId > 0) enqueue(SessionEvent.SteamLobbyJoinRequested(lobbyId))
+    }
+
+    fun requestSteamLobbyInvite(lobbyId: Long, friendName: String) {
+        if (lobbyId > 0) enqueue(SessionEvent.SteamLobbyInvite(lobbyId, friendName))
+    }
+
     private val debugSlickMenu = System.getenv("RWX_DEBUG_SLICK_MENU") == "1"
     private val pending = ConcurrentLinkedQueue<SessionEvent>()
     private val originalRoomListRefreshPending = AtomicBoolean(false)

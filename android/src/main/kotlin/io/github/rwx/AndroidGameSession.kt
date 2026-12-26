@@ -22,6 +22,10 @@ import io.github.rwx.geometry.Point
 import io.github.rwx.geometry.Viewport
 import io.github.rwx.input.MultiTouchPointerState
 import io.github.rwx.platform.CoreGameView
+import io.github.rwx.session.SessionMapRequest
+import io.github.rwx.session.MapPreparation
+import io.github.rwx.session.NetworkSessionState
+import io.github.rwx.session.sessionState
 import io.github.rwx.session.GameSession
 import io.github.rwx.session.BattleRoomRuntime
 import io.github.rwx.session.GameMenuController
@@ -243,7 +247,7 @@ internal class AndroidGameSession(
             val presenter = framePresenter
             val androidGraphics = graphicsEngine
             if (presenter == null || androidGraphics == null || !presenter.isReady()) {
-                if (pausedForBackground) {
+                if (pausedForBackground || (isMenuWorldSnapshotVisible && !engine.isNetworkGameActive())) {
                     return
                 }
                 runGameLoop(engine, deltaSeconds, skipDraw = true)
@@ -256,7 +260,7 @@ internal class AndroidGameSession(
 
             val frame = presenter.acquireFrame()
             if (frame == null) {
-                if (pausedForBackground) {
+                if (pausedForBackground || (isMenuWorldSnapshotVisible && !engine.isNetworkGameActive())) {
                     return
                 }
                 runGameLoop(engine, deltaSeconds, skipDraw = true)
@@ -265,12 +269,18 @@ internal class AndroidGameSession(
             var submitFrame = false
             try {
                 androidGraphics.beginFrame(frame.graphics, engine.screenWidth.toInt(), engine.screenHeight.toInt())
-                if (pausedForBackground) {
-                    renderPausedBackgroundFrame(engine)
-                } else {
-                    runGameLoop(engine, deltaSeconds)
+                if (!renderMenuWorldSnapshot(
+                        engine, androidGraphics,
+                        presenter.view.width.coerceAtLeast(1), presenter.view.height.coerceAtLeast(1),
+                        (deltaSeconds * 1000f).roundToInt().coerceAtLeast(0),
+                    )) {
+                    if (pausedForBackground) {
+                        renderPausedBackgroundFrame(engine)
+                    } else {
+                        runGameLoop(engine, deltaSeconds)
+                    }
                 }
-                if (drainVisibleLayerBuffers && engine.hasLoadedLevel) {
+                if (!isMenuWorldSnapshotVisible && drainVisibleLayerBuffers && engine.hasLoadedLevel) {
                     TileMap.layerBufferManager.renderVisiblePendingRedrawsNow()
                 }
                 androidGraphics.endFrame()
@@ -324,37 +334,25 @@ internal class AndroidGameSession(
         if (state.runningMapPath != null && gameEngine?.hasLoadedLevel == true) {
             return
         }
-        var generation: Long? = null
-        updateLoadState { current ->
-            if (current.asyncMapLoadInProgress || current.menuBackgroundActive) {
-                generation = null
-                current
-            } else {
-                current.copy(
-                    mapLoadGeneration = current.mapLoadGeneration + 1,
-                    asyncMapLoadPath = MENU_BACKGROUND_REQUEST,
-                    asyncMapLoadInProgress = true,
-                    asyncMapLoadError = null,
-                ).also { generation = it.mapLoadGeneration }
-            }
-        }
-        val issuedGeneration = generation ?: return
+        val issuedGeneration = beginMenuBackgroundPreparation() ?: return
         logger.info { "Preparing Android Canvas RW menu background asynchronously" }
         launchOnIO("${renderBackend.name.lowercase()}-menu-background-loader") {
             loadMenuBackgroundInBackground(viewport, issuedGeneration)
+        }.invokeOnCompletion { error ->
+            if (error != null) failMapPreparation(issuedGeneration, error)
         }
     }
 
     override fun isMenuBackgroundActive(): Boolean {
         val state = loadState
         return state.menuBackgroundActive ||
-                (state.asyncMapLoadInProgress && state.asyncMapLoadPath == MENU_BACKGROUND_REQUEST)
+                (state.preparation as? MapPreparation.Loading)?.request == SessionMapRequest.MenuBackground
     }
 
     override fun adoptStartedGameFromEngine(viewport: Viewport): Boolean =
         synchronized(gameLock) {
             val engine = gameEngine ?: GameEngine.getInstance() ?: return@synchronized false
-            if (engine.networkEngine?.gameHasBeenStarted != true) return@synchronized false
+            if (engine.networkEngine?.sessionState() !is NetworkSessionState.Playing) return@synchronized false
 
             lastViewport = viewport
             if (gameEngine == null) {
@@ -366,18 +364,10 @@ internal class AndroidGameSession(
             // InGameActivity. Android has no renderer callback equivalent to SlickGame's, so
             // complete that load here before exposing the GameView.
             BattleRoomRuntime.setupGame()
+            if (engine.networkEngine?.sessionState() !is NetworkSessionState.Playing) return@synchronized false
             val activeMapPath = activeRunningMapPath(engine) ?: return@synchronized false
 
-            updateLoadState {
-                it.copy(
-                    pendingMapPath = null,
-                    asyncMapLoadPath = null,
-                    asyncMapLoadInProgress = false,
-                    asyncMapLoadError = null,
-                    menuBackgroundActive = false,
-                    runningMapPath = activeMapPath,
-                )
-            }
+            updateLoadState { it.adopt(activeMapPath) }
             engine.isStopped = false
             engine.isPaused = false
             true
@@ -495,7 +485,7 @@ internal class AndroidGameSession(
         appliedRenderSurfaceScale = renderSurfaceScale
     }
 
-    private fun loadMenuBackgroundInBackground(requestedViewport: Viewport, generation: Long) {
+    private fun loadMenuBackgroundInBackground(requestedViewport: Viewport, generation: Long) = withMapLoadEngine {
         val startedAt = System.nanoTime()
         var loadedCurrentRequest = false
         runCatching {
@@ -522,14 +512,9 @@ internal class AndroidGameSession(
                     engine.renderSurfaceScale,
                 )
                 val currentMapPath = engine.currentMapPath
-                updateLoadState { current ->
-                    if (current.mapLoadGeneration == generation) {
-                        current.copy(runningMapPath = currentMapPath, menuBackgroundActive = true)
-                            .also { loadedCurrentRequest = true }
-                    } else {
-                        current
-                    }
-                }
+                loadedCurrentRequest = completeMapPreparation(
+                    generation, currentMapPath ?: SessionMapRequest.MenuBackground.path,
+                )
             }
             if (loadedCurrentRequest) {
                 logger.info {
@@ -541,24 +526,11 @@ internal class AndroidGameSession(
             }
         }.onFailure { error ->
             if (loadState.mapLoadGeneration == generation) {
-                updateLoadState { current ->
-                    if (current.mapLoadGeneration == generation) {
-                        current.copy(menuBackgroundActive = false, asyncMapLoadError = error)
-                    } else {
-                        current
-                    }
-                }
+                failMapPreparation(generation, error)
                 logger.error(error) { "Android Canvas RW menu background load failed" }
             }
-        }.also {
-            updateLoadState { current ->
-                if (current.mapLoadGeneration == generation) {
-                    current.copy(asyncMapLoadInProgress = false, asyncMapLoadPath = null)
-                } else {
-                    current
-                }
-            }
         }
+        Unit
     }
 
     private class AndroidCoreGameView(

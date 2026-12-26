@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.rwx.PlatformStorage
 import io.github.rwx.i18n.I18n
 import io.github.rwx.logger
-import io.github.rwx.p2p.P2PLobbyService
+import io.github.rwx.p2p.P2PRoomService
 import io.github.rwx.p2p.PreparedP2PPeer
 import io.github.rwx.p2p.transfer.*
 import io.github.rwx.session.GameSession
@@ -56,7 +56,7 @@ class P2PJoinPreparationViewModel(
 
     private data class Progress(val message: String, val fraction: Float? = null)
 
-    private val lobby by lazy { P2PLobbyService.getInstance() }
+    private val lobby by lazy { P2PRoomService.getInstance() }
     private val transfersDelegate = lazy { RoomModTransfer(game, storage, lobby) }
     private val transfers by transfersDelegate
     private var hosting = false

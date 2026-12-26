@@ -28,11 +28,11 @@ fun ComposeOverlayContent(
     val onGameInput: (GameInputEvent) -> Unit = { dispatch(AppAction.GameInput(it)) }
     val focusRequester = remember { FocusRequester() }
     val dialogKey = state.dialog?.revision
-    val roomStateKey = state.battleRoom?.takeIf { state.screen == AppScreen.BattleRoom }?.let { "BattleRoom:${it.revision}" }
+    val roomStateKey = state.battleRoom?.takeIf { state.screen == PageRoute.BattleRoom }?.let { "BattleRoom:${it.revision}" }
     var escapePressedHere by remember { mutableStateOf(false) }
     val keyCaptureHandler = remember { DesktopKeyBindingCapture() }
     var pendingCapture by remember { mutableStateOf<KeyBindingCapture?>(null) }
-    val keyPageVisible = state.canInteractWithScreen && state.screen == AppScreen.Settings && state.settings?.page == SettingsPage.KeyBindings
+    val keyPageVisible = state.canInteractWithScreen && state.screen == PageRoute.Settings && state.settings?.page == SettingsPage.KeyBindings
     val keyBindings = state.settings?.keyBindings
     fun currentCapture(): KeyBindingCapture? = if (!keyPageVisible) null else {
         pendingCapture?.takeIf { it.requestId > (keyBindings?.lastCaptureRequestId ?: 0L) } ?: keyBindings?.activeCapture
@@ -80,7 +80,7 @@ fun ComposeOverlayContent(
             keyCaptureHandler.reset()
         }
     }
-    LaunchedEffect(state.screen, state.showComposeOverlay, roomStateKey, dialogKey, state.loadingDialog?.revision, modal.isPresent, pages.isTransitioning) {
+    LaunchedEffect(state.flow::class, state.screen, state.showComposeOverlay, roomStateKey, dialogKey, state.loadingDialog?.revision, modal.isPresent, pages.isTransitioning) {
         escapePressedHere = false
         if (state.canInteractWithScreen && !modal.isPresent && !pages.isTransitioning) focusRequester.requestFocus()
     }
@@ -102,14 +102,14 @@ fun ComposeOverlayContent(
             } else if (pages.isTransitioning) {
                 escapePressedHere = false
                 true
-            } else if (state.screen == AppScreen.Loading && event.key == Key.Escape) {
+            } else if (state.screen == PageRoute.Loading && event.key == Key.Escape) {
                 // Full-screen startup is not a cancellable loading dialog.
                 escapePressedHere = false
                 true
             } else if (keyCaptureHandler.handle(event, currentCapture().takeIf { windowInfo.isWindowFocused }, dispatchSettings)) {
                 escapePressedHere = false
                 true
-            } else if (state.screen == AppScreen.InGame) {
+            } else if (state.flow is AppFlowState.Playing) {
                 escapePressedHere = false
                 false
             } else if (event.key != Key.Escape) {
@@ -127,11 +127,11 @@ fun ComposeOverlayContent(
                     if (handled) {
                         val room = state.battleRoom
                         val modWindow = state.modWindow
-                        when (state.screen) {
-                            AppScreen.BattleRoom if room != null -> {
+                        when {
+                            state.screen == PageRoute.BattleRoom && room != null -> {
                                 dispatch(AppAction.BattleRoom(room.revision, BattleRoomAction.Back))
                             }
-                            AppScreen.ModWindow if modWindow != null -> {
+                            state.flow is AppFlowState.ModWindow && modWindow != null -> {
                                 dispatch(AppAction.ModWindow(modWindow.revision))
                             }
                             else -> dispatch(AppAction.Back)

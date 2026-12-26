@@ -3,7 +3,6 @@ package io.github.rwx.app
 import io.github.rwx.i18n.I18n
 import io.github.rwx.ui.model.*
 
-/** A confirmation must retain its original transport and address even if the lobby changes later. */
 internal data class MultiplayerJoinRequest(
     val lobbyKind: MultiplayerLobbyKind,
     val address: String,

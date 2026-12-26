@@ -6,7 +6,7 @@ import io.github.rwx.ui.data.serverInfoToMultiplayerItem
 import com.corrodinggames.rts.gameFramework.GameEngine
 import com.corrodinggames.rts.gameFramework.network.MasterServerClient
 import com.corrodinggames.rts.gameFramework.network.ServerInfo
-import io.github.rwx.p2p.P2PLobbyService
+import io.github.rwx.p2p.P2PRoomService
 import io.github.rwx.session.SessionEventQueue
 import io.github.rwx.net.ServerDiscovery
 import io.github.rwx.ui.model.MultiplayerLobbyKind
@@ -30,7 +30,7 @@ internal object EngineMultiplayerLobbyBackend : MultiplayerLobbyBackend {
             MultiplayerLobbyKind.Original -> {
                 MasterServerClient.loadServerListAsync { SessionEventQueue.requestOriginalRoomListRefresh() }
             }
-            MultiplayerLobbyKind.P2P -> P2PLobbyService.getInstance().apply {
+            MultiplayerLobbyKind.P2P -> P2PRoomService.getInstance().apply {
                 inLobby = true
                 startIfNeeded()
                 requestRefresh()
@@ -43,6 +43,6 @@ internal object EngineMultiplayerLobbyBackend : MultiplayerLobbyBackend {
             // Copy the values as well as the list while the engine's server records are stable.
             ServerDiscovery.getServerList().filterIsInstance<ServerInfo>().map(::serverInfoToMultiplayerItem)
         }
-        MultiplayerLobbyKind.P2P -> P2PLobbyService.getInstance().getRooms().map(::p2pRoomToMultiplayerItem)
+        MultiplayerLobbyKind.P2P -> P2PRoomService.getInstance().getRooms().map(::p2pRoomToMultiplayerItem)
     }
 }

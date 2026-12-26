@@ -3,6 +3,7 @@ package io.github.rwx
 import com.corrodinggames.rts.gameFramework.GameEngine
 import com.corrodinggames.rts.gameFramework.InputController
 import com.corrodinggames.rts.gameFramework.SettingsEngine
+import io.github.rwx.app.AppHost
 import io.github.rwx.app.AppOptions
 import io.github.rwx.app.GameFramePresenter
 import io.github.rwx.app.installApp
@@ -19,10 +20,7 @@ import io.github.rwx.skia.SkiaGameView
 import io.github.rwx.steam.SteamBridge
 import io.github.rwx.ui.model.LoadingUiState
 import io.github.rwx.ui.AppUiState
-import io.github.rwx.ui.ColorSchemeRegistry
 import io.github.rwx.ui.mod.UiRegistry
-import io.github.rwx.ui.viewmodel.LoadingViewModel
-import io.github.rwx.ui.model.SettingsModel
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import org.koin.core.context.GlobalContext
@@ -59,14 +57,9 @@ object DesktopMain : KoinComponent {
         (get<CrashReporter>() as? FileCrashReporter)?.installAsDefaultUncaughtExceptionHandler()
         GameFontMetrics.install(DesktopFontMetrics(get<PlatformStorage>()))
         SettingsEngine.getInstance().save()
-        val settings = SettingsModel().also {
-            get<GameSettingsRepository>().loadInto(it)
-            get<GameSettingsRepository>().saveFrom(it)
-        }
+        get<GameSettingsRepository>().loadInto()
+        get<GameSettingsRepository>().saveFrom()
         LocaleSettings.initialize()
-        if (options.colorSchemeId != ColorSchemeRegistry.defaultSchemeId) {
-            settings.selectedColorSchemeId.value = options.colorSchemeId
-        }
         val bridge = get<PlatformBridge>()
         val steamBridge = SteamBridge()
         if (steamBridge.init(options.noSteam)) {
@@ -76,6 +69,12 @@ object DesktopMain : KoinComponent {
             logger.info { "Steam unavailable; running without Steam features" }
         }
         Runtime.getRuntime().addShutdownHook(Thread { steamBridge.shutdown() })
+        val inviteIndex = args.indexOfFirst { it.equals("+connect_lobby", ignoreCase = true) }
+        if (steamBridge.enabled && inviteIndex >= 0) {
+            args.getOrNull(inviteIndex + 1)?.toLongOrNull()?.takeIf { it > 0 }?.let {
+                io.github.rwx.session.SessionEventQueue.requestSteamLobbyJoin(it)
+            }
+        }
         SwingUtilities.invokeLater {
             val host = when (renderBackend) {
                 DesktopRenderBackend.Skia -> SwingAppHost.create(
@@ -103,8 +102,6 @@ object DesktopMain : KoinComponent {
             }
             host.installComposeStartupUi(AppUiState(
                 composeEnabled = true,
-                colorSchemeId = settings.selectedColorSchemeId.value,
-                overlayOpacity = settings.overlayOpacity.value,
                 loading = LoadingUiState(),
             ))
             try {
@@ -114,11 +111,13 @@ object DesktopMain : KoinComponent {
                     DesktopRenderBackend.Headless -> error("Headless mode does not create a frame presenter")
                 }
                 val session = installApp(
-                    viewportProvider = { host.viewport },
-                    scheduler = SwingFrameScheduler(framePump = steamBridge::pump),
-                    presenter = presenter,
+                    host = AppHost(
+                        viewport = { host.viewport },
+                        scheduler = SwingFrameScheduler(framePump = steamBridge::pump),
+                        presenter = presenter,
+                        onQuit = host::requestClose,
+                    ),
                     options = options,
-                    onQuit = host::requestClose,
                 )
                 host.installComposeUi(session)
             } catch (error: Throwable) {

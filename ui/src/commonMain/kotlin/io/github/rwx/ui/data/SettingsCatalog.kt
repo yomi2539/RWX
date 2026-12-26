@@ -3,72 +3,80 @@ package io.github.rwx.ui.data
 import io.github.rwx.i18n.I18n
 import io.github.rwx.ui.ColorSchemeRegistry
 import io.github.rwx.ui.mod.UiRegistry
-import io.github.rwx.ui.model.*
+import io.github.rwx.ui.model.SettingsModel
+import io.github.rwx.ui.model.SettingsPage
+import io.github.rwx.ui.model.SettingsPageContent
+import io.github.rwx.ui.model.SettingsPageItem
+import io.github.rwx.ui.model.isAndroidPlatform
+import io.github.rwx.ui.model.isPcPlatform
+import io.github.rwx.ui.model.normalizeDesktopRenderBackend
+import io.github.rwx.ui.model.visibleSettingsPages
 
-class SettingsCatalog(val model: SettingsModel) {
+class SettingsCatalog {
 
     private fun displayToggles(): List<SettingsPageItem.Toggle> = buildList {
         if (isAndroidPlatform()) {
-            add(SettingsPageItem.Toggle(I18n.settings.display.batterySaving, model.batterySaving))
-            add(SettingsPageItem.Toggle(I18n.settings.display.highRefreshRate, model.highRefreshRate))
-            add(SettingsPageItem.Toggle(I18n.settings.`interface`.unlockedScreenRotation, model.unlockedScreenRotation))
+            add(SettingsPageItem.Toggle(I18n.settings.display.batterySaving, SettingsModel.batterySaving))
+            add(SettingsPageItem.Toggle(I18n.settings.display.highRefreshRate, SettingsModel.highRefreshRate))
+            add(SettingsPageItem.Toggle(I18n.settings.`interface`.unlockedScreenRotation, SettingsModel.unlockedScreenRotation))
         }
         if (isPcPlatform()) {
-            add(SettingsPageItem.Toggle(I18n.settings.display.fullscreen, model.slick2dFullScreen))
-            add(SettingsPageItem.Toggle(I18n.settings.display.vsync, model.vsync))
+            add(SettingsPageItem.Toggle(I18n.settings.display.fullscreen, SettingsModel.slick2dFullScreen))
+            add(SettingsPageItem.Toggle(I18n.settings.display.vsync, SettingsModel.vsync))
         }
-        add(SettingsPageItem.Toggle(I18n.settings.display.showUnitHp, model.showUnitHp))
-        add(SettingsPageItem.Toggle(I18n.settings.display.showWaypoints, model.showWaypoints))
-        add(SettingsPageItem.Toggle(I18n.settings.display.showUnitIcons, model.showUnitIcons))
-        add(SettingsPageItem.Toggle(I18n.settings.display.useMinimapAllyColors, model.useMinimapAllyColors))
+        add(SettingsPageItem.Toggle(I18n.settings.display.showUnitHp, SettingsModel.showUnitHp))
+        add(SettingsPageItem.Toggle(I18n.settings.display.showWaypoints, SettingsModel.showWaypoints))
+        add(SettingsPageItem.Toggle(I18n.settings.display.showUnitIcons, SettingsModel.showUnitIcons))
+        add(SettingsPageItem.Toggle(I18n.settings.display.useMinimapAllyColors, SettingsModel.useMinimapAllyColors))
         if (isAndroidPlatform()) {
-            add(SettingsPageItem.Toggle(I18n.settings.display.showZoomButton, model.showZoomButton))
-            add(SettingsPageItem.Toggle(I18n.settings.`interface`.immersiveFullScreen, model.immersiveFullScreen))
-            add(SettingsPageItem.Toggle(I18n.settings.display.renderDoubleScale, model.renderDoubleScale))
+            add(SettingsPageItem.Toggle(I18n.settings.display.showZoomButton, SettingsModel.showZoomButton))
+            add(SettingsPageItem.Toggle(I18n.settings.`interface`.immersiveFullScreen, SettingsModel.immersiveFullScreen))
+            add(SettingsPageItem.Toggle(I18n.settings.display.renderDoubleScale, SettingsModel.renderDoubleScale))
         }
-        add(SettingsPageItem.Toggle(I18n.settings.display.renderClouds, model.renderClouds))
-        add(SettingsPageItem.Toggle(I18n.settings.display.showWarLogOnScreen, model.showWarLogOnScreen))
-        add(SettingsPageItem.Toggle(I18n.settings.display.showFps, model.showFps))
+        add(SettingsPageItem.Toggle(I18n.settings.display.renderClouds, SettingsModel.renderClouds))
+        add(SettingsPageItem.Toggle(I18n.settings.display.renderMapAtmosphere, SettingsModel.renderMapAtmosphere))
+        add(SettingsPageItem.Toggle(I18n.settings.display.showWarLogOnScreen, SettingsModel.showWarLogOnScreen))
+        add(SettingsPageItem.Toggle(I18n.settings.display.showFps, SettingsModel.showFps))
         if (isAndroidPlatform()) {
-            add(SettingsPageItem.Toggle(I18n.settings.`interface`.classicInterface, model.classicInterface))
+            add(SettingsPageItem.Toggle(I18n.settings.`interface`.classicInterface, SettingsModel.classicInterface))
         }
         if (isAndroidPlatform()) {
             add(
                 SettingsPageItem.Toggle(
                     I18n.settings.display.experimentalAndroidOpenGlRenderer,
-                    model.useAndroidOpenGlRenderer,
+                    SettingsModel.useAndroidOpenGlRenderer,
                 )
             )
         }
-        if (!isAndroidPlatform() || model.useAndroidOpenGlRenderer.value) {
-            add(SettingsPageItem.Toggle(I18n.settings.display.shaderEffects, model.shaderEffects))
-            add(SettingsPageItem.Toggle(I18n.settings.display.teamShaders, model.teamShaders))
+        if (!isAndroidPlatform() || SettingsModel.useAndroidOpenGlRenderer.value) {
+            add(SettingsPageItem.Toggle(I18n.settings.display.shaderEffects, SettingsModel.shaderEffects))
+            add(SettingsPageItem.Toggle(I18n.settings.display.teamShaders, SettingsModel.teamShaders))
         }
-        add(SettingsPageItem.Toggle(I18n.settings.display.softFogFading, model.softFogFading))
-        add(SettingsPageItem.Toggle(I18n.settings.display.showHpChanges, model.showHpChanges))
+        add(SettingsPageItem.Toggle(I18n.settings.display.softFogFading, SettingsModel.softFogFading))
+        add(SettingsPageItem.Toggle(I18n.settings.display.showHpChanges, SettingsModel.showHpChanges))
         if (isPcPlatform()) {
-            add(SettingsPageItem.Toggle(I18n.settings.`interface`.mouseCapture, model.mouseCaptureEnabled))
+            add(SettingsPageItem.Toggle(I18n.settings.`interface`.mouseCapture, SettingsModel.mouseCaptureEnabled))
         }
         if (isAndroidPlatform()) {
-            add(SettingsPageItem.Toggle(I18n.settings.`interface`.showUnitGroups, model.showUnitGroups))
-            add(SettingsPageItem.Toggle(I18n.settings.`interface`.gestureZoom, model.gestureZoom))
-            add(SettingsPageItem.Toggle(I18n.settings.`interface`.useCircleSelect, model.useCircleSelect))
-            add(SettingsPageItem.Toggle(I18n.settings.`interface`.mouseSupport, model.mouseSupport))
-            add(SettingsPageItem.Toggle(I18n.settings.`interface`.keyboardSupport, model.keyboardSupport))
+            add(SettingsPageItem.Toggle(I18n.settings.`interface`.showUnitGroups, SettingsModel.showUnitGroups))
+            add(SettingsPageItem.Toggle(I18n.settings.`interface`.gestureZoom, SettingsModel.gestureZoom))
+            add(SettingsPageItem.Toggle(I18n.settings.`interface`.useCircleSelect, SettingsModel.useCircleSelect))
+            add(SettingsPageItem.Toggle(I18n.settings.`interface`.mouseSupport, SettingsModel.mouseSupport))
+            add(SettingsPageItem.Toggle(I18n.settings.`interface`.keyboardSupport, SettingsModel.keyboardSupport))
         }
-        add(SettingsPageItem.Toggle(I18n.settings.`interface`.forceEnglish, model.forceEnglish))
+        add(SettingsPageItem.Toggle(I18n.settings.`interface`.forceEnglish, SettingsModel.forceEnglish))
     }
 
     private fun displaySliders(): List<SettingsPageItem.Slider> = buildList {
         if (isPcPlatform()) {
-            add(SettingsPageItem.Slider(I18n.settings.display.uiRenderScale, model.uiRenderScale, min = 0.5f, max = 3f))
+            add(SettingsPageItem.Slider(I18n.settings.display.uiRenderScale, SettingsModel.uiRenderScale, min = 0.5f, max = 3f))
         }
-        add(SettingsPageItem.Slider(I18n.settings.display.scrollSpeed, model.scrollSpeed, min = 0.5f, max = 2.0f))
+        add(SettingsPageItem.Slider(I18n.settings.display.scrollSpeed, SettingsModel.scrollSpeed, min = 0.5f, max = 2.0f))
         if (isPcPlatform()) {
             add(
                 SettingsPageItem.Slider(
                     I18n.settings.display.edgeScrollSpeed,
-                    model.edgeScrollSpeed,
+                    SettingsModel.edgeScrollSpeed,
                     min = 0.5f,
                     max = 2.0f
                 )
@@ -77,43 +85,43 @@ class SettingsCatalog(val model: SettingsModel) {
     }
 
     private fun audioToggles(): List<SettingsPageItem.Toggle> = listOf(
-        SettingsPageItem.Toggle(I18n.settings.audio.enableSounds, model.enableSounds),
+        SettingsPageItem.Toggle(I18n.settings.audio.enableSounds, SettingsModel.enableSounds),
     )
 
     private fun audioSliders(): List<SettingsPageItem.Slider> = listOf(
-        SettingsPageItem.Slider(I18n.settings.audio.masterVolume, model.masterVolume, min = 0.0f, max = 1.0f),
-        SettingsPageItem.Slider(I18n.settings.audio.gameVolume, model.gameVolume, min = 0.0f, max = 1.0f),
-        SettingsPageItem.Slider(I18n.settings.audio.interfaceVolume, model.interfaceVolume, min = 0.0f, max = 1.0f),
-        SettingsPageItem.Slider(I18n.settings.audio.musicVolume, model.musicVolume, min = 0.0f, max = 1.0f),
+        SettingsPageItem.Slider(I18n.settings.audio.masterVolume, SettingsModel.masterVolume, min = 0.0f, max = 1.0f),
+        SettingsPageItem.Slider(I18n.settings.audio.gameVolume, SettingsModel.gameVolume, min = 0.0f, max = 1.0f),
+        SettingsPageItem.Slider(I18n.settings.audio.interfaceVolume, SettingsModel.interfaceVolume, min = 0.0f, max = 1.0f),
+        SettingsPageItem.Slider(I18n.settings.audio.musicVolume, SettingsModel.musicVolume, min = 0.0f, max = 1.0f),
     )
 
     private fun themeToggles(): List<SettingsPageItem.Toggle> = listOf(
-        SettingsPageItem.Toggle(I18n.settings.theme.enableAnimations, model.enableAnimations),
-        SettingsPageItem.Toggle(I18n.settings.display.showBackgroundBattleDemo, model.showBackgroundBattleDemo),
+        SettingsPageItem.Toggle(I18n.settings.theme.enableAnimations, SettingsModel.enableAnimations),
+        SettingsPageItem.Toggle(I18n.settings.display.showBackgroundBattleDemo, SettingsModel.showBackgroundBattleDemo),
     )
 
     private fun gameplayToggles(): List<SettingsPageItem.Toggle> = buildList {
-        add(SettingsPageItem.Toggle(I18n.settings.gameplay.quickRally, model.quickRally))
-        add(SettingsPageItem.Toggle(I18n.settings.gameplay.doubleClickToAttackMove, model.doubleClickToAttackMove))
-        add(SettingsPageItem.Toggle(I18n.settings.gameplay.smartSelection, model.smartSelection))
+        add(SettingsPageItem.Toggle(I18n.settings.gameplay.quickRally, SettingsModel.quickRally))
+        add(SettingsPageItem.Toggle(I18n.settings.gameplay.doubleClickToAttackMove, SettingsModel.doubleClickToAttackMove))
+        add(SettingsPageItem.Toggle(I18n.settings.gameplay.smartSelection, SettingsModel.smartSelection))
         if (isAndroidPlatform()) {
-            add(SettingsPageItem.Toggle(I18n.settings.gameplay.autosaving, model.autosaving))
+            add(SettingsPageItem.Toggle(I18n.settings.gameplay.autosaving, SettingsModel.autosaving))
         }
-        add(SettingsPageItem.Toggle(I18n.settings.gameplay.udpInMultiplayer, model.udpInMultiplayer))
-        add(SettingsPageItem.Toggle(I18n.settings.gameplay.showMapPingsOnBattlefield, model.showMapPingsOnBattlefield))
-        add(SettingsPageItem.Toggle(I18n.settings.gameplay.showMapPingsOnMinimap, model.showMapPingsOnMinimap))
-        add(SettingsPageItem.Toggle(I18n.settings.gameplay.showPlayerChatInGame, model.showPlayerChatInGame))
+        add(SettingsPageItem.Toggle(I18n.settings.gameplay.udpInMultiplayer, SettingsModel.udpInMultiplayer))
+        add(SettingsPageItem.Toggle(I18n.settings.gameplay.showMapPingsOnBattlefield, SettingsModel.showMapPingsOnBattlefield))
+        add(SettingsPageItem.Toggle(I18n.settings.gameplay.showMapPingsOnMinimap, SettingsModel.showMapPingsOnMinimap))
+        add(SettingsPageItem.Toggle(I18n.settings.gameplay.showPlayerChatInGame, SettingsModel.showPlayerChatInGame))
         if (isPcPlatform()) {
             add(
                 SettingsPageItem.Toggle(
                     I18n.settings.gameplay.showChatAndPingShortcuts,
-                    model.showChatAndPingShortcuts
+                    SettingsModel.showChatAndPingShortcuts
                 )
             )
         }
-        add(SettingsPageItem.Toggle(I18n.settings.gameplay.saveMultiplayerReplays, model.saveMultiplayerReplays))
-        add(SettingsPageItem.Toggle(I18n.settings.gameplay.replaysShowRecordedChat, model.replaysShowRecordedChat))
-        add(SettingsPageItem.Toggle(I18n.settings.`interface`.sendReports, model.sendReports))
+        add(SettingsPageItem.Toggle(I18n.settings.gameplay.saveMultiplayerReplays, SettingsModel.saveMultiplayerReplays))
+        add(SettingsPageItem.Toggle(I18n.settings.gameplay.replaysShowRecordedChat, SettingsModel.replaysShowRecordedChat))
+        add(SettingsPageItem.Toggle(I18n.settings.`interface`.sendReports, SettingsModel.sendReports))
     }
 
     fun items(): List<SettingsPageItem.Toggle> = displayToggles() + audioToggles() + gameplayToggles() + themeToggles()
@@ -127,14 +135,14 @@ class SettingsCatalog(val model: SettingsModel) {
                 items = buildList {
                     addAll(
                         if (isPcPlatform()) {
-                            listOf(SettingsPageItem.RenderBackend(normalizeDesktopRenderBackend(this@SettingsCatalog.model.desktopRenderBackend.value)))
+                            listOf(SettingsPageItem.RenderBackend(normalizeDesktopRenderBackend(SettingsModel.desktopRenderBackend.value)))
                         } else {
                             emptyList()
                         }
                     )
                     addAll(
                         if (isAndroidPlatform()) {
-                            listOf(SettingsPageItem.StorageLocation(this@SettingsCatalog.model.storageType.value))
+                            listOf(SettingsPageItem.StorageLocation(SettingsModel.storageType.value))
                         } else {
                             emptyList()
                         }
@@ -166,14 +174,14 @@ class SettingsCatalog(val model: SettingsModel) {
                         SettingsPageItem.UiStyleSelector(
                             style.id, style.name.resolve(I18n.currentLocale.toLanguageTag()),
                             style.description.resolve(I18n.currentLocale.toLanguageTag()),
-                            UiRegistry.styleFor(model.selectedUiStyleId.value).id == style.id,
+                            UiRegistry.styleFor(SettingsModel.selectedUiStyleId.value).id == style.id,
                         )
                     }
                     addAll(this@SettingsCatalog.themeToggles())
                     add(
                         SettingsPageItem.Slider(
                             I18n.settings.theme.overlayOpacity,
-                            this@SettingsCatalog.model.overlayOpacity,
+                            SettingsModel.overlayOpacity,
                             min = 0f,
                             max = 1f,
                         )
@@ -182,7 +190,7 @@ class SettingsCatalog(val model: SettingsModel) {
                         SettingsPageItem.ColorSchemeSelector(
                             id = scheme.id,
                             label = scheme.displayName,
-                            selected = ColorSchemeRegistry.schemeFor(this@SettingsCatalog.model.selectedColorSchemeId.value).id == scheme.id,
+                            selected = ColorSchemeRegistry.schemeFor(SettingsModel.selectedColorSchemeId.value).id == scheme.id,
                         )
                     }
                 },

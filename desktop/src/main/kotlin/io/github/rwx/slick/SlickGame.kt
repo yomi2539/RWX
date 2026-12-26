@@ -113,11 +113,11 @@ internal fun shouldCountSlickReadyFrame(
 internal fun shouldAbortStartedGameAfterDisconnect(
     setupComplete: Boolean,
     hasLoadedLevel: Boolean,
-    hasActiveConnection: Boolean,
+    networkState: NetworkSessionState,
     renderedFrames: Int,
 ): Boolean = setupComplete &&
         !hasLoadedLevel &&
-        !hasActiveConnection &&
+        networkState !is NetworkSessionState.Playing &&
         renderedFrames == 0
 
 internal fun shouldRenderSlickBackgroundLayerRedraw(gameLoopDriven: Boolean): Boolean =
@@ -360,17 +360,20 @@ class SlickGame(
         drainPendingWork(activeEngine, container)
 
         val deltaMillis = frameDelta.consumeMillis()
-        val pausedFrame = shouldRenderPausedFrame(activeEngine)
-        val gameLoopDriven = !pausedFrame && shouldDriveGameLoop(activeEngine)
+        val snapshotFrame = gameSession.renderMenuWorldSnapshot(
+            activeEngine, graphicsEngine, container.width, container.height, deltaMillis,
+        )
+        val pausedFrame = !snapshotFrame && shouldRenderPausedFrame(activeEngine)
+        val gameLoopDriven = !snapshotFrame && !pausedFrame && shouldDriveGameLoop(activeEngine)
         if (pausedFrame) {
             (activeEngine as GameLogic).drawWorldOnlyThreadSafe(0f)
         } else if (gameLoopDriven) {
             activeEngine.gameLoop(legacySlickDeltaSpeed(deltaMillis), deltaMillis)
         }
-        if (shouldRenderSlickBackgroundLayerRedraw(gameLoopDriven)) {
+        if (!snapshotFrame && shouldRenderSlickBackgroundLayerRedraw(gameLoopDriven)) {
             renderPendingLayerRedraws(activeEngine)
         }
-        notifyReadyAfterVisibleFrames(activeEngine)
+        if (!snapshotFrame) notifyReadyAfterVisibleFrames(activeEngine)
         } finally {
             if (probeOn) frameProbe.frame(System.nanoTime() - startNanos)
         }
@@ -419,7 +422,8 @@ class SlickGame(
     private fun applyContainerRuntimeSettings(activeEngine: GameEngine, container: GameContainer) {
         container.setMouseGrabbed(
             activeEngine.settingsEngine.enableMouseCapture && gameVisible &&
-                activeEngine.hasLoadedLevel && !activeEngine.isStopped && !runningMenuBackground,
+                activeEngine.hasLoadedLevel && !activeEngine.isStopped && !runningMenuBackground &&
+                !gameSession.isMenuWorldSnapshotVisible,
         )
         val vsync = activeEngine.settingsEngine.renderVsync
         val targetFrameRate = targetFrameRateFor(activeEngine, container)
@@ -549,7 +553,7 @@ class SlickGame(
         try {
             val networkEngine = activeEngine.networkEngine
                 ?: error("Started battle room has no network engine")
-            check(networkEngine.hasActiveStartedGameConnection()) {
+            check((networkEngine.sessionState() is NetworkSessionState.Playing)) {
                 "Battle room network connection is no longer active"
             }
             if (startedBattleRoomGameSetupComplete && activeEngine.hasLoadedLevel &&
@@ -565,7 +569,7 @@ class SlickGame(
                 startedBattleRoomGameSetupComplete = false
                 completeStartedBattleRoomGame(activeEngine)
             }
-            check(networkEngine.hasActiveStartedGameConnection()) {
+            check((networkEngine.sessionState() is NetworkSessionState.Playing)) {
                 "Battle room network connection closed while loading the map"
             }
             check(activeEngine.hasLoadedLevel) { "Started battle room did not load a level" }
@@ -580,7 +584,7 @@ class SlickGame(
         if (!shouldAbortStartedGameAfterDisconnect(
                 setupComplete = startedBattleRoomGameSetupComplete,
                 hasLoadedLevel = activeEngine.hasLoadedLevel,
-                hasActiveConnection = networkEngine.hasActiveStartedGameConnection(),
+                networkState = networkEngine.sessionState(),
                 renderedFrames = renderedFramesForRunningMap,
             )
         ) {
@@ -605,7 +609,12 @@ class SlickGame(
         startedBattleRoomGameSetupComplete = false
         beginRunningMap(null)
         activeEngine.networkEngine
-            ?.takeIf { it.gameHasBeenStarted }
+            ?.takeIf { network ->
+                when (network.sessionState()) {
+                    is NetworkSessionState.Playing, is NetworkSessionState.Disconnected -> true
+                    else -> false
+                }
+            }
             ?.onStartGameFailed()
         onMapError(mapPath, error)
     }
@@ -937,7 +946,10 @@ class SlickGame(
     private fun applyPendingInputEvents(activeEngine: GameEngine) {
         if (resetViewInput.getAndSet(false)) {
             keyStates.fill(false)
-            view.pointerState.processEvent(0f, 0f, false, -1)
+            // Releasing input must keep the cursor position; (0, 0) starts captured edge scrolling.
+            view.pointerState.processEvent(
+                view.pointerState.x[0], view.pointerState.y[0], false, -1,
+            )
             activeEngine.clearInputState()
         }
         var pendingMotion: SlickInputEvent.Motion? = null

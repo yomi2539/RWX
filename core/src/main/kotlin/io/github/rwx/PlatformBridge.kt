@@ -37,6 +37,8 @@ interface PlatformBridge {
     fun closeMasterServerHttpClient(httpClient: HttpClient) = Unit
 
     fun openUrl(url: String): Boolean = false
+
+    fun acquireLanMulticast(): AutoCloseable? = null
 }
 
 interface PlatformAudio {
@@ -55,20 +57,6 @@ object NoopPlatformAudio : PlatformAudio {
     override fun playSound(id: String, volume: Float, pan: Float, pitch: Float) = Unit
 }
 
-data class AppMetadata(
-    val packageName: String = "com.corrodinggames.rts.gdx",
-    val installerPackageName: String = "java-gdx",
-    val versionName: String = VERSION_NAME,
-    val versionCode: Int = AppVersion.CODE,
-    val compatibleCoreVersionCode: Int = COMPATIBLE_CORE_VERSION_CODE,
-    val signature: String? = null,
-) {
-    companion object {
-        const val APP_NAME = "Rusted Warfare Extension"
-        const val VERSION_NAME = AppVersion.NAME
-        const val COMPATIBLE_CORE_VERSION_CODE = 176
-    }
-}
 interface PlatformStorage {
 
     val rootDir: StorageLocation

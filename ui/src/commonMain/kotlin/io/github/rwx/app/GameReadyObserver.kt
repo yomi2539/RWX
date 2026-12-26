@@ -1,10 +1,10 @@
 package io.github.rwx.app
 
-import io.github.rwx.logger
-import io.github.rwx.ui.AppScreen
+import io.github.rwx.ui.AppFlowState
+import io.github.rwx.ui.PageRoute
 
 internal class GameReadyObserver(
-    private val gameLaunchCommands: GameLaunchCommands,
+    private val gameLauncher: GameLauncher,
     private val exitRwGameToMainMenu: () -> Unit,
     autoReturnMainMenuAfterGameReady: Boolean,
     autoStartSecondBattleRoom: Boolean,
@@ -17,7 +17,7 @@ internal class GameReadyObserver(
 
     fun drive(
         isRenderLoopFrame: Boolean,
-        currentScreen: AppScreen,
+        currentState: AppFlowState,
         isVisibleRwGameReady: Boolean,
     ) {
         if (isRenderLoopFrame && isVisibleRwGameReady) {
@@ -33,10 +33,10 @@ internal class GameReadyObserver(
                     pendingAutoStartSecondBattleRoom = false
                     gameFrameReadyMarkerPrinted = false
                     renderedGameFrameCount = 0
-                    gameLaunchCommands.enterRwGame(startNew = true)
+                    gameLauncher.enterRwGame(startNew = true)
                 }
             }
-        } else if (currentScreen != AppScreen.InGame) {
+        } else if (currentState !is AppFlowState.Playing) {
             renderedGameFrameCount = 0
         }
     }

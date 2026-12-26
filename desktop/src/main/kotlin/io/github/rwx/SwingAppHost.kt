@@ -18,7 +18,7 @@ import io.github.rwx.skia.acceptsSkiaGameInput
 import io.github.rwx.skia.createSkiaGamePanel
 import io.github.rwx.slick.SlickAwtGLCanvas
 import io.github.rwx.slick.SlickCanvasHost
-import io.github.rwx.ui.AppScreen
+import io.github.rwx.ui.AppFlowState
 import io.github.rwx.ui.AppUiState
 import io.github.rwx.ui.DesktopComposeOverlay
 import io.github.rwx.ui.installComposeOverlay
@@ -68,7 +68,7 @@ class SwingAppHost private constructor(
     private var session: AppSession? = null
     private val backInput = CanvasBackInput(
         gameCanvas,
-        canHandleBack = { uiState?.screen != AppScreen.InGame },
+        canHandleBack = { uiState?.flow !is AppFlowState.Playing },
     ) { if (!closing.get()) session?.navigateBack() }
     private var gameRequested = false
     private var overlayRequested = false

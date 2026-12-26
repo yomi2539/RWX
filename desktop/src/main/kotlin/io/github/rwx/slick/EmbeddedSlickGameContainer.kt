@@ -3,6 +3,7 @@ package io.github.rwx.slick
 import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.awt.AWTGLCanvas
 import org.newdawn.slick.*
+import org.newdawn.slick.Graphics
 import org.newdawn.slick.Image
 import org.newdawn.slick.opengl.ImageData
 import io.github.rwx.logger
@@ -82,6 +83,14 @@ internal class EmbeddedSlickGameContainer(
         GL11.glMatrixMode(GL11.GL_MODELVIEW)
     }
 
+    private fun prepareWindowFrame(framebufferWidth: Int, framebufferHeight: Int) {
+        // Leaving an FBO restores its saved projection and viewport. Bind the window first,
+        // then apply this frame's geometry so a resize cannot be undone by that restoration.
+        Graphics.setCurrent(graphics)
+        applyOrthoProjection()
+        GL11.glViewport(0, 0, framebufferWidth, framebufferHeight)
+    }
+
     fun start() {
         running = true
         while (running() && !exitRequested.get() && awtCanvas.isDisplayable) {
@@ -120,7 +129,7 @@ internal class EmbeddedSlickGameContainer(
             framebufferWidth = framebufferSize.width,
             framebufferHeight = framebufferSize.height,
         )
-        GL11.glViewport(0, 0, viewport.width, viewport.height)
+        prepareWindowFrame(viewport.width, viewport.height)
         GL11.glClearColor(0f, 0f, 0f, 1f)
         GL11.glClear(GL11.GL_COLOR_BUFFER_BIT)
         val bootUiFrame = awaitBootUiFrame()
@@ -157,7 +166,7 @@ internal class EmbeddedSlickGameContainer(
                         framebufferWidth = framebufferSize.width,
                         framebufferHeight = framebufferSize.height,
                     )
-                    GL11.glViewport(0, 0, viewport.width, viewport.height)
+                    prepareWindowFrame(viewport.width, viewport.height)
                     updateAndRender(getDelta())
                     uiOverlay.render(SlickCanvasHost.currentUiFrame(), width, height, graphics)
                     updateFPS()
@@ -194,7 +203,7 @@ internal class EmbeddedSlickGameContainer(
             frameDelta = 1000 / recordedFrameRate
         }
 
-        input.poll(width, height)
+        // AWT owns input here. Polling the native compatibility layer fabricates edge mouse moves.
         Music.poll(frameDelta)
 
         if (paused) {
@@ -384,6 +393,8 @@ internal class EmbeddedSlickGameContainer(
         })
         val mouseListener = object : MouseAdapter() {
             override fun mouseEntered(event: MouseEvent) {
+                val oldPosition = getRecordedMousePosition()
+                inputListener?.mouseMoved(oldPosition.x, oldPosition.y, event.x, event.y)
                 recordAwtMousePosition(event)
                 requestCanvasFocus()
             }
@@ -503,7 +514,7 @@ internal fun Canvas.hidpiScaleFactors(): Pair<Double, Double> {
 }
 
 internal fun Canvas.deviceSizeFor(logicalWidth: Int, logicalHeight: Int): Dimension {
-    val (scaleX, scaleY) = hidpiScaleFactors()
+    val [scaleX, scaleY] = hidpiScaleFactors()
     return Dimension(
         (logicalWidth * scaleX).roundToInt().coerceAtLeast(1),
         (logicalHeight * scaleY).roundToInt().coerceAtLeast(1),

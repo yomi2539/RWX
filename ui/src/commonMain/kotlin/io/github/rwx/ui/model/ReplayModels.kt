@@ -1,6 +1,6 @@
 package io.github.rwx.ui.model
 
-import io.github.rwx.ui.AppScreen
+import io.github.rwx.ui.PageRoute
 
 data class ReplayEntry(
     val id: Int,
@@ -36,13 +36,13 @@ sealed interface ReplaySelectAction {
 }
 
 sealed interface ReplaySelectOutcome {
-    data class Navigate(val screen: AppScreen) : ReplaySelectOutcome
+    data class Navigate(val screen: PageRoute) : ReplaySelectOutcome
     data class WatchReplay(val replay: ReplayEntry) : ReplaySelectOutcome
 }
 
 object ReplaySelectNavigation {
     fun outcomeFor(action: ReplaySelectAction): ReplaySelectOutcome = when (action) {
         is ReplaySelectAction.SelectReplay -> ReplaySelectOutcome.WatchReplay(action.replay)
-        ReplaySelectAction.Back -> ReplaySelectOutcome.Navigate(AppScreen.MainMenu)
+        ReplaySelectAction.Back -> ReplaySelectOutcome.Navigate(PageRoute.MainMenu)
     }
 }

@@ -1,74 +1,74 @@
 package io.github.rwx.app
 
+import io.github.rwx.app.ScreenPresentation.Background
+import io.github.rwx.app.ScreenPresentation.Game
 import io.github.rwx.geometry.Viewport
-import io.github.rwx.ui.mod.UiRegistry
-import io.github.rwx.ui.AppScreen
+import io.github.rwx.session.GameSession
+import io.github.rwx.ui.AppFlowState
 import io.github.rwx.ui.InGameOverlayState
+import io.github.rwx.ui.PageRoute
+import io.github.rwx.ui.mod.UiRegistry
+import io.github.rwx.ui.model.SettingsModel
+import io.github.rwx.ui.viewmodel.SettingsViewModel
 
 internal class GameSurfaceCoordinator(
-    private val bootstrap: AppBootstrap,
+    private val gameSession: GameSession,
+    private val settingsViewModel: SettingsViewModel,
     private val viewport: () -> Viewport,
 ) {
-    var presentation = ScreenPresentation(
-        gameSurface = GameSurface.Hidden,
-        uiOverlay = UiOverlay.None,
-        settingsActive = false,
-        menuBackgroundVisible = false,
-        pausedBackground = false,
-    )
+    var presentation: ScreenPresentation = ScreenPresentation.Hidden
         private set
-
     private var inGameOverlay: InGameOverlayState? = null
 
-    fun updateInGameOverlay(state: InGameOverlayState?, screen: AppScreen) {
-        inGameOverlay = state
-        if (screen == AppScreen.InGame) apply(screen)
+    fun updateInGameOverlay(overlay: InGameOverlayState?, state: AppFlowState) {
+        inGameOverlay = overlay
+        if (state is AppFlowState.Playing) apply(state)
     }
 
-    fun apply(screen: AppScreen) {
-        val canResume = bootstrap.gameSession.canResume()
-        val background = if (bootstrap.settingsModel.showBackgroundBattleDemo.value &&
-            supportsBackgroundBattle(screen) && !canResume
+    fun apply(state: AppFlowState) {
+        val canResume = gameSession.canResume()
+        if (SettingsModel.showBackgroundBattleDemo.value && state.supportsBackgroundBattle && !canResume &&
+            !gameSession.isMenuBackgroundActive()
         ) {
-            if (!bootstrap.gameSession.isMenuBackgroundActive()) {
-                bootstrap.gameSession.prepareMenuBackgroundAsync(viewport())
-            }
-            backgroundState()
-        } else {
-            BackgroundBattleState.Inactive
+            gameSession.prepareMenuBackgroundAsync(viewport())
         }
-        publish(present(screen, background, canResume))
+        settingsViewModel.setActive(state.page == PageRoute.Settings)
+        publish(present(state, canResume))
     }
 
-    /** Engine preparation can finish without a screen transition or a UI event. */
-    fun refresh(screen: AppScreen, canResume: Boolean) {
-        val next = present(screen, backgroundState(), canResume)
+    /** Preparation can finish without navigation or a UI event. */
+    fun refresh(state: AppFlowState, canResume: Boolean) {
+        val next = present(state, canResume)
         if (next != presentation) publish(next)
     }
 
-    private fun backgroundState(): BackgroundBattleState = when {
-        bootstrap.gameSession.isMenuBackgroundActive() -> BackgroundBattleState.Active
-        bootstrap.gameSession.isPreparingMap() -> BackgroundBattleState.Preparing
-        else -> BackgroundBattleState.Inactive
-    }
+    private fun present(state: AppFlowState, canResume: Boolean): ScreenPresentation = when (state) {
+        is AppFlowState.Playing -> Game(
+            overlay = inGameOverlay,
+            hasHud = UiRegistry.hasActiveHudLayers()
+        )
 
-    private fun present(
-        screen: AppScreen,
-        background: BackgroundBattleState,
-        canResume: Boolean,
-    ): ScreenPresentation = ScreenPresentationPolicy.present(
-        screen = screen,
-        showBackgroundBattle = bootstrap.settingsModel.showBackgroundBattleDemo.value,
-        backgroundBattle = background,
-        canResume = canResume,
-        inGameOverlay = inGameOverlay.takeIf { screen == AppScreen.InGame },
-        hasActiveHudLayers = UiRegistry.hasActiveHudLayers(),
-    )
+        is AppFlowState.ModWindow -> ScreenPresentation.ModWindow
+        is AppFlowState.Loading -> ScreenPresentation.Hidden
+        is AppFlowState.Pages -> when {
+            !state.supportsBackgroundBattle -> ScreenPresentation.Hidden
+            canResume -> ScreenPresentation.WorldSnapshot
+            SettingsModel.showBackgroundBattleDemo.value -> Background(
+                state = when {
+                    gameSession.isMenuBackgroundActive() -> BackgroundBattleState.Active
+                    gameSession.isPreparingMap() -> BackgroundBattleState.Preparing
+                    else -> BackgroundBattleState.Inactive
+                }
+            )
+
+            else -> ScreenPresentation.Hidden
+        }
+    }
 
     private fun publish(next: ScreenPresentation) {
         presentation = next
-        bootstrap.settingsViewModel.setActive(next.settingsActive)
-        bootstrap.gameSession.setGameVisible(
+        gameSession.setMenuWorldSnapshotVisible(next == ScreenPresentation.WorldSnapshot)
+        gameSession.setGameVisible(
             next.gameSurface != GameSurface.Hidden,
             viewport(),
             uiOverlay = next.uiOverlay != UiOverlay.None,

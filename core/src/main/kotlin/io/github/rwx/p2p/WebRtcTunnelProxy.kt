@@ -5,6 +5,7 @@ import java.io.IOException
 import java.util.concurrent.atomic.AtomicReference
 
 interface WebRtcTunnelProxy {
+
     data class ProxyConfig(
         val bufferSize: Int = 65536,
         val openTimeoutMs: Long = 20000L,
@@ -15,8 +16,8 @@ interface WebRtcTunnelProxy {
 
     @Serializable
     data class Signal(
-        var magic: String = "rwx-p2p-webrtc",
-        var schema: Int = 1,
+        var magic: String = "peer-webrtc-v2",
+        var schema: Int = 2,
         var roomId: String? = null,
         var sessionId: String? = null,
         var fromPeerId: String? = null,
@@ -27,11 +28,11 @@ interface WebRtcTunnelProxy {
         var candidateSdpMid: String? = null,
         var candidateSdpMLineIndex: Int = 0,
         var candidateSdp: String? = null,
-        var purpose: String = "game",
+        var purpose: String = GAME_PURPOSE_LABEL,
     ) {
         fun isValid(): Boolean =
-            magic == "rwx-p2p-webrtc" &&
-                    schema == 1 &&
+            magic == "peer-webrtc-v2" &&
+                    schema == 2 &&
                     !roomId.isNullOrBlank() &&
                     !sessionId.isNullOrBlank() &&
                     !fromPeerId.isNullOrBlank() &&
@@ -86,13 +87,22 @@ interface WebRtcTunnelProxy {
     fun handleSignal(signal: Signal)
 
     companion object {
+        const val GAME_PURPOSE_LABEL = "game"
+        const val GAME_DATA_CHANNEL_LABEL = "game-v2"
+        const val FEATURE_DATA_CHANNEL_LABEL = "features-v2"
         val DEFAULT_ICE_SERVERS = listOf(
             "stun:stun.cloudflare.com:3478",
             "stun:stun.l.google.com:19302",
             "stun:stun1.l.google.com:19302",
+            "stun:stun2.l.google.com:19302",
+            "stun:stun.nextcloud.com:443",
+            "turn:openrelayproject:openrelayproject@openrelay.metered.ca:80",
+            "turn:openrelayproject:openrelayproject@openrelay.metered.ca:443",
+            "turn:openrelayproject:openrelayproject@openrelay.metered.ca:443?transport=tcp",
+            "turns:openrelayproject:openrelayproject@openrelay.metered.ca:443?transport=tcp",
         )
 
-        private val factory = AtomicReference<WebRtcTunnelProxyFactory>(
+        private val factory = AtomicReference(
             WebRtcTunnelProxyFactory { config -> UnsupportedWebRtcTunnelProxy(config) },
         )
 

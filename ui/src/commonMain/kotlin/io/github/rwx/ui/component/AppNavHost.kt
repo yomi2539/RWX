@@ -37,10 +37,9 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
 import androidx.savedstate.read
 import io.github.rwx.app.AppAction
-import io.github.rwx.ui.AppScreen
+import io.github.rwx.ui.PageRoute
 import io.github.rwx.ui.AppUiState
 import io.github.rwx.ui.NavigationEntry
-import io.github.rwx.ui.isComposePage
 import io.github.rwx.ui.viewmodel.LocalPageViewModel
 import io.github.rwx.ui.viewmodel.LocalUiViewModelOwner
 import io.github.rwx.ui.viewmodel.PageViewModel
@@ -77,9 +76,9 @@ internal fun rememberAppNavigationPresentation(state: AppUiState): AppNavigation
     val renderedEntries = renderedBackStack.filter { it.destination is ComposeNavigator.Destination }
     val visibleEntries by controller.visibleEntries.collectAsStateWithLifecycle()
     val visiblePages = visibleEntries.filter { it.destination is ComposeNavigator.Destination }
-    val targetEntries = state.navigation.entries.filter { it.screen.isComposePage }
+    val targetEntries = state.navigation.entries
     val allowed = state.composeEnabled && !state.legacyOverlayVisible
-    val visible = allowed && state.showComposeOverlay && state.screen.isComposePage
+    val visible = allowed && state.showComposeOverlay && state.screen != null
     val visibilityProgress = animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
         animationSpec = if (allowed && state.enableAnimations) {
@@ -100,7 +99,7 @@ internal fun rememberAppNavigationPresentation(state: AppUiState): AppNavigation
             )
     val direction = remember(state.navigation) {
         val previousId = renderedEntries.lastOrNull()?.pageId()
-        if (state.screen == AppScreen.MainMenu ||
+        if (state.screen == PageRoute.MainMenu ||
             (previousId != null && state.navigation.current.id < previousId)
         ) -1f else 1f
     }
@@ -108,8 +107,8 @@ internal fun rememberAppNavigationPresentation(state: AppUiState): AppNavigation
     val stateHolder = rememberSaveableStateHolder()
     val savedKeys = remember { mutableMapOf<Long, String>() }
     SideEffect {
-        retained.putAll(state.pageSnapshots.filterValues { it.screen.isComposePage })
-        if (state.screen.isComposePage) {
+        retained.putAll(state.pageSnapshots)
+        if (state.screen != null) {
             retained[state.navigation.current.id] = state.copy(pageSnapshots = emptyMap())
         }
         val activeIds = state.navigation.entries.map { it.id }.toSet() + visibleEntries.mapNotNull { it.pageId() }
@@ -128,7 +127,7 @@ internal fun rememberAppNavigationPresentation(state: AppUiState): AppNavigation
         val rendered = navigator.backStack.value.mapNotNull { entry ->
             val id = entry.pageId() ?: return@mapNotNull null
             val route = entry.destination.route ?: return@mapNotNull null
-            NavigationEntry(id, AppScreen.valueOf(route.substringBefore('/')))
+            NavigationEntry(id, PageRoute.valueOf(route.substringBefore('/')))
         }
         val shared = rendered.zip(targetEntries).takeWhile { [old, next] -> old == next }.size
         if (shared < rendered.size) {
@@ -196,7 +195,7 @@ internal fun AppNavHost(presentation: AppNavigationPresentation, dispatch: (AppA
             popExitTransition = { ExitTransition.None },
         ) {
             composable(emptyRoute) {}
-            AppScreen.entries.filter { it.isComposePage }.forEach { screen ->
+            PageRoute.entries.forEach { screen ->
                 composable(
                     "${screen.name}/{$entryIdArgument}",
                     arguments = listOf(navArgument(entryIdArgument) { type = NavType.LongType })
@@ -209,7 +208,7 @@ internal fun AppNavHost(presentation: AppNavigationPresentation, dispatch: (AppA
                             transitionSpec = {
                                 when {
                                     !animationsEnabled -> snap()
-                                    screen == AppScreen.Loading && id == initialEntryId &&
+                                    screen == PageRoute.Loading && id == initialEntryId &&
                                         initialState == EnterExitState.PreEnter -> snap()
                                     else -> tween(if (current.direction < 0f) 460 else 560, easing = LinearEasing)
                                 }
@@ -219,7 +218,7 @@ internal fun AppNavHost(presentation: AppNavigationPresentation, dispatch: (AppA
                     }
                     val entering = transition.targetState == EnterExitState.Visible
                     val live = current.state
-                    val page = if (id == live.navigation.current.id) live else current.pages[id]
+                    val page = if (live.screen != null && id == live.navigation.current.id) live else current.pages[id]
                     if (current.isPresent && page != null) {
                         // A room revision retires all remembered controls from the previous room.
                         key(id, page.battleRoom?.revision) {
@@ -235,7 +234,7 @@ internal fun AppNavHost(presentation: AppNavigationPresentation, dispatch: (AppA
                                             direction = current.direction,
                                             entering = entering,
                                         )) {
-                                        AppScreenContent(page) { action ->
+                                        PageContent(page) { action ->
                                             if (id == live.navigation.current.id && !current.isTransitioning) currentDispatch(
                                                 action
                                             )

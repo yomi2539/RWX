@@ -1,6 +1,6 @@
 package io.github.rwx.ui.model
 
-import io.github.rwx.ui.AppScreen
+import io.github.rwx.ui.PageRoute
 
 data class MultiplayerRoomItem(
     val roomId: String,
@@ -83,7 +83,7 @@ sealed interface MultiplayerAction {
 
 /** Outcome produced by [MultiplayerNavigation] for each [MultiplayerAction]. */
 sealed interface MultiplayerOutcome {
-    data class Navigate(val screen: AppScreen) : MultiplayerOutcome
+    data class Navigate(val screen: PageRoute) : MultiplayerOutcome
     data object RefreshRequested : MultiplayerOutcome
     data class SwitchLobby(val lobbyKind: MultiplayerLobbyKind) : MultiplayerOutcome
     data object HostGameRequested : MultiplayerOutcome
@@ -97,7 +97,7 @@ sealed interface MultiplayerOutcome {
 /** Pure function that maps each [MultiplayerAction] to its [MultiplayerOutcome]. */
 object MultiplayerNavigation {
     fun outcomeFor(action: MultiplayerAction): MultiplayerOutcome = when (action) {
-        MultiplayerAction.Back -> MultiplayerOutcome.Navigate(AppScreen.MainMenu)
+        MultiplayerAction.Back -> MultiplayerOutcome.Navigate(PageRoute.MainMenu)
         MultiplayerAction.Refresh -> MultiplayerOutcome.RefreshRequested
         is MultiplayerAction.SwitchLobby -> MultiplayerOutcome.SwitchLobby(action.lobbyKind)
         MultiplayerAction.HostGame -> MultiplayerOutcome.HostGameRequested

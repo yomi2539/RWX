@@ -7,6 +7,7 @@ import io.github.rwx.BATTLE_ROOM_CLEAR_OVERRIDE
 import io.github.rwx.BATTLE_ROOM_SPECTATOR_SPAWN_VALUE
 import io.github.rwx.i18n.I18n
 import io.github.rwx.p2p.MapFeatureDetector
+import io.github.rwx.session.BattleRoomJoinState
 import io.github.rwx.session.BattleRoomPlayerSnapshot
 import io.github.rwx.session.BattleRoomSnapshot
 import io.github.rwx.session.BattleRoomTeamLayout
@@ -23,6 +24,7 @@ internal enum class BattleRoomJoinPollResult {
     Connecting,
     Connected,
     Failed,
+    Cancelled,
     TimedOut,
 }
 
@@ -30,13 +32,13 @@ internal fun battleRoomJoinPollResult(
     startedAtNanos: Long,
     nowNanos: Long,
     hasBattleRoomSnapshot: Boolean,
-    isJoinInProgress: Boolean,
-    errorMessage: String?,
+    joinState: BattleRoomJoinState,
     timeoutNanos: Long = BATTLE_ROOM_JOIN_TIMEOUT_NANOS,
 ): BattleRoomJoinPollResult =
     when {
-        !errorMessage.isNullOrBlank() -> BattleRoomJoinPollResult.Failed
-        hasBattleRoomSnapshot && !isJoinInProgress -> BattleRoomJoinPollResult.Connected
+        joinState is BattleRoomJoinState.Failed -> BattleRoomJoinPollResult.Failed
+        joinState == BattleRoomJoinState.Cancelled -> BattleRoomJoinPollResult.Cancelled
+        hasBattleRoomSnapshot && joinState == BattleRoomJoinState.Connected -> BattleRoomJoinPollResult.Connected
         nowNanos - startedAtNanos >= timeoutNanos -> BattleRoomJoinPollResult.TimedOut
         else -> BattleRoomJoinPollResult.Connecting
     }
@@ -66,7 +68,7 @@ internal fun joinRoomDialogMessage(room: MultiplayerRoomItem): String =
     ).joinToString("\n\n")
 
 internal fun defaultBattleRoomAiPlayerCount(playerCount: Int?): Int =
-    (playerCount ?: 1).minus(1).coerceAtLeast(0)
+    (playerCount ?: 2).minus(1).coerceAtLeast(0)
 
 
 internal fun String.toBattleRoomTeamLayoutOrNull(): BattleRoomTeamLayout? =
@@ -108,7 +110,11 @@ private fun startingUnitsField(label: String, selectedValue: Int): DialogFormFie
     )
 }
 
-internal fun battleRoomOptionsForm(options: GameRoomSettings, maxPlayers: Int = 10): List<DialogFormField> =
+internal fun battleRoomOptionsForm(
+    options: GameRoomSettings,
+    maxPlayers: Int = 10,
+    useMapRules: Boolean = options.fogMode < 0,
+): List<DialogFormField> =
     listOf(
             DialogFormField.Text(
                 id = "maxPlayers",
@@ -138,12 +144,13 @@ internal fun battleRoomOptionsForm(options: GameRoomSettings, maxPlayers: Int = 
             DialogFormField.Choice(
                 id = "fogMode",
                 label = I18n.battleroom.options.fog(),
-                options = listOf(
-                    DialogFormOption(I18n.battleroom.options.fog.none(), "0"),
-                    DialogFormOption(I18n.battleroom.options.fog.basic(), "1"),
-                    DialogFormOption(I18n.battleroom.options.fog.los(), "2"),
-                ),
-                selectedIndex = options.fogMode.coerceIn(0, 2),
+                options = buildList {
+                    if (useMapRules) add(DialogFormOption(I18n.battleroom.options.auto(), "-1"))
+                    add(DialogFormOption(I18n.battleroom.options.fog.none(), "0"))
+                    add(DialogFormOption(I18n.battleroom.options.fog.basic(), "1"))
+                    add(DialogFormOption(I18n.battleroom.options.fog.los(), "2"))
+                },
+                selectedIndex = if (useMapRules) options.fogMode.coerceIn(-1, 2) + 1 else options.fogMode.coerceIn(0, 2),
             ),
             DialogFormField.Toggle("revealedMap", I18n.battleroom.options.revealedMap(), options.revealedMap),
             DialogFormField.Choice(
@@ -299,6 +306,7 @@ internal fun BattleRoomSnapshot.toBattleRoomModel(
         players = players,
         chatLines = chatLines.toList(),
         isHost = isHost,
+        canInviteSteamFriends = canInviteSteamFriends,
     )
 }
 
@@ -373,6 +381,7 @@ private fun incomeLabel(value: Float): String =
 
 private fun fogLabel(fogMode: Int): String =
     when (fogMode) {
+        -1 -> I18n.battleroom.options.auto()
         0 -> I18n.battleroom.options.fog.none()
         1 -> I18n.battleroom.options.fog.basic()
         2 -> I18n.battleroom.options.fog.los()

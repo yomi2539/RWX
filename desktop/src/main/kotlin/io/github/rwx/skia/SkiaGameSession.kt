@@ -18,8 +18,10 @@ import io.github.rwx.render.RenderBackend
 import io.github.rwx.render.SkiaGraphicsEngine
 import io.github.rwx.render.canvas.Paint
 import io.github.rwx.session.BattleRoomLaunchConfig
+import io.github.rwx.session.SessionMapRequest
 import io.github.rwx.session.GameSession
-import io.github.rwx.session.hasActiveStartedGameConnection
+import io.github.rwx.session.NetworkSessionState
+import io.github.rwx.session.sessionState
 import io.github.rwx.session.BattleRoomRuntime
 import io.github.rwx.session.GameMenuController
 import org.jetbrains.skia.Canvas
@@ -99,18 +101,23 @@ class SkiaGameSession(
             val paused = !hidden && shouldRenderPausedFrame(engine)
             // Active frames redraw visible cells after updating the camera. Draining
             // here would rebuild the old grid just before a zoom invalidates it.
-            if ((hidden || paused) && engine.hasLoadedLevel && engine.tileMap != null) {
+            if (!isMenuWorldSnapshotVisible && (hidden || paused) && engine.hasLoadedLevel && engine.tileMap != null) {
                 com.corrodinggames.rts.game.map.TileMap.layerBufferManager
                     .renderPendingRedraws(LAYER_REDRAW_BUDGET_MS)
             }
             runCatching {
                 graphics.render(canvas, viewport.width, viewport.height) {
-                    if (hidden) {
-                        it.a(Rect(0, 0, viewport.width, viewport.height), hiddenFill)
-                    } else if (paused) {
-                        (engine as com.corrodinggames.rts.game.GameLogic).drawWorldOnlyThreadSafe(0f)
-                    } else {
-                        runGameLoop(engine, deltaSeconds)
+                    if (!renderMenuWorldSnapshot(
+                            engine, it, viewport.width, viewport.height,
+                            (deltaSeconds * 1000f).roundToInt().coerceAtLeast(0),
+                        )) {
+                        if (hidden) {
+                            it.a(Rect(0, 0, viewport.width, viewport.height), hiddenFill)
+                        } else if (paused) {
+                            (engine as com.corrodinggames.rts.game.GameLogic).drawWorldOnlyThreadSafe(0f)
+                        } else {
+                            runGameLoop(engine, deltaSeconds)
+                        }
                     }
                 }
             }.onFailure { error ->
@@ -145,30 +152,19 @@ class SkiaGameSession(
         return !(closed.get() || isEngineBusyForUiReads()) && synchronized(gameLock) {
             if (closed.get() || isEngineBusyForUiReads()) return@synchronized false
             val engine = gameEngine ?: GameEngine.getInstance() ?: return@synchronized false
-            if (engine.networkEngine?.hasActiveStartedGameConnection() != true) return@synchronized false
+            if (engine.networkEngine?.sessionState() !is NetworkSessionState.Playing) return@synchronized false
 
             lastViewport = viewport
             gameEngine = engine
             applyViewport(engine, viewport)
 
             BattleRoomRuntime.setupGame()
-            if (!engine.hasLoadedLevel || engine.networkEngine?.hasActiveStartedGameConnection() != true) {
+            if (!engine.hasLoadedLevel || engine.networkEngine?.sessionState() !is NetworkSessionState.Playing) {
                 return@synchronized false
             }
             val activeMapPath = startedSkiaMapPath(engine) ?: return@synchronized false
 
-            updateLoadState {
-                it.copy(
-                    mapLoadGeneration = it.mapLoadGeneration + 1,
-                    pendingMapPath = null,
-                    pendingRendererBattleRoomConfig = null,
-                    asyncMapLoadPath = null,
-                    asyncMapLoadInProgress = false,
-                    asyncMapLoadError = null,
-                    menuBackgroundActive = false,
-                    runningMapPath = activeMapPath,
-                )
-            }
+            updateLoadState { it.adopt(activeMapPath) }
             input.submit(SkiaGameInputQueue.Event.Reset)
             engine.isStopped = false
             engine.isPaused = false
@@ -224,24 +220,12 @@ class SkiaGameSession(
         val state = loadState
         if (state.menuBackgroundActive) return
         if (state.runningMapPath != null && gameEngine?.hasLoadedLevel == true) return
-        var generation: Long? = null
-        updateLoadState { current ->
-            if (closed.get() || current.asyncMapLoadInProgress || current.menuBackgroundActive) {
-                generation = null
-                current
-            } else {
-                current.copy(
-                    mapLoadGeneration = current.mapLoadGeneration + 1,
-                    asyncMapLoadPath = MENU_BACKGROUND_REQUEST,
-                    asyncMapLoadInProgress = true,
-                    asyncMapLoadError = null,
-                ).also { generation = it.mapLoadGeneration }
-            }
-        }
-        val issuedGeneration = generation ?: return
+        val issuedGeneration = beginMenuBackgroundPreparation() ?: return
         logger.info { "Preparing desktop-skia menu background asynchronously" }
         launchOnIO("desktop-skia-menu-background-loader") {
             loadMenuBackgroundInBackground(viewport, issuedGeneration)
+        }.invokeOnCompletion { error ->
+            if (error != null) failMapPreparation(issuedGeneration, error)
         }
     }
 
@@ -338,8 +322,9 @@ class SkiaGameSession(
             if (!closed.compareAndSet(false, true)) return
             requestedGameVisible = false
             pausedBackground = false
+            clearMenuWorldSnapshot()
             updateLoadState {
-                SessionLoadState(mapLoadGeneration = it.mapLoadGeneration + 1)
+                it.discard()
             }
             input.close()
             view.clearInputState()
@@ -350,7 +335,7 @@ class SkiaGameSession(
         }
     }
 
-    private fun loadMenuBackgroundInBackground(requestedViewport: Viewport, generation: Long) {
+    private fun loadMenuBackgroundInBackground(requestedViewport: Viewport, generation: Long) = withMapLoadEngine {
         val startedAt = System.nanoTime()
         var loadedCurrentRequest = false
         runCatching {
@@ -368,14 +353,9 @@ class SkiaGameSession(
                     error("Menu background map did not load")
                 }
                 val currentMapPath = engine.currentMapPath
-                updateLoadState { current ->
-                    if (current.mapLoadGeneration == generation) {
-                        current.copy(runningMapPath = currentMapPath, menuBackgroundActive = true)
-                            .also { loadedCurrentRequest = true }
-                    } else {
-                        current
-                    }
-                }
+                loadedCurrentRequest = completeMapPreparation(
+                    generation, currentMapPath ?: SessionMapRequest.MenuBackground.path,
+                )
             }
             if (loadedCurrentRequest) {
                 logger.info { "Prepared desktop-skia menu background in ${elapsedMs(startedAt)}ms" }
@@ -384,24 +364,11 @@ class SkiaGameSession(
             }
         }.onFailure { error ->
             if (loadState.mapLoadGeneration == generation) {
-                updateLoadState { current ->
-                    if (current.mapLoadGeneration == generation) {
-                        current.copy(menuBackgroundActive = false, asyncMapLoadError = error)
-                    } else {
-                        current
-                    }
-                }
+                failMapPreparation(generation, error)
                 logger.warn(error) { "Desktop-skia menu background load failed" }
             }
-        }.also {
-            updateLoadState { current ->
-                if (current.mapLoadGeneration == generation) {
-                    current.copy(asyncMapLoadInProgress = false, asyncMapLoadPath = null)
-                } else {
-                    current
-                }
-            }
         }
+        Unit
     }
 
     private fun runGameLoop(engine: GameEngine, deltaSeconds: Float) {

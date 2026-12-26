@@ -29,6 +29,7 @@ steamworks4j = "1.10.0"
 logbackVersion = "1.6.10"
 timberVersion = "5.0.1"
 [libraries]
+mldht = { module = "com.github.the8472:mldht", version = "902906f51a" }
 commons-compress = { module = "org.apache.commons:commons-compress", version.ref = "commonsCompressVersion" }
 junit = { module = "junit:junit", version.ref = "junitVersion" }
 junit-vintage-engine = { module = "org.junit.vintage:junit-vintage-engine", version.ref = "junitVintageEngineVersion" }

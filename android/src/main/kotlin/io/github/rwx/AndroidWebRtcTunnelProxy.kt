@@ -9,6 +9,8 @@ import io.github.rwx.p2p.FeatureMessageFramer
 import io.github.rwx.p2p.P2PJson
 import io.github.rwx.p2p.WebRtcTunnelProxy
 import io.github.rwx.p2p.WebRtcTransferConnection
+import io.github.rwx.p2p.WebRtcTunnelProxy.Companion.FEATURE_DATA_CHANNEL_LABEL
+import io.github.rwx.p2p.WebRtcTunnelProxy.Companion.GAME_DATA_CHANNEL_LABEL
 import org.webrtc.*
 import java.io.IOException
 import java.net.*
@@ -56,8 +58,6 @@ class AndroidWebRtcTunnelProxy(
         { work -> executor.execute { work() } })
 
     companion object {
-        private const val GAME_DATA_CHANNEL_LABEL = "rwx-game"
-        private const val FEATURE_DATA_CHANNEL_LABEL = "rwx-feature"
         private val factoryInitialized = AtomicBoolean(false)
     }
 

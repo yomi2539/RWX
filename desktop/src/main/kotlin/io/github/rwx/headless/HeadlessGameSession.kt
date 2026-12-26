@@ -18,7 +18,8 @@ import io.github.rwx.render.RenderBackend
 import io.github.rwx.render.SkiaGraphicsEngine
 import io.github.rwx.session.BattleRoomLaunchConfig
 import io.github.rwx.session.GameSession
-import io.github.rwx.session.hasActiveStartedGameConnection
+import io.github.rwx.session.NetworkSessionState
+import io.github.rwx.session.sessionState
 import io.github.rwx.session.BattleRoomRuntime
 import io.github.rwx.session.SessionEvent
 import io.github.rwx.session.SessionEventQueue
@@ -54,7 +55,7 @@ class HeadlessGameSession(
             val engine = ensureStarted(resolved)
             if (lastViewport != resolved) applyViewport(engine, resolved)
             loadPendingMap(engine)
-            if (!engine.hasLoadedLevel && engine.networkEngine.hasActiveStartedGameConnection()) {
+            if (!engine.hasLoadedLevel && (engine.networkEngine.sessionState() is NetworkSessionState.Playing)) {
                 check(adoptStartedGameFromEngine(resolved)) { "Unable to load the started network game" }
             }
             SessionEventQueue.drain { event ->
@@ -62,11 +63,11 @@ class HeadlessGameSession(
                     is SessionEvent.MessageDialogRequested -> logger.info { "${event.title}: ${event.message}" }
                     is SessionEvent.PasswordDialogRequested -> {
                         event.handler.cancelPasswordEntry()
-                        latestBattleRoomJoinError = "The server requires a password"
+                        reportBattleRoomJoinFailure("The server requires a password")
                     }
                     is SessionEvent.BattleRoomClosed -> {
-                        latestBattleRoomJoinError = listOfNotNull(event.reason, event.message)
-                            .joinToString(": ").ifBlank { "Server closed the connection" }
+                        reportBattleRoomJoinFailure(listOfNotNull(event.reason, event.message)
+                            .joinToString(": ").ifBlank { "Server closed the connection" })
                     }
                     else -> Unit
                 }
@@ -125,11 +126,12 @@ class HeadlessGameSession(
     override fun adoptStartedGameFromEngine(viewport: Viewport): Boolean = synchronized(gameLock) {
         if (closed.get()) return@synchronized false
         val engine = gameEngine ?: return@synchronized false
-        if (!engine.networkEngine.hasActiveStartedGameConnection()) return@synchronized false
+        if (!(engine.networkEngine.sessionState() is NetworkSessionState.Playing)) return@synchronized false
         if (!engine.hasLoadedLevel) BattleRoomRuntime.setupGame()
-        if (!engine.hasLoadedLevel) return@synchronized false
+        if (!engine.hasLoadedLevel || engine.networkEngine.sessionState() !is NetworkSessionState.Playing) return@synchronized false
         applyViewport(engine, viewport)
-        updateLoadState { it.copy(runningMapPath = engine.currentMapPath, menuBackgroundActive = false) }
+        val mapPath = engine.currentMapPath ?: return@synchronized false
+        updateLoadState { it.adopt(mapPath) }
         engine.isStopped = false
         engine.isPaused = false
         true

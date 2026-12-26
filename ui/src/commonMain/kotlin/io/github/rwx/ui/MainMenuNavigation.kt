@@ -6,10 +6,12 @@ import io.github.rwx.ui.model.MainMenuAction
 
 sealed interface MainMenuOutcome {
     /** Switch to [screen]. */
-    data class Navigate(val screen: AppScreen) : MainMenuOutcome
+    data class Navigate(val screen: PageRoute) : MainMenuOutcome
 
     /** Open the shared map browser; [mode] is null when the host should keep its current mode. */
     data class NavigateToLevelSelect(val mode: LevelSelectMode? = null) : MainMenuOutcome
+
+    data object ResumeGame : MainMenuOutcome
 
     /** Quit the application. */
     data object QuitApp : MainMenuOutcome
@@ -21,16 +23,16 @@ sealed interface MainMenuOutcome {
 
 object MainMenuNavigation {
     fun outcomeFor(action: MainMenuAction): MainMenuOutcome = when (action) {
-        MainMenuAction.Continue -> MainMenuOutcome.Navigate(AppScreen.InGame)
+        MainMenuAction.Continue -> MainMenuOutcome.ResumeGame
         MainMenuAction.SinglePlayer -> MainMenuOutcome.NavigateToLevelSelect()
-        MainMenuAction.WatchReplay -> MainMenuOutcome.Navigate(AppScreen.ReplaySelect)
-        MainMenuAction.Sandbox -> MainMenuOutcome.Navigate(AppScreen.BattleRoom)
+        MainMenuAction.WatchReplay -> MainMenuOutcome.Navigate(PageRoute.ReplaySelect)
+        MainMenuAction.Sandbox -> MainMenuOutcome.Navigate(PageRoute.BattleRoom)
         MainMenuAction.Multiplayer,
-        MainMenuAction.P2PMultiplayer -> MainMenuOutcome.Navigate(AppScreen.Multiplayer)
+        MainMenuAction.P2PMultiplayer -> MainMenuOutcome.Navigate(PageRoute.Multiplayer)
 
-        MainMenuAction.Settings -> MainMenuOutcome.Navigate(AppScreen.Settings)
-        MainMenuAction.Mods -> MainMenuOutcome.Navigate(AppScreen.Mods)
-        MainMenuAction.ResourceBrowser -> MainMenuOutcome.Navigate(AppScreen.ResourceBrowser)
+        MainMenuAction.Settings -> MainMenuOutcome.Navigate(PageRoute.Settings)
+        MainMenuAction.Mods -> MainMenuOutcome.Navigate(PageRoute.Mods)
+        MainMenuAction.ResourceBrowser -> MainMenuOutcome.Navigate(PageRoute.ResourceBrowser)
         MainMenuAction.About -> MainMenuOutcome.ShowAboutDialog
         MainMenuAction.Exit -> MainMenuOutcome.QuitApp
     }

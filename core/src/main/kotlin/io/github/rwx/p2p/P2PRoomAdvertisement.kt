@@ -7,8 +7,8 @@ import kotlinx.serialization.Transient
 
 @Serializable
 data class P2PRoomAdvertisement(
-    var magic: String = "rwx-p2p-lobby",
-    @kotlinx.serialization.Required var schema: Int = 2,
+    var magic: String = "p2p-room-v3",
+    @kotlinx.serialization.Required var schema: Int = 3,
     var type: String = "room_announce",
     var roomId: String? = null,
     var hostClientId: String? = null,
@@ -19,7 +19,7 @@ data class P2PRoomAdvertisement(
     var requiresPassword: Boolean = false,
     var mapPath: String? = null,
     var gameMode: String? = null,
-    var requiredRwxFeatures: MutableList<String> = mutableListOf(),
+    var requiredFeatures: MutableList<String> = mutableListOf(),
     var gameState: String? = null,
     var currentPlayers: Int = 0,
     var maxPlayers: Int = 8,
@@ -30,13 +30,17 @@ data class P2PRoomAdvertisement(
     var expiresAtMs: Long = 0,
     var seq: Long = 0,
     @Transient var lastSeenTimeMs: Long = 0,
+    @Transient var isLanRoom: Boolean = false,
 ) {
     fun isValid(): Boolean {
-        return magic == "rwx-p2p-lobby" && schema == 2 && !roomId.isNullOrBlank() &&
-            !hostClientId.isNullOrBlank() && webrtcSignaling == "service" && transfer?.isValid() == true
+        return magic == "p2p-room-v3" && schema == 3 && roomId?.length in 1..128 &&
+            hostClientId?.length == 64 && type in setOf("room_announce", "room_close") &&
+            seq >= 0 && createdBy.orEmpty().length <= 256 && mapPath.orEmpty().length <= 2048 &&
+            modsRequired.orEmpty().length <= 512 && requiredFeatures.size <= 64 &&
+            webrtcIceServers.size <= 16 && webrtcIceServers.all { it.length <= 512 } && webrtcSignaling == "dht-udp" && transfer?.isValid() == true
     }
 
-    fun isExpired(nowMs: Long): Boolean = expiresAtMs in 1..<nowMs
+    fun isExpired(nowMs: Long): Boolean = expiresAtMs <= nowMs
 
     fun isVersionCompatible(): Boolean {
         val gameEngine = GameEngine.getInstance() ?: return false
@@ -66,8 +70,8 @@ data class P2PRoomAdvertisement(
         if (hasMods && !modsRequired.isNullOrBlank()) {
             parts += "Mods Needed: $modsRequired"
         }
-        if (requiredRwxFeatures.isNotEmpty()) {
-            parts += "RWX Features: ${requiredRwxFeatures.joinToString(", ")}"
+        if (requiredFeatures.isNotEmpty()) {
+            parts += "Required Features: ${requiredFeatures.joinToString(", ")}"
         }
         if (webrtcIceServers.isNotEmpty()) {
             parts += "ICE Servers:"
